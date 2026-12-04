@@ -1,0 +1,196 @@
+import { describeCash, type Message, type Offer } from "@obmen/shared";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Button, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
+import { api } from "../../lib/api";
+import { useAuth } from "../../lib/auth";
+import { useFocusLoad } from "../../lib/hooks";
+import { colors } from "../../lib/theme";
+
+function Side({ offer, which, caption }: { offer: Offer; which: "offered" | "target"; caption: string }) {
+  const item = which === "offered" ? offer.offeredItem : offer.targetItem;
+  return (
+    <Pressable onPress={() => router.push(`/items/${item.id}`)} style={[s.card, { flex: 1, overflow: "hidden" }]}>
+      <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 1 }} />
+      <View style={{ padding: 8 }}>
+        <Text style={[s.muted, { fontSize: 11 }]}>{caption}</Text>
+        <Text numberOfLines={2} style={{ fontWeight: "600", color: colors.text }}>{item.title}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+function Chat({ offer, meId }: { offer: Offer; meId: string }) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const last = useRef<string | undefined>(undefined);
+  const closed = offer.status === "REJECTED" || offer.status === "CANCELLED";
+
+  useEffect(() => {
+    let stop = false;
+    const poll = async () => {
+      const fresh = await api.messages(offer.id, last.current).catch(() => []);
+      if (!stop && fresh.length) {
+        last.current = fresh[fresh.length - 1].createdAt;
+        setMessages((m) => [...m, ...fresh.filter((f) => !m.some((x) => x.id === f.id))]);
+      }
+    };
+    void poll();
+    const t = setInterval(poll, 4000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [offer.id]);
+
+  async function send() {
+    if (!text.trim()) return;
+    setSending(true);
+    try {
+      const m = await api.sendMessage(offer.id, text);
+      last.current = m.createdAt;
+      setMessages((prev) => [...prev, m]);
+      setText("");
+    } catch (e) {
+      Alert.alert("Юборилмади", e instanceof Error ? e.message : "");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const bubble = (mine: boolean, body: React.ReactNode, key: string, tint?: string) => (
+    <View key={key} style={{ alignItems: mine ? "flex-end" : "flex-start" }}>
+      <View style={{ maxWidth: "82%", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: tint ?? (mine ? colors.brand : "#f0efee") }}>
+        {body}
+      </View>
+    </View>
+  );
+
+  return (
+    <View style={[s.card, { padding: 12, gap: 8 }]}>
+      <Text style={s.h2}>💬 Суҳбат</Text>
+      {offer.message
+        ? bubble(
+            offer.fromUser.id === meId,
+            <>
+              <Text style={{ fontSize: 11, color: colors.amber }}>Таклиф билан юборилган хабар</Text>
+              <Text style={{ color: colors.text }}>{offer.message}</Text>
+            </>,
+            "intro",
+            colors.amberSoft,
+          )
+        : null}
+      {messages.map((m) =>
+        bubble(
+          m.senderId === meId,
+          <>
+            <Text style={{ color: m.senderId === meId ? "#fff" : colors.text, fontSize: 15 }}>{m.text}</Text>
+            <Text style={{ fontSize: 10, textAlign: "right", color: m.senderId === meId ? "#ffffffb0" : colors.muted }}>
+              {new Date(m.createdAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+            </Text>
+          </>,
+          m.id,
+        ),
+      )}
+      {!messages.length && !offer.message && <Text style={[s.muted, { textAlign: "center", paddingVertical: 12 }]}>Ҳали хабар йўқ</Text>}
+      {!closed && (
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
+          <TextInput value={text} onChangeText={setText} placeholder="Хабар ёзинг..." placeholderTextColor="#a8a29e" style={[s.input, { flex: 1 }]} maxLength={2000} multiline />
+          <Button title="➤" onPress={send} loading={sending} disabled={!text.trim()} style={{ paddingHorizontal: 18 }} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+export default function OfferScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useAuth();
+  const { data: offer, setData, error, loading, reload } = useFocusLoad(() => api.offer(id), [id]);
+  const [busy, setBusy] = useState(false);
+
+  if (!user || (loading && !offer)) return <Loading />;
+  if (error) return <ErrorView message={error} onRetry={reload} />;
+  if (!offer) return null;
+
+  const isTo = offer.toUser.id === user.id;
+  const isFrom = offer.fromUser.id === user.id;
+  const other = isTo ? offer.fromUser : offer.toUser;
+  const myConfirmed = isTo ? offer.toConfirmed : offer.fromConfirmed;
+  const otherConfirmed = isTo ? offer.fromConfirmed : offer.toConfirmed;
+  const cash = describeCash(offer.cashTopUp, offer.fromUser.name, offer.toUser.name);
+
+  const run = async (action: "accept" | "reject" | "cancel" | "confirm") => {
+    setBusy(true);
+    try {
+      setData(await api.offerAction(id, action));
+    } catch (e) {
+      Alert.alert("Хатолик", e instanceof Error ? e.message : "");
+      reload();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const ask = (title: string, action: "accept" | "reject" | "cancel" | "confirm") =>
+    Alert.alert(title, "", [
+      { text: "Йўқ", style: "cancel" },
+      { text: "Ҳа", onPress: () => void run(action) },
+    ]);
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
+      <ScrollView contentContainerStyle={{ padding: 14, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+        <View style={{ alignItems: "flex-end" }}>
+          <OfferBadge status={offer.status} />
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Side offer={offer} which="offered" caption={isFrom ? "Сиз берасиз" : `${offer.fromUser.name} беради`} />
+          <Text style={{ fontSize: 24, color: colors.brand }}>⇄</Text>
+          <Side offer={offer} which="target" caption={isTo ? "Сиз берасиз" : `${offer.toUser.name} беради`} />
+        </View>
+        {cash && <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10, textAlign: "center" }}>💰 {cash}</Text>}
+
+        <View style={[s.card, { padding: 14, gap: 10 }]}>
+          {offer.status === "PENDING" && isTo && (
+            <>
+              <Text style={{ color: colors.text }}><Text style={{ fontWeight: "700" }}>{offer.fromUser.name}</Text> сизга алмашув таклиф қилмоқда.</Text>
+              <Button title="✅ Қабул қилиш" onPress={() => run("accept")} loading={busy} />
+              <Button title="❌ Рад этиш" variant="ghost" onPress={() => ask("Таклифни рад этасизми?", "reject")} disabled={busy} />
+            </>
+          )}
+          {offer.status === "PENDING" && isFrom && (
+            <>
+              <Text style={{ color: colors.text }}>⏳ {offer.toUser.name} жавобини кутяпмиз. Жавоб келса Telegram'га хабар келади.</Text>
+              <Button title="Таклифни қайтариб олиш" variant="ghost" onPress={() => ask("Таклифни қайтариб оласизми?", "cancel")} disabled={busy} />
+            </>
+          )}
+          {offer.status === "ACCEPTED" && (
+            <>
+              <Text style={{ color: colors.text }}>🤝 <Text style={{ fontWeight: "700" }}>Келишилди!</Text> {other.name} билан учрашув вақти ва жойини келишиб олинг.</Text>
+              {other.telegramUsername && (
+                <Button title={`✈️ @${other.telegramUsername} га ёзиш`} variant="telegram" onPress={() => Linking.openURL(`https://t.me/${other.telegramUsername}`)} />
+              )}
+              <Text style={s.muted}>Сиз: {myConfirmed ? "✅ тасдиқладингиз" : "кутилмоқда"} · {other.name}: {otherConfirmed ? "✅ тасдиқлади" : "кутилмоқда"}</Text>
+              {!myConfirmed && <Button title="✅ Алмашув бўлди" onPress={() => ask("Буюмни олдингизми? Алмашувни тасдиқлайсизми?", "confirm")} loading={busy} />}
+              <Button title="Бекор қилиш" variant="danger" onPress={() => ask("Келишилган алмашувни бекор қиласизми?", "cancel")} disabled={busy} />
+            </>
+          )}
+          {offer.status === "COMPLETED" && (
+            <View style={{ alignItems: "center", gap: 8 }}>
+              <Text style={{ fontSize: 40 }}>🏆</Text>
+              <Text style={s.h2}>Алмашув якунланди!</Text>
+              <Text style={[s.muted, { textAlign: "center" }]}>Янги буюмингизни қайта алмашувга қўйиб, занжирни давом эттиринг.</Text>
+              <Button title="🔄 Яна алмаштириш" onPress={() => router.push(`/items/${isFrom ? offer.targetItem.id : offer.offeredItem.id}`)} style={{ alignSelf: "stretch" }} />
+              <Button title="📎 Занжирим" variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ alignSelf: "stretch" }} />
+            </View>
+          )}
+          {(offer.status === "REJECTED" || offer.status === "CANCELLED") && <Text style={[s.muted, { textAlign: "center" }]}>Бу таклиф ёпилган.</Text>}
+        </View>
+
+        <Chat offer={offer} meId={user.id} />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

@@ -1,0 +1,179 @@
+import { ITEM_STATUS_LABELS, OFFER_STATUS_LABELS, categoryLabel, type Item, type ItemStatus, type OfferStatus } from "@obmen/shared";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+  type ViewStyle,
+} from "react-native";
+import { colors, radius } from "../lib/theme";
+
+export function Button({
+  title,
+  onPress,
+  variant = "primary",
+  disabled,
+  loading,
+  style,
+}: {
+  title: string;
+  onPress: () => void;
+  variant?: "primary" | "ghost" | "danger" | "telegram";
+  disabled?: boolean;
+  loading?: boolean;
+  style?: ViewStyle;
+}) {
+  const bg = { primary: colors.brand, ghost: colors.card, danger: colors.card, telegram: colors.telegram }[variant];
+  const fg = { primary: "#fff", ghost: colors.text, danger: "#b91c1c", telegram: "#fff" }[variant];
+  const border = variant === "ghost" ? colors.border : variant === "danger" ? "#fecaca" : bg;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || loading}
+      style={({ pressed }) => [
+        s.btn,
+        { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
+        style,
+      ]}
+    >
+      {loading ? <ActivityIndicator color={fg} /> : <Text style={[s.btnText, { color: fg }]}>{title}</Text>}
+    </Pressable>
+  );
+}
+
+export function Loading() {
+  return (
+    <View style={s.center}>
+      <ActivityIndicator size="large" color={colors.brand} />
+    </View>
+  );
+}
+
+export function ErrorView({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <View style={s.center}>
+      <Text style={{ color: "#b91c1c", textAlign: "center", marginBottom: 12 }}>{message}</Text>
+      {onRetry && <Button title="Қайта уриниш" variant="ghost" onPress={onRetry} />}
+    </View>
+  );
+}
+
+export function Empty({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
+  return (
+    <View style={s.empty}>
+      <Text style={{ fontSize: 40 }}>📎</Text>
+      <Text style={s.emptyTitle}>{title}</Text>
+      {text && <Text style={s.emptyText}>{text}</Text>}
+      {children && <View style={{ marginTop: 16 }}>{children}</View>}
+    </View>
+  );
+}
+
+const offerColors: Record<OfferStatus, [string, string]> = {
+  PENDING: [colors.amberSoft, colors.amber],
+  ACCEPTED: [colors.blueSoft, colors.blue],
+  REJECTED: ["#e7e5e4", "#57534e"],
+  CANCELLED: ["#e7e5e4", "#57534e"],
+  COMPLETED: [colors.greenSoft, colors.green],
+};
+const itemColors: Record<ItemStatus, [string, string]> = {
+  ACTIVE: [colors.greenSoft, colors.green],
+  RESERVED: [colors.blueSoft, colors.blue],
+  HIDDEN: ["#e7e5e4", "#57534e"],
+  DELETED: ["#e7e5e4", "#57534e"],
+};
+
+function Badge({ label, pair }: { label: string; pair: [string, string] }) {
+  return (
+    <View style={[s.badge, { backgroundColor: pair[0] }]}>
+      <Text style={{ color: pair[1], fontSize: 12, fontWeight: "600" }}>{label}</Text>
+    </View>
+  );
+}
+export const OfferBadge = ({ status }: { status: OfferStatus }) => (
+  <Badge label={OFFER_STATUS_LABELS[status]} pair={offerColors[status]} />
+);
+export const ItemBadge = ({ status }: { status: ItemStatus }) => (
+  <Badge label={ITEM_STATUS_LABELS[status]} pair={itemColors[status]} />
+);
+
+export function Avatar({ name, url, size = 40 }: { name: string; url: string | null; size?: number }) {
+  if (url) return <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.brandSoft, alignItems: "center", justifyContent: "center" }}>
+      <Text style={{ color: colors.brand, fontWeight: "700", fontSize: size * 0.42 }}>{name.slice(0, 1).toUpperCase()}</Text>
+    </View>
+  );
+}
+
+export function ItemPhoto({ item, style }: { item: Item; style: object }) {
+  if (item.photos[0]) return <Image source={{ uri: item.photos[0] }} style={[{ backgroundColor: "#eee" }, style]} resizeMode="cover" />;
+  return (
+    <View style={[{ backgroundColor: "#efedeb", alignItems: "center", justifyContent: "center" }, style]}>
+      <Text style={{ fontSize: 36 }}>{categoryLabel(item.category).split(" ")[0]}</Text>
+    </View>
+  );
+}
+
+export function Field({ label, hint, ...props }: TextInputProps & { label: string; hint?: string }) {
+  return (
+    <View style={{ marginBottom: 14 }}>
+      <Text style={s.label}>{label}</Text>
+      <TextInput placeholderTextColor="#a8a29e" {...props} style={[s.input, props.multiline && { minHeight: 90, textAlignVertical: "top" }, props.style]} />
+      {hint && <Text style={s.hint}>{hint}</Text>}
+    </View>
+  );
+}
+
+/** Горизонтал чиплар — категория ва ҳудуд танлаш учун. */
+export function Chips<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label?: string;
+  options: { value: T; label: string }[];
+  value: T | "";
+  onChange: (v: T | "") => void;
+}) {
+  return (
+    <View style={{ marginBottom: 14 }}>
+      {label && <Text style={s.label}>{label}</Text>}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {options.map((o) => {
+          const active = o.value === value;
+          return (
+            <Pressable key={o.value} onPress={() => onChange(active ? "" : o.value)} style={[s.chip, active && s.chipActive]}>
+              <Text style={{ color: active ? "#fff" : colors.text, fontSize: 14 }}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+export const s = StyleSheet.create({
+  btn: { borderRadius: radius.md, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", minHeight: 46 },
+  btnText: { fontSize: 16, fontWeight: "600" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+  empty: { alignItems: "center", padding: 32, margin: 16, borderRadius: radius.lg, borderWidth: 2, borderStyle: "dashed", borderColor: colors.border },
+  emptyTitle: { fontSize: 18, fontWeight: "600", marginTop: 8, color: colors.text, textAlign: "center" },
+  emptyText: { color: colors.muted, textAlign: "center", marginTop: 4 },
+  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, alignSelf: "flex-start" },
+  label: { fontSize: 14, fontWeight: "600", color: "#44403c", marginBottom: 6 },
+  hint: { fontSize: 12, color: colors.muted, marginTop: 4 },
+  input: { borderWidth: 1, borderColor: "#d6d3d1", backgroundColor: "#fff", borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 11, fontSize: 16, color: colors.text },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border },
+  chipActive: { backgroundColor: colors.text, borderColor: colors.text },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  h1: { fontSize: 24, fontWeight: "800", color: colors.text },
+  h2: { fontSize: 18, fontWeight: "700", color: colors.text },
+  muted: { color: colors.muted, fontSize: 13 },
+});
