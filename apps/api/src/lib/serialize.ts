@@ -31,6 +31,9 @@ export class Serializer {
       telegramLinked: u.telegramId !== null,
       googleEmail: u.googleId ? u.email : null,
       googleLinked: u.googleId !== null,
+      email: u.email,
+      emailVerified: u.emailVerified,
+      hasPassword: u.passwordHash !== null,
     };
   }
 

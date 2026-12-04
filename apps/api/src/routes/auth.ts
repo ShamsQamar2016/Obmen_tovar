@@ -4,13 +4,43 @@ import { z } from "zod";
 import { requireAuth, userId } from "../lib/auth";
 import { HttpError } from "../lib/errors";
 import { parse } from "../lib/validate";
+import { RateLimiter } from "../lib/rate-limit";
 import { pollLogin, startLogin } from "../services/auth";
+import {
+  loginWithPassword,
+  normEmail,
+  registerWithPassword,
+  requestPasswordReset,
+  resetPassword,
+  sendVerifyEmail,
+  verifyEmail,
+} from "../services/email-auth";
 import { upsertGoogleUser } from "../services/google";
 import type { Ctx } from "./context";
 
 const TOKEN_TTL = "60d";
 
-export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVerify }: Ctx) {
+const email = z.string().trim().max(200).email();
+const password = z.string().min(8).max(128);
+const phone = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9 ()-]{7,20}$/)
+  .nullable()
+  .optional()
+  .or(z.literal("").transform(() => null));
+const resetToken = z.string().min(20).max(100);
+
+const tooMany = () => new HttpError(429, "err.tooManyAttempts", "too_many");
+
+export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVerify, mailer, emit }: Ctx) {
+  // Пароль танлашга қарши: битта почтага 15 дақиқада 10 та, битта IP'дан 30 та нотўғри уриниш.
+  const loginFails = new RateLimiter(10, 15 * 60 * 1000);
+  const ipFails = new RateLimiter(30, 15 * 60 * 1000);
+  const registers = new RateLimiter(10, 60 * 60 * 1000);
+  const forgots = new RateLimiter(10, 60 * 60 * 1000);
+  const sign = (id: string) => app.jwt.sign({ sub: id }, { expiresIn: TOKEN_TTL });
+
   app.post("/auth/telegram/start", async () => {
     if (!cfg.telegram.username && !cfg.devLogin) {
       throw new HttpError(503, "err.telegramNotConfigured", "telegram_not_configured");
@@ -48,6 +78,78 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     return { status: "ok", token: jwt, user: ser.me(user), created };
   });
 
+  /** Почта ва пароль билан рўйхатдан ўтиш. */
+  app.post("/auth/register", async (req, reply) => {
+    if (registers.blocked(req.ip)) throw tooMany();
+    const body = parse(
+      z.object({ name: z.string().trim().min(2).max(60), email, password, phone, lang: z.enum(LANGS).optional() }),
+      req.body,
+    );
+    registers.hit(req.ip);
+    const user = await registerWithPassword(db, {
+      name: body.name,
+      email: body.email,
+      password: body.password,
+      phone: body.phone ?? null,
+      lang: body.lang ?? "uz",
+    });
+    // Тасдиқлаш хати кириш учун шарт эмас; юборилмаса ҳам рўйхатдан ўтиш давом этади.
+    sendVerifyEmail(db, mailer, cfg.publicWebUrl, user).catch((e) => req.log.error(e, "verify email failed"));
+    return reply.code(201).send({ status: "ok", token: sign(user.id), user: ser.me(user), created: true });
+  });
+
+  /** Почта ва пароль билан кириш. */
+  app.post("/auth/login", async (req) => {
+    const body = parse(z.object({ email, password: z.string().min(1).max(128) }), req.body);
+    const key = `${req.ip}|${normEmail(body.email)}`;
+    if (loginFails.blocked(key) || ipFails.blocked(req.ip)) throw tooMany();
+    try {
+      const user = await loginWithPassword(db, body.email, body.password);
+      loginFails.reset(key);
+      return { status: "ok", token: sign(user.id), user: ser.me(user) };
+    } catch (e) {
+      loginFails.hit(key);
+      ipFails.hit(req.ip);
+      throw e;
+    }
+  });
+
+  /** «Паролни унутдим»: ҳисоб бор-йўқлигидан қатъи назар жавоб бир хил. */
+  app.post("/auth/password/forgot", async (req) => {
+    const body = parse(z.object({ email }), req.body);
+    if (forgots.blocked(req.ip)) throw tooMany();
+    forgots.hit(req.ip);
+    await requestPasswordReset(db, mailer, cfg.publicWebUrl, body.email, (user, link) =>
+      emit([{ type: "password_reset", user, link }]),
+    ).catch((e) => req.log.error(e, "password reset failed"));
+    return { ok: true, mail: mailer.enabled };
+  });
+
+  /** Ҳаволадаги токен билан янги пароль қўйиш; муваффақиятли бўлса — дарҳол киради. */
+  app.post("/auth/password/reset", async (req) => {
+    const body = parse(z.object({ token: resetToken, password }), req.body);
+    const user = await resetPassword(db, body.token, body.password);
+    if (!user) throw new HttpError(400, "err.linkInvalid", "link_invalid");
+    return { status: "ok", token: sign(user.id), user: ser.me(user) };
+  });
+
+  /** Почтадаги ҳавола орқали почтани тасдиқлаш. */
+  app.post("/auth/email/verify", async (req) => {
+    const body = parse(z.object({ token: resetToken }), req.body);
+    const user = await verifyEmail(db, body.token);
+    if (!user) throw new HttpError(400, "err.linkInvalid", "link_invalid");
+    return { ok: true };
+  });
+
+  /** Тасдиқлаш хатини қайта юбориш. */
+  app.post("/auth/email/resend", { preHandler: requireAuth }, async (req) => {
+    if (forgots.blocked(req.ip)) throw tooMany();
+    forgots.hit(req.ip);
+    const user = await db.user.findUnique({ where: { id: userId(req) } });
+    const sent = user ? await sendVerifyEmail(db, mailer, cfg.publicWebUrl, user) : false;
+    return { ok: true, sent };
+  });
+
   /** Фақат локал синов учун: Telegram'сиз исм билан кириш. */
   app.post("/auth/dev", async (req) => {
     if (!cfg.devLogin) throw new HttpError(404, "err.notFound", "not_found");
@@ -66,5 +168,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     telegramBot: cfg.telegram.username || null,
     googleClientId: cfg.googleClientId || null,
     devLogin: cfg.devLogin,
+    passwordLogin: true,
+    mail: mailer.enabled,
   }));
 }

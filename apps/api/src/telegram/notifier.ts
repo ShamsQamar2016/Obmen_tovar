@@ -16,7 +16,9 @@ export type NotifyEvent =
   | { type: "offer_confirmed_by_one"; offer: FullOffer; by: string }
   | { type: "trade_completed"; offer: FullOffer }
   | { type: "message"; offer: FullOffer; message: Message }
-  | { type: "review_new"; offer: FullOffer; review: Review & { author: User } };
+  | { type: "review_new"; offer: FullOffer; review: Review & { author: User } }
+  /** Паролни тиклаш ҳаволаси (хабарномалар ўчиқ бўлса ҳам юборилади). */
+  | { type: "password_reset"; user: User; link: string };
 
 export interface Notifier {
   send(event: NotifyEvent): Promise<void>;

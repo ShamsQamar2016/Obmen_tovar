@@ -17,6 +17,7 @@ import { itemRoutes } from "./routes/items";
 import { offerRoutes } from "./routes/offers";
 import { uploadRoutes } from "./routes/uploads";
 import { makeStorage } from "./lib/storage";
+import { noMailer, resendMailer, type Mailer } from "./lib/mail";
 import { googleVerifier, type GoogleVerifier } from "./services/google";
 import { userRoutes } from "./routes/users";
 import { fireAndForget, type Notifier } from "./telegram/notifier";
@@ -28,9 +29,11 @@ export interface AppDeps {
   logger?: boolean;
   /** Тестлар учун: Google token текширувчисини алмаштириш. */
   googleVerify?: GoogleVerifier | null;
+  /** Тестлар учун: почта юборувчини алмаштириш. */
+  mailer?: Mailer;
 }
 
-export async function buildApp({ db, cfg, notifier, logger = false, googleVerify }: AppDeps) {
+export async function buildApp({ db, cfg, notifier, logger = false, googleVerify, mailer }: AppDeps) {
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 1024 * 1024 });
 
   await app.register(cors, {
@@ -72,6 +75,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
     storage: makeStorage(cfg, db),
     googleVerify: googleVerify !== undefined ? googleVerify : cfg.googleClientId ? googleVerifier(cfg.googleClientId) : null,
     notifier,
+    mailer: mailer ?? (cfg.mail ? resendMailer(cfg.mail.resendApiKey, cfg.mail.from) : noMailer),
     emit: (events) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed")),
   };
 

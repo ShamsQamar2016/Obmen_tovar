@@ -46,6 +46,12 @@ services:
       # Client ID махфий эмас (браузерда ҳам кўринади); Client secret бизга керак эмас.
       - key: GOOGLE_CLIENT_ID
         value: 77858887551-qfppgg4s4988lr53cebmlvnbu0t1rmnk.apps.googleusercontent.com
+      # Почта (Resend): тасдиқлаш ва паролни тиклаш хатлари. Иккаласи Render Dashboard → obmen-tovar-api →
+      # Environment'да қўйилади (калит махфий — бу файлга ёзилмайди). Бўш бўлса, тиклаш ҳаволаси фақат Telegram'га боради.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       - key: UPLOAD_DIR
         value: ./uploads
       # Расмлар базада сақланади (PHOTO_STORAGE=db, асосий йўл), шунинг учун диск керак эмас.

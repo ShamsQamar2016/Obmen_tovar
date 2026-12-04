@@ -4,6 +4,7 @@ import { REGIONS, regionLabel } from "@obmen/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LangSelect } from "@/components/Header";
+import { EmailStatus } from "@/components/EmailStatus";
 import { LinkTelegram } from "@/components/LinkTelegram";
 import { Avatar, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -53,13 +54,16 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-xl">
       <div className="mb-6 flex items-center gap-4">
-        <Avatar name={user.name} url={user.avatarUrl} size={64} />
-        <div>
+        <div className="shrink-0">
+          <Avatar name={user.name} url={user.avatarUrl} size={64} />
+        </div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold">{t("nav.profile")}</h1>
           <p className="text-sm text-stone-500">
             {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
           </p>
           {user.googleEmail && <p className="text-sm text-stone-500">{t("profile.googleLinked", { email: user.googleEmail })}</p>}
+          <EmailStatus user={user} />
         </div>
       </div>
       {!user.telegramLinked && (

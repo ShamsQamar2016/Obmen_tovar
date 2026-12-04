@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { EmailAuth } from "@/components/EmailAuth";
 import { GoogleButton } from "@/components/GoogleButton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -9,10 +10,13 @@ import { useI18n } from "@/lib/i18n";
 
 function LoginInner() {
   const router = useRouter();
-  const next = useSearchParams().get("next") || "/";
+  const params = useSearchParams();
+  const next = params.get("next") || "/";
+  const m = params.get("mode");
+  const initialMode = m === "register" || m === "forgot" ? m : "login";
   const { user, signIn } = useAuth();
   const { t, lang } = useI18n();
-  const [cfg, setCfg] = useState<{ telegramBot: string | null; googleClientId: string | null; devLogin: boolean } | null>(null);
+  const [cfg, setCfg] = useState<Awaited<ReturnType<typeof api.config>> | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [devName, setDevName] = useState("");
@@ -112,8 +116,20 @@ function LoginInner() {
             {cfg.telegramBot && <p className="mt-2 text-xs text-stone-500">{t("login.googleNote")}</p>}
           </>
         )}
-        {cfg && !cfg.telegramBot && !cfg.googleClientId && !cfg.devLogin && (
-          <p className="mt-6 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("login.notConfigured")}</p>
+        {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {cfg && (
+          <>
+            {(cfg.telegramBot || cfg.googleClientId) && (
+              <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-stone-400">
+                <span className="h-px flex-1 bg-stone-200" />
+                {t("login.or")}
+                <span className="h-px flex-1 bg-stone-200" />
+              </div>
+            )}
+            <div className={cfg.telegramBot || cfg.googleClientId ? "" : "mt-6"}>
+              <EmailAuth initialMode={initialMode} onSignedIn={signIn} />
+            </div>
+          </>
         )}
 
         {cfg?.devLogin && (
@@ -126,7 +142,6 @@ function LoginInner() {
           </form>
         )}
 
-        {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       </div>
     </div>
   );

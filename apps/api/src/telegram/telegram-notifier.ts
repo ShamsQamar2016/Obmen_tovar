@@ -17,6 +17,8 @@ interface Outgoing {
   text: string;
   keyboard?: KB;
   photo?: string | null;
+  /** Хабарномалар ўчиқ бўлса ҳам юбориш (масалан, паролни тиклаш). */
+  force?: boolean;
 }
 
 export class TelegramNotifier implements Notifier {
@@ -39,6 +41,12 @@ export class TelegramNotifier implements Notifier {
 
   /** Ҳар бир хабар қабул қилувчининг ўз тилида ясалади. */
   build(ev: NotifyEvent): Outgoing[] {
+    if (ev.type === "password_reset") {
+      const { t } = tFor(ev.user);
+      const url = publicUrl(this.cfg.publicWebUrl, ev.link.slice(this.cfg.publicWebUrl.length));
+      const kb = url ? new InlineKeyboard().url(t("bot.btnResetPassword"), url) : undefined;
+      return [{ to: ev.user, force: true, keyboard: kb, text: t("bot.passwordReset") + (url ? "" : `\n${esc(ev.link)}`) }];
+    }
     const o = ev.offer;
     const offerPath = `/offers/${o.id}`;
     switch (ev.type) {
@@ -167,7 +175,7 @@ export class TelegramNotifier implements Notifier {
 
   async send(ev: NotifyEvent): Promise<void> {
     for (const out of this.build(ev)) {
-      if (!out.to.telegramId || !out.to.notifyTelegram) continue;
+      if (!out.to.telegramId || (!out.to.notifyTelegram && !out.force)) continue;
       const chatId = Number(out.to.telegramId);
       const extra = { parse_mode: "HTML" as const, reply_markup: out.keyboard };
       if (out.photo) {

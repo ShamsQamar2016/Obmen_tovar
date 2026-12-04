@@ -13,7 +13,12 @@ model User {
   telegramUsername String?
   /// Google орқали кирганлар учун: Google ҳисобининг доимий ID'си (sub) ва почтаси.
   googleId         String?  @unique
-  email            String?
+  /// Почта (кичик ҳарфларда). Google ёки почта+пароль билан кирганларда бўлади.
+  email            String?  @unique
+  /// Почтани эгаси тасдиқлаганми (Google орқали ёки почтадаги ҳавола билан).
+  emailVerified    Boolean  @default(false)
+  /// Почта+пароль билан кириш учун: scrypt хеши. Пароль ўзи сақланмайди.
+  passwordHash     String?
   name             String
   phone            String?
   city             String?
@@ -30,6 +35,7 @@ model User {
   offersReceived Offer[]      @relation("OfferTo")
   messages       Message[]
   loginTokens    LoginToken[]
+  emailTokens    EmailToken[]
   tradesAsA      Trade[]      @relation("TradeUserA")
   tradesAsB      Trade[]      @relation("TradeUserB")
   reviewsWritten Review[]     @relation("ReviewAuthor")
@@ -183,4 +189,22 @@ model Review {
 
   @@unique([tradeId, authorId])
   @@index([targetId, createdAt])
+}
+
+enum EmailTokenKind {
+  RESET
+  VERIFY
+}
+
+/// Паролни тиклаш ва почтани тасдиқлаш учун бир марталик ҳаволалар. Токеннинг ўзи эмас, SHA-256 хеши сақланади.
+model EmailToken {
+  id        String         @id
+  kind      EmailTokenKind
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([userId, kind, createdAt])
 }

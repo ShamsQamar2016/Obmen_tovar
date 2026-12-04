@@ -36,18 +36,39 @@ export function googleVerifier(clientId: string, keys?: JWTVerifyGetKey): Google
   };
 }
 
-/** Google фойдаланувчисини топади ёки яратади. Ҳисоб Google ID (sub) бўйича боғланади. */
+/**
+ * Google фойдаланувчисини топади ёки яратади. Ҳисоб Google ID (sub) бўйича боғланади.
+ * Шу почта билан (почта+пароль орқали) очилган ҳисоб бўлса — Google ўшанга уланади.
+ */
 export async function upsertGoogleUser(db: Db, p: GoogleProfile): Promise<{ user: User; created: boolean }> {
+  const email = p.email ? p.email.trim().toLowerCase() : null;
   const existing = await db.user.findUnique({ where: { googleId: p.sub } });
   if (existing) {
-    const user = p.email && p.email !== existing.email ? await db.user.update({ where: { id: existing.id }, data: { email: p.email } }) : existing;
+    if (!email || email === existing.email) return { user: existing, created: false };
+    // Google'даги почта ўзгарган: бошқа ҳисобда band бўлмаса янгилаймиз.
+    const taken = await db.user.findUnique({ where: { email } });
+    const user = taken ? existing : await db.user.update({ where: { id: existing.id }, data: { email, emailVerified: true } });
     return { user, created: false };
   }
-  const fallback = p.email ? p.email.split("@")[0] : "User";
+
+  const sameEmail = email ? await db.user.findUnique({ where: { email } }) : null;
+  if (sameEmail && !sameEmail.googleId) {
+    // Почтанинг ҳақиқий эгаси Google орқали келди. Агар ҳисоб почтаси тасдиқланмаган бўлса,
+    // паролни бошқа одам қўйган бўлиши мумкин — уни ўчирамиз (кейин «Паролни унутдим» орқали қайта қўйса бўлади).
+    const user = await db.user.update({
+      where: { id: sameEmail.id },
+      data: { googleId: p.sub, emailVerified: true, ...(sameEmail.emailVerified ? {} : { passwordHash: null }) },
+    });
+    return { user, created: false };
+  }
+
+  const fallback = email ? email.split("@")[0] : "User";
   const user = await db.user.create({
     data: {
       googleId: p.sub,
-      email: p.email,
+      // Почта бошқа Google ҳисобида band бўлса (жуда кам), почтасиз очамиз.
+      email: sameEmail ? null : email,
+      emailVerified: !!email && !sameEmail,
       name: (p.name ?? fallback).slice(0, 60),
       avatarUrl: p.picture && /^https:\/\//.test(p.picture) ? p.picture : null,
       lang: DEFAULT_LANG,

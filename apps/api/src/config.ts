@@ -34,6 +34,8 @@ export interface Config {
   photoStorage: "db" | "disk";
   /** Google орқали кириш: Google Cloud'даги OAuth Client ID (махфий эмас). Бўш бўлса — ўчиқ. */
   googleClientId: string;
+  /** Почта (Resend). Иккаласи берилмаса — почта юборилмайди. */
+  mail: { resendApiKey: string; from: string } | null;
   devLogin: boolean;
   corsOrigins: string[];
   telegram: {
@@ -64,6 +66,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     cloudinary: parseCloudinaryUrl(env.CLOUDINARY_URL),
     photoStorage: env.PHOTO_STORAGE === "disk" ? "disk" : "db",
     googleClientId: (env.GOOGLE_CLIENT_ID ?? "").trim(),
+    mail:
+      env.RESEND_API_KEY?.trim() && env.MAIL_FROM?.trim()
+        ? { resendApiKey: env.RESEND_API_KEY.trim(), from: env.MAIL_FROM.trim() }
+        : null,
     devLogin: bool(env.DEV_LOGIN),
     corsOrigins: (env.CORS_ORIGINS ?? "")
       .split(",")

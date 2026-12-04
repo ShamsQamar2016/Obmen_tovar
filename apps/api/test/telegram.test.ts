@@ -16,6 +16,8 @@ const user = (id: string, name: string, tg: number | null, username: string | nu
   telegramUsername: username,
   googleId: null,
   email: null,
+  emailVerified: false,
+  passwordHash: null,
   phone: null,
   city: null,
   bio: null,
@@ -147,6 +149,19 @@ describe("Telegram хабарлари", () => {
     expect(sent).toHaveLength(0);
     o.toUser.telegramId = BigInt(5);
     await n.send({ type: "offer_new", offer: o });
+    expect(sent).toHaveLength(1);
+  });
+
+  it("паролни тиклаш ҳаволаси тугма билан, хабарномалар ўчиқ бўлса ҳам боради", async () => {
+    const sent: unknown[][] = [];
+    const api = { sendMessage: async (...a: unknown[]) => sent.push(a), sendPhoto: async () => {} };
+    const n = new TelegramNotifier(api as never, cfg);
+    const u = { ...user("a", "Ali", 5, null, "ru"), notifyTelegram: false };
+    const link = "https://obmen.uz/reset-password?token=abc";
+    const [out] = n.build({ type: "password_reset", user: u, link });
+    expect(out.text).toContain("восстановление пароля");
+    expect(JSON.stringify(out.keyboard)).toContain(link);
+    await n.send({ type: "password_reset", user: u, link });
     expect(sent).toHaveLength(1);
   });
 });

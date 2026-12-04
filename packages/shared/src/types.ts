@@ -21,6 +21,10 @@ export interface Me extends UserPublic {
   /** Google орқали кирган бўлса — Google почтаси (фақат ўзига кўринади). */
   googleEmail: string | null;
   googleLinked: boolean;
+  /** Почта (фақат ўзига кўринади), тасдиқланганми ва почта+пароль билан кира оладими. */
+  email: string | null;
+  emailVerified: boolean;
+  hasPassword: boolean;
 }
 
 export interface Item {

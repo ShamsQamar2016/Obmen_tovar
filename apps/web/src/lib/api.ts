@@ -79,7 +79,15 @@ export interface ItemInput {
 }
 
 export const api = {
-  config: () => request<{ telegramBot: string | null; googleClientId: string | null; devLogin: boolean }>("/config"),
+  config: () =>
+    request<{ telegramBot: string | null; googleClientId: string | null; devLogin: boolean; passwordLogin?: boolean; mail?: boolean }>("/config"),
+  register: (data: { name: string; email: string; password: string; phone: string | null; lang: Lang }) =>
+    post<LoginStatus>("/auth/register", data),
+  passwordLogin: (email: string, password: string) => post<LoginStatus>("/auth/login", { email, password }),
+  forgotPassword: (email: string) => post<{ ok: true }>("/auth/password/forgot", { email }),
+  resetPassword: (token: string, password: string) => post<LoginStatus>("/auth/password/reset", { token, password }),
+  verifyEmail: (token: string) => post<{ ok: true }>("/auth/email/verify", { token }),
+  resendVerify: () => post<{ ok: true; sent: boolean }>("/auth/email/resend"),
   googleLogin: (credential: string) => post<LoginStatus>("/auth/google", { credential }),
   telegramLink: () => post<LoginStart>("/auth/telegram/link"),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),
