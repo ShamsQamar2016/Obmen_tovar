@@ -8,27 +8,30 @@ datasource db {
 }
 
 model User {
-  id               String   @id @default(cuid())
-  telegramId       BigInt?  @unique
+  id               String    @id @default(cuid())
+  telegramId       BigInt?   @unique
   telegramUsername String?
   /// Google орқали кирганлар учун: Google ҳисобининг доимий ID'си (sub) ва почтаси.
-  googleId         String?  @unique
+  googleId         String?   @unique
   /// Почта (кичик ҳарфларда). Google ёки почта+пароль билан кирганларда бўлади.
-  email            String?  @unique
+  email            String?   @unique
   /// Почтани эгаси тасдиқлаганми (Google орқали ёки почтадаги ҳавола билан).
-  emailVerified    Boolean  @default(false)
+  emailVerified    Boolean   @default(false)
   /// Почта+пароль билан кириш учун: scrypt хеши. Пароль ўзи сақланмайди.
   passwordHash     String?
+  /// Админ блоклаган: кира олмайди, эълонлари кўрсатилмайди.
+  isBlocked        Boolean   @default(false)
+  blockedAt        DateTime?
   name             String
   phone            String?
   city             String?
   bio              String?
   avatarUrl        String?
-  notifyTelegram   Boolean  @default(true)
+  notifyTelegram   Boolean   @default(true)
   /// Интерфейс ва Telegram хабарлари тили: uz, ru, en, zh
-  lang             String   @default("uz")
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  lang             String    @default("uz")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   items          Item[]
   offersSent     Offer[]      @relation("OfferFrom")
@@ -40,6 +43,8 @@ model User {
   tradesAsB      Trade[]      @relation("TradeUserB")
   reviewsWritten Review[]     @relation("ReviewAuthor")
   reviewsGot     Review[]     @relation("ReviewTarget")
+  reportsMade    Report[]     @relation("ReportAuthor")
+  reportsGot     Report[]     @relation("ReportTarget")
 }
 
 enum LoginTokenStatus {
@@ -65,6 +70,8 @@ enum ItemStatus {
   RESERVED
   HIDDEN
   DELETED
+  /// Модератор олиб ташлаган: эгаси кўради, лекин қайта ёқа олмайди.
+  REMOVED
 }
 
 model Item {
@@ -82,10 +89,11 @@ model Item {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  offersAsTarget  Offer[] @relation("OfferTarget")
-  offersAsOffered Offer[] @relation("OfferOffered")
-  tradesAsA       Trade[] @relation("TradeItemA")
-  tradesAsB       Trade[] @relation("TradeItemB")
+  offersAsTarget  Offer[]  @relation("OfferTarget")
+  offersAsOffered Offer[]  @relation("OfferOffered")
+  tradesAsA       Trade[]  @relation("TradeItemA")
+  tradesAsB       Trade[]  @relation("TradeItemB")
+  reports         Report[]
 
   @@index([status, createdAt])
   @@index([ownerId])
@@ -186,6 +194,7 @@ model Review {
   text      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  reports   Report[]
 
   @@unique([tradeId, authorId])
   @@index([targetId, createdAt])
@@ -207,4 +216,38 @@ model EmailToken {
   usedAt    DateTime?
 
   @@index([userId, kind, createdAt])
+}
+
+enum ReportReason {
+  SPAM
+  PROHIBITED
+  FRAUD
+  OFFENSIVE
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+}
+
+/// Фойдаланувчи шикояти: эълон, фойдаланувчи ёки шарҳ устидан. targetId — шикоят қилинган одам.
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String
+  reporter   User         @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetId   String
+  target     User         @relation("ReportTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  itemId     String?
+  item       Item?        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  reviewId   String?
+  review     Review?      @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reason     ReportReason
+  text       String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([reporterId, createdAt])
 }

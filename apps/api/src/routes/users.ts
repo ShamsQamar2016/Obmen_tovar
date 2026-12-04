@@ -57,7 +57,7 @@ export async function userRoutes(app: FastifyInstance, { db, ser }: Ctx) {
   app.get("/users/:id", async (req) => {
     const { id } = parse(z.object({ id: z.string() }), req.params);
     const u = await db.user.findUnique({ where: { id } });
-    if (!u) throw notFound("err.userNotFound");
+    if (!u || u.isBlocked) throw notFound("err.userNotFound");
     const [items, trades, rating, reviews] = await Promise.all([
       db.item.findMany({
         where: { ownerId: id, status: "ACTIVE" },

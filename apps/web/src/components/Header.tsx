@@ -73,6 +73,7 @@ export function Header() {
             {nav("/my", t("nav.myItems"))}
             {nav("/offers", t("nav.offers"), badge)}
             {nav(`/users/${user.id}/chain`, t("nav.chain"))}
+            {user.isAdmin && nav("/admin", `🛡 ${t("nav.admin")}`)}
           </nav>
         )}
         <LangSelect />
@@ -97,6 +98,7 @@ export function Header() {
           {nav("/my", t("nav.myItems"))}
           {nav("/offers", t("nav.offers"), badge)}
           {nav(`/users/${user.id}/chain`, t("nav.chain"))}
+          {user.isAdmin && nav("/admin", "🛡")}
         </nav>
       )}
     </header>

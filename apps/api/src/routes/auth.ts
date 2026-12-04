@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { LANGS } from "@obmen/shared";
 import { z } from "zod";
+import { assertNotBlocked } from "../lib/admin";
 import { requireAuth, userId } from "../lib/auth";
 import { HttpError } from "../lib/errors";
 import { parse } from "../lib/validate";
@@ -52,6 +53,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     const { token } = parse(z.object({ token: z.string().min(10).max(64) }), req.query);
     const r = await pollLogin(db, token);
     if (r.status !== "ok") return r;
+    assertNotBlocked(r.user);
     const jwt = app.jwt.sign({ sub: r.user.id }, { expiresIn: TOKEN_TTL });
     return { status: "ok", token: jwt, user: ser.me(r.user) };
   });
@@ -74,6 +76,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
       throw new HttpError(401, "err.googleInvalid", "google_invalid");
     }
     const { user, created } = await upsertGoogleUser(db, profile);
+    assertNotBlocked(user);
     const jwt = app.jwt.sign({ sub: user.id }, { expiresIn: TOKEN_TTL });
     return { status: "ok", token: jwt, user: ser.me(user), created };
   });
@@ -105,6 +108,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     if (loginFails.blocked(key) || ipFails.blocked(req.ip)) throw tooMany();
     try {
       const user = await loginWithPassword(db, body.email, body.password);
+      assertNotBlocked(user);
       loginFails.reset(key);
       return { status: "ok", token: sign(user.id), user: ser.me(user) };
     } catch (e) {
@@ -130,6 +134,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     const body = parse(z.object({ token: resetToken, password }), req.body);
     const user = await resetPassword(db, body.token, body.password);
     if (!user) throw new HttpError(400, "err.linkInvalid", "link_invalid");
+    assertNotBlocked(user);
     return { status: "ok", token: sign(user.id), user: ser.me(user) };
   });
 
@@ -160,6 +165,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     const user =
       (await db.user.findFirst({ where: { name, telegramId: null } })) ??
       (await db.user.create({ data: { name, city: "tashkent_city", lang: lang ?? "uz" } }));
+    assertNotBlocked(user);
     const jwt = app.jwt.sign({ sub: user.id }, { expiresIn: TOKEN_TTL });
     return { status: "ok", token: jwt, user: ser.me(user) };
   });

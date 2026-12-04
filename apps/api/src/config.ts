@@ -37,6 +37,8 @@ export interface Config {
   /** Почта (Resend). Иккаласи берилмаса — почта юборилмайди. */
   mail: { resendApiKey: string; from: string } | null;
   devLogin: boolean;
+  /** Админлар: Telegram ID'лари (ботда /id буйруғи кўрсатади) ва тасдиқланган почталар. */
+  admins: { telegramIds: bigint[]; emails: string[] };
   corsOrigins: string[];
   telegram: {
     token: string;
@@ -71,6 +73,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         ? { resendApiKey: env.RESEND_API_KEY.trim(), from: env.MAIL_FROM.trim() }
         : null,
     devLogin: bool(env.DEV_LOGIN),
+    admins: {
+      telegramIds: (env.ADMIN_TELEGRAM_IDS ?? "")
+        .split(/[\s,]+/)
+        .filter((s) => /^\d{1,20}$/.test(s))
+        .map((s) => BigInt(s)),
+      emails: (env.ADMIN_EMAILS ?? "")
+        .split(/[\s,]+/)
+        .map((s) => s.trim().toLowerCase())
+        .filter((s) => s.includes("@")),
+    },
     corsOrigins: (env.CORS_ORIGINS ?? "")
       .split(",")
       .map((s) => s.trim())

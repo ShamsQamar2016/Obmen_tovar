@@ -1,6 +1,7 @@
 import type { Api, InlineKeyboard as KB } from "grammy";
 import { InlineKeyboard } from "grammy";
 import type { User } from "@prisma/client";
+import type { TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import { absUrl } from "../lib/serialize";
 import type { FullOffer, Notifier, NotifyEvent } from "./notifier";
@@ -47,8 +48,43 @@ export class TelegramNotifier implements Notifier {
       const kb = url ? new InlineKeyboard().url(t("bot.btnResetPassword"), url) : undefined;
       return [{ to: ev.user, force: true, keyboard: kb, text: t("bot.passwordReset") + (url ? "" : `\n${esc(ev.link)}`) }];
     }
+    if (ev.type === "item_removed") {
+      const { t, lang } = tFor(ev.item.owner);
+      const kb = new InlineKeyboard();
+      this.link(kb, t("bot.btnTerms"), "/terms");
+      return [{ to: ev.item.owner, force: true, keyboard: kb, text: t("bot.itemRemoved", { title: q(ev.item.title, lang) }) }];
+    }
+    if (ev.type === "report_new") {
+      const r = ev.report;
+      return ev.admins.map((admin) => {
+        const { t, lang } = tFor(admin);
+        const what = r.item
+          ? t("bot.reportItem", { title: q(r.item.title, lang) })
+          : r.review
+            ? t("bot.reportReview", { text: esc((r.review.text ?? "★".repeat(r.review.rating)).slice(0, 200)) })
+            : t("bot.reportUser");
+        const kb = new InlineKeyboard();
+        this.link(kb, t("bot.btnAdmin"), "/admin?tab=reports");
+        return {
+          to: admin,
+          force: true,
+          keyboard: kb,
+          text:
+            t("bot.reportNew", { reason: t(`report.reason.${r.reason}` as TKey), reporter: who(r.reporter), target: who(r.target) }) +
+            "\n" +
+            what +
+            (r.text ? `\n💬 <i>${esc(r.text)}</i>` : ""),
+        };
+      });
+    }
     const o = ev.offer;
     const offerPath = `/offers/${o.id}`;
+    if (ev.type === "offer_moderated") {
+      return [o.fromUser, o.toUser].map((u) => {
+        const { t, lang } = tFor(u);
+        return { to: u, text: t("bot.tradeModerated", { offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }) };
+      });
+    }
     switch (ev.type) {
       case "offer_new": {
         const { t, lang } = tFor(o.toUser);

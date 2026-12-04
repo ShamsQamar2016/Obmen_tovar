@@ -4,7 +4,9 @@ import { formatDate, regionLabel } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ItemCard } from "@/components/ItemCard";
+import { ReportButton } from "@/components/ReportButton";
 import { RatingBadge, ReviewCard } from "@/components/Reviews";
+import { useAuth } from "@/lib/auth";
 import { Avatar, Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
@@ -14,6 +16,7 @@ export default function UserPage() {
   const { id } = useParams<{ id: string }>();
   const { data, error, loading, reload } = useLoad(() => api.user(id), [id]);
   const { t, lang } = useI18n();
+  const { user: me } = useAuth();
   if (loading) return <Spinner />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return null;
@@ -33,6 +36,9 @@ export default function UserPage() {
             <RatingBadge rating={rating} />
           </div>
           {bio && <p className="mt-2 text-stone-700">{bio}</p>}
+          <div className="mt-2">
+            <ReportButton target={{ userId: user.id }} ownerId={user.id} />
+          </div>
         </div>
         <Link href={`/users/${user.id}/chain`} className="rounded-2xl bg-brand/5 px-6 py-3 text-center hover:bg-brand/10">
           <div className="text-3xl font-extrabold text-brand">{tradesCount}</div>
@@ -56,7 +62,28 @@ export default function UserPage() {
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {reviews.map((r) => (
-              <ReviewCard key={r.id} review={r} />
+              <ReviewCard
+                key={r.id}
+                review={r}
+                actions={
+                  <>
+                    <ReportButton target={{ reviewId: r.id }} ownerId={r.author.id} small />
+                    {me?.isAdmin && (
+                      <button
+                        type="button"
+                        className="text-xs text-red-600 hover:underline"
+                        onClick={async () => {
+                          if (!confirm(t("admin.confirmDeleteReview"))) return;
+                          await api.admin.deleteReview(r.id).catch((e) => alert(e.message));
+                          reload();
+                        }}
+                      >
+                        {t("admin.deleteReview")}
+                      </button>
+                    )}
+                  </>
+                }
+              />
             ))}
           </div>
         </>

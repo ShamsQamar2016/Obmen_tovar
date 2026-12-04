@@ -47,7 +47,7 @@ export function RatingBadge({ rating }: { rating: RatingSummary }) {
   );
 }
 
-export function ReviewCard({ review, title }: { review: Review; title?: string }) {
+export function ReviewCard({ review, title, actions }: { review: Review; title?: string; actions?: React.ReactNode }) {
   const { lang } = useI18n();
   return (
     <div className="rounded-xl bg-stone-50 p-3.5">
@@ -63,6 +63,7 @@ export function ReviewCard({ review, title }: { review: Review; title?: string }
             <span className="text-xs text-stone-500">{formatDate(review.updatedAt, lang)}</span>
           </div>
         </div>
+        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
       {review.text && <p className="mt-2 whitespace-pre-line text-sm text-stone-700">{review.text}</p>}
     </div>

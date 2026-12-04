@@ -4,6 +4,8 @@ import { DEFAULT_LANG, LANGS, LANG_NAMES, isLang, makeT, translate, type Lang, t
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
 import { HttpError } from "../lib/errors";
+import { findAdmins, isAdmin } from "../lib/admin";
+import { RateLimiter } from "../lib/rate-limit";
 import { makeStorage } from "../lib/storage";
 import { confirmLogin, linkTelegram, upsertTelegramUser } from "../services/auth";
 import { acceptOffer, confirmTrade, rejectOffer, sendMessage } from "../services/offers";
@@ -66,6 +68,25 @@ export function createBot(deps: BotDeps): Bot {
     const url = publicUrl(cfg.publicWebUrl, path);
     return url ? new InlineKeyboard().url(translate(lang, "bot.btnOpenSite"), url) : undefined;
   }
+
+  // Блокланган фойдаланувчи: буйруқ ва тугмалар ишламайди, лекин админга ёзиши мумкин (оддий матн).
+  bot.use(async (ctx, next) => {
+    const text = ctx.message?.text;
+    const isPlainText = !!text && !text.startsWith("/");
+    if (!ctx.from || isPlainText || ctx.chat?.type !== "private") return next();
+    const user = await currentUser(ctx);
+    if (!user?.isBlocked) return next();
+    const t = makeT(userLang(user));
+    if (ctx.callbackQuery) await ctx.answerCallbackQuery({ text: t("bot.blocked"), show_alert: true });
+    else await ctx.reply(t("bot.blocked"));
+  });
+
+  /** Админ қилиш учун керак: Render'даги ADMIN_TELEGRAM_IDS га шу рақам ёзилади. */
+  bot.command("id", async (ctx) => {
+    if (!ctx.from) return;
+    const t = makeT(langOf(ctx, await currentUser(ctx)));
+    await ctx.reply(t("bot.yourId", { id: String(ctx.from.id) }), { parse_mode: "HTML" });
+  });
 
   bot.command("start", async (ctx) => {
     if (!ctx.from || ctx.chat.type !== "private") return;
@@ -194,13 +215,52 @@ export function createBot(deps: BotDeps): Bot {
     await ctx.reply(makeT(langOf(ctx, await currentUser(ctx)))("bot.cancelled"));
   });
 
-  // Оддий матн: агар фойдаланувчи «Жавоб ёзиш»ни босган бўлса, суҳбатга юборамиз.
+  const supportLimit = new RateLimiter(10, 60 * 60 * 1000);
+
+  // Оддий матн: «Жавоб ёзиш»ни босган бўлса — суҳбатга; админ жавоб қайтарса — фойдаланувчига;
+  // акс ҳолда — админга (ёрдам сўрови: «паролимни унутдим», «ҳисобимни ўчиринг» ва ҳ.к.).
   bot.on("message:text", async (ctx) => {
+    if (ctx.chat.type !== "private") return;
     const user = await currentUser(ctx);
     const t = makeT(langOf(ctx, user));
+
+    // Админ ботнинг «📩 Ботга хабар» хабарига Reply қилиб жавоб ёзди.
+    const replied = ctx.message.reply_to_message?.text ?? "";
+    const target = /#u(\d{1,20})\s*$/.exec(replied);
+    if (target && user && isAdmin(cfg, user)) {
+      const to = await db.user.findUnique({ where: { telegramId: BigInt(target[1]) } });
+      try {
+        await ctx.api.sendMessage(Number(target[1]), makeT(to ? userLang(to) : DEFAULT_LANG)("bot.adminReply", { text: esc(ctx.message.text) }), {
+          parse_mode: "HTML",
+        });
+        await ctx.reply(t("bot.adminReplySent"));
+      } catch {
+        await ctx.reply(t("bot.adminReplyFailed"));
+      }
+      return;
+    }
+
     const offerId = awaitingReply.get(ctx.from.id);
-    if (!offerId || !user) {
-      await ctx.reply(t("bot.replyHint"));
+    if (!offerId || !user || user.isBlocked) {
+      const admins = (await findAdmins(db, cfg)).filter((a) => a.telegramId !== null && a.telegramId !== BigInt(ctx.from.id));
+      if (!admins.length || supportLimit.blocked(String(ctx.from.id))) {
+        await ctx.reply(t("bot.replyHint"));
+        return;
+      }
+      supportLimit.hit(String(ctx.from.id));
+      const from =
+        esc([ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(" ")) +
+        (ctx.from.username ? ` (@${esc(ctx.from.username)})` : "") +
+        (user?.isBlocked ? " ⛔" : "");
+      for (const a of admins) {
+        const ta = makeT(userLang(a));
+        await ctx.api
+          .sendMessage(Number(a.telegramId), ta("bot.supportNew", { from, text: esc(ctx.message.text.slice(0, 3000)), tg: String(ctx.from.id) }), {
+            parse_mode: "HTML",
+          })
+          .catch((e) => deps.log("support forward failed", e));
+      }
+      await ctx.reply(t("bot.supportSent"));
       return;
     }
     try {

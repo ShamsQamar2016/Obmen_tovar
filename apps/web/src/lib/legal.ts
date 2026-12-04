@@ -35,6 +35,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Ҳамма кўради: исмингиз, ҳудудингиз, аватар, Telegram username'ингиз (боғланиш учун), буюмларингиз, алмашув занжирингиз, баҳо ва шарҳлар.",
         "Суҳбатдаги хабарларни фақат алмашув иштирокчилари кўради.",
         "Телефон рақамингиз ва почтангиз бошқаларга кўрсатилмайди.",
+        "Шикоятлар ва ботга ёзган хабарларингизни сайт админи кўради — у сизга шу бот орқали жавоб беради.",
         "Маълумотларингизни сотмаймиз ва реклама учун бермаймиз. Улар Render (Германия, Франкфурт) серверларида сақланади.",
       ]},
       { h: "Сизнинг ҳуқуқларингиз", items: [
@@ -66,6 +67,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Hamma koʻradi: ismingiz, hududingiz, avatar, Telegram username'ingiz (bogʻlanish uchun), buyumlaringiz, almashuv zanjiringiz, baho va sharhlar.",
         "Suhbatdagi xabarlarni faqat almashuv ishtirokchilari koʻradi.",
         "Telefon raqamingiz va pochtangiz boshqalarga koʻrsatilmaydi.",
+        "Shikoyatlar va botga yozgan xabarlaringizni sayt admini koʻradi — u sizga shu bot orqali javob beradi.",
         "Maʼlumotlaringizni sotmaymiz va reklama uchun bermaymiz. Ular Render (Germaniya, Frankfurt) serverlarida saqlanadi.",
       ]},
       { h: "Sizning huquqlaringiz", items: [
@@ -97,6 +99,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Видят все: имя, регион, аватар, Telegram username (для связи), ваши вещи, цепочка обменов, оценки и отзывы.",
         "Сообщения в чате видят только участники обмена.",
         "Телефон и email другим пользователям не показываются.",
+        "Жалобы и сообщения, отправленные боту, видит администратор сайта — он ответит вам через бота.",
         "Мы не продаём ваши данные и не передаём их для рекламы. Данные хранятся на серверах Render (Германия, Франкфурт).",
       ]},
       { h: "Ваши права", items: [
@@ -128,6 +131,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Everyone: your name, region, avatar, Telegram username (so people can contact you), items, swap chain, ratings and reviews.",
         "Chat messages are visible only to the people in that swap.",
         "Your phone number and email are never shown to other users.",
+        "Reports and messages you send to the bot are seen by the site admin, who replies through the bot.",
         "We do not sell your data or share it for advertising. It is stored on Render servers (Frankfurt, Germany).",
       ]},
       { h: "Your rights", items: [
@@ -159,6 +163,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "所有人可见：姓名、地区、头像、Telegram 用户名（便于联系）、物品、交换链、评分和评价。",
         "聊天消息仅交换双方可见。",
         "您的电话和邮箱不会向其他用户显示。",
+        "举报以及您发给机器人的消息由网站管理员查看，管理员会通过机器人回复您。",
         "我们不出售您的数据，也不将其用于广告。数据存储在 Render 服务器（德国法兰克福）。",
       ]},
       { h: "您的权利", items: [

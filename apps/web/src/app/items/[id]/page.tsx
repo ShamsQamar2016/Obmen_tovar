@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
+import { ReportButton } from "@/components/ReportButton";
 import { Avatar, ErrorBox, ItemBadge, OfferBadge, Spinner } from "@/components/ui";
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -156,8 +157,9 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
           {t("owner.hiddenNote")}
         </p>
       )}
+      {item.status === "REMOVED" && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{t("item.removedBanner")}</p>}
       <div className="flex flex-wrap gap-2">
-        {item.status !== "RESERVED" && <Link href={`/items/${item.id}/edit`} className="btn-ghost">{t("owner.edit")}</Link>}
+        {item.status !== "RESERVED" && item.status !== "REMOVED" && <Link href={`/items/${item.id}/edit`} className="btn-ghost">{t("owner.edit")}</Link>}
         {item.status === "HIDDEN" && <button className="btn-primary" disabled={busy} onClick={() => setStatus("ACTIVE")}>{t("owner.relist")}</button>}
         {item.status === "ACTIVE" && <button className="btn-ghost" disabled={busy} onClick={() => setStatus("HIDDEN")}>{t("owner.hide")}</button>}
         {item.status !== "RESERVED" && <button className="btn-danger" onClick={remove}>{t("owner.delete")}</button>}
@@ -256,6 +258,12 @@ export default function ItemPage() {
               <div className="text-xs text-stone-500">{t("item.memberSince", { date: formatDate(item.owner.createdAt, lang) })}</div>
             </div>
           </Link>
+          {!isOwner && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <ReportButton target={{ itemId: item.id }} ownerId={item.owner.id} />
+              {user?.isAdmin && <AdminItemActions id={item.id} title={item.title} status={item.status} onDone={reload} />}
+            </div>
+          )}
 
           <div className="card p-5">
             {isOwner ? (
@@ -281,3 +289,29 @@ export default function ItemPage() {
   );
 }
 
+/** Админ учун: эълонни олиб ташлаш ёки қайтариш. */
+function AdminItemActions({ id, title, status, onDone }: { id: string; title: string; status: Item["status"]; onDone: () => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  async function run(fn: () => Promise<unknown>, confirmText?: string) {
+    if (confirmText && !confirm(confirmText)) return;
+    setBusy(true);
+    try {
+      await fn();
+      onDone();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return status === "REMOVED" ? (
+    <button className="btn-ghost !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.restoreItem(id))}>
+      🛡 {t("admin.restoreItem")}
+    </button>
+  ) : (
+    <button className="btn-danger !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.removeItem(id), t("admin.confirmRemove", { title }))}>
+      🛡 {t("admin.removeItem")}
+    </button>
+  );
+}

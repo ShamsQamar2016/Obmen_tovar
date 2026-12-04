@@ -1,4 +1,4 @@
-import type { Item, Message, Offer, Review, User } from "@prisma/client";
+import type { Item, Message, Offer, Report, Review, User } from "@prisma/client";
 
 export type FullOffer = Offer & {
   fromUser: User;
@@ -6,6 +6,8 @@ export type FullOffer = Offer & {
   offeredItem: Item & { owner: User };
   targetItem: Item & { owner: User };
 };
+
+export type ReportFull = Report & { reporter: User; target: User; item: Item | null; review: Review | null };
 
 export type NotifyEvent =
   | { type: "offer_new"; offer: FullOffer }
@@ -17,6 +19,12 @@ export type NotifyEvent =
   | { type: "trade_completed"; offer: FullOffer }
   | { type: "message"; offer: FullOffer; message: Message }
   | { type: "review_new"; offer: FullOffer; review: Review & { author: User } }
+  /** Модератор келишилган алмашувни бекор қилди (буюм олиб ташланди ёки томон блокланди). */
+  | { type: "offer_moderated"; offer: FullOffer }
+  /** Модератор эълонни олиб ташлади — эгасига. */
+  | { type: "item_removed"; item: Item & { owner: User } }
+  /** Янги шикоят — админларга. */
+  | { type: "report_new"; admins: User[]; report: ReportFull }
   /** Паролни тиклаш ҳаволаси (хабарномалар ўчиқ бўлса ҳам юборилади). */
   | { type: "password_reset"; user: User; link: string };
 

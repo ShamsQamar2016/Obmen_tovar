@@ -1,6 +1,7 @@
 import type { CategoryId } from "./constants";
 
-export type ItemStatus = "ACTIVE" | "RESERVED" | "HIDDEN" | "DELETED";
+/** REMOVED — модератор олиб ташлаган. */
+export type ItemStatus = "ACTIVE" | "RESERVED" | "HIDDEN" | "DELETED" | "REMOVED";
 export type OfferStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELLED" | "COMPLETED";
 
 export interface UserPublic {
@@ -25,6 +26,8 @@ export interface Me extends UserPublic {
   email: string | null;
   emailVerified: boolean;
   hasPassword: boolean;
+  /** Админ панелга кира оладими. */
+  isAdmin: boolean;
 }
 
 export interface Item {

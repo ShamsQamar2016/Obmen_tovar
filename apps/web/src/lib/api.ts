@@ -46,7 +46,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 401) setToken(null);
+    // Муддати ўтган токен ёки блокланган ҳисоб — сайтдан чиқарамиз.
+    if (res.status === 401 || data?.error?.code === "user_blocked") setToken(null);
     throw new ApiError(res.status, data?.error?.message ?? translate(apiLang, "common.error"), data?.error?.code);
   }
   return data as T;
@@ -55,6 +56,41 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 const post = <T,>(path: string, body?: unknown) =>
   request<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 const patch = <T,>(path: string, body: unknown) => request<T>(path, { method: "PATCH", body: JSON.stringify(body) });
+
+export type ReportReason = "SPAM" | "PROHIBITED" | "FRAUD" | "OFFENSIVE" | "OTHER";
+
+export interface AdminStats {
+  users: number;
+  usersWeek: number;
+  blocked: number;
+  items: number;
+  trades: number;
+  tradesWeek: number;
+  openReports: number;
+}
+export interface AdminUser {
+  id: string;
+  name: string;
+  telegramUsername: string | null;
+  telegramLinked: boolean;
+  email: string | null;
+  phone: string | null;
+  isBlocked: boolean;
+  createdAt: string;
+  itemsCount: number;
+}
+export interface AdminReport {
+  id: string;
+  reason: ReportReason;
+  text: string | null;
+  status: "OPEN" | "RESOLVED";
+  createdAt: string;
+  resolvedAt: string | null;
+  reporter: UserPublic;
+  target: UserPublic & { isBlocked: boolean };
+  item: { id: string; title: string; status: Item["status"]; photo: string | null } | null;
+  review: { id: string; rating: number; text: string | null } | null;
+}
 
 export interface ItemDetail extends Item {
   offersCount: number;
@@ -88,6 +124,20 @@ export const api = {
   resetPassword: (token: string, password: string) => post<LoginStatus>("/auth/password/reset", { token, password }),
   verifyEmail: (token: string) => post<{ ok: true }>("/auth/email/verify", { token }),
   resendVerify: () => post<{ ok: true; sent: boolean }>("/auth/email/resend"),
+  report: (data: ({ itemId: string } | { userId: string } | { reviewId: string }) & { reason: ReportReason; text: string | null }) =>
+    post<{ ok: true }>("/reports", data),
+  admin: {
+    stats: () => request<AdminStats>("/admin/stats"),
+    reports: (status: "OPEN" | "RESOLVED") => request<AdminReport[]>(`/admin/reports?status=${status}`),
+    resolve: (id: string) => post<{ ok: true }>(`/admin/reports/${id}/resolve`),
+    users: (q: string, blocked: boolean) =>
+      request<AdminUser[]>(`/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), ...(blocked ? { blocked: "1" } : {}) })}`),
+    block: (id: string, blocked: boolean) => post<{ ok: true }>(`/admin/users/${id}/block`, { blocked }),
+    items: (q: string, status: "ALL" | "REMOVED") => request<Item[]>(`/admin/items?${new URLSearchParams({ ...(q ? { q } : {}), status })}`),
+    removeItem: (id: string) => post<{ ok: true }>(`/admin/items/${id}/remove`),
+    restoreItem: (id: string) => post<{ ok: true }>(`/admin/items/${id}/restore`),
+    deleteReview: (id: string) => request<void>(`/admin/reviews/${id}`, { method: "DELETE" }),
+  },
   googleLogin: (credential: string) => post<LoginStatus>("/auth/google", { credential }),
   telegramLink: () => post<LoginStart>("/auth/telegram/link"),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),

@@ -20,6 +20,9 @@ import { makeStorage } from "./lib/storage";
 import { noMailer, resendMailer, type Mailer } from "./lib/mail";
 import { googleVerifier, type GoogleVerifier } from "./services/google";
 import { userRoutes } from "./routes/users";
+import { adminRoutes } from "./routes/admin";
+import { isAdmin } from "./lib/admin";
+import { blockedUsers } from "./lib/auth";
 import { fireAndForget, type Notifier } from "./telegram/notifier";
 
 export interface AppDeps {
@@ -71,7 +74,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
   const ctx: Ctx = {
     db,
     cfg,
-    ser: new Serializer(cfg.publicApiUrl),
+    ser: new Serializer(cfg.publicApiUrl, (u) => isAdmin(cfg, u)),
     storage: makeStorage(cfg, db),
     googleVerify: googleVerify !== undefined ? googleVerify : cfg.googleClientId ? googleVerifier(cfg.googleClientId) : null,
     notifier,
@@ -85,6 +88,11 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
   await app.register(async (s) => itemRoutes(s, ctx));
   await app.register(async (s) => offerRoutes(s, ctx));
   await app.register(async (s) => uploadRoutes(s, ctx));
+  await app.register(async (s) => adminRoutes(s, ctx));
+
+  // Блокланганлар рўйхатини хотирага юклаймиз (requireAuth шуни текширади).
+  blockedUsers.clear();
+  for (const u of await db.user.findMany({ where: { isBlocked: true }, select: { id: true } })) blockedUsers.add(u.id);
 
   return { app, ctx };
 }

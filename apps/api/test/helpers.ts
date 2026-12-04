@@ -9,7 +9,7 @@ import type { GoogleVerifier } from "../src/services/google";
 import type { Mailer } from "../src/lib/mail";
 import { TEST_DB } from "./global-setup";
 
-export async function setupTestApp(opts: { googleVerify?: GoogleVerifier | null; mailer?: Mailer } = {}) {
+export async function setupTestApp(opts: { googleVerify?: GoogleVerifier | null; mailer?: Mailer; env?: Record<string, string> } = {}) {
   const db = new PrismaClient({ datasourceUrl: TEST_DB });
   const cfg = loadConfig({
     JWT_SECRET: "test-secret-test-secret-test-secret",
@@ -18,6 +18,7 @@ export async function setupTestApp(opts: { googleVerify?: GoogleVerifier | null;
     PUBLIC_WEB_URL: "https://obmen.example.uz",
     TELEGRAM_BOT_USERNAME: "obmen_test_bot",
     UPLOAD_DIR: mkdtempSync(join(tmpdir(), "obmen-uploads-")),
+    ...opts.env,
   });
   const notifier = new MemoryNotifier();
   const { app } = await buildApp({ db, cfg, notifier, googleVerify: opts.googleVerify ?? null, mailer: opts.mailer });

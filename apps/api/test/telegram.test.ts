@@ -18,6 +18,8 @@ const user = (id: string, name: string, tg: number | null, username: string | nu
   email: null,
   emailVerified: false,
   passwordHash: null,
+  isBlocked: false,
+  blockedAt: null,
   phone: null,
   city: null,
   bio: null,
@@ -163,5 +165,25 @@ describe("Telegram хабарлари", () => {
     expect(JSON.stringify(out.keyboard)).toContain(link);
     await n.send({ type: "password_reset", user: u, link });
     expect(sent).toHaveLength(1);
+  });
+
+  it("модерация хабарлари: эгасига, иккала томонга ва админларга", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const o = offer();
+    const [removed] = n.build({ type: "item_removed", item: o.targetItem });
+    expect(removed.to.id).toBe(o.targetItem.owner.id);
+    expect(removed.force).toBe(true);
+    expect(removed.text).toContain("олиб ташланди");
+
+    const outs = n.build({ type: "offer_moderated", offer: o });
+    expect(outs.map((x) => x.to.id).sort()).toEqual([o.fromUser.id, o.toUser.id].sort());
+
+    const admin = { ...user("adm", "Админ", 42, null, "uz") };
+    const report = { id: "r1", reporterId: o.fromUser.id, targetId: o.toUser.id, itemId: o.targetItem.id, reviewId: null, reason: "FRAUD" as const, text: "<b>пул сўради</b>", status: "OPEN" as const, createdAt: new Date(), resolvedAt: null, reporter: o.fromUser, target: o.toUser, item: o.targetItem, review: null };
+    const [toAdmin] = n.build({ type: "report_new", admins: [admin], report });
+    expect(toAdmin.to.id).toBe("adm");
+    expect(toAdmin.text).toContain("Алдов");
+    expect(toAdmin.text).toContain("&lt;b&gt;пул сўради");
+    expect(JSON.stringify(toAdmin.keyboard)).toContain("/admin?tab=reports");
   });
 });

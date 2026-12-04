@@ -88,6 +88,7 @@ const itemColors: Record<ItemStatus, [string, string]> = {
   RESERVED: [colors.blueSoft, colors.blue],
   HIDDEN: ["#e7e5e4", "#57534e"],
   DELETED: ["#e7e5e4", "#57534e"],
+  REMOVED: ["#fee2e2", "#b91c1c"],
 };
 
 function Badge({ label, pair }: { label: string; pair: [string, string] }) {

@@ -23,7 +23,7 @@ async function loadOffer(db: Db | Tx, id: string): Promise<FullOffer> {
  * Берилган буюмлар иштирок этган бошқа очиқ таклифларни ёпади:
  * буюм "нишон" бўлса — рад этилади, буюм "таклиф қилинган" бўлса — бекор қилинади.
  */
-async function closeOpenOffersForItems(
+export async function closeOpenOffersForItems(
   tx: Tx,
   itemIds: string[],
   exceptOfferId: string | null,

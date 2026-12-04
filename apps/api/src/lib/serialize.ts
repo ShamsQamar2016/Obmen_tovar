@@ -8,7 +8,11 @@ export function absUrl(base: string, url: string | null): string | null {
 }
 
 export class Serializer {
-  constructor(private baseUrl: string) {}
+  constructor(
+    private baseUrl: string,
+    /** Админликни аниқлаш (config'га боғлиқ). */
+    private adminCheck: (u: DbUser) => boolean = () => false,
+  ) {}
 
   user(u: DbUser): UserPublic {
     return {
@@ -34,6 +38,7 @@ export class Serializer {
       email: u.email,
       emailVerified: u.emailVerified,
       hasPassword: u.passwordHash !== null,
+      isAdmin: this.adminCheck(u),
     };
   }
 

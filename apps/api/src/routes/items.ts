@@ -6,6 +6,7 @@ import { optionalAuth, requireAuth, userId } from "../lib/auth";
 import { conflict, forbidden, notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
 import { closeOffersForWithdrawnItem } from "../services/offers";
+import { isAdmin } from "../lib/admin";
 import type { Ctx } from "./context";
 import type { Storage } from "../lib/storage";
 
@@ -42,7 +43,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
 
   app.get("/items", async (req) => {
     const q = parse(listQuery, req.query);
-    const where: Prisma.ItemWhereInput = { status: "ACTIVE" };
+    const where: Prisma.ItemWhereInput = { status: "ACTIVE", owner: { isBlocked: false } };
     if (q.category) where.category = q.category;
     if (q.city) where.city = q.city;
     if (q.owner) where.ownerId = q.owner;
@@ -70,7 +71,11 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const item = await db.item.findUnique({ where: { id }, include: { owner: true } });
     if (!item || item.status === "DELETED") throw notFound("err.itemNotFound");
     const viewer = req.user?.sub;
-    if (item.status === "HIDDEN" && item.ownerId !== viewer) throw notFound("err.itemNotFound");
+    if (item.status === "HIDDEN" || item.status === "REMOVED" || item.owner.isBlocked) {
+      // Эгаси ўзиникини кўради; админ ҳаммасини (шикоятни кўриб чиқиш учун).
+      const me = viewer && viewer !== item.ownerId ? await db.user.findUnique({ where: { id: viewer } }) : null;
+      if (item.ownerId !== viewer && !(me && isAdmin(cfg, me))) throw notFound("err.itemNotFound");
+    }
     if (viewer !== item.ownerId) {
       await db.item.update({ where: { id }, data: { views: { increment: 1 } } });
     }
@@ -117,6 +122,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const item = await db.item.findUnique({ where: { id } });
     if (!item || item.status === "DELETED") throw notFound("err.itemNotFound");
     if (item.ownerId !== userId(req)) throw forbidden();
+    if (item.status === "REMOVED") throw forbidden("err.itemRemoved");
     if (item.status === "RESERVED") {
       throw conflict("err.itemReserved", "item_reserved");
     }
