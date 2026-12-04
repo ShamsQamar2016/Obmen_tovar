@@ -15,7 +15,7 @@ export interface Result<T> {
 
 async function loadOffer(db: Db | Tx, id: string): Promise<FullOffer> {
   const o = await db.offer.findUnique({ where: { id }, include: offerInclude });
-  if (!o) throw notFound("Таклиф топилмади");
+  if (!o) throw notFound("err.offerNotFound");
   return o;
 }
 
@@ -59,19 +59,19 @@ export interface CreateOfferInput {
 
 export async function createOffer(db: Db, userId: string, input: CreateOfferInput): Promise<Result<FullOffer>> {
   const cash = Math.round(input.cashTopUp ?? 0);
-  if (Math.abs(cash) > MAX_CASH) throw badRequest("Пул миқдори жуда катта");
-  if (input.targetItemId === input.offeredItemId) throw badRequest("Буюмни ўзига алмашиб бўлмайди");
+  if (Math.abs(cash) > MAX_CASH) throw badRequest("err.cashTooBig");
+  if (input.targetItemId === input.offeredItemId) throw badRequest("err.sameItem");
 
   const [target, offered] = await Promise.all([
     db.item.findUnique({ where: { id: input.targetItemId } }),
     db.item.findUnique({ where: { id: input.offeredItemId } }),
   ]);
-  if (!target || target.status === "DELETED") throw notFound("Буюм топилмади");
-  if (!offered || offered.status === "DELETED") throw notFound("Таклиф қилинаётган буюм топилмади");
-  if (target.ownerId === userId) throw badRequest("Ўз буюмингизга таклиф бериб бўлмайди");
-  if (offered.ownerId !== userId) throw forbidden("Фақат ўз буюмингизни таклиф қила оласиз");
-  if (target.status !== "ACTIVE") throw conflict("Бу буюм ҳозир алмашувда эмас", "item_unavailable");
-  if (offered.status === "RESERVED") throw conflict("Сизнинг буюмингиз бошқа алмашувга келишилган", "item_reserved");
+  if (!target || target.status === "DELETED") throw notFound("err.itemNotFound");
+  if (!offered || offered.status === "DELETED") throw notFound("err.offeredItemNotFound");
+  if (target.ownerId === userId) throw badRequest("err.ownItem");
+  if (offered.ownerId !== userId) throw forbidden("err.notYourItem");
+  if (target.status !== "ACTIVE") throw conflict("err.itemUnavailable", "item_unavailable");
+  if (offered.status === "RESERVED") throw conflict("err.yourItemReserved", "item_reserved");
 
   const dup = await db.offer.findFirst({
     where: {
@@ -80,7 +80,7 @@ export async function createOffer(db: Db, userId: string, input: CreateOfferInpu
       status: { in: ["PENDING", "ACCEPTED"] },
     },
   });
-  if (dup) throw conflict("Бу таклифни аллақачон юборгансиз", "duplicate");
+  if (dup) throw conflict("err.duplicateOffer", "duplicate");
 
   const offer = await db.offer.create({
     data: {
@@ -99,8 +99,8 @@ export async function createOffer(db: Db, userId: string, input: CreateOfferInpu
 export async function acceptOffer(db: Db, userId: string, offerId: string): Promise<Result<FullOffer>> {
   return db.$transaction(async (tx) => {
     const o = await loadOffer(tx, offerId);
-    if (o.toUserId !== userId) throw forbidden("Фақат буюм эгаси таклифни қабул қила олади");
-    if (o.status !== "PENDING") throw conflict("Бу таклифга аллақачон жавоб берилган", "not_pending");
+    if (o.toUserId !== userId) throw forbidden("err.onlyOwnerAccepts");
+    if (o.status !== "PENDING") throw conflict("err.alreadyAnswered", "not_pending");
 
     // Иккала буюм ҳам ҳали бўш эканини текшириб, банд қиламиз (бир вақтдаги сўровлардан ҳимоя).
     const t = await tx.item.updateMany({
@@ -112,7 +112,7 @@ export async function acceptOffer(db: Db, userId: string, offerId: string): Prom
       data: { status: "RESERVED" },
     });
     if (t.count !== 1 || f.count !== 1) {
-      throw conflict("Буюмлардан бири энди мавжуд эмас ёки бошқа алмашувга келишилган", "item_unavailable");
+      throw conflict("err.itemsUnavailable", "item_unavailable");
     }
 
     const updated = await tx.offer.update({
@@ -128,9 +128,9 @@ export async function acceptOffer(db: Db, userId: string, offerId: string): Prom
 
 export async function rejectOffer(db: Db, userId: string, offerId: string): Promise<Result<FullOffer>> {
   const o = await loadOffer(db, offerId);
-  if (o.toUserId !== userId) throw forbidden("Фақат буюм эгаси таклифни рад эта олади");
+  if (o.toUserId !== userId) throw forbidden("err.onlyOwnerRejects");
   const res = await db.offer.updateMany({ where: { id: o.id, status: "PENDING" }, data: { status: "REJECTED" } });
-  if (res.count !== 1) throw conflict("Бу таклифга аллақачон жавоб берилган", "not_pending");
+  if (res.count !== 1) throw conflict("err.alreadyAnswered", "not_pending");
   const updated = await loadOffer(db, o.id);
   return { value: updated, events: [{ type: "offer_rejected", offer: updated }] };
 }
@@ -144,16 +144,16 @@ export async function cancelOffer(db: Db, userId: string, offerId: string): Prom
     if (!isFrom && !isTo) throw forbidden();
 
     if (o.status === "PENDING") {
-      if (!isFrom) throw badRequest("Кутилаётган таклифни рад этиш учун «Рад этиш» тугмасидан фойдаланинг");
+      if (!isFrom) throw badRequest("err.useReject");
     } else if (o.status !== "ACCEPTED") {
-      throw conflict("Бу таклифни бекор қилиб бўлмайди", "not_cancellable");
+      throw conflict("err.notCancellable", "not_cancellable");
     }
 
     const res = await tx.offer.updateMany({
       where: { id: o.id, status: o.status },
       data: { status: "CANCELLED", fromConfirmed: false, toConfirmed: false },
     });
-    if (res.count !== 1) throw conflict("Таклиф ҳолати ўзгарган, саҳифани янгиланг", "stale");
+    if (res.count !== 1) throw conflict("err.stale", "stale");
 
     if (o.status === "ACCEPTED") {
       await tx.item.updateMany({
@@ -176,13 +176,13 @@ export async function confirmTrade(db: Db, userId: string, offerId: string): Pro
     const isFrom = o.fromUserId === userId;
     const isTo = o.toUserId === userId;
     if (!isFrom && !isTo) throw forbidden();
-    if (o.status !== "ACCEPTED") throw conflict("Фақат келишилган алмашувни тасдиқлаш мумкин", "not_accepted");
+    if (o.status !== "ACCEPTED") throw conflict("err.notAccepted", "not_accepted");
 
     const res = await tx.offer.updateMany({
       where: { id: o.id, status: "ACCEPTED" },
       data: isFrom ? { fromConfirmed: true } : { toConfirmed: true },
     });
-    if (res.count !== 1) throw conflict("Таклиф ҳолати ўзгарган, саҳифани янгиланг", "stale");
+    if (res.count !== 1) throw conflict("err.stale", "stale");
 
     const fresh = await loadOffer(tx, o.id);
     if (!(fresh.fromConfirmed && fresh.toConfirmed)) {
@@ -221,10 +221,10 @@ export async function sendMessage(db: Db, userId: string, offerId: string, text:
   const o = await loadOffer(db, offerId);
   if (o.fromUserId !== userId && o.toUserId !== userId) throw forbidden();
   if (o.status === "REJECTED" || o.status === "CANCELLED") {
-    throw conflict("Ёпилган таклифга хабар ёзиб бўлмайди", "closed");
+    throw conflict("err.closedChat", "closed");
   }
   const clean = text.trim();
-  if (!clean) throw badRequest("Хабар бўш");
+  if (!clean) throw badRequest("err.emptyMessage");
   const message = await db.message.create({ data: { offerId, senderId: userId, text: clean.slice(0, 2000) } });
   return { value: message, events: [{ type: "message", offer: o, message }] as NotifyEvent[] };
 }
@@ -233,10 +233,10 @@ export async function sendMessage(db: Db, userId: string, offerId: string, text:
 export async function closeOffersForWithdrawnItem(db: Db, userId: string, itemId: string, deleting: boolean) {
   return db.$transaction(async (tx) => {
     const item = await tx.item.findUnique({ where: { id: itemId } });
-    if (!item || item.status === "DELETED") throw notFound("Буюм топилмади");
+    if (!item || item.status === "DELETED") throw notFound("err.itemNotFound");
     if (item.ownerId !== userId) throw forbidden();
     if (item.status === "RESERVED") {
-      throw conflict("Келишилган алмашувдаги буюмни ўзгартириб бўлмайди. Аввал алмашувни бекор қилинг.", "item_reserved");
+      throw conflict("err.itemReserved", "item_reserved");
     }
     let events: NotifyEvent[];
     if (deleting) {

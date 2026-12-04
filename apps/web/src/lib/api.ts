@@ -1,7 +1,13 @@
-import type { ChainLink, Item, LoginStart, LoginStatus, Me, Message, Offer, Page, UserPublic } from "@obmen/shared";
+import { translate, type ChainLink, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type UserPublic } from "@obmen/shared";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
 const TOKEN_KEY = "obmen_token";
+
+/** Сервер хатоликларни шу тилда қайтаради. */
+let apiLang: Lang = "uz";
+export function setApiLang(l: Lang) {
+  apiLang = l;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -27,18 +33,19 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   const token = getToken();
   if (token) headers.set("authorization", `Bearer ${token}`);
+  headers.set("accept-language", apiLang);
   if (init.body && !(init.body instanceof FormData)) headers.set("content-type", "application/json");
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, { ...init, headers });
   } catch {
-    throw new ApiError(0, "Серверга уланиб бўлмади. Интернетни текширинг.");
+    throw new ApiError(0, translate(apiLang, "common.networkError"));
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 401) setToken(null);
-    throw new ApiError(res.status, data?.error?.message ?? "Хатолик юз берди", data?.error?.code);
+    throw new ApiError(res.status, data?.error?.message ?? translate(apiLang, "common.error"), data?.error?.code);
   }
   return data as T;
 }
@@ -73,10 +80,10 @@ export const api = {
   config: () => request<{ telegramBot: string | null; devLogin: boolean }>("/config"),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),
   loginStatus: (token: string) => request<LoginStatus>(`/auth/telegram/status?token=${encodeURIComponent(token)}`),
-  devLogin: (name: string) => post<LoginStatus>("/auth/dev", { name }),
+  devLogin: (name: string, lang: Lang) => post<LoginStatus>("/auth/dev", { name, lang }),
 
   me: () => request<Me>("/me"),
-  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram">>) => patch<Me>("/me", data),
+  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram" | "lang">>) => patch<Me>("/me", data),
   summary: () => request<{ incomingPending: number; activeTrades: number }>("/me/summary"),
   myItems: () => request<Item[]>("/me/items"),
 

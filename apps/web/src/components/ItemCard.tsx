@@ -1,5 +1,8 @@
-import { categoryLabel, timeAgo, type Item } from "@obmen/shared";
+"use client";
+
+import { categoryIcon, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n";
 import { ItemBadge } from "./ui";
 
 export function ItemPhoto({ item, className = "" }: { item: Item; className?: string }) {
@@ -9,12 +12,13 @@ export function ItemPhoto({ item, className = "" }: { item: Item; className?: st
   }
   return (
     <div className={`flex items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200 text-5xl ${className}`}>
-      {categoryLabel(item.category).split(" ")[0]}
+      {categoryIcon(item.category)}
     </div>
   );
 }
 
 export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?: boolean }) {
+  const { lang } = useI18n();
   return (
     <Link href={`/items/${item.id}`} className="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
       <div className="relative aspect-[4/3] overflow-hidden">
@@ -32,23 +36,10 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
             <span className="text-brand">⇄</span> {item.wants}
           </p>
         )}
-        <div className="mt-2 flex items-center justify-between text-xs text-stone-500">
-          <span>📍 {item.city}</span>
-          <span>{timeAgo(item.createdAt)}</span>
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-stone-500">
+          <span className="truncate">📍 {regionLabel(item.city, lang)}</span>
+          <span className="shrink-0">{timeAgo(item.createdAt, lang)}</span>
         </div>
-      </div>
-    </Link>
-  );
-}
-
-/** Таклифлар ва занжирда ишлатиладиган кичик буюм кўриниши. */
-export function MiniItem({ item, caption }: { item: Item; caption?: string }) {
-  return (
-    <Link href={`/items/${item.id}`} className="flex min-w-0 items-center gap-3">
-      <ItemPhoto item={item} className="h-14 w-14 shrink-0 rounded-xl" />
-      <div className="min-w-0">
-        {caption && <div className="text-xs text-stone-500">{caption}</div>}
-        <div className="truncate font-medium">{item.title}</div>
       </div>
     </Link>
   );

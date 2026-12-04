@@ -4,9 +4,11 @@ import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, View } fr
 import { ItemCard } from "../../components/ItemCard";
 import { Chips, Empty, ErrorView, s } from "../../components/ui";
 import { api } from "../../lib/api";
+import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 
 export default function FeedScreen() {
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -24,7 +26,7 @@ export default function FeedScreen() {
         setCursor(page.nextCursor);
         setError(null);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Хатолик");
+        setError(e instanceof Error ? e.message : String(e));
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -41,21 +43,19 @@ export default function FeedScreen() {
   const header = (
     <View style={{ paddingBottom: 8 }}>
       <View style={{ backgroundColor: colors.brand, borderRadius: 16, padding: 16, marginBottom: 12 }}>
-        <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>Буюмни буюмга алмашинг 📎→🏠</Text>
-        <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>
-          Битта скрепкадан бошлаб уйгача етиш мумкин. Ўз занжирингизни бошланг!
-        </Text>
+        <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>{t("home.heroShortTitle")}</Text>
+        <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("home.heroShortText")}</Text>
       </View>
       <TextInput
         value={q}
         onChangeText={setQ}
         onSubmitEditing={() => setQuery(q.trim())}
         returnKeyType="search"
-        placeholder="🔍 Нима қидиряпсиз?"
+        placeholder={t("home.searchPlaceholder")}
         placeholderTextColor="#a8a29e"
         style={[s.input, { marginBottom: 12 }]}
       />
-      <Chips value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c.id, label: `${c.icon} ${c.label}` }))} />
+      <Chips value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c.id, label: `${c.icon} ${t(`cat.${c.id}`)}` }))} />
     </View>
   );
 
@@ -74,7 +74,7 @@ export default function FeedScreen() {
           <ItemCard item={item} />
         </View>
       )}
-      ListEmptyComponent={loading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 40 }} /> : <Empty title="Ҳеч нарса топилмади" text="Филтрни ўзгартириб кўринг ёки биринчи бўлиб буюм жойланг." />}
+      ListEmptyComponent={loading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 40 }} /> : <Empty title={t("home.nothingFound")} text={`${t("home.tryFilters")} ${t("home.beFirst")}`} />}
       onEndReachedThreshold={0.4}
       onEndReached={() => cursor && !loading && load(false, cursor)}
       refreshControl={

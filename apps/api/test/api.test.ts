@@ -43,6 +43,23 @@ describe("кириш", () => {
     expect(await confirmLogin(t.db, token, user.id)).toBe("used");
   });
 
+  it("янги Telegram фойдаланувчисининг тили Telegram созламасидан олинади", async () => {
+    const ru = await upsertTelegramUser(t.db, { id: 1001, first_name: "Иван", language_code: "ru" });
+    const zh = await upsertTelegramUser(t.db, { id: 1002, first_name: "Li", language_code: "zh-hans" });
+    const other = await upsertTelegramUser(t.db, { id: 1003, first_name: "Hans", language_code: "de" });
+    expect([ru.user.lang, zh.user.lang, other.user.lang]).toEqual(["ru", "zh", "uz"]);
+  });
+
+  it("хатолик матни Accept-Language бўйича таржима қилинади", async () => {
+    const msg = async (lang?: string) =>
+      (await t.app.inject({ method: "GET", url: "/me", headers: lang ? { "accept-language": lang } : {} })).json().error.message;
+    expect(await msg()).toBe("Аввал тизимга киринг");
+    expect(await msg("ru-RU,ru;q=0.9")).toBe("Сначала войдите в систему");
+    expect(await msg("en")).toBe("Please log in first");
+    expect(await msg("zh-CN")).toBe("请先登录");
+    expect(await msg("de, en;q=0.5")).toBe("Please log in first");
+  });
+
   it("токенсиз ҳимояланган йўллар 401 қайтаради", async () => {
     const r = await t.app.inject({ method: "GET", url: "/me" });
     expect(r.statusCode).toBe(401);
@@ -54,10 +71,10 @@ describe("кириш", () => {
       method: "PATCH",
       url: "/me",
       headers: a.auth,
-      payload: { city: "Самарқанд", phone: "+998 90 123 45 67", notifyTelegram: false },
+      payload: { city: "samarkand", phone: "+998 90 123 45 67", notifyTelegram: false, lang: "ru" },
     });
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toMatchObject({ city: "Самарқанд", phone: "+998 90 123 45 67", notifyTelegram: false });
+    expect(r.json()).toMatchObject({ city: "samarkand", phone: "+998 90 123 45 67", notifyTelegram: false, lang: "ru" });
     const bad = await t.app.inject({ method: "PATCH", url: "/me", headers: a.auth, payload: { city: "Москва" } });
     expect(bad.statusCode).toBe(400);
   });
@@ -67,7 +84,7 @@ describe("буюмлар", () => {
   it("жойлаш, қидириш, филтрлаш ва саҳифалаш", async () => {
     const a = await t.login("Ali");
     await t.createItem(a.auth, "Қизил скрепка", { wants: "Ручка" });
-    await t.createItem(a.auth, "Велосипед", { category: "sport", city: "Самарқанд" });
+    await t.createItem(a.auth, "Велосипед", { category: "sport", city: "samarkand" });
     await t.createItem(a.auth, "iPhone 12", { category: "phones" });
 
     let r = await t.app.inject({ method: "GET", url: "/items" });
@@ -79,7 +96,7 @@ describe("буюмлар", () => {
     r = await t.app.inject({ method: "GET", url: `/items?q=${encodeURIComponent("ручка")}` });
     expect(r.json().items).toHaveLength(1); // "нимага алмашаман" майдони бўйича ҳам топади
 
-    r = await t.app.inject({ method: "GET", url: `/items?city=${encodeURIComponent("Самарқанд")}` });
+    r = await t.app.inject({ method: "GET", url: "/items?city=samarkand" });
     expect(r.json().items.map((i: { title: string }) => i.title)).toEqual(["Велосипед"]);
 
     r = await t.app.inject({ method: "GET", url: "/items?category=phones" });
@@ -99,7 +116,7 @@ describe("буюмлар", () => {
       method: "POST",
       url: "/items",
       headers: a.auth,
-      payload: { title: "Нарса", category: "other", city: "Андижон", photos: ["https://evil.com/x.jpg"] },
+      payload: { title: "Нарса", category: "other", city: "andijan", photos: ["https://evil.com/x.jpg"] },
     });
     expect(bad.statusCode).toBe(400);
     const ok = await t.createItem(a.auth, "Нарса", { photos: ["https://api.example.uz/uploads/abc.jpg"] });

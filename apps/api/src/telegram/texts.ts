@@ -1,4 +1,4 @@
-import { formatSum } from "@obmen/shared";
+import { DEFAULT_LANG, formatSum, isLang, makeT, type Lang, type T } from "@obmen/shared";
 import type { User } from "@prisma/client";
 import type { FullOffer } from "./notifier";
 
@@ -6,36 +6,28 @@ export function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-export function q(s: string): string {
-  return `«${esc(s)}»`;
+/** Буюм номини қўштирноқ ичида (хитой тилида 「」) беради. */
+export function q(s: string, lang: Lang): string {
+  return lang === "zh" ? `「${esc(s)}」` : `«${esc(s)}»`;
 }
 
 export function who(u: User): string {
   return u.telegramUsername ? `${esc(u.name)} (@${esc(u.telegramUsername)})` : esc(u.name);
 }
 
-/** Пул қўшимчаси ҳақидаги қатор (агар бўлса). */
-export function cashLine(o: FullOffer): string {
-  if (!o.cashTopUp) return "";
-  return o.cashTopUp > 0
-    ? `\n💰 ${esc(o.fromUser.name)} устига <b>${formatSum(o.cashTopUp)}</b> қўшади`
-    : `\n💰 ${esc(o.fromUser.name)} сиздан устига <b>${formatSum(-o.cashTopUp)}</b> сўрайди`;
+export function userLang(u: Pick<User, "lang"> | null | undefined): Lang {
+  return u && isLang(u.lang) ? u.lang : DEFAULT_LANG;
 }
 
-export const WELCOME = (name: string) =>
-  `Ассалому алайкум, <b>${esc(name)}</b>! 👋\n\n` +
-  `Бу <b>Obmen Tovar</b> боти — пулсиз, буюмни буюмга алмашиш платформаси.\n\n` +
-  `Бир канадалик йигит битта қизил скрепкани 14 марта алмаштириб, охирида уйга эга бўлган. ` +
-  `Сиз ҳам ўз занжирингизни бошланг! 📎➡️🏠\n\n` +
-  `Бу ерга сизга келган таклифлар, жавоблар ва хабарлар келиб туради. ` +
-  `Таклифларни шу ернинг ўзида қабул ёки рад этишингиз мумкин.\n\n` +
-  `/offers — менга келган таклифлар\n/help — ёрдам`;
+export function tFor(u: Pick<User, "lang"> | null | undefined): { t: T; lang: Lang } {
+  const lang = userLang(u);
+  return { t: makeT(lang), lang };
+}
 
-export const HELP =
-  `<b>Қандай ишлайди?</b>\n\n` +
-  `1️⃣ Сайт ёки иловада буюмингизни жойланг ва нимага алмашмоқчи эканингизни ёзинг.\n` +
-  `2️⃣ Бошқаларнинг буюмларига ўз буюмингизни таклиф қилинг.\n` +
-  `3️⃣ Таклиф келса, шу бот орқали хабар оласиз ва «✅ Қабул қилиш» ёки «❌ Рад этиш» тугмасини босасиз.\n` +
-  `4️⃣ Учрашиб, буюмларни алмашинг ва иккалангиз «Алмашув бўлди» деб тасдиқланг.\n` +
-  `5️⃣ Олган буюмингизни яна алмаштиринг — занжирингиз ўсиб бораверади!\n\n` +
-  `/offers — менга келган таклифлар\n/notify — хабарномаларни ёқиш/ўчириш`;
+/** Пул қўшимчаси ҳақидаги қатор (агар бўлса); қабул қилувчи — toUser. */
+export function cashLine(o: FullOffer, lang: Lang): string {
+  if (!o.cashTopUp) return "";
+  const t = makeT(lang);
+  const sum = formatSum(Math.abs(o.cashTopUp), lang);
+  return "\n" + t(o.cashTopUp > 0 ? "bot.cashFromAdds" : "bot.cashFromAsks", { name: esc(o.fromUser.name), sum });
+}

@@ -9,7 +9,7 @@ const cfg = loadConfig({
   PUBLIC_API_URL: "https://api.obmen.uz",
 });
 
-const user = (id: string, name: string, tg: number | null, username: string | null = null) => ({
+const user = (id: string, name: string, tg: number | null, username: string | null = null, lang = "uz") => ({
   id,
   name,
   telegramId: tg === null ? null : BigInt(tg),
@@ -19,6 +19,7 @@ const user = (id: string, name: string, tg: number | null, username: string | nu
   bio: null,
   avatarUrl: null,
   notifyTelegram: true,
+  lang,
   createdAt: new Date(),
   updatedAt: new Date(),
 });
@@ -39,9 +40,9 @@ const item = (id: string, title: string, owner: ReturnType<typeof user>) => ({
   updatedAt: new Date(),
 });
 
-function offer(): FullOffer {
-  const a = user("a", "Ali <b>", 1, "ali");
-  const b = user("b", "Bobur", 2);
+function offer(langA = "uz", langB = "uz"): FullOffer {
+  const a = user("a", "Ali <b>", 1, "ali", langA);
+  const b = user("b", "Bobur", 2, null, langB);
   return {
     id: "o1",
     targetItemId: "t",
@@ -103,6 +104,19 @@ describe("Telegram хабарлари", () => {
     const outs = n.build({ type: "trade_completed", offer: offer() });
     expect(outs.map((o) => o.to.id).sort()).toEqual(["a", "b"]);
     expect(outs.find((o) => o.to.id === "b")!.text).toContain("«Ручка» бериб, «Скрепка» олдингиз");
+  });
+
+  it("ҳар бир қабул қилувчи хабарни ўз тилида олади", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    // a (эгаси) — русча, b (таклиф берувчи) — хитойча
+    const [toOwner] = n.build({ type: "offer_new", offer: offer("ru", "zh") });
+    expect(toOwner.text).toContain("Новое предложение");
+    expect(toOwner.text).toContain("50 000 сум");
+    expect(toOwner.keyboard!.inline_keyboard.flat().map((b) => b.text)).toContain("✅ Принять");
+
+    const outs = n.build({ type: "trade_completed", offer: offer("en", "zh") });
+    expect(outs.find((o) => o.to.id === "a")!.text).toContain("You gave «Скрепка» and got «Ручка»");
+    expect(outs.find((o) => o.to.id === "b")!.text).toContain("你用 「Ручка」 换到了 「Скрепка」");
   });
 
   it("Telegram уланмаган ёки хабарномани ўчирган фойдаланувчига юборилмайди", async () => {

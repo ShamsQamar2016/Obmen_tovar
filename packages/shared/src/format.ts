@@ -1,36 +1,53 @@
 import { CATEGORIES } from "./constants";
+import { makeT, translate, type Lang, type TKey } from "./i18n";
 
-/** 1500000 -> "1 500 000 сўм" */
-export function formatSum(amount: number): string {
+/** 1500000 -> "1 500 000 сўм" (валюта номи тилга қараб). */
+export function formatSum(amount: number, lang: Lang): string {
   const abs = Math.abs(Math.round(amount));
-  const s = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return `${s} сўм`;
+  const sep = lang === "en" || lang === "zh" ? "," : " ";
+  const s = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  return `${s} ${translate(lang, "money.currency")}`;
 }
 
 /** Таклифдаги пул қўшимчасини одамга тушунарли қилиб ёзади. */
-export function describeCash(cashTopUp: number, fromName: string, toName: string): string | null {
+export function describeCash(cashTopUp: number, fromName: string, toName: string, lang: Lang): string | null {
   if (!cashTopUp) return null;
-  return cashTopUp > 0
-    ? `${fromName} устига ${formatSum(cashTopUp)} қўшади`
-    : `${toName} устига ${formatSum(-cashTopUp)} қўшади`;
+  return translate(lang, "cash.adds", {
+    name: cashTopUp > 0 ? fromName : toName,
+    sum: formatSum(cashTopUp, lang),
+  });
 }
 
-export function categoryLabel(id: string): string {
+export function categoryLabel(id: string, lang: Lang): string {
   const c = CATEGORIES.find((x) => x.id === id);
-  return c ? `${c.icon} ${c.label}` : id;
+  return c ? `${c.icon} ${translate(lang, `cat.${id}` as TKey)}` : id;
 }
 
-export function formatDate(iso: string): string {
+export function categoryIcon(id: string): string {
+  return CATEGORIES.find((x) => x.id === id)?.icon ?? "📦";
+}
+
+/** Ҳудуд калитини номга айлантиради; эски ёки нотаниш қиймат бўлса, ўзини қайтаради. */
+export function regionLabel(id: string | null | undefined, lang: Lang): string {
+  if (!id) return "";
+  const key = `region.${id}` as TKey;
+  const s = translate(lang, key);
+  return s === key ? id : s;
+}
+
+export function formatDate(iso: string, lang: Lang): string {
   const d = new Date(iso);
   const pad = (n: number) => n.toString().padStart(2, "0");
+  if (lang === "zh") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
-export function timeAgo(iso: string, now: Date = new Date()): string {
+export function timeAgo(iso: string, lang: Lang, now: Date = new Date()): string {
+  const t = makeT(lang);
   const diff = Math.max(0, (now.getTime() - new Date(iso).getTime()) / 1000);
-  if (diff < 60) return "ҳозиргина";
-  if (diff < 3600) return `${Math.floor(diff / 60)} дақиқа олдин`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} соат олдин`;
-  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)} кун олдин`;
-  return formatDate(iso);
+  if (diff < 60) return t("time.justNow");
+  if (diff < 3600) return t("time.minutes", { n: Math.floor(diff / 60) });
+  if (diff < 86400) return t("time.hours", { n: Math.floor(diff / 3600) });
+  if (diff < 86400 * 7) return t("time.days", { n: Math.floor(diff / 86400) });
+  return formatDate(iso, lang);
 }

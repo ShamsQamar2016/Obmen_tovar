@@ -1,6 +1,6 @@
 "use client";
 
-import { categoryLabel, formatDate, timeAgo, type Item, type Offer } from "@obmen/shared";
+import { categoryLabel, formatDate, regionLabel, timeAgo, type Item, type Offer } from "@obmen/shared";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,6 +9,7 @@ import { Avatar, ErrorBox, ItemBadge, OfferBadge, Spinner } from "@/components/u
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useLoad } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n";
 
 function Gallery({ item }: { item: Item }) {
   const [active, setActive] = useState(0);
@@ -33,6 +34,7 @@ function Gallery({ item }: { item: Item }) {
 
 function OfferForm({ target }: { target: ItemDetail }) {
   const router = useRouter();
+  const { t } = useI18n();
   const mine = useLoad(() => api.myItems(), []);
   const [selected, setSelected] = useState<string | null>(null);
   const [cash, setCash] = useState("");
@@ -44,7 +46,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
   const available = (mine.data ?? []).filter((i) => i.status === "ACTIVE" || i.status === "HIDDEN");
 
   async function submit() {
-    if (!selected) return setError("Алмашиш учун буюмингизни танланг");
+    if (!selected) return setError(t("offerForm.chooseItemError"));
     setSending(true);
     setError(null);
     try {
@@ -57,7 +59,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
       });
       router.push(`/offers/${offer.id}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Юборилмади");
+      setError(e instanceof Error ? e.message : t("offerForm.sendFailed"));
       setSending(false);
     }
   }
@@ -66,8 +68,8 @@ function OfferForm({ target }: { target: ItemDetail }) {
   if (!available.length) {
     return (
       <div className="rounded-xl bg-stone-50 p-4 text-center">
-        <p className="text-stone-600">Таклиф бериш учун аввал ўз буюмингизни жойланг.</p>
-        <Link href="/items/new" className="btn-primary mt-3">＋ Буюм қўшиш</Link>
+        <p className="text-stone-600">{t("offerForm.needItem")}</p>
+        <Link href="/items/new" className="btn-primary mt-3">＋ {t("nav.addItem")}</Link>
       </div>
     );
   }
@@ -75,7 +77,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
   return (
     <div className="space-y-4">
       <div>
-        <span className="label">Қайси буюмингизни таклиф қиласиз?</span>
+        <span className="label">{t("offerForm.chooseItem")}</span>
         <div className="grid max-h-72 gap-2 overflow-y-auto pr-1">
           {available.map((i) => (
             <button
@@ -86,28 +88,28 @@ function OfferForm({ target }: { target: ItemDetail }) {
             >
               <ItemPhoto item={i} className="h-12 w-12 shrink-0 rounded-lg" />
               <span className="min-w-0 flex-1 truncate font-medium">{i.title}</span>
-              {i.status === "HIDDEN" && <span className="text-xs text-stone-400">яширин</span>}
+              {i.status === "HIDDEN" && <span className="text-xs text-stone-400">{t("offerForm.hidden")}</span>}
             </button>
           ))}
         </div>
       </div>
       <div>
-        <span className="label">Устига пул (ихтиёрий)</span>
+        <span className="label">{t("offerForm.cash")}</span>
         <div className="flex gap-2">
           <select className="input !w-auto" value={cashDir} onChange={(e) => setCashDir(e.target.value as "me" | "them")}>
-            <option value="me">Мен қўшаман</option>
-            <option value="them">Сиз қўшасиз</option>
+            <option value="me">{t("offerForm.iAdd")}</option>
+            <option value="them">{t("offerForm.youAdd")}</option>
           </select>
-          <input className="input" inputMode="numeric" placeholder="0 сўм" value={cash} onChange={(e) => setCash(e.target.value.replace(/[^\d\s]/g, ""))} />
+          <input className="input" inputMode="numeric" placeholder={`0 ${t("money.currency")}`} value={cash} onChange={(e) => setCash(e.target.value.replace(/[^\d\s]/g, ""))} />
         </div>
       </div>
       <div>
-        <label className="label" htmlFor="msg">Хабар</label>
-        <textarea id="msg" className="input min-h-20" maxLength={1000} placeholder="Салом! Алмашишга тайёрман..." value={message} onChange={(e) => setMessage(e.target.value)} />
+        <label className="label" htmlFor="msg">{t("offerForm.message")}</label>
+        <textarea id="msg" className="input min-h-20" maxLength={1000} placeholder={t("offerForm.messagePlaceholder")} value={message} onChange={(e) => setMessage(e.target.value)} />
       </div>
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button className="btn-primary w-full" onClick={submit} disabled={sending || !selected}>
-        {sending ? "Юборилмоқда..." : "🔄 Таклиф юбориш"}
+        {sending ? t("offerForm.sending") : t("offerForm.send")}
       </button>
     </div>
   );
@@ -115,6 +117,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
 
 function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void }) {
   const router = useRouter();
+  const { t, lang } = useI18n();
   const offers = useLoad(() => api.offers("incoming", item.id), [item.id]);
   const [busy, setBusy] = useState(false);
 
@@ -124,19 +127,19 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
       await api.updateItem(item.id, { status });
       onChange();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Хатолик");
+      alert(e instanceof Error ? e.message : t("common.error"));
     } finally {
       setBusy(false);
     }
   }
 
   async function remove() {
-    if (!confirm("Буюмни ўчирмоқчимисиз? Унга келган таклифлар ёпилади.")) return;
+    if (!confirm(t("owner.deleteConfirm"))) return;
     try {
       await api.deleteItem(item.id);
       router.push("/my");
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Хатолик");
+      alert(e instanceof Error ? e.message : t("common.error"));
     }
   }
 
@@ -145,22 +148,22 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <span className="text-sm text-stone-500">Ҳолати:</span>
+        <span className="text-sm text-stone-500">{t("owner.status")}</span>
         <ItemBadge status={item.status} />
       </div>
       {item.status === "HIDDEN" && (
         <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
-          Бу буюм ҳозир бошқаларга кўринмайди. Алмашувда олган бўлсангиз — «Алмашувга қўйиш»ни босиб, занжирни давом эттиринг!
+          {t("owner.hiddenNote")}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        {item.status !== "RESERVED" && <Link href={`/items/${item.id}/edit`} className="btn-ghost">✏️ Таҳрирлаш</Link>}
-        {item.status === "HIDDEN" && <button className="btn-primary" disabled={busy} onClick={() => setStatus("ACTIVE")}>🔄 Алмашувга қўйиш</button>}
-        {item.status === "ACTIVE" && <button className="btn-ghost" disabled={busy} onClick={() => setStatus("HIDDEN")}>🙈 Яшириш</button>}
-        {item.status !== "RESERVED" && <button className="btn-danger" onClick={remove}>🗑 Ўчириш</button>}
+        {item.status !== "RESERVED" && <Link href={`/items/${item.id}/edit`} className="btn-ghost">{t("owner.edit")}</Link>}
+        {item.status === "HIDDEN" && <button className="btn-primary" disabled={busy} onClick={() => setStatus("ACTIVE")}>{t("owner.relist")}</button>}
+        {item.status === "ACTIVE" && <button className="btn-ghost" disabled={busy} onClick={() => setStatus("HIDDEN")}>{t("owner.hide")}</button>}
+        {item.status !== "RESERVED" && <button className="btn-danger" onClick={remove}>{t("owner.delete")}</button>}
       </div>
       <div>
-        <h3 className="mb-2 font-semibold">Келган таклифлар</h3>
+        <h3 className="mb-2 font-semibold">{t("owner.incoming")}</h3>
         {offers.loading ? (
           <Spinner />
         ) : pending.length ? (
@@ -170,14 +173,14 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
                 <ItemPhoto item={o.offeredItem} className="h-12 w-12 shrink-0 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{o.offeredItem.title}</div>
-                  <div className="text-xs text-stone-500">{o.fromUser.name} · {timeAgo(o.createdAt)}</div>
+                  <div className="text-xs text-stone-500">{o.fromUser.name} · {timeAgo(o.createdAt, lang)}</div>
                 </div>
                 <OfferBadge status={o.status} />
               </Link>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-stone-500">Ҳозирча таклиф йўқ.</p>
+          <p className="text-sm text-stone-500">{t("owner.noOffers")}</p>
         )}
       </div>
     </div>
@@ -185,6 +188,7 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
 }
 
 function History({ id }: { id: string }) {
+  const { t, lang } = useI18n();
   const [rows, setRows] = useState<ItemHistoryEntry[] | null>(null);
   useEffect(() => {
     api.itemHistory(id).then(setRows).catch(() => setRows([]));
@@ -192,16 +196,16 @@ function History({ id }: { id: string }) {
   if (!rows?.length) return null;
   return (
     <section className="card mt-6 p-5">
-      <h2 className="mb-3 text-lg font-semibold">🧭 Бу буюмнинг саёҳати</h2>
+      <h2 className="mb-3 text-lg font-semibold">{t("item.history")}</h2>
       <ol className="space-y-3">
         {rows.map((r) => (
           <li key={r.tradeId} className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-stone-400">{formatDate(r.date)}</span>
+            <span className="text-stone-400">{formatDate(r.date, lang)}</span>
             <Link href={`/users/${r.from.id}`} className="font-medium hover:underline">{r.from.name}</Link>
             <span>→</span>
             <Link href={`/users/${r.to.id}`} className="font-medium hover:underline">{r.to.name}</Link>
             <span className="text-stone-500">
-              (эвазига <Link href={`/items/${r.exchangedFor.id}`} className="underline">{r.exchangedFor.title}</Link>)
+              ({t("item.exchangedFor")} <Link href={`/items/${r.exchangedFor.id}`} className="underline">{r.exchangedFor.title}</Link>)
             </span>
           </li>
         ))}
@@ -213,6 +217,7 @@ function History({ id }: { id: string }) {
 export default function ItemPage() {
   const { id } = useParams<{ id: string }>();
   const { user, loading: authLoading } = useAuth();
+  const { t, lang } = useI18n();
   const { data: item, error, loading, reload } = useLoad(() => api.item(id), [id, user?.id]);
 
   if (loading && !item) return <Spinner />;
@@ -227,17 +232,17 @@ export default function ItemPage() {
         <Gallery item={item} />
         <div className="space-y-5">
           <div>
-            <div className="text-sm text-stone-500">{categoryLabel(item.category)} · 📍 {item.city}</div>
+            <div className="text-sm text-stone-500">{categoryLabel(item.category, lang)} · 📍 {regionLabel(item.city, lang)}</div>
             <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{item.title}</h1>
             <div className="mt-1 text-sm text-stone-400">
-              {timeAgo(item.createdAt)} · 👁 {item.views}
-              {item.offersCount > 0 && ` · ${item.offersCount} та таклиф`}
+              {timeAgo(item.createdAt, lang)} · 👁 {item.views}
+              {item.offersCount > 0 && ` · ${t("item.offersCount", { n: item.offersCount })}`}
             </div>
           </div>
 
           {item.wants && (
             <div className="rounded-xl bg-brand/5 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-brand">Нимага алмашади</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-brand">{t("item.wants")}</div>
               <div className="mt-1 font-medium">{item.wants}</div>
             </div>
           )}
@@ -248,7 +253,7 @@ export default function ItemPage() {
             <Avatar name={item.owner.name} url={item.owner.avatarUrl} />
             <div>
               <div className="font-medium">{item.owner.name}</div>
-              <div className="text-xs text-stone-500">Платформада {formatDate(item.owner.createdAt)} дан бери</div>
+              <div className="text-xs text-stone-500">{t("item.memberSince", { date: formatDate(item.owner.createdAt, lang) })}</div>
             </div>
           </Link>
 
@@ -256,16 +261,16 @@ export default function ItemPage() {
             {isOwner ? (
               <OwnerPanel item={item} onChange={reload} />
             ) : item.status !== "ACTIVE" ? (
-              <p className="text-center text-stone-600">Бу буюм ҳозир алмашувда эмас.</p>
+              <p className="text-center text-stone-600">{t("item.notAvailable")}</p>
             ) : user ? (
               <>
-                <h2 className="mb-4 text-lg font-semibold">Алмашишни таклиф қилинг</h2>
+                <h2 className="mb-4 text-lg font-semibold">{t("item.offerTitle")}</h2>
                 <OfferForm target={item} />
               </>
             ) : !authLoading ? (
               <div className="text-center">
-                <p className="mb-3 text-stone-600">Таклиф бериш учун тизимга киринг.</p>
-                <Link href={`/login?next=/items/${item.id}`} className="btn-primary">✈️ Telegram орқали кириш</Link>
+                <p className="mb-3 text-stone-600">{t("item.loginToOffer")}</p>
+                <Link href={`/login?next=/items/${item.id}`} className="btn-primary">{t("login.telegram")}</Link>
               </div>
             ) : null}
           </div>

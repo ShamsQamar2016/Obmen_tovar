@@ -1,5 +1,5 @@
 import type { Item as DbItem, Offer as DbOffer, User as DbUser, Message as DbMessage } from "@prisma/client";
-import type { Item, Me, Message, Offer, UserPublic } from "@obmen/shared";
+import { DEFAULT_LANG, isLang, type Item, type Me, type Message, type Offer, type UserPublic } from "@obmen/shared";
 
 /** Расм манзилларини тўлиқ URL қилиб беради (/uploads/x.jpg -> https://api.../uploads/x.jpg). */
 export function absUrl(base: string, url: string | null): string | null {
@@ -27,6 +27,7 @@ export class Serializer {
       phone: u.phone,
       bio: u.bio,
       notifyTelegram: u.notifyTelegram,
+      lang: isLang(u.lang) ? u.lang : DEFAULT_LANG,
       telegramLinked: u.telegramId !== null,
     };
   }

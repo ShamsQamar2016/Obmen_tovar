@@ -1,27 +1,38 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "../lib/auth";
+import { I18nProvider, useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
+
+function AppStack() {
+  const { t } = useI18n();
+  return (
+    <Stack
+      screenOptions={{
+        headerTintColor: colors.brand,
+        headerTitleStyle: { color: colors.text },
+        contentStyle: { backgroundColor: colors.bg },
+        headerBackTitle: t("common.back"),
+      }}
+    >
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ title: t("nav.login"), presentation: "modal" }} />
+      <Stack.Screen name="language" options={{ title: `🌐 ${t("common.language")}`, presentation: "modal" }} />
+      <Stack.Screen name="items/[id]" options={{ title: t("nav.item") }} />
+      <Stack.Screen name="items/edit/[id]" options={{ title: t("nav.edit") }} />
+      <Stack.Screen name="offers/[id]" options={{ title: t("nav.offer") }} />
+      <Stack.Screen name="users/[id]" options={{ title: t("nav.profile") }} />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerTintColor: colors.brand,
-          headerTitleStyle: { color: colors.text },
-          contentStyle: { backgroundColor: colors.bg },
-          headerBackTitle: "Орқага",
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ title: "Кириш", presentation: "modal" }} />
-        <Stack.Screen name="items/[id]" options={{ title: "Буюм" }} />
-        <Stack.Screen name="items/edit/[id]" options={{ title: "Таҳрирлаш" }} />
-        <Stack.Screen name="offers/[id]" options={{ title: "Таклиф" }} />
-        <Stack.Screen name="users/[id]" options={{ title: "Профил" }} />
-      </Stack>
-    </AuthProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <AppStack />
+      </AuthProvider>
+    </I18nProvider>
   );
 }

@@ -1,4 +1,4 @@
-import type { ChainLink, Item, LoginStart, LoginStatus, Me, Message, Offer, Page, UserPublic } from "@obmen/shared";
+import { translate, type ChainLink, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type UserPublic } from "@obmen/shared";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
@@ -11,29 +11,35 @@ const TOKEN_KEY = "obmen_token";
 
 let token: string | null = null;
 
-// Телефонда токен шифрланган хотирада (SecureStore), браузерда localStorage'да сақланади.
-const store =
+/** Сервер хатоликларни шу тилда қайтаради. */
+let apiLang: Lang = "uz";
+export function setApiLang(l: Lang) {
+  apiLang = l;
+}
+
+/** Кичик калит-қиймат хотираси: телефонда шифрланган SecureStore, браузерда localStorage. */
+export const kv =
   Platform.OS === "web"
     ? {
-        get: async () => globalThis.localStorage?.getItem(TOKEN_KEY) ?? null,
-        set: async (v: string) => globalThis.localStorage?.setItem(TOKEN_KEY, v),
-        del: async () => globalThis.localStorage?.removeItem(TOKEN_KEY),
+        get: async (k: string) => globalThis.localStorage?.getItem(k) ?? null,
+        set: async (k: string, v: string) => globalThis.localStorage?.setItem(k, v),
+        del: async (k: string) => globalThis.localStorage?.removeItem(k),
       }
     : {
-        get: () => SecureStore.getItemAsync(TOKEN_KEY),
-        set: (v: string) => SecureStore.setItemAsync(TOKEN_KEY, v),
-        del: () => SecureStore.deleteItemAsync(TOKEN_KEY),
+        get: (k: string) => SecureStore.getItemAsync(k),
+        set: (k: string, v: string) => SecureStore.setItemAsync(k, v),
+        del: (k: string) => SecureStore.deleteItemAsync(k),
       };
 
 export async function loadToken() {
-  token = await store.get();
+  token = await kv.get(TOKEN_KEY);
   return token;
 }
 
 export async function saveToken(t: string | null) {
   token = t;
-  if (t) await store.set(t);
-  else await store.del();
+  if (t) await kv.set(TOKEN_KEY, t);
+  else await kv.del(TOKEN_KEY);
 }
 
 export class ApiError extends Error {
@@ -49,16 +55,17 @@ export class ApiError extends Error {
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
   if (token) headers.authorization = `Bearer ${token}`;
+  headers["accept-language"] = apiLang;
   if (init.body && !(init.body instanceof FormData)) headers["content-type"] = "application/json";
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, { ...init, headers });
   } catch {
-    throw new ApiError(0, "Серверга уланиб бўлмади. Интернетни текширинг.");
+    throw new ApiError(0, translate(apiLang, "common.networkError"));
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data?.error?.message ?? "Хатолик юз берди", data?.error?.code);
+  if (!res.ok) throw new ApiError(res.status, data?.error?.message ?? translate(apiLang, "common.error"), data?.error?.code);
   return data as T;
 }
 
@@ -84,10 +91,10 @@ export const api = {
   config: () => request<{ telegramBot: string | null; devLogin: boolean }>("/config"),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),
   loginStatus: (t: string) => request<LoginStatus>(`/auth/telegram/status?token=${encodeURIComponent(t)}`),
-  devLogin: (name: string) => post<LoginStatus>("/auth/dev", { name }),
+  devLogin: (name: string, lang: Lang) => post<LoginStatus>("/auth/dev", { name, lang }),
 
   me: () => request<Me>("/me"),
-  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram">>) => patch<Me>("/me", data),
+  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram" | "lang">>) => patch<Me>("/me", data),
   summary: () => request<{ incomingPending: number; activeTrades: number }>("/me/summary"),
   myItems: () => request<Item[]>("/me/items"),
 

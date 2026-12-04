@@ -1,16 +1,18 @@
 "use client";
 
-import { formatDate } from "@obmen/shared";
+import { formatDate, regionLabel } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ItemCard } from "@/components/ItemCard";
 import { Avatar, Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n";
 
 export default function UserPage() {
   const { id } = useParams<{ id: string }>();
   const { data, error, loading, reload } = useLoad(() => api.user(id), [id]);
+  const { t, lang } = useI18n();
   if (loading) return <Spinner />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return null;
@@ -23,16 +25,17 @@ export default function UserPage() {
         <div className="flex-1">
           <h1 className="text-2xl font-bold">{user.name}</h1>
           <p className="text-sm text-stone-500">
-            {user.city && `📍 ${user.city} · `}Платформада {formatDate(user.createdAt)} дан бери
+            {user.city && `📍 ${regionLabel(user.city, lang)} · `}
+            {t("item.memberSince", { date: formatDate(user.createdAt, lang) })}
           </p>
           {bio && <p className="mt-2 text-stone-700">{bio}</p>}
         </div>
         <Link href={`/users/${user.id}/chain`} className="rounded-2xl bg-brand/5 px-6 py-3 text-center hover:bg-brand/10">
           <div className="text-3xl font-extrabold text-brand">{tradesCount}</div>
-          <div className="text-sm text-stone-600">алмашув · занжир →</div>
+          <div className="text-sm text-stone-600">{t("user.trades")}</div>
         </Link>
       </section>
-      <h2 className="mb-4 text-lg font-semibold">Алмашувдаги буюмлари</h2>
+      <h2 className="mb-4 text-lg font-semibold">{t("user.activeItems")}</h2>
       {items.length ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {items.map((i) => (
@@ -40,7 +43,7 @@ export default function UserPage() {
           ))}
         </div>
       ) : (
-        <Empty title="Ҳозирча буюм йўқ" />
+        <Empty title={t("user.noItems")} />
       )}
     </>
   );

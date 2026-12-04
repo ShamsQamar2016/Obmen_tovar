@@ -21,14 +21,14 @@ function photoList(publicApiUrl: string) {
   // Фақат ўз серверимизга юкланган расмларни қабул қиламиз.
   return z
     .array(z.string())
-    .max(MAX_PHOTOS, `энг кўпи билан ${MAX_PHOTOS} та расм`)
+    .max(MAX_PHOTOS)
     .transform((arr) => arr.map((u) => (u.startsWith(publicApiUrl) ? u.slice(publicApiUrl.length) : u)))
-    .refine((arr) => arr.every((u) => /^\/uploads\/[A-Za-z0-9_.-]+$/.test(u)), "расм манзили нотўғри");
+    .refine((arr) => arr.every((u) => /^\/uploads\/[A-Za-z0-9_.-]+$/.test(u)));
 }
 
 export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit }: Ctx) {
   const itemBody = z.object({
-    title: z.string().trim().min(3, "камида 3 та белги").max(100),
+    title: z.string().trim().min(3).max(100),
     description: z.string().trim().max(3000).default(""),
     category: z.enum(CATEGORY_IDS),
     city: z.enum(REGIONS),
@@ -67,9 +67,9 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit }: C
   app.get("/items/:id", { preHandler: optionalAuth }, async (req) => {
     const { id } = parse(z.object({ id: z.string() }), req.params);
     const item = await db.item.findUnique({ where: { id }, include: { owner: true } });
-    if (!item || item.status === "DELETED") throw notFound("Буюм топилмади");
+    if (!item || item.status === "DELETED") throw notFound("err.itemNotFound");
     const viewer = req.user?.sub;
-    if (item.status === "HIDDEN" && item.ownerId !== viewer) throw notFound("Буюм топилмади");
+    if (item.status === "HIDDEN" && item.ownerId !== viewer) throw notFound("err.itemNotFound");
     if (viewer !== item.ownerId) {
       await db.item.update({ where: { id }, data: { views: { increment: 1 } } });
     }
@@ -114,10 +114,10 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit }: C
     const { id } = parse(z.object({ id: z.string() }), req.params);
     const body = parse(itemPatch, req.body);
     const item = await db.item.findUnique({ where: { id } });
-    if (!item || item.status === "DELETED") throw notFound("Буюм топилмади");
+    if (!item || item.status === "DELETED") throw notFound("err.itemNotFound");
     if (item.ownerId !== userId(req)) throw forbidden();
     if (item.status === "RESERVED") {
-      throw conflict("Келишилган алмашувдаги буюмни ўзгартириб бўлмайди", "item_reserved");
+      throw conflict("err.itemReserved", "item_reserved");
     }
 
     const { status, ...fields } = body;

@@ -4,7 +4,7 @@ import type { User } from "@prisma/client";
 import type { Config } from "../config";
 import { absUrl } from "../lib/serialize";
 import type { FullOffer, Notifier, NotifyEvent } from "./notifier";
-import { cashLine, esc, q, who } from "./texts";
+import { cashLine, esc, q, tFor, who } from "./texts";
 
 /** Telegram localhost/http манзилли тугмаларни қабул қилмайди. */
 export function publicUrl(base: string, path: string): string | null {
@@ -37,17 +37,19 @@ export class TelegramNotifier implements Notifier {
     return url && /^https:\/\//.test(url) && !/localhost/.test(url) ? url : null;
   }
 
+  /** Ҳар бир хабар қабул қилувчининг ўз тилида ясалади. */
   build(ev: NotifyEvent): Outgoing[] {
     const o = ev.offer;
     const offerPath = `/offers/${o.id}`;
     switch (ev.type) {
       case "offer_new": {
+        const { t, lang } = tFor(o.toUser);
         const kb = new InlineKeyboard()
-          .text("✅ Қабул қилиш", `acc:${o.id}`)
-          .text("❌ Рад этиш", `rej:${o.id}`)
+          .text(t("bot.btnAccept"), `acc:${o.id}`)
+          .text(t("bot.btnReject"), `rej:${o.id}`)
           .row()
-          .text("↩️ Жавоб ёзиш", `rep:${o.id}`);
-        this.link(kb, "🔎 Батафсил кўриш", offerPath);
+          .text(t("bot.btnReply"), `rep:${o.id}`);
+        this.link(kb, t("bot.btnDetails"), offerPath);
         const msg = o.message ? `\n💬 <i>${esc(o.message)}</i>` : "";
         return [
           {
@@ -55,83 +57,76 @@ export class TelegramNotifier implements Notifier {
             photo: this.photo(o, "offered"),
             keyboard: kb,
             text:
-              `🔄 <b>Янги таклиф!</b>\n\n` +
-              `${who(o.fromUser)} сизнинг ${q(o.targetItem.title)} буюмингиз эвазига ` +
-              `ўзининг ${q(o.offeredItem.title)} буюмини таклиф қилмоқда.` +
-              cashLine(o) +
+              t("bot.newOffer", { from: who(o.fromUser), target: q(o.targetItem.title, lang), offered: q(o.offeredItem.title, lang) }) +
+              cashLine(o, lang) +
               msg,
           },
         ];
       }
       case "offer_accepted": {
-        const kb = new InlineKeyboard().text("↩️ Жавоб ёзиш", `rep:${o.id}`);
-        this.link(kb, "🔎 Алмашувни очиш", offerPath);
-        const contact = o.toUser.telegramUsername ? `\n📲 Боғланиш: @${esc(o.toUser.telegramUsername)}` : "";
+        const { t, lang } = tFor(o.fromUser);
+        const kb = new InlineKeyboard().text(t("bot.btnReply"), `rep:${o.id}`);
+        this.link(kb, t("bot.btnOpenTrade"), offerPath);
+        const contact = o.toUser.telegramUsername ? "\n" + t("bot.contact", { username: esc(o.toUser.telegramUsername) }) : "";
         return [
           {
             to: o.fromUser,
             photo: this.photo(o, "target"),
             keyboard: kb,
             text:
-              `🎉 <b>Таклифингиз қабул қилинди!</b>\n\n` +
-              `${who(o.toUser)} сизнинг ${q(o.offeredItem.title)} буюмингизни ${q(o.targetItem.title)}га алмашишга рози.` +
-              cashLine(o) +
-              `\n\nУчрашув вақти ва жойини келишиб олинг. Алмашгандан кейин «Алмашув бўлди» деб тасдиқлашни унутманг.` +
+              t("bot.accepted", { to: who(o.toUser), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }) +
+              cashLine(o, lang) +
+              "\n\n" +
+              t("bot.acceptedTail") +
               contact,
           },
         ];
       }
-      case "offer_rejected":
-        return [
-          {
-            to: o.fromUser,
-            text: ev.auto
-              ? `ℹ️ ${q(o.targetItem.title)} буюми бошқа алмашувга кетди ёки олиб қўйилди, шунинг учун сизнинг ${q(o.offeredItem.title)} билан берган таклифингиз ёпилди.`
-              : `😕 ${who(o.toUser)} ${q(o.targetItem.title)} учун берган таклифингизни рад этди.\n\nХафа бўлманг — бошқа буюмларга таклиф беринг!`,
-          },
-        ];
+      case "offer_rejected": {
+        const { t, lang } = tFor(o.fromUser);
+        const params = { to: who(o.toUser), target: q(o.targetItem.title, lang), offered: q(o.offeredItem.title, lang) };
+        return [{ to: o.fromUser, text: t(ev.auto ? "bot.rejectedAuto" : "bot.rejected", params) }];
+      }
       case "offer_cancelled": {
-        const other = ev.by === o.fromUserId ? o.toUser : o.fromUser;
-        const actor = ev.by === o.fromUserId ? o.fromUser : o.toUser;
         if (ev.auto) {
+          const { t, lang } = tFor(o.toUser);
           return [
             {
               to: o.toUser,
-              text: `ℹ️ ${q(o.offeredItem.title)} бошқа алмашувга кетди, шунинг учун у сизнинг ${q(o.targetItem.title)} учун берилган таклифдан чиқарилди.`,
+              text: t("bot.cancelledAuto", { offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }),
             },
           ];
         }
+        const other = ev.by === o.fromUserId ? o.toUser : o.fromUser;
+        const actor = ev.by === o.fromUserId ? o.fromUser : o.toUser;
+        const { t, lang } = tFor(other);
         return [
           {
             to: other,
-            text: `🚫 ${who(actor)} ${q(o.offeredItem.title)} ↔ ${q(o.targetItem.title)} алмашувини бекор қилди.`,
+            text: t("bot.cancelledByOther", { actor: who(actor), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }),
           },
         ];
       }
       case "offer_confirmed_by_one": {
         const other = ev.by === o.fromUserId ? o.toUser : o.fromUser;
         const actor = ev.by === o.fromUserId ? o.fromUser : o.toUser;
-        const kb = new InlineKeyboard().text("✅ Ҳа, алмашув бўлди", `cnf:${o.id}`);
-        this.link(kb, "🔎 Алмашувни очиш", offerPath);
+        const { t, lang } = tFor(other);
+        const kb = new InlineKeyboard().text(t("bot.btnYesDone"), `cnf:${o.id}`);
+        this.link(kb, t("bot.btnOpenTrade"), offerPath);
         return [
           {
             to: other,
             keyboard: kb,
-            text: `🤝 ${who(actor)} ${q(o.offeredItem.title)} ↔ ${q(o.targetItem.title)} алмашуви бўлганини тасдиқлади.\n\nСиз ҳам буюмни олган бўлсангиз, тасдиқланг.`,
+            text: t("bot.confirmedByOne", { actor: who(actor), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }),
           },
         ];
       }
       case "trade_completed": {
         const make = (me: User, gave: string, got: string): Outgoing => {
+          const { t, lang } = tFor(me);
           const kb = new InlineKeyboard();
-          this.link(kb, "📎 Менинг занжирим", `/users/${me.id}/chain`);
-          return {
-            to: me,
-            keyboard: kb,
-            text:
-              `🏆 <b>Алмашув якунланди!</b>\n\nСиз ${q(gave)} бериб, ${q(got)} олдингиз.\n\n` +
-              `Энди янги буюмингизни яна алмаштиришингиз мумкин — занжирингизни давом эттиринг! 📎➡️🏠`,
-          };
+          this.link(kb, t("bot.btnMyChain"), `/users/${me.id}/chain`);
+          return { to: me, keyboard: kb, text: t("bot.completed", { gave: q(gave, lang), got: q(got, lang) }) };
         };
         return [
           make(o.fromUser, o.offeredItem.title, o.targetItem.title),
@@ -141,13 +136,19 @@ export class TelegramNotifier implements Notifier {
       case "message": {
         const sender = ev.message.senderId === o.fromUserId ? o.fromUser : o.toUser;
         const other = ev.message.senderId === o.fromUserId ? o.toUser : o.fromUser;
-        const kb = new InlineKeyboard().text("↩️ Жавоб ёзиш", `rep:${o.id}`);
-        this.link(kb, "💬 Суҳбатни очиш", offerPath);
+        const { t, lang } = tFor(other);
+        const kb = new InlineKeyboard().text(t("bot.btnReply"), `rep:${o.id}`);
+        this.link(kb, t("bot.btnOpenChat"), offerPath);
         return [
           {
             to: other,
             keyboard: kb,
-            text: `💬 <b>${esc(sender.name)}</b> (${q(o.offeredItem.title)} ↔ ${q(o.targetItem.title)}):\n\n${esc(ev.message.text)}`,
+            text: t("bot.message", {
+              sender: esc(sender.name),
+              offered: q(o.offeredItem.title, lang),
+              target: q(o.targetItem.title, lang),
+              text: esc(ev.message.text),
+            }),
           },
         ];
       }

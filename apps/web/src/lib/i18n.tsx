@@ -1,0 +1,35 @@
+"use client";
+
+import { HTML_LANG, makeT, type Lang, type T } from "@obmen/shared";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { setApiLang } from "./api";
+import { LANG_COOKIE } from "./lang-cookie";
+
+interface I18n {
+  lang: Lang;
+  t: T;
+  setLang: (l: Lang) => void;
+}
+
+const I18nContext = createContext<I18n | null>(null);
+
+export function I18nProvider({ initialLang, children }: { initialLang: Lang; children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(initialLang);
+  setApiLang(lang);
+
+  const setLang = useCallback((l: Lang) => {
+    document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+    document.documentElement.lang = HTML_LANG[l];
+    setApiLang(l);
+    setLangState(l);
+  }, []);
+
+  const value = useMemo(() => ({ lang, t: makeT(lang), setLang }), [lang, setLang]);
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  const ctx = useContext(I18nContext);
+  if (!ctx) throw new Error("useI18n must be used inside I18nProvider");
+  return ctx;
+}

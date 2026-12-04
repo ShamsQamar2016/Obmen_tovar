@@ -21,16 +21,16 @@ export async function uploadRoutes(app: FastifyInstance, { cfg }: Ctx) {
 
   app.post("/uploads", { preHandler: requireAuth }, async (req, reply) => {
     const file = await req.file();
-    if (!file) throw badRequest("Файл юборилмади");
+    if (!file) throw badRequest("err.noFile");
     const ext = EXT[file.mimetype];
-    if (!ext) throw badRequest("Фақат JPG, PNG, WEBP ёки HEIC расм юклаш мумкин", "bad_type");
+    if (!ext) throw badRequest("err.badFileType", "bad_type");
 
     const name = `${Date.now().toString(36)}-${randomBytes(8).toString("hex")}.${ext}`;
     const path = join(cfg.uploadDir, name);
     await pipeline(file.file, createWriteStream(path));
     if (file.file.truncated) {
       await unlink(path).catch(() => {});
-      throw new HttpError(413, "Расм ҳажми жуда катта (энг кўпи 8 МБ)", "too_large");
+      throw new HttpError(413, "err.fileTooLarge", "too_large");
     }
     const url = `/uploads/${name}`;
     reply.code(201);

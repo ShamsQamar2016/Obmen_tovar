@@ -48,7 +48,7 @@ export async function offerRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) 
   app.get("/offers/:id", async (req) => {
     const { id } = parse(idParam, req.params);
     const o = await db.offer.findUnique({ where: { id }, include: offerInclude });
-    if (!o) throw notFound("Таклиф топилмади");
+    if (!o) throw notFound("err.offerNotFound");
     const me = userId(req);
     if (o.fromUserId !== me && o.toUserId !== me) throw forbidden();
     return ser.offer(o);
@@ -84,7 +84,7 @@ export async function offerRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) 
     const { id } = parse(idParam, req.params);
     const { after } = parse(z.object({ after: z.string().datetime().optional() }), req.query);
     const o = await db.offer.findUnique({ where: { id } });
-    if (!o) throw notFound("Таклиф топилмади");
+    if (!o) throw notFound("err.offerNotFound");
     const me = userId(req);
     if (o.fromUserId !== me && o.toUserId !== me) throw forbidden();
     const rows = await db.message.findMany({

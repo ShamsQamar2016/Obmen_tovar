@@ -1,14 +1,38 @@
 "use client";
 
+import { LANGS, LANG_NAMES, type Lang } from "@obmen/shared";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { Avatar } from "./ui";
+
+export function LangSelect({ className = "" }: { className?: string }) {
+  const { lang, setLang, t } = useI18n();
+  return (
+    <label className={`relative inline-flex items-center ${className}`} title={t("common.language")}>
+      <span className="pointer-events-none absolute left-2 text-sm">🌐</span>
+      <select
+        aria-label={t("common.language")}
+        value={lang}
+        onChange={(e) => setLang(e.target.value as Lang)}
+        className="appearance-none rounded-lg border border-stone-200 bg-white py-1.5 pl-7 pr-2 text-sm font-medium text-stone-700 outline-none hover:bg-stone-50 focus:border-brand"
+      >
+        {LANGS.map((l) => (
+          <option key={l} value={l}>
+            {LANG_NAMES[l]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 export function Header() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const pathname = usePathname();
   const [badge, setBadge] = useState(0);
 
@@ -16,14 +40,14 @@ export function Header() {
     if (!user) return;
     const load = () => api.summary().then((s) => setBadge(s.incomingPending + s.activeTrades)).catch(() => {});
     load();
-    const t = setInterval(load, 30000);
-    return () => clearInterval(t);
+    const timer = setInterval(load, 30000);
+    return () => clearInterval(timer);
   }, [user, pathname]);
 
   const nav = (href: string, label: string, count = 0) => (
     <Link
       href={href}
-      className={`relative rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-stone-100 ${
+      className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-stone-100 ${
         pathname.startsWith(href) ? "text-brand" : "text-stone-700"
       }`}
     >
@@ -39,37 +63,45 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-bold">
           <span className="text-2xl">📎</span>
-          <span>
+          <span className="hidden min-[400px]:inline">
             Obmen <span className="text-brand">Tovar</span>
           </span>
         </Link>
+        {user && (
+          <nav className="hidden items-center gap-1 md:flex">
+            {nav("/my", t("nav.myItems"))}
+            {nav("/offers", t("nav.offers"), badge)}
+            {nav(`/users/${user.id}/chain`, t("nav.chain"))}
+          </nav>
+        )}
+        <LangSelect />
         {user ? (
           <>
-            <nav className="hidden items-center gap-1 sm:flex">
-              {nav("/my", "Буюмларим")}
-              {nav("/offers", "Таклифлар", badge)}
-              {nav(`/users/${user.id}/chain`, "Занжирим")}
-            </nav>
-            <Link href="/items/new" className="btn-primary ml-2 !px-3 !py-2 text-sm">
-              ＋ <span className="hidden sm:inline">Буюм қўшиш</span>
+            <Link href="/items/new" className="btn-primary ml-1 !px-3 !py-2 text-sm">
+              ＋ <span className="hidden sm:inline">{t("nav.addItem")}</span>
             </Link>
-            <Link href="/profile" className="ml-1" title="Профил">
+            <Link href="/profile" className="ml-1" title={t("nav.profile")}>
               <Avatar name={user.name} url={user.avatarUrl} size={36} />
             </Link>
           </>
         ) : (
           <Link href="/login" className="btn-primary text-sm">
-            Кириш
+            {t("nav.login")}
           </Link>
         )}
       </div>
       {user && (
-        <nav className="flex justify-around border-t border-stone-100 sm:hidden">
-          {nav("/my", "Буюмларим")}
-          {nav("/offers", "Таклифлар", badge)}
-          {nav(`/users/${user.id}/chain`, "Занжирим")}
+        <nav className="flex justify-around border-t border-stone-100 md:hidden">
+          {nav("/my", t("nav.myItems"))}
+          {nav("/offers", t("nav.offers"), badge)}
+          {nav(`/users/${user.id}/chain`, t("nav.chain"))}
         </nav>
       )}
     </header>
   );
+}
+
+export function Footer() {
+  const { t } = useI18n();
+  return <footer className="mx-auto max-w-6xl px-4 pb-10 pt-6 text-center text-sm text-stone-400">{t("footer")}</footer>;
 }

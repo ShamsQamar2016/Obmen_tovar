@@ -1,24 +1,27 @@
 "use client";
 
-import { ITEM_STATUS_LABELS, OFFER_STATUS_LABELS, type ItemStatus, type OfferStatus } from "@obmen/shared";
+import type { ItemStatus, OfferStatus } from "@obmen/shared";
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n";
 
-export function Spinner({ label = "Юкланмоқда..." }: { label?: string }) {
+export function Spinner({ label }: { label?: string }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center justify-center gap-3 py-16 text-stone-500">
       <span className="h-5 w-5 animate-spin rounded-full border-2 border-stone-300 border-t-brand" />
-      {label}
+      {label ?? t("common.loading")}
     </div>
   );
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
       {message}
       {onRetry && (
         <button onClick={onRetry} className="ml-3 underline">
-          Қайта уриниш
+          {t("common.retry")}
         </button>
       )}
     </div>
@@ -45,9 +48,10 @@ const offerColors: Record<OfferStatus, string> = {
 };
 
 export function OfferBadge({ status }: { status: OfferStatus }) {
+  const { t } = useI18n();
   return (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${offerColors[status]}`}>
-      {OFFER_STATUS_LABELS[status]}
+      {t(`offerStatus.${status}`)}
     </span>
   );
 }
@@ -60,9 +64,10 @@ const itemColors: Record<ItemStatus, string> = {
 };
 
 export function ItemBadge({ status }: { status: ItemStatus }) {
+  const { t } = useI18n();
   return (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${itemColors[status]}`}>
-      {ITEM_STATUS_LABELS[status]}
+      {t(`itemStatus.${status}`)}
     </span>
   );
 }

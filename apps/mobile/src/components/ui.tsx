@@ -1,4 +1,4 @@
-import { ITEM_STATUS_LABELS, OFFER_STATUS_LABELS, categoryLabel, type Item, type ItemStatus, type OfferStatus } from "@obmen/shared";
+import { LANGS, LANG_NAMES, categoryIcon, type Item, type ItemStatus, type OfferStatus } from "@obmen/shared";
 import {
   ActivityIndicator,
   Image,
@@ -11,6 +11,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
+import { useI18n } from "../lib/i18n";
 import { colors, radius } from "../lib/theme";
 
 export function Button({
@@ -55,10 +56,11 @@ export function Loading() {
 }
 
 export function ErrorView({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useI18n();
   return (
     <View style={s.center}>
       <Text style={{ color: "#b91c1c", textAlign: "center", marginBottom: 12 }}>{message}</Text>
-      {onRetry && <Button title="Қайта уриниш" variant="ghost" onPress={onRetry} />}
+      {onRetry && <Button title={t("common.retry")} variant="ghost" onPress={onRetry} />}
     </View>
   );
 }
@@ -95,12 +97,14 @@ function Badge({ label, pair }: { label: string; pair: [string, string] }) {
     </View>
   );
 }
-export const OfferBadge = ({ status }: { status: OfferStatus }) => (
-  <Badge label={OFFER_STATUS_LABELS[status]} pair={offerColors[status]} />
-);
-export const ItemBadge = ({ status }: { status: ItemStatus }) => (
-  <Badge label={ITEM_STATUS_LABELS[status]} pair={itemColors[status]} />
-);
+export function OfferBadge({ status }: { status: OfferStatus }) {
+  const { t } = useI18n();
+  return <Badge label={t(`offerStatus.${status}`)} pair={offerColors[status]} />;
+}
+export function ItemBadge({ status }: { status: ItemStatus }) {
+  const { t } = useI18n();
+  return <Badge label={t(`itemStatus.${status}`)} pair={itemColors[status]} />;
+}
 
 export function Avatar({ name, url, size = 40 }: { name: string; url: string | null; size?: number }) {
   if (url) return <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
@@ -115,7 +119,7 @@ export function ItemPhoto({ item, style }: { item: Item; style: object }) {
   if (item.photos[0]) return <Image source={{ uri: item.photos[0] }} style={[{ backgroundColor: "#eee" }, style]} resizeMode="cover" />;
   return (
     <View style={[{ backgroundColor: "#efedeb", alignItems: "center", justifyContent: "center" }, style]}>
-      <Text style={{ fontSize: 36 }}>{categoryLabel(item.category).split(" ")[0]}</Text>
+      <Text style={{ fontSize: 36 }}>{categoryIcon(item.category)}</Text>
     </View>
   );
 }
@@ -155,6 +159,29 @@ export function Chips<T extends string>({
           );
         })}
       </ScrollView>
+    </View>
+  );
+}
+
+/** Тил танлаш: тўртта тугма, ҳар бир тил ўз номи билан. */
+export function LangPicker({ style }: { style?: ViewStyle }) {
+  const { lang, setLang, t } = useI18n();
+  return (
+    <View style={style}>
+      <Text style={s.label}>🌐 {t("common.language")}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {LANGS.map((l) => (
+          <Pressable
+            key={l}
+            onPress={() => setLang(l)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: l === lang }}
+            style={[s.chip, l === lang && s.chipActive]}
+          >
+            <Text style={{ color: l === lang ? "#fff" : colors.text, fontSize: 14 }}>{LANG_NAMES[l]}</Text>
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }

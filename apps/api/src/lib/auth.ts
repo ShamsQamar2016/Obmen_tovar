@@ -13,7 +13,7 @@ export async function requireAuth(req: FastifyRequest, _reply: FastifyReply) {
   try {
     await req.jwtVerify();
   } catch {
-    throw new HttpError(401, "Аввал тизимга киринг", "unauthorized");
+    throw new HttpError(401, "err.unauthorized", "unauthorized");
   }
 }
 

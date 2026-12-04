@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { REGIONS, type ChainLink } from "@obmen/shared";
+import { LANGS, REGIONS, type ChainLink } from "@obmen/shared";
 import { z } from "zod";
 import { requireAuth, userId } from "../lib/auth";
 import { notFound } from "../lib/errors";
@@ -12,18 +12,19 @@ const updateMe = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^\+?[0-9 ()-]{7,20}$/, "телефон рақам нотўғри")
+    .regex(/^\+?[0-9 ()-]{7,20}$/)
     .nullable()
     .optional()
     .or(z.literal("").transform(() => null)),
   bio: z.string().trim().max(500).nullable().optional(),
   notifyTelegram: z.boolean().optional(),
+  lang: z.enum(LANGS).optional(),
 });
 
 export async function userRoutes(app: FastifyInstance, { db, ser }: Ctx) {
   app.get("/me", { preHandler: requireAuth }, async (req) => {
     const u = await db.user.findUnique({ where: { id: userId(req) } });
-    if (!u) throw notFound("Фойдаланувчи топилмади");
+    if (!u) throw notFound("err.userNotFound");
     return ser.me(u);
   });
 
@@ -55,7 +56,7 @@ export async function userRoutes(app: FastifyInstance, { db, ser }: Ctx) {
   app.get("/users/:id", async (req) => {
     const { id } = parse(z.object({ id: z.string() }), req.params);
     const u = await db.user.findUnique({ where: { id } });
-    if (!u) throw notFound("Фойдаланувчи топилмади");
+    if (!u) throw notFound("err.userNotFound");
     const [items, trades] = await Promise.all([
       db.item.findMany({
         where: { ownerId: id, status: "ACTIVE" },

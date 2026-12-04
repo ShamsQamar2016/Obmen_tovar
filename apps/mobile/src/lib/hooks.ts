@@ -16,7 +16,7 @@ export function useFocusLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
       setData(await fnRef.current());
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Хатолик");
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
       setRefreshing(false);

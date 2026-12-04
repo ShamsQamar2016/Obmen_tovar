@@ -4,11 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 function LoginInner() {
   const router = useRouter();
   const next = useSearchParams().get("next") || "/";
   const { user, signIn } = useAuth();
+  const { t, lang } = useI18n();
   const [cfg, setCfg] = useState<{ telegramBot: string | null; devLogin: boolean } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ function LoginInner() {
         if (Date.now() > deadline) {
           clearInterval(timer.current!);
           setWaiting(false);
-          setError("Вақт тугади. Қайтадан уриниб кўринг.");
+          setError(t("login.timeout"));
           return;
         }
         const s = await api.loginStatus(start.token).catch(() => null);
@@ -50,22 +52,22 @@ function LoginInner() {
         } else if (s?.status === "expired") {
           clearInterval(timer.current!);
           setWaiting(false);
-          setError("Ҳавола эскирди. Қайтадан уриниб кўринг.");
+          setError(t("login.expired"));
         }
       }, 2000);
     } catch (e) {
       win?.close();
-      setError(e instanceof Error ? e.message : "Хатолик");
+      setError(e instanceof Error ? e.message : t("common.error"));
     }
   }
 
   async function devLogin(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const s = await api.devLogin(devName);
+      const s = await api.devLogin(devName, lang);
       if (s.status === "ok") signIn(s.token, s.user);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Хатолик");
+      setError(e instanceof Error ? e.message : t("common.error"));
     }
   }
 
@@ -73,31 +75,27 @@ function LoginInner() {
     <div className="mx-auto max-w-md">
       <div className="card p-6 text-center sm:p-8">
         <div className="text-5xl">📎</div>
-        <h1 className="mt-3 text-2xl font-bold">Тизимга кириш</h1>
-        <p className="mt-2 text-stone-600">
-          Telegram орқали бир босишда киринг. Шу билан бирга таклифлар ва хабарлар Telegram'ингизга келадиган бўлади.
-        </p>
+        <h1 className="mt-3 text-2xl font-bold">{t("login.title")}</h1>
+        <p className="mt-2 text-stone-600">{t("login.text")}</p>
 
         {cfg?.telegramBot && (
           <button onClick={telegramLogin} disabled={waiting} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 py-3 font-semibold text-white hover:bg-[#1b8cc2] disabled:opacity-70">
-            {waiting ? "⏳ Telegram'да «Start» тугмасини босинг..." : "✈️ Telegram орқали кириш"}
+            {waiting ? t("login.waiting") : t("login.telegram")}
           </button>
         )}
         {waiting && (
-          <p className="mt-3 text-sm text-stone-500">
-            Telegram очилмадими? Ботда <b>Start</b> тугмасини босгач, шу саҳифа ўзи янгиланади.
-          </p>
+          <p className="mt-3 text-sm text-stone-500">{t("login.waitingHint")}</p>
         )}
         {cfg && !cfg.telegramBot && !cfg.devLogin && (
-          <p className="mt-6 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Telegram бот ҳали созланмаган.</p>
+          <p className="mt-6 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("login.notConfigured")}</p>
         )}
 
         {cfg?.devLogin && (
           <form onSubmit={devLogin} className="mt-6 border-t border-stone-100 pt-6 text-left">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-stone-400">Синов учун кириш (фақат локал)</p>
+            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-stone-400">{t("login.devTitle")}</p>
             <div className="flex gap-2">
-              <input className="input" placeholder="Исмингиз" value={devName} onChange={(e) => setDevName(e.target.value)} minLength={2} required />
-              <button className="btn-ghost shrink-0">Кириш</button>
+              <input className="input" placeholder={t("login.devName")} value={devName} onChange={(e) => setDevName(e.target.value)} minLength={2} required />
+              <button className="btn-ghost shrink-0">{t("nav.login")}</button>
             </div>
           </form>
         )}

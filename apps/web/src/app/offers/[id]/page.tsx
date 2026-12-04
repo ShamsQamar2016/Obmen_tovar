@@ -8,6 +8,7 @@ import { ItemPhoto } from "@/components/ItemCard";
 import { Avatar, ErrorBox, OfferBadge, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useLoad, useRequireAuth } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n";
 
 function Side({ title, offer, which }: { title: string; offer: Offer; which: "offered" | "target" }) {
   const item = which === "offered" ? offer.offeredItem : offer.targetItem;
@@ -27,6 +28,7 @@ function Side({ title, offer, which }: { title: string; offer: Offer; which: "of
 }
 
 function Chat({ offer, meId }: { offer: Offer; meId: string }) {
+  const { t, lang } = useI18n();
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -69,7 +71,7 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
       setMessages((prev) => [...prev, m]);
       setText("");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Юборилмади");
+      alert(err instanceof Error ? err.message : t("offerForm.sendFailed"));
     } finally {
       setSending(false);
     }
@@ -77,12 +79,12 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
 
   return (
     <section className="card flex flex-col">
-      <h2 className="border-b border-stone-100 px-4 py-3 font-semibold">💬 Суҳбат</h2>
+      <h2 className="border-b border-stone-100 px-4 py-3 font-semibold">{t("chat.title")}</h2>
       <div className="max-h-96 min-h-40 space-y-2 overflow-y-auto p-4">
         {offer.message && (
           <div className={`flex ${offer.fromUser.id === meId ? "justify-end" : "justify-start"}`}>
             <div className="max-w-[80%] whitespace-pre-line rounded-2xl bg-amber-50 px-3.5 py-2 text-sm">
-              <div className="text-xs text-amber-700">Таклиф билан юборилган хабар · {offer.fromUser.name}</div>
+              <div className="text-xs text-amber-700">{t("chat.intro")} · {offer.fromUser.name}</div>
               {offer.message}
             </div>
           </div>
@@ -92,17 +94,17 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
             <div className={`max-w-[80%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm ${m.senderId === meId ? "rounded-br-sm bg-brand text-white" : "rounded-bl-sm bg-stone-100"}`}>
               {m.text}
               <div className={`mt-0.5 text-right text-[10px] ${m.senderId === meId ? "text-white/70" : "text-stone-400"}`}>
-                {new Date(m.createdAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+                {new Date(m.createdAt).toLocaleTimeString(lang === "zh" ? "zh-CN" : "ru-RU", { hour: "2-digit", minute: "2-digit" })}
               </div>
             </div>
           </div>
         ))}
-        {!messages.length && !offer.message && <p className="py-6 text-center text-sm text-stone-400">Ҳали хабар йўқ</p>}
+        {!messages.length && !offer.message && <p className="py-6 text-center text-sm text-stone-400">{t("chat.empty")}</p>}
         <div ref={bottom} />
       </div>
       {!closed && (
         <form onSubmit={send} className="flex gap-2 border-t border-stone-100 p-3">
-          <input className="input" placeholder="Хабар ёзинг..." value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+          <input className="input" placeholder={t("chat.placeholder")} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
           <button className="btn-primary shrink-0" disabled={sending || !text.trim()}>➤</button>
         </form>
       )}
@@ -115,6 +117,7 @@ export default function OfferPage() {
   const { user } = useRequireAuth();
   const { data: offer, error, loading, setData, reload } = useLoad(() => (user ? api.offer(id) : Promise.resolve(null)), [id, user?.id]);
   const [busy, setBusy] = useState(false);
+  const { t, lang } = useI18n();
 
   if (!user || (loading && !offer)) return <Spinner />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
@@ -125,7 +128,7 @@ export default function OfferPage() {
   const other = isTo ? offer.fromUser : offer.toUser;
   const myConfirmed = isTo ? offer.toConfirmed : offer.fromConfirmed;
   const otherConfirmed = isTo ? offer.fromConfirmed : offer.toConfirmed;
-  const cash = describeCash(offer.cashTopUp, offer.fromUser.name, offer.toUser.name);
+  const cash = describeCash(offer.cashTopUp, offer.fromUser.name, offer.toUser.name, lang);
 
   async function act(action: "accept" | "reject" | "cancel" | "confirm", ask?: string) {
     if (ask && !confirm(ask)) return;
@@ -133,7 +136,7 @@ export default function OfferPage() {
     try {
       setData(await api.offerAction(id, action));
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Хатолик");
+      alert(e instanceof Error ? e.message : t("common.error"));
       void reload();
     } finally {
       setBusy(false);
@@ -143,14 +146,14 @@ export default function OfferPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/offers" className="text-sm text-stone-500 hover:underline">← Таклифлар</Link>
+        <Link href="/offers" className="text-sm text-stone-500 hover:underline">{t("offer.back")}</Link>
         <OfferBadge status={offer.status} />
       </div>
 
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
-        <Side title={isFrom ? "Сиз берасиз" : `${offer.fromUser.name} беради`} offer={offer} which="offered" />
+        <Side title={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} offer={offer} which="offered" />
         <div className="text-2xl text-brand sm:text-3xl">⇄</div>
-        <Side title={isTo ? "Сиз берасиз" : `${offer.toUser.name} беради`} offer={offer} which="target" />
+        <Side title={isTo ? t("offer.youGive") : t("offer.theyGive", { name: offer.toUser.name })} offer={offer} which="target" />
       </div>
 
       {cash && <div className="rounded-xl bg-amber-50 p-3 text-center text-sm text-amber-900">💰 {cash}</div>}
@@ -158,24 +161,24 @@ export default function OfferPage() {
       <section className="card space-y-3 p-5">
         {offer.status === "PENDING" && isTo && (
           <>
-            <p className="text-stone-700"><b>{offer.fromUser.name}</b> сизга алмашув таклиф қилмоқда. Нима дейсиз?</p>
+            <p className="text-stone-700">{t("offer.incomingText", { name: offer.fromUser.name })}</p>
             <div className="flex flex-wrap gap-2">
-              <button className="btn-primary" disabled={busy} onClick={() => act("accept")}>✅ Қабул қилиш</button>
-              <button className="btn-ghost" disabled={busy} onClick={() => act("reject", "Таклифни рад этасизми?")}>❌ Рад этиш</button>
+              <button className="btn-primary" disabled={busy} onClick={() => act("accept")}>{t("offer.accept")}</button>
+              <button className="btn-ghost" disabled={busy} onClick={() => act("reject", t("offer.rejectConfirm"))}>{t("offer.reject")}</button>
             </div>
-            <p className="text-xs text-stone-500">Қабул қилсангиз, иккала буюм ҳам банд қилинади ва бошқа таклифлар ёпилади.</p>
+            <p className="text-xs text-stone-500">{t("offer.acceptNote")}</p>
           </>
         )}
         {offer.status === "PENDING" && isFrom && (
           <>
-            <p className="text-stone-700">⏳ <b>{offer.toUser.name}</b> жавобини кутяпмиз. Жавоб келса Telegram'га хабар келади.</p>
-            <button className="btn-ghost" disabled={busy} onClick={() => act("cancel", "Таклифни қайтариб оласизми?")}>Таклифни қайтариб олиш</button>
+            <p className="text-stone-700">{t("offer.waiting", { name: offer.toUser.name })}</p>
+            <button className="btn-ghost" disabled={busy} onClick={() => act("cancel", t("offer.withdrawConfirm"))}>{t("offer.withdraw")}</button>
           </>
         )}
         {offer.status === "ACCEPTED" && (
           <>
             <p className="text-stone-700">
-              🤝 <b>Келишилди!</b> {other.name} билан учрашув вақти ва жойини келишиб олинг.
+              {t("offer.agreed", { name: other.name })}
               {other.telegramUsername && (
                 <>
                   {" "}Telegram: <a className="font-medium text-[#229ED9] hover:underline" href={`https://t.me/${other.telegramUsername}`} target="_blank" rel="noreferrer">@{other.telegramUsername}</a>
@@ -183,30 +186,30 @@ export default function OfferPage() {
               )}
             </p>
             <div className="flex flex-wrap gap-2 text-sm">
-              <span className={`rounded-full px-3 py-1 ${myConfirmed ? "bg-emerald-100 text-emerald-800" : "bg-stone-100"}`}>Сиз: {myConfirmed ? "✅ тасдиқладингиз" : "кутилмоқда"}</span>
-              <span className={`rounded-full px-3 py-1 ${otherConfirmed ? "bg-emerald-100 text-emerald-800" : "bg-stone-100"}`}>{other.name}: {otherConfirmed ? "✅ тасдиқлади" : "кутилмоқда"}</span>
+              <span className={`rounded-full px-3 py-1 ${myConfirmed ? "bg-emerald-100 text-emerald-800" : "bg-stone-100"}`}>{t("offer.you")}: {myConfirmed ? t("offer.youConfirmed") : t("offer.pending")}</span>
+              <span className={`rounded-full px-3 py-1 ${otherConfirmed ? "bg-emerald-100 text-emerald-800" : "bg-stone-100"}`}>{other.name}: {otherConfirmed ? t("offer.theyConfirmed") : t("offer.pending")}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {!myConfirmed && (
-                <button className="btn-primary" disabled={busy} onClick={() => act("confirm", "Буюмни олдингизми? Алмашув бўлганини тасдиқлайсизми?")}>✅ Алмашув бўлди</button>
+                <button className="btn-primary" disabled={busy} onClick={() => act("confirm", t("offer.doneConfirm"))}>{t("offer.done")}</button>
               )}
-              <button className="btn-danger" disabled={busy} onClick={() => act("cancel", "Келишилган алмашувни бекор қиласизми?")}>Бекор қилиш</button>
+              <button className="btn-danger" disabled={busy} onClick={() => act("cancel", t("offer.cancelConfirm"))}>{t("offer.cancel")}</button>
             </div>
           </>
         )}
         {offer.status === "COMPLETED" && (
           <div className="text-center">
             <div className="text-4xl">🏆</div>
-            <p className="mt-2 font-semibold">Алмашув якунланди!</p>
-            <p className="text-sm text-stone-600">Янги буюмингиз «Буюмларим»да яширин ҳолатда турибди. Уни қайта алмашувга қўйиб, занжирни давом эттиринг.</p>
+            <p className="mt-2 font-semibold">{t("offer.completed")}</p>
+            <p className="text-sm text-stone-600">{t("offer.completedText")}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
-              <Link href={`/items/${isFrom ? offer.targetItem.id : offer.offeredItem.id}`} className="btn-primary">🔄 Яна алмаштириш</Link>
-              <Link href={`/users/${user.id}/chain`} className="btn-ghost">📎 Занжирим</Link>
+              <Link href={`/items/${isFrom ? offer.targetItem.id : offer.offeredItem.id}`} className="btn-primary">{t("offer.tradeAgain")}</Link>
+              <Link href={`/users/${user.id}/chain`} className="btn-ghost">{t("offer.myChain")}</Link>
             </div>
           </div>
         )}
         {(offer.status === "REJECTED" || offer.status === "CANCELLED") && (
-          <p className="text-center text-stone-500">Бу таклиф ёпилган.</p>
+          <p className="text-center text-stone-500">{t("offer.closed")}</p>
         )}
       </section>
 

@@ -1,4 +1,4 @@
-import { formatDate, formatSum } from "@obmen/shared";
+import { formatDate, formatSum, regionLabel } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ItemCard } from "../../components/ItemCard";
@@ -6,18 +6,20 @@ import { Avatar, ErrorView, ItemPhoto, Loading, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
+import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 
 export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user: me } = useAuth();
+  const { t, lang } = useI18n();
   const { data, error, loading, reload } = useFocusLoad(async () => {
     const [profile, chain] = await Promise.all([api.user(id), api.chain(id)]);
     return { ...profile, chain };
   }, [id]);
 
   if (loading) return <Loading />;
-  if (error || !data) return <ErrorView message={error ?? "Топилмади"} onRetry={reload} />;
+  if (error || !data) return <ErrorView message={error ?? t("err.notFound")} onRetry={reload} />;
   const { user, bio, items, chain } = data;
   const isMe = me?.id === id;
 
@@ -26,21 +28,21 @@ export default function UserScreen() {
       <View style={{ alignItems: "center", gap: 6 }}>
         <Avatar name={user.name} url={user.avatarUrl} size={80} />
         <Text style={s.h1}>{user.name}</Text>
-        <Text style={s.muted}>{user.city ? `📍 ${user.city} · ` : ""}{formatDate(user.createdAt)} дан бери</Text>
+        <Text style={s.muted}>{user.city ? `📍 ${regionLabel(user.city, lang)} · ` : ""}{t("item.memberSince", { date: formatDate(user.createdAt, lang) })}</Text>
         {bio ? <Text style={{ textAlign: "center", color: "#44403c" }}>{bio}</Text> : null}
       </View>
 
       <View style={[s.card, { padding: 14 }]}>
-        <Text style={s.h2}>📎 {isMe ? "Менинг занжирим" : "Алмашув занжири"}</Text>
-        <Text style={[s.muted, { marginBottom: 12 }]}>Скрепкадан уйгача: {chain.length} та алмашув</Text>
+        <Text style={s.h2}>📎 {isMe ? t("chain.mine") : t("chain.of", { name: user.name })}</Text>
+        <Text style={[s.muted, { marginBottom: 12 }]}>{t("chain.subtitle", { n: chain.length })}</Text>
         {chain.length === 0 ? (
-          <Text style={s.muted}>{isMe ? "Биринчи алмашувингизни қилинг — у шу ерда пайдо бўлади!" : "Ҳали алмашув йўқ."}</Text>
+          <Text style={s.muted}>{isMe ? t("chain.emptyMine") : t("chain.emptyOther")}</Text>
         ) : (
           <View>
             <Pressable onPress={() => router.push(`/items/${chain[0].gave.id}`)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <ItemPhoto item={chain[0].gave} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: 3, borderColor: colors.brandSoft }} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.brand, fontSize: 11, fontWeight: "700" }}>БОШЛАНИШ</Text>
+                <Text style={{ color: colors.brand, fontSize: 11, fontWeight: "700" }}>{t("chain.start").toUpperCase()}</Text>
                 <Text style={{ fontWeight: "600", color: colors.text }}>{chain[0].gave.title}</Text>
               </View>
             </Pressable>
@@ -48,14 +50,14 @@ export default function UserScreen() {
               <View key={l.tradeId}>
                 <View style={{ marginLeft: 27, borderLeftWidth: 2, borderStyle: "dashed", borderColor: "#f3b4ae", paddingLeft: 16, paddingVertical: 8 }}>
                   <Text style={[s.muted, { fontSize: 12 }]}>
-                    {i + 1}-алмашув · {formatDate(l.date)} · {l.partner.name} билан
-                    {l.cash ? ` · 💰 ${l.cash > 0 ? "берди" : "олди"} ${formatSum(Math.abs(l.cash))}` : ""}
+                    {t("chain.step", { n: i + 1 })} · {formatDate(l.date, lang)} · {t("chain.with", { name: l.partner.name })}
+                    {l.cash ? ` · 💰 ${t(l.cash > 0 ? "chain.gaveCash" : "chain.gotCash", { sum: formatSum(Math.abs(l.cash), lang) })}` : ""}
                   </Text>
                 </View>
                 <Pressable onPress={() => router.push(`/items/${l.got.id}`)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                   <ItemPhoto item={l.got} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: i === chain.length - 1 ? 3 : 0, borderColor: "#6ee7b7" }} />
                   <View style={{ flex: 1 }}>
-                    {i === chain.length - 1 && <Text style={{ color: colors.green, fontSize: 11, fontWeight: "700" }}>ҲОЗИР</Text>}
+                    {i === chain.length - 1 && <Text style={{ color: colors.green, fontSize: 11, fontWeight: "700" }}>{t("chain.now").toUpperCase()}</Text>}
                     <Text style={{ fontWeight: "600", color: colors.text }}>{l.got.title}</Text>
                   </View>
                 </Pressable>
@@ -65,7 +67,7 @@ export default function UserScreen() {
         )}
       </View>
 
-      <Text style={s.h2}>Алмашувдаги буюмлари</Text>
+      <Text style={s.h2}>{t("user.activeItems")}</Text>
       {items.length ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {items.map((i) => (
@@ -75,7 +77,7 @@ export default function UserScreen() {
           ))}
         </View>
       ) : (
-        <Text style={s.muted}>Ҳозирча буюм йўқ.</Text>
+        <Text style={s.muted}>{t("user.noItems")}</Text>
       )}
     </ScrollView>
   );

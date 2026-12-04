@@ -1,4 +1,4 @@
-import { categoryLabel, timeAgo, type Item } from "@obmen/shared";
+import { categoryLabel, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Dimensions, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -6,6 +6,7 @@ import { Avatar, Button, ErrorView, Field, ItemBadge, ItemPhoto, Loading, OfferB
 import { api, type ItemDetail } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
+import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 
 const W = Dimensions.get("window").width;
@@ -32,6 +33,7 @@ function Photos({ item }: { item: Item }) {
 }
 
 function OfferForm({ target }: { target: ItemDetail }) {
+  const { t } = useI18n();
   const mine = useFocusLoad(() => api.myItems());
   const [selected, setSelected] = useState<string | null>(null);
   const [cash, setCash] = useState("");
@@ -48,7 +50,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
       const offer = await api.createOffer({ targetItemId: target.id, offeredItemId: selected, cashTopUp: meAdds ? amount : -amount, message: message.trim() || null });
       router.replace(`/offers/${offer.id}`);
     } catch (e) {
-      Alert.alert("Юборилмади", e instanceof Error ? e.message : "");
+      Alert.alert(t("offerForm.sendFailed"), e instanceof Error ? e.message : "");
       setSending(false);
     }
   }
@@ -57,39 +59,40 @@ function OfferForm({ target }: { target: ItemDetail }) {
   if (!available.length) {
     return (
       <View style={{ alignItems: "center" }}>
-        <Text style={[s.muted, { textAlign: "center", marginBottom: 10 }]}>Таклиф бериш учун аввал ўз буюмингизни жойланг.</Text>
-        <Button title="＋ Буюм қўшиш" onPress={() => router.push("/new")} />
+        <Text style={[s.muted, { textAlign: "center", marginBottom: 10 }]}>{t("offerForm.needItem")}</Text>
+        <Button title={`＋ ${t("nav.addItem")}`} onPress={() => router.push("/new")} />
       </View>
     );
   }
   return (
     <View>
-      <Text style={s.label}>Қайси буюмингизни таклиф қиласиз?</Text>
+      <Text style={s.label}>{t("offerForm.chooseItem")}</Text>
       <View style={{ gap: 8, marginBottom: 14 }}>
         {available.map((i) => (
           <Pressable key={i.id} onPress={() => setSelected(i.id)} style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 8, borderRadius: 12, borderWidth: selected === i.id ? 2 : 1, borderColor: selected === i.id ? colors.brand : colors.border, backgroundColor: selected === i.id ? colors.brandSoft : "#fff" }}>
             <ItemPhoto item={i} style={{ width: 44, height: 44, borderRadius: 8 }} />
             <Text numberOfLines={1} style={{ flex: 1, fontWeight: "500", color: colors.text }}>{i.title}</Text>
-            {i.status === "HIDDEN" && <Text style={s.muted}>яширин</Text>}
+            {i.status === "HIDDEN" && <Text style={s.muted}>{t("offerForm.hidden")}</Text>}
           </Pressable>
         ))}
       </View>
-      <Text style={s.label}>Устига пул (ихтиёрий)</Text>
+      <Text style={s.label}>{t("offerForm.cash")}</Text>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
         {[true, false].map((v) => (
           <Pressable key={String(v)} onPress={() => setMeAdds(v)} style={[s.chip, meAdds === v && s.chipActive]}>
-            <Text style={{ color: meAdds === v ? "#fff" : colors.text }}>{v ? "Мен қўшаман" : "Сиз қўшасиз"}</Text>
+            <Text style={{ color: meAdds === v ? "#fff" : colors.text }}>{v ? t("offerForm.iAdd") : t("offerForm.youAdd")}</Text>
           </Pressable>
         ))}
       </View>
-      <Field label="Миқдор (сўм)" value={cash} onChangeText={(t) => setCash(t.replace(/[^\d ]/g, ""))} keyboardType="number-pad" placeholder="0" />
-      <Field label="Хабар" value={message} onChangeText={setMessage} multiline maxLength={1000} placeholder="Салом! Алмашишга тайёрман..." />
-      <Button title="🔄 Таклиф юбориш" onPress={submit} loading={sending} disabled={!selected} />
+      <Field label={t("offerForm.amount")} value={cash} onChangeText={(t) => setCash(t.replace(/[^\d ]/g, ""))} keyboardType="number-pad" placeholder="0" />
+      <Field label={t("offerForm.message")} value={message} onChangeText={setMessage} multiline maxLength={1000} placeholder={t("offerForm.messagePlaceholder")} />
+      <Button title={t("offerForm.send")} onPress={submit} loading={sending} disabled={!selected} />
     </View>
   );
 }
 
 function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) {
+  const { t, lang } = useI18n();
   const offers = useFocusLoad(() => api.offers("incoming", item.id), [item.id]);
   const open = (offers.data ?? []).filter((o) => o.status === "PENDING" || o.status === "ACCEPTED");
 
@@ -98,21 +101,21 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
       await api.updateItem(item.id, { status });
       reload();
     } catch (e) {
-      Alert.alert("Хатолик", e instanceof Error ? e.message : "");
+      Alert.alert(t("common.error"), e instanceof Error ? e.message : "");
     }
   }
   function remove() {
-    Alert.alert("Ўчирасизми?", "Унга келган таклифлар ёпилади.", [
-      { text: "Йўқ", style: "cancel" },
+    Alert.alert(t("owner.deleteConfirm"), "", [
+      { text: t("common.no"), style: "cancel" },
       {
-        text: "Ўчириш",
+        text: t("form.remove"),
         style: "destructive",
         onPress: async () => {
           try {
             await api.deleteItem(item.id);
             router.back();
           } catch (e) {
-            Alert.alert("Хатолик", e instanceof Error ? e.message : "");
+            Alert.alert(t("common.error"), e instanceof Error ? e.message : "");
           }
         },
       },
@@ -122,33 +125,31 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
   return (
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Text style={s.muted}>Ҳолати:</Text>
+        <Text style={s.muted}>{t("owner.status")}</Text>
         <ItemBadge status={item.status} />
       </View>
       {item.status === "HIDDEN" && (
-        <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10 }}>
-          Бу буюм бошқаларга кўринмайди. Алмашувда олган бўлсангиз — алмашувга қўйиб, занжирни давом эттиринг!
-        </Text>
+        <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10 }}>{t("owner.hiddenNote")}</Text>
       )}
-      {item.status === "HIDDEN" && <Button title="🔄 Алмашувга қўйиш" onPress={() => setStatus("ACTIVE")} />}
-      {item.status !== "RESERVED" && <Button title="✏️ Таҳрирлаш" variant="ghost" onPress={() => router.push(`/items/edit/${item.id}`)} />}
-      {item.status === "ACTIVE" && <Button title="🙈 Яшириш" variant="ghost" onPress={() => setStatus("HIDDEN")} />}
-      {item.status !== "RESERVED" && <Button title="🗑 Ўчириш" variant="danger" onPress={remove} />}
+      {item.status === "HIDDEN" && <Button title={t("owner.relist")} onPress={() => setStatus("ACTIVE")} />}
+      {item.status !== "RESERVED" && <Button title={t("owner.edit")} variant="ghost" onPress={() => router.push(`/items/edit/${item.id}`)} />}
+      {item.status === "ACTIVE" && <Button title={t("owner.hide")} variant="ghost" onPress={() => setStatus("HIDDEN")} />}
+      {item.status !== "RESERVED" && <Button title={t("owner.delete")} variant="danger" onPress={remove} />}
 
-      <Text style={[s.h2, { marginTop: 10 }]}>Келган таклифлар</Text>
+      <Text style={[s.h2, { marginTop: 10 }]}>{t("owner.incoming")}</Text>
       {open.length ? (
         open.map((o) => (
           <Pressable key={o.id} onPress={() => router.push(`/offers/${o.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 }]}>
             <ItemPhoto item={o.offeredItem} style={{ width: 44, height: 44, borderRadius: 8 }} />
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{o.offeredItem.title}</Text>
-              <Text style={s.muted}>{o.fromUser.name} · {timeAgo(o.createdAt)}</Text>
+              <Text style={s.muted}>{o.fromUser.name} · {timeAgo(o.createdAt, lang)}</Text>
             </View>
             <OfferBadge status={o.status} />
           </Pressable>
         ))
       ) : (
-        <Text style={s.muted}>Ҳозирча таклиф йўқ.</Text>
+        <Text style={s.muted}>{t("owner.noOffers")}</Text>
       )}
     </View>
   );
@@ -157,6 +158,7 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const { t, lang } = useI18n();
   const { data: item, error, loading, reload } = useFocusLoad(() => api.item(id), [id, user?.id]);
 
   if (loading && !item) return <Loading />;
@@ -170,16 +172,16 @@ export default function ItemScreen() {
         <Photos item={item} />
         <View style={{ padding: 16, gap: 14 }}>
           <View>
-            <Text style={s.muted}>{categoryLabel(item.category)} · 📍 {item.city}</Text>
+            <Text style={s.muted}>{categoryLabel(item.category, lang)} · 📍 {regionLabel(item.city, lang)}</Text>
             <Text style={[s.h1, { marginTop: 4 }]}>{item.title}</Text>
             <Text style={[s.muted, { marginTop: 2 }]}>
-              {timeAgo(item.createdAt)} · 👁 {item.views}
-              {item.offersCount > 0 ? ` · ${item.offersCount} та таклиф` : ""}
+              {timeAgo(item.createdAt, lang)} · 👁 {item.views}
+              {item.offersCount > 0 ? ` · ${t("item.offersCount", { n: item.offersCount })}` : ""}
             </Text>
           </View>
           {item.wants ? (
             <View style={{ backgroundColor: colors.brandSoft, borderRadius: 12, padding: 12 }}>
-              <Text style={{ color: colors.brand, fontSize: 12, fontWeight: "700" }}>НИМАГА АЛМАШАДИ</Text>
+              <Text style={{ color: colors.brand, fontSize: 12, fontWeight: "700" }}>{t("item.wants").toUpperCase()}</Text>
               <Text style={{ fontWeight: "600", marginTop: 2, color: colors.text }}>{item.wants}</Text>
             </View>
           ) : null}
@@ -188,7 +190,7 @@ export default function ItemScreen() {
             <Avatar name={item.owner.name} url={item.owner.avatarUrl} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: "600", color: colors.text }}>{item.owner.name}</Text>
-              <Text style={s.muted}>Профил ва алмашув занжири →</Text>
+              <Text style={s.muted}>{t("item.profileAndChain")}</Text>
             </View>
           </Pressable>
 
@@ -196,16 +198,16 @@ export default function ItemScreen() {
             {isOwner ? (
               <OwnerPanel item={item} reload={reload} />
             ) : item.status !== "ACTIVE" ? (
-              <Text style={[s.muted, { textAlign: "center" }]}>Бу буюм ҳозир алмашувда эмас.</Text>
+              <Text style={[s.muted, { textAlign: "center" }]}>{t("item.notAvailable")}</Text>
             ) : user ? (
               <>
-                <Text style={[s.h2, { marginBottom: 12 }]}>Алмашишни таклиф қилинг</Text>
+                <Text style={[s.h2, { marginBottom: 12 }]}>{t("item.offerTitle")}</Text>
                 <OfferForm target={item} />
               </>
             ) : (
               <View style={{ alignItems: "center", gap: 10 }}>
-                <Text style={s.muted}>Таклиф бериш учун тизимга киринг.</Text>
-                <Button title="✈️ Telegram орқали кириш" variant="telegram" onPress={() => router.push("/login")} />
+                <Text style={s.muted}>{t("item.loginToOffer")}</Text>
+                <Button title={t("login.telegram")} variant="telegram" onPress={() => router.push("/login")} />
               </View>
             )}
           </View>

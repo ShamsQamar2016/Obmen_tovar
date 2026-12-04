@@ -4,10 +4,11 @@ import cors from "@fastify/cors";
 import jwt from "@fastify/jwt";
 import multipart from "@fastify/multipart";
 import fstatic from "@fastify/static";
-import { MAX_PHOTO_BYTES } from "@obmen/shared";
+import { MAX_PHOTO_BYTES, translate } from "@obmen/shared";
 import type { Config } from "./config";
 import type { Db } from "./lib/db";
 import { HttpError } from "./lib/errors";
+import { reqLang } from "./lib/lang";
 import { Serializer } from "./lib/serialize";
 import { authRoutes } from "./routes/auth";
 import type { Ctx } from "./routes/context";
@@ -41,15 +42,21 @@ export async function buildApp({ db, cfg, notifier, logger = false }: AppDeps) {
   });
 
   app.setErrorHandler((err, req, reply) => {
+    const lang = reqLang(req);
     if (err instanceof HttpError) {
-      return reply.code(err.statusCode).send({ error: { message: err.message, code: err.code } });
+      return reply
+        .code(err.statusCode)
+        .send({ error: { message: translate(lang, err.key, err.params), code: err.code } });
     }
     const e = err as { statusCode?: number; message?: string; code?: string };
+    if (e.statusCode === 413 || e.code === "FST_REQ_FILE_TOO_LARGE") {
+      return reply.code(413).send({ error: { message: translate(lang, "err.fileTooLarge"), code: "too_large" } });
+    }
     if (e.statusCode && e.statusCode < 500) {
-      return reply.code(e.statusCode).send({ error: { message: e.message, code: e.code } });
+      return reply.code(e.statusCode).send({ error: { message: translate(lang, "common.error"), code: e.code } });
     }
     req.log.error(err);
-    return reply.code(500).send({ error: { message: "Серверда хатолик юз берди", code: "internal" } });
+    return reply.code(500).send({ error: { message: translate(lang, "err.internal"), code: "internal" } });
   });
 
   const ctx: Ctx = {

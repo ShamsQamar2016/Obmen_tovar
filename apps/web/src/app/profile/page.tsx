@@ -1,17 +1,20 @@
 "use client";
 
-import { REGIONS } from "@obmen/shared";
+import { REGIONS, regionLabel } from "@obmen/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LangSelect } from "@/components/Header";
 import { Avatar, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useRequireAuth } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n";
 
 export default function ProfilePage() {
   const router = useRouter();
   const { user } = useRequireAuth();
   const { setUser, signOut } = useAuth();
+  const { t, lang } = useI18n();
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
@@ -38,9 +41,9 @@ export default function ProfilePage() {
     try {
       const u = await api.updateMe({ name, city: city || null, phone: phone || null, bio: bio || null, notifyTelegram: notify });
       setUser(u);
-      setMsg({ ok: true, text: "Сақланди ✅" });
+      setMsg({ ok: true, text: t("profile.saved") });
     } catch (err) {
-      setMsg({ ok: false, text: err instanceof Error ? err.message : "Хатолик" });
+      setMsg({ ok: false, text: err instanceof Error ? err.message : t("common.error") });
     } finally {
       setSaving(false);
     }
@@ -51,45 +54,49 @@ export default function ProfilePage() {
       <div className="mb-6 flex items-center gap-4">
         <Avatar name={user.name} url={user.avatarUrl} size={64} />
         <div>
-          <h1 className="text-2xl font-bold">Профил</h1>
+          <h1 className="text-2xl font-bold">{t("nav.profile")}</h1>
           <p className="text-sm text-stone-500">
-            {user.telegramLinked ? `✈️ Telegram уланган${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : "Telegram уланмаган"}
+            {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
           </p>
         </div>
       </div>
       <form onSubmit={save} className="card space-y-4 p-5 sm:p-6">
         <div>
-          <label className="label" htmlFor="name">Исм</label>
+          <label className="label" htmlFor="name">{t("profile.name")}</label>
           <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={60} required />
         </div>
         <div>
-          <label className="label" htmlFor="city">Ҳудуд</label>
+          <label className="label" htmlFor="city">{t("profile.region")}</label>
           <select id="city" className="input" value={city} onChange={(e) => setCity(e.target.value)}>
-            <option value="">Танланмаган</option>
+            <option value="">{t("profile.regionNone")}</option>
             {REGIONS.map((r) => (
-              <option key={r} value={r}>{r}</option>
+              <option key={r} value={r}>{regionLabel(r, lang)}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="phone">Телефон</label>
+          <label className="label" htmlFor="phone">{t("profile.phone")}</label>
           <input id="phone" className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+998 90 123 45 67" />
-          <p className="mt-1 text-xs text-stone-500">Бошқаларга кўрсатилмайди.</p>
+          <p className="mt-1 text-xs text-stone-500">{t("profile.phoneHint")}</p>
         </div>
         <div>
-          <label className="label" htmlFor="bio">Ўзингиз ҳақингизда</label>
+          <label className="label" htmlFor="bio">{t("profile.bio")}</label>
           <textarea id="bio" className="input min-h-20" maxLength={500} value={bio} onChange={(e) => setBio(e.target.value)} />
+        </div>
+        <div>
+          <span className="label">{t("common.language")}</span>
+          <LangSelect />
         </div>
         <label className="flex items-center gap-3 rounded-xl bg-stone-50 p-3">
           <input type="checkbox" className="h-5 w-5 accent-brand" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
           <span>
-            <span className="font-medium">Telegram хабарномалари</span>
-            <span className="block text-sm text-stone-500">Янги таклиф, жавоб ва хабарлар Telegram'га келади</span>
+            <span className="font-medium">{t("profile.notify")}</span>
+            <span className="block text-sm text-stone-500">{t("profile.notifyHint")}</span>
           </span>
         </label>
         {msg && <p className={`rounded-xl p-3 text-sm ${msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
         <div className="flex flex-wrap justify-between gap-2">
-          <button className="btn-primary" disabled={saving}>{saving ? "Сақланмоқда..." : "Сақлаш"}</button>
+          <button className="btn-primary" disabled={saving}>{saving ? t("common.saving") : t("common.save")}</button>
           <button
             type="button"
             className="btn-ghost"
@@ -98,7 +105,7 @@ export default function ProfilePage() {
               router.push("/");
             }}
           >
-            Чиқиш
+            {t("profile.logout")}
           </button>
         </div>
       </form>

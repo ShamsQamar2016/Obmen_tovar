@@ -13,6 +13,7 @@ export interface UserPublic {
 }
 
 export interface Me extends UserPublic {
+  lang: import("./i18n").Lang;
   phone: string | null;
   bio: string | null;
   notifyTelegram: boolean;

@@ -17,6 +17,8 @@ model User {
   bio              String?
   avatarUrl        String?
   notifyTelegram   Boolean  @default(true)
+  /// Интерфейс ва Telegram хабарлари тили: uz, ru, en, zh
+  lang             String   @default("uz")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

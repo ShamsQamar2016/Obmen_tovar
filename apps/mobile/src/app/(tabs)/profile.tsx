@@ -1,15 +1,17 @@
-import { REGIONS } from "@obmen/shared";
+import { REGIONS, regionLabel } from "@obmen/shared";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, Switch, Text, View } from "react-native";
 import { RequireAuth } from "../../components/RequireAuth";
-import { Avatar, Button, Chips, Field, s } from "../../components/ui";
+import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 
 function Profile() {
   const { user, setUser, signOut } = useAuth();
+  const { t, lang } = useI18n();
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
@@ -33,9 +35,9 @@ function Profile() {
     try {
       const u = await api.updateMe({ name, city: city || null, phone: phone || null, bio: bio || null, notifyTelegram: notify });
       setUser(u);
-      Alert.alert("Сақланди ✅");
+      Alert.alert(t("profile.saved"));
     } catch (e) {
-      Alert.alert("Хатолик", e instanceof Error ? e.message : "");
+      Alert.alert(t("common.error"), e instanceof Error ? e.message : "");
     } finally {
       setSaving(false);
     }
@@ -48,32 +50,33 @@ function Profile() {
         <View style={{ flex: 1 }}>
           <Text style={s.h1}>{user.name}</Text>
           <Text style={s.muted}>
-            {user.telegramLinked ? `✈️ Telegram уланган${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : "Telegram уланмаган"}
+            {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
           </Text>
         </View>
       </View>
-      <Button title="📎 Менинг алмашув занжирим" variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 20 }} />
+      <Button title={`📎 ${t("chain.mine")}`} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 20 }} />
+      <LangPicker style={{ marginBottom: 14 }} />
 
-      <Field label="Исм" value={name} onChangeText={setName} maxLength={60} />
-      <Chips label="Ҳудуд" value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: r }))} />
-      <Field label="Телефон" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+998 90 123 45 67" hint="Бошқаларга кўрсатилмайди." />
-      <Field label="Ўзингиз ҳақингизда" value={bio} onChangeText={setBio} multiline maxLength={500} />
+      <Field label={t("profile.name")} value={name} onChangeText={setName} maxLength={60} />
+      <Chips label={t("profile.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
+      <Field label={t("profile.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+998 90 123 45 67" hint={t("profile.phoneHint")} />
+      <Field label={t("profile.bio")} value={bio} onChangeText={setBio} multiline maxLength={500} />
       <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 12, marginBottom: 16 }]}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontWeight: "600", color: colors.text }}>Telegram хабарномалари</Text>
-          <Text style={s.muted}>Таклиф, жавоб ва хабарлар Telegram'га келади</Text>
+          <Text style={{ fontWeight: "600", color: colors.text }}>{t("profile.notify")}</Text>
+          <Text style={s.muted}>{t("profile.notifyHint")}</Text>
         </View>
         <Switch value={notify} onValueChange={setNotify} trackColor={{ true: colors.brand }} />
       </View>
-      <Button title="Сақлаш" onPress={save} loading={saving} />
+      <Button title={t("common.save")} onPress={save} loading={saving} />
       <Button
-        title="Чиқиш"
+        title={t("profile.logout")}
         variant="ghost"
         style={{ marginTop: 10 }}
         onPress={() =>
-          Alert.alert("Чиқасизми?", "", [
-            { text: "Йўқ", style: "cancel" },
-            { text: "Ҳа, чиқиш", style: "destructive", onPress: () => void signOut() },
+          Alert.alert(t("profile.logoutConfirm"), "", [
+            { text: t("common.no"), style: "cancel" },
+            { text: t("profile.logout"), style: "destructive", onPress: () => void signOut() },
           ])
         }
       />

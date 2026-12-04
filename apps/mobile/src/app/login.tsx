@@ -1,13 +1,15 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Linking, ScrollView, Text, View } from "react-native";
-import { Button, Field, s } from "../components/ui";
+import { Button, Field, LangPicker, s } from "../components/ui";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 
 export default function LoginScreen() {
   const { user, signIn } = useAuth();
+  const { t, lang } = useI18n();
   const [cfg, setCfg] = useState<{ telegramBot: string | null; devLogin: boolean } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export default function LoginScreen() {
       if (!p) return;
       if (Date.now() > p.expires) {
         setWaiting(false);
-        setError("Вақт тугади. Қайтадан уриниб кўринг.");
+        setError(t("login.timeout"));
         return;
       }
       const st = await api.loginStatus(p.token).catch(() => null);
@@ -42,16 +44,16 @@ export default function LoginScreen() {
         await signIn(st.token, st.user);
       } else if (st?.status === "expired") {
         setWaiting(false);
-        setError("Ҳавола эскирди. Қайтадан уриниб кўринг.");
+        setError(t("login.expired"));
       }
     };
-    const t = setInterval(check, 2000);
+    const timer = setInterval(check, 2000);
     const sub = AppState.addEventListener("change", (st) => st === "active" && void check());
     return () => {
-      clearInterval(t);
+      clearInterval(timer);
       sub.remove();
     };
-  }, [waiting, signIn]);
+  }, [waiting, signIn, t]);
 
   async function telegram() {
     setError(null);
@@ -62,16 +64,16 @@ export default function LoginScreen() {
       await Linking.openURL(start.botUrl);
     } catch (e) {
       setWaiting(false);
-      setError(e instanceof Error ? e.message : "Telegram очилмади");
+      setError(e instanceof Error ? e.message : t("login.openFailed"));
     }
   }
 
   async function dev() {
     try {
-      const st = await api.devLogin(devName);
+      const st = await api.devLogin(devName, lang);
       if (st.status === "ok") await signIn(st.token, st.user);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Хатолик");
+      setError(e instanceof Error ? e.message : t("common.error"));
     }
   }
 
@@ -80,35 +82,33 @@ export default function LoginScreen() {
       <View style={{ alignItems: "center", marginBottom: 20 }}>
         <Text style={{ fontSize: 56 }}>📎</Text>
         <Text style={[s.h1, { marginTop: 8 }]}>Obmen Tovar</Text>
-        <Text style={[s.muted, { textAlign: "center", marginTop: 6, fontSize: 15 }]}>
-          Telegram орқали бир босишда киринг. Таклифлар ва хабарлар Telegram'ингизга келадиган бўлади.
-        </Text>
+        <Text style={[s.muted, { textAlign: "center", marginTop: 6, fontSize: 15 }]}>{t("login.text")}</Text>
       </View>
 
       {cfg?.telegramBot ? (
         <Button
-          title={waiting ? "⏳ Telegram'да «Start»ни босинг..." : "✈️ Telegram орқали кириш"}
+          title={waiting ? t("login.waiting") : t("login.telegram")}
           variant="telegram"
           onPress={telegram}
           disabled={waiting}
         />
       ) : cfg && !cfg.devLogin ? (
-        <Text style={{ color: colors.amber, textAlign: "center" }}>Telegram бот ҳали созланмаган.</Text>
+        <Text style={{ color: colors.amber, textAlign: "center" }}>{t("login.notConfigured")}</Text>
       ) : null}
       {waiting && (
-        <Text style={[s.muted, { textAlign: "center", marginTop: 10 }]}>
-          Ботда Start тугмасини босгач, иловага қайтинг — ўзи киради.
-        </Text>
+        <Text style={[s.muted, { textAlign: "center", marginTop: 10 }]}>{t("login.waitingHintApp")}</Text>
       )}
 
       {cfg?.devLogin && (
         <View style={{ marginTop: 28, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 20 }}>
-          <Field label="Синов учун кириш (фақат локал)" value={devName} onChangeText={setDevName} placeholder="Исмингиз" />
-          <Button title="Кириш" variant="ghost" onPress={dev} disabled={devName.trim().length < 2} />
+          <Field label={t("login.devTitle")} value={devName} onChangeText={setDevName} placeholder={t("login.devName")} />
+          <Button title={t("nav.login")} variant="ghost" onPress={dev} disabled={devName.trim().length < 2} />
         </View>
       )}
 
       {error && <Text style={{ color: "#b91c1c", textAlign: "center", marginTop: 16 }}>{error}</Text>}
+
+      <LangPicker style={{ marginTop: 32, alignItems: "center" }} />
     </ScrollView>
   );
 }

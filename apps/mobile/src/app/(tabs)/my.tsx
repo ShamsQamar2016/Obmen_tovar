@@ -6,10 +6,12 @@ import { Button, Empty, ErrorView, Loading } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
+import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 
 function MyItems() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const { data, error, loading, refreshing, reload } = useFocusLoad(() => api.myItems(), [user?.id]);
   if (loading) return <Loading />;
   if (error) return <ErrorView message={error} onRetry={reload} />;
@@ -24,9 +26,7 @@ function MyItems() {
       ListHeaderComponent={
         hidden > 0 ? (
           <View style={{ backgroundColor: colors.amberSoft, borderRadius: 12, padding: 12 }}>
-            <Text style={{ color: colors.amber }}>
-              {hidden} та яширин буюмингиз бор. Алмашувда олганларини қайта алмашувга қўйиб, занжирни давом эттиринг! 📎➡️🏠
-            </Text>
+            <Text style={{ color: colors.amber }}>{t("my.hiddenNote", { n: hidden })}</Text>
           </View>
         ) : undefined
       }
@@ -36,8 +36,8 @@ function MyItems() {
         </View>
       )}
       ListEmptyComponent={
-        <Empty title="Буюм йўқ" text="Кераксиз буюмингизни жойланг — балки кимгадир айнан шу керакдир.">
-          <Button title="＋ Буюм қўшиш" onPress={() => router.push("/new")} />
+        <Empty title={t("my.emptyTitle")} text={t("my.emptyText")}>
+          <Button title={`＋ ${t("nav.addItem")}`} onPress={() => router.push("/new")} />
         </Empty>
       }
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.brand} />}

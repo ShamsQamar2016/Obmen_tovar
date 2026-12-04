@@ -27,17 +27,17 @@ const CHAIN = [
 async function main() {
   await db.$executeRawUnsafe('TRUNCATE "Message", "Trade", "Offer", "Item", "LoginToken", "User" CASCADE');
 
-  const kyle = await db.user.create({ data: { name: "Кайл", city: "Тошкент шаҳри", bio: "Битта скрепкадан бошлаганман 📎" } });
+  const kyle = await db.user.create({ data: { name: "Кайл", city: "tashkent_city", bio: "Битта скрепкадан бошлаганман 📎" } });
   const partners = await Promise.all(
     ["Азиз", "Дилноза", "Бобур", "Малика", "Сардор", "Нодира", "Жамшид"].map((name, i) =>
-      db.user.create({ data: { name, city: ["Тошкент шаҳри", "Самарқанд", "Андижон", "Бухоро", "Фарғона", "Наманган", "Хоразм"][i] } }),
+      db.user.create({ data: { name, city: ["tashkent_city", "samarkand", "andijan", "bukhara", "fergana", "namangan", "khorezm"][i] } }),
     ),
   );
 
   // Занжир: Кайл ҳар сафар қўлидаги буюмни кейингисига алмаштиради.
   const start = new Date(Date.now() - 365 * 24 * 3600 * 1000);
   let current = await db.item.create({
-    data: { ownerId: kyle.id, title: CHAIN[0][0], category: CHAIN[0][1], city: "Тошкент шаҳри", description: "Оддий қизил скрепка", status: "HIDDEN" },
+    data: { ownerId: kyle.id, title: CHAIN[0][0], category: CHAIN[0][1], city: "tashkent_city", description: "Оддий қизил скрепка", status: "HIDDEN" },
   });
   for (let i = 1; i < CHAIN.length; i++) {
     const partner = partners[i % partners.length];

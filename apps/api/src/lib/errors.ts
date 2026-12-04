@@ -1,14 +1,18 @@
+import type { TKey, TParams } from "@obmen/shared";
+
+/** Хато матни эмас, таржима калити сақланади; матн сўров тилида error handler'да ясалади. */
 export class HttpError extends Error {
   constructor(
     public statusCode: number,
-    message: string,
+    public key: TKey,
     public code?: string,
+    public params?: TParams,
   ) {
-    super(message);
+    super(key);
   }
 }
 
-export const notFound = (what = "Топилмади") => new HttpError(404, what, "not_found");
-export const forbidden = (msg = "Бу амал учун рухсат йўқ") => new HttpError(403, msg, "forbidden");
-export const badRequest = (msg: string, code = "bad_request") => new HttpError(400, msg, code);
-export const conflict = (msg: string, code = "conflict") => new HttpError(409, msg, code);
+export const notFound = (key: TKey = "err.notFound") => new HttpError(404, key, "not_found");
+export const forbidden = (key: TKey = "err.forbidden") => new HttpError(403, key, "forbidden");
+export const badRequest = (key: TKey, code = "bad_request", params?: TParams) => new HttpError(400, key, code, params);
+export const conflict = (key: TKey, code = "conflict") => new HttpError(409, key, code);

@@ -39,7 +39,7 @@ export async function setupTestApp() {
       method: "POST",
       url: "/items",
       headers: auth,
-      payload: { title, description: `${title} тавсифи`, category: "other", city: "Тошкент шаҳри", ...extra },
+      payload: { title, description: `${title} тавсифи`, category: "other", city: "tashkent_city", ...extra },
     });
     if (r.statusCode !== 201) throw new Error(`createItem failed: ${r.body}`);
     return r.json();

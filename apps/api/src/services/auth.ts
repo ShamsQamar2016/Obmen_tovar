@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { User } from "@prisma/client";
+import { DEFAULT_LANG, normalizeLang } from "@obmen/shared";
 import type { Db } from "../lib/db";
 
 export const LOGIN_TTL_MS = 10 * 60 * 1000;
@@ -22,10 +23,11 @@ export interface TelegramProfile {
   first_name: string;
   last_name?: string;
   username?: string;
+  language_code?: string;
 }
 
 export function displayName(p: TelegramProfile): string {
-  return [p.first_name, p.last_name].filter(Boolean).join(" ").trim() || p.username || "Фойдаланувчи";
+  return [p.first_name, p.last_name].filter(Boolean).join(" ").trim() || p.username || "User";
 }
 
 /** Telegram фойдаланувчисини топади ёки яратади (username/ном янгиланади). */
@@ -39,7 +41,13 @@ export async function upsertTelegramUser(db: Db, p: TelegramProfile): Promise<{ 
     return { user, created: false };
   }
   const user = await db.user.create({
-    data: { telegramId: BigInt(p.id), telegramUsername: p.username ?? null, name: displayName(p) },
+    data: {
+      telegramId: BigInt(p.id),
+      telegramUsername: p.username ?? null,
+      name: displayName(p),
+      // Янги фойдаланувчи тилини Telegram созламасидан оламиз.
+      lang: normalizeLang(p.language_code) ?? DEFAULT_LANG,
+    },
   });
   return { user, created: true };
 }

@@ -16,7 +16,7 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
       setData(await fn());
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Хатолик");
+      setError(e instanceof Error ? e.message : "Error");
     } finally {
       setLoading(false);
     }
