@@ -1,26 +1,29 @@
 import { en } from "./en";
+import { oz } from "./oz";
 import { ru } from "./ru";
 import { uz, type Dict, type TKey } from "./uz";
 import { zh } from "./zh";
 
 export type { Dict, TKey };
 
-export const LANGS = ["uz", "ru", "en", "zh"] as const;
+/** uz — ўзбекча кирилл, oz — oʻzbekcha lotin (gov.uz даги каби). */
+export const LANGS = ["uz", "oz", "ru", "en", "zh"] as const;
 export type Lang = (typeof LANGS)[number];
 export const DEFAULT_LANG: Lang = "uz";
 
 /** Тил танлагичда кўрсатиладиган номлар (ҳар бири ўз тилида). */
 export const LANG_NAMES: Record<Lang, string> = {
   uz: "Ўзбекча",
+  oz: "Oʻzbekcha",
   ru: "Русский",
   en: "English",
   zh: "中文",
 };
 
 /** HTML lang атрибути учун. */
-export const HTML_LANG: Record<Lang, string> = { uz: "uz-Cyrl", ru: "ru", en: "en", zh: "zh-Hans" };
+export const HTML_LANG: Record<Lang, string> = { uz: "uz-Cyrl", oz: "uz-Latn", ru: "ru", en: "en", zh: "zh-Hans" };
 
-const DICTS: Record<Lang, Dict> = { uz, ru, en, zh };
+const DICTS: Record<Lang, Dict> = { uz, oz, ru, en, zh };
 
 export function isLang(v: unknown): v is Lang {
   return typeof v === "string" && (LANGS as readonly string[]).includes(v);
@@ -29,7 +32,10 @@ export function isLang(v: unknown): v is Lang {
 /** "ru-RU", "zh-Hans-CN", "uz-Cyrl" каби кодлардан бизнинг тилни аниқлайди. */
 export function normalizeLang(code: string | null | undefined): Lang | null {
   if (!code) return null;
-  const base = code.trim().toLowerCase().split(/[-_]/)[0];
+  const parts = code.trim().toLowerCase().split(/[-_]/);
+  const base = parts[0];
+  // "uz-Latn" — лотин ёзуви; оддий "uz" ва "uz-Cyrl" — кирилл.
+  if (base === "uz" && parts.includes("latn")) return "oz";
   return isLang(base) ? base : null;
 }
 

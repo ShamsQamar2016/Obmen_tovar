@@ -47,7 +47,8 @@ describe("кириш", () => {
     const ru = await upsertTelegramUser(t.db, { id: 1001, first_name: "Иван", language_code: "ru" });
     const zh = await upsertTelegramUser(t.db, { id: 1002, first_name: "Li", language_code: "zh-hans" });
     const other = await upsertTelegramUser(t.db, { id: 1003, first_name: "Hans", language_code: "de" });
-    expect([ru.user.lang, zh.user.lang, other.user.lang]).toEqual(["ru", "zh", "uz"]);
+    const latn = await upsertTelegramUser(t.db, { id: 1004, first_name: "Aziz", language_code: "uz-Latn" });
+    expect([ru.user.lang, zh.user.lang, other.user.lang, latn.user.lang]).toEqual(["ru", "zh", "uz", "oz"]);
   });
 
   it("хатолик матни Accept-Language бўйича таржима қилинади", async () => {
@@ -57,6 +58,9 @@ describe("кириш", () => {
     expect(await msg("ru-RU,ru;q=0.9")).toBe("Сначала войдите в систему");
     expect(await msg("en")).toBe("Please log in first");
     expect(await msg("zh-CN")).toBe("请先登录");
+    expect(await msg("oz")).toBe("Avval tizimga kiring");
+    expect(await msg("uz-Latn-UZ")).toBe("Avval tizimga kiring");
+    expect(await msg("uz-Cyrl")).toBe("Аввал тизимга киринг");
     expect(await msg("de, en;q=0.5")).toBe("Please log in first");
   });
 

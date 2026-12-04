@@ -320,7 +320,7 @@ export const uz = {
   "bot.waitOther": "👍 Тасдиғингиз қабул қилинди. Иккинчи томон тасдиқлашини кутяпмиз.",
   "bot.offerNotFound": "Таклиф топилмади",
   "bot.chooseLang": "🌐 Тилни танланг:",
-  "bot.langSet": "✅ Тил ўзгартирилди: ўзбекча",
+  "bot.langSet": "✅ Тил ўзгартирилди: ўзбекча (кирилл)",
   "bot.btnAccept": "✅ Қабул қилиш",
   "bot.btnReject": "❌ Рад этиш",
   "bot.btnAcceptShort": "✅ Қабул",

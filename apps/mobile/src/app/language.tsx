@@ -5,7 +5,7 @@ import { s } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 
-const FLAGS = { uz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧", zh: "🇨🇳" } as const;
+const FLAGS = { uz: "🇺🇿", oz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧", zh: "🇨🇳" } as const;
 
 /** Тил танлаш ойнаси. Танланган тил телефонда сақланади ва серверга ҳам ёзилади. */
 export default function LanguageScreen() {

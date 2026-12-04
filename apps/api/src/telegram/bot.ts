@@ -222,6 +222,8 @@ export async function setBotCommands(bot: Bot) {
   };
   await bot.api.setMyCommands(commands("uz"));
   for (const lang of LANGS) {
+    // "oz" Telegram'да алоҳида тил коди эмас: лотинча ёзадиганларга менюни кирилл/умумий ҳолда қолдирамиз.
+    if (lang === "oz") continue;
     await bot.api.setMyCommands(commands(lang), { language_code: lang });
   }
 }
