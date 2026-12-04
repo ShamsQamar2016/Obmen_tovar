@@ -431,4 +431,6 @@ export const oz: Dict = {
   "mail.verifyBody": "Assalomu alaykum, {name}!\n\nObmen Tovarda roʻyxatdan oʻtganingiz uchun rahmat. Pochtangizni tasdiqlash uchun havolani oching:\n{link}\n\nAgar siz roʻyxatdan oʻtmagan boʻlsangiz, xatni eʼtiborsiz qoldiring.",
   "bot.passwordReset": "🔑 Parolni tiklash soʻraldi. Yangi parol qoʻyish uchun tugmani bosing (havola 1 soat amal qiladi).\n\nAgar buni siz soʻramagan boʻlsangiz, eʼtibor bermang.",
   "bot.btnResetPassword": "🔑 Yangi parol qoʻyish",
+  "forgot.textTg": "Hisobingiz pochtasini kiriting. Tiklash havolasini Telegram botimiz yuboradi (hisobingizga Telegram ulangan boʻlishi kerak). Ulanmagan boʻlsa, @obmen_tovar_bot botiga yozing.",
+  "forgot.sentTg": "Agar bu pochta bilan hisob boʻlsa va unga Telegram ulangan boʻlsa, tiklash havolasi botga yuborildi. Havola 1 soat amal qiladi.",
 };

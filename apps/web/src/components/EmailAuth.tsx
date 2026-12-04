@@ -10,7 +10,16 @@ import { PRIVACY, TERMS } from "@/lib/legal";
 export type EmailMode = "login" | "register" | "forgot";
 
 /** Почта ва пароль билан кириш, рўйхатдан ўтиш ва паролни тиклаш сўрови. */
-export function EmailAuth({ initialMode = "login", onSignedIn }: { initialMode?: EmailMode; onSignedIn: (token: string, user: Me) => void }) {
+export function EmailAuth({
+  initialMode = "login",
+  mail = true,
+  onSignedIn,
+}: {
+  initialMode?: EmailMode;
+  /** Почта уланганми: уланмаган бўлса тиклаш ҳаволаси фақат Telegram'га боради. */
+  mail?: boolean;
+  onSignedIn: (token: string, user: Me) => void;
+}) {
   const { t, lang } = useI18n();
   const [mode, setMode] = useState<EmailMode>(initialMode);
   const [name, setName] = useState("");
@@ -75,7 +84,7 @@ export function EmailAuth({ initialMode = "login", onSignedIn }: { initialMode?:
       {mode === "forgot" ? (
         <div className="mb-4">
           <h2 className="text-lg font-bold">{t("forgot.title")}</h2>
-          <p className="mt-1 text-sm text-stone-600">{t("forgot.text")}</p>
+          <p className="mt-1 text-sm text-stone-600">{t(mail ? "forgot.text" : "forgot.textTg")}</p>
         </div>
       ) : (
         <div className="mb-4 flex gap-1 rounded-xl bg-stone-100 p-1">
@@ -85,7 +94,7 @@ export function EmailAuth({ initialMode = "login", onSignedIn }: { initialMode?:
       )}
 
       {sent ? (
-        <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{t("forgot.sent")}</p>
+        <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{t(mail ? "forgot.sent" : "forgot.sentTg")}</p>
       ) : (
         <form onSubmit={submit} className="space-y-3">
           {mode === "register" && (

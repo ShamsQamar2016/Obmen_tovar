@@ -127,7 +127,7 @@ function LoginInner() {
               </div>
             )}
             <div className={cfg.telegramBot || cfg.googleClientId ? "" : "mt-6"}>
-              <EmailAuth initialMode={initialMode} onSignedIn={signIn} />
+              <EmailAuth initialMode={initialMode} mail={!!cfg.mail} onSignedIn={signIn} />
             </div>
           </>
         )}

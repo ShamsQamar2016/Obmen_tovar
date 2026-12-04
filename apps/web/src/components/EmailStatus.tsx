@@ -1,7 +1,7 @@
 "use client";
 
 import type { Me } from "@obmen/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
@@ -9,6 +9,10 @@ import { useI18n } from "@/lib/i18n";
 export function EmailStatus({ user }: { user: Me }) {
   const { t } = useI18n();
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
+  const [mail, setMail] = useState(false);
+  useEffect(() => {
+    api.config().then((c) => setMail(!!c.mail)).catch(() => {});
+  }, []);
   if (!user.email || user.googleEmail) return null;
 
   async function resend() {
@@ -27,7 +31,7 @@ export function EmailStatus({ user }: { user: Me }) {
       <span className={user.emailVerified ? "text-green-700" : "text-amber-700"}>
         ({user.emailVerified ? t("profile.emailVerified") : t("profile.emailNotVerified")})
       </span>
-      {!user.emailVerified && state !== "sent" && (
+      {mail && !user.emailVerified && state !== "sent" && (
         <button type="button" onClick={resend} disabled={state === "busy"} className="block text-brand hover:underline disabled:opacity-50">
           {t("profile.resendVerify")}
         </button>

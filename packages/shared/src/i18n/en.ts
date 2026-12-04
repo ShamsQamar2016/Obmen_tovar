@@ -424,4 +424,6 @@ export const en: Dict = {
   "mail.verifyBody": "Hello {name},\n\nThanks for signing up to Obmen Tovar. Open this link to confirm your email:\n{link}\n\nIf you didn't sign up, just ignore this email.",
   "bot.passwordReset": "🔑 A password reset was requested. Tap the button to set a new password (the link is valid for 1 hour).\n\nIf this wasn't you, just ignore it.",
   "bot.btnResetPassword": "🔑 Set new password",
+  "forgot.textTg": "Enter your account email. Our Telegram bot will send you a reset link (Telegram must be connected to your account). If it isn't, message @obmen_tovar_bot.",
+  "forgot.sentTg": "If an account with this email exists and has Telegram connected, a reset link has been sent to the bot. The link is valid for 1 hour.",
 };

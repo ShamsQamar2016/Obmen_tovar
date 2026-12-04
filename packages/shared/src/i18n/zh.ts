@@ -420,4 +420,6 @@ export const zh: Dict = {
   "mail.verifyBody": "{name}，您好！\n\n感谢您注册 Obmen Tovar。请打开以下链接验证邮箱：\n{link}\n\n如果不是您本人注册，请忽略此邮件。",
   "bot.passwordReset": "🔑 有人申请重置密码。点击按钮设置新密码（链接 1 小时内有效）。\n\n如果不是您本人操作，请忽略。",
   "bot.btnResetPassword": "🔑 设置新密码",
+  "forgot.textTg": "请输入账号邮箱。我们的 Telegram 机器人会发送重置链接（账号需已连接 Telegram）。如未连接，请联系 @obmen_tovar_bot。",
+  "forgot.sentTg": "如果存在使用该邮箱且已连接 Telegram 的账号，重置链接已发送到机器人。链接 1 小时内有效。",
 };
