@@ -6,10 +6,7 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
-
-const icon = (emoji: string) => ({ focused }: { focused: boolean }) => (
-  <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.55 }}>{emoji}</Text>
-);
+import { TabBar } from "../../components/TabBar";
 
 /** Сарлавҳадаги тил тугмаси: 🌐 UZ */
 function LangButton() {
@@ -46,6 +43,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         tabBarActiveTintColor: colors.brand,
         headerTitleStyle: { fontWeight: "700" },
@@ -53,14 +51,14 @@ export default function TabsLayout() {
         headerRight: () => <LangButton />,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Obmen Tovar", tabBarLabel: t("nav.home"), tabBarIcon: icon("🏠") }} />
-      <Tabs.Screen name="my" options={{ title: t("nav.myItems"), tabBarIcon: icon("📦") }} />
-      <Tabs.Screen name="new" options={{ title: t("nav.newItem"), tabBarLabel: t("nav.add"), tabBarIcon: icon("➕") }} />
+      <Tabs.Screen name="index" options={{ title: "Obmen Tovar", tabBarLabel: t("nav.home") }} />
+      <Tabs.Screen name="my" options={{ title: t("nav.myItems") }} />
+      <Tabs.Screen name="new" options={{ title: t("nav.newItem"), tabBarLabel: t("nav.add") }} />
       <Tabs.Screen
         name="offers"
-        options={{ title: t("nav.offers"), tabBarIcon: icon("🔄"), tabBarBadge: badge > 0 ? badge : undefined }}
+        options={{ title: t("nav.offers"), tabBarBadge: badge > 0 ? badge : undefined }}
       />
-      <Tabs.Screen name="profile" options={{ title: t("nav.profile"), tabBarIcon: icon("👤") }} />
+      <Tabs.Screen name="profile" options={{ title: t("nav.profile") }} />
     </Tabs>
   );
 }
