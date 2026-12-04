@@ -299,8 +299,8 @@ export const uz = {
   "err.itemReserved": "Келишилган алмашувдаги буюмни ўзгартириб бўлмайди. Аввал алмашувни бекор қилинг.",
   "err.telegramNotConfigured": "Telegram бот созланмаган",
   "err.noFile": "Файл юборилмади",
-  "err.badFileType": "Фақат JPG, PNG, WEBP ёки HEIC расм юклаш мумкин",
-  "err.fileTooLarge": "Расм ҳажми жуда катта (энг кўпи 8 МБ)",
+  "err.badFileType": "Бу файлни расм сифатида очиб бўлмади. JPG ёки PNG расм танланг",
+  "err.fileTooLarge": "Расм ҳажми жуда катта (энг кўпи 25 МБ)",
 
   // Telegram бот
   "bot.welcome":

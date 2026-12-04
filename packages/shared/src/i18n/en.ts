@@ -283,8 +283,8 @@ export const en: Dict = {
   "err.itemReserved": "An item in an agreed swap can't be changed. Cancel the swap first.",
   "err.telegramNotConfigured": "The Telegram bot is not configured",
   "err.noFile": "No file was sent",
-  "err.badFileType": "Only JPG, PNG, WEBP or HEIC images are allowed",
-  "err.fileTooLarge": "The image is too large (max 8 MB)",
+  "err.badFileType": "This file could not be opened as an image. Please choose a JPG or PNG photo",
+  "err.fileTooLarge": "The image is too large (max 25 MB)",
 
   "bot.welcome":
     "Hello, <b>{name}</b>! 👋\n\nThis is the <b>Obmen Tovar</b> bot — a platform for swapping item for item, no money involved.\n\nA Canadian guy traded one red paperclip 14 times and ended up with a house. Start your own chain! 📎➡️🏠\n\nYou'll receive offers, replies and messages here. You can accept or decline offers right in this chat.\n\n/offers — offers I received\n/lang — change language\n/help — help",

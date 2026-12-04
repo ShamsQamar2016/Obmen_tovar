@@ -56,8 +56,8 @@ export async function optimizeImage(data: Buffer): Promise<Buffer> {
 
 export function dbStorage(db: Db): Storage {
   return {
-    async save(data) {
-      const jpeg = await optimizeImage(data);
+    // data — optimizeImage() дан ўтган JPEG (ёки Telegram аватари, у ҳам JPEG).
+    async save(jpeg) {
       const id = randomBytes(16).toString("hex");
       await db.photo.create({ data: { id, mime: "image/jpeg", data: new Uint8Array(jpeg), size: jpeg.length } });
       return `/photos/${id}.jpg`;

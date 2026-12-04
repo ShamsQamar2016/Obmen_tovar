@@ -1,4 +1,5 @@
 import { translate, type ChainLink, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type UserPublic } from "@obmen/shared";
+import { shrinkImage } from "./image";
 
 const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim().replace(/\/$/, "");
 export const API_URL = /^https?:\/\//.test(rawApiUrl) ? rawApiUrl : `https://${rawApiUrl}`;
@@ -113,7 +114,8 @@ export const api = {
 
   upload: async (file: File) => {
     const fd = new FormData();
-    fd.append("file", file);
+    const blob = await shrinkImage(file);
+    fd.append("file", blob, blob === file ? file.name || "photo.jpg" : "photo.jpg");
     return request<{ url: string; absoluteUrl: string }>("/uploads", { method: "POST", body: fd });
   },
 };

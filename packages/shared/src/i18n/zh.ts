@@ -282,8 +282,8 @@ export const zh: Dict = {
   "err.itemReserved": "已约定交换中的物品不能修改。请先取消交换。",
   "err.telegramNotConfigured": "Telegram 机器人未配置",
   "err.noFile": "未发送文件",
-  "err.badFileType": "只能上传 JPG、PNG、WEBP 或 HEIC 图片",
-  "err.fileTooLarge": "图片过大（最大 8 MB）",
+  "err.badFileType": "无法将此文件作为图片打开，请选择 JPG 或 PNG 照片",
+  "err.fileTooLarge": "图片过大（最大 25 MB）",
 
   "bot.welcome":
     "你好，<b>{name}</b>！👋\n\n这是 <b>Obmen Tovar</b> 机器人——一个无需金钱、以物换物的平台。\n\n一位加拿大人用一枚红色回形针交换了14次，最终换到了一栋房子。开始你自己的交换链吧！📎➡️🏠\n\n你会在这里收到交换请求、回复和消息，也可以直接在这里接受或拒绝请求。\n\n/offers — 我收到的请求\n/lang — 更改语言\n/help — 帮助",

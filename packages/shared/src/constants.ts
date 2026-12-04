@@ -41,7 +41,8 @@ export const REGIONS = [
 export type Region = (typeof REGIONS)[number];
 
 export const MAX_PHOTOS = 6;
-export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+// Сервер расмни ўзи кичрайтиради, шунинг учун 50 МП камера расмлари ҳам сиғиши керак.
+export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 
 export const categoryKey = (id: string) => `cat.${id}` as TKey;
 export const regionKey = (id: string) => `region.${id}` as TKey;

@@ -177,6 +177,17 @@ describe("буюмлар", () => {
     expect(item.photos).toEqual([absoluteUrl]);
   });
 
+  it("телефон расм турини ҳар хил айтса ҳам қабул қилади", async () => {
+    const a = await t.login("Ali");
+    const jpg = await sharp({ create: { width: 40, height: 30, channels: 3, background: "#e33" } }).jpeg().toBuffer();
+    for (const type of ["image/jpg", "image/heif", "application/octet-stream"]) {
+      const r = await upload(a.auth, jpg, type);
+      expect(r.statusCode, type).toBe(201);
+    }
+    const pdf = await upload(a.auth, jpg, "application/pdf");
+    expect(pdf.statusCode).toBe(400);
+  });
+
   it("расм бўлмаган файлни ва йўқ расмни рад этади", async () => {
     const a = await t.login("Ali");
     const bad = await upload(a.auth, Buffer.from("бу расм эмас"));

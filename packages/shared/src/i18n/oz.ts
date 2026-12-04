@@ -287,8 +287,8 @@ export const oz: Dict = {
   "err.itemReserved": "Kelishilgan almashuvdagi buyumni oʻzgartirib boʻlmaydi. Avval almashuvni bekor qiling.",
   "err.telegramNotConfigured": "Telegram bot sozlanmagan",
   "err.noFile": "Fayl yuborilmadi",
-  "err.badFileType": "Faqat JPG, PNG, WEBP yoki HEIC rasm yuklash mumkin",
-  "err.fileTooLarge": "Rasm hajmi juda katta (eng koʻpi 8 MB)",
+  "err.badFileType": "Bu faylni rasm sifatida ochib boʻlmadi. JPG yoki PNG rasm tanlang",
+  "err.fileTooLarge": "Rasm hajmi juda katta (eng koʻpi 25 MB)",
 
   "bot.welcome":
     "Assalomu alaykum, <b>{name}</b>! 👋\n\nBu <b>Obmen Tovar</b> boti — pulsiz, buyumni buyumga almashish platformasi.\n\nBir kanadalik yigit bitta qizil skrepkani 14 marta almashtirib, oxirida uyga ega boʻlgan. Siz ham oʻz zanjiringizni boshlang! 📎➡️🏠\n\nBu yerga sizga kelgan takliflar, javoblar va xabarlar kelib turadi. Takliflarni shu yerning oʻzida qabul yoki rad etishingiz mumkin.\n\n/offers — menga kelgan takliflar\n/lang — tilni oʻzgartirish\n/help — yordam",

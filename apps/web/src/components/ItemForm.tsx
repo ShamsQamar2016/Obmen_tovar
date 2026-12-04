@@ -87,7 +87,7 @@ export function ItemForm({
               <span className="text-xs">{uploading ? t("form.uploading") : t("form.addPhoto")}</span>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/heic"
+                accept="image/*"
                 multiple
                 className="hidden"
                 disabled={uploading}
