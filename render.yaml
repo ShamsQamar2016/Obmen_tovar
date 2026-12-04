@@ -1,0 +1,60 @@
+# Render Blueprint: dashboard.render.com → New → Blueprint → шу репозиторий.
+# Ҳозирча ҳаммаси пулсиз тарифда (plan: free). Камчиликлари README'да ёзилган.
+
+databases:
+  - name: obmen-tovar-db
+    plan: free
+    region: frankfurt
+    databaseName: obmen
+    user: obmen
+    postgresMajorVersion: "16"
+
+services:
+  # API ва Telegram бот
+  - type: web
+    name: obmen-tovar-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build -w @obmen/api
+    # Базага миграциялар ҳар ишга тушганда қўлланади (янгилари бўлмаса, ҳеч нарса қилмайди).
+    startCommand: npx -w @obmen/api prisma migrate deploy && node apps/api/dist/index.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: obmen-tovar-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      # Бу иккисини Render ўзи сўрайди: @BotFather берган токен ва ботнинг username'и (@ белгисиз).
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: PUBLIC_WEB_URL
+        value: https://obmen-tovar-web.onrender.com
+      - key: DEV_LOGIN
+        value: "false"
+      - key: UPLOAD_DIR
+        value: ./uploads
+
+  # Сайт (Next.js)
+  - type: web
+    name: obmen-tovar-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build -w @obmen/web
+    startCommand: cd apps/web && npx next start -p $PORT
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_URL
+        value: https://obmen-tovar-api.onrender.com

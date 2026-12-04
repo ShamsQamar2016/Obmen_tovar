@@ -18,6 +18,12 @@ export interface Config {
   };
 }
 
+/** "example.com" → "https://example.com"; охиридаги "/" олиб ташланади. */
+export function normalizeUrl(v: string): string {
+  const s = v.trim().replace(/\/$/, "");
+  return /^https?:\/\//.test(s) ? s : `https://${s}`;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const jwtSecret = env.JWT_SECRET ?? "";
   if (jwtSecret.length < 16) {
@@ -25,8 +31,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   return {
     port: Number(env.PORT ?? 4000),
-    publicApiUrl: (env.PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, ""),
-    publicWebUrl: (env.PUBLIC_WEB_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+    // Render ўзи RENDER_EXTERNAL_URL беради (https://...onrender.com).
+    publicApiUrl: normalizeUrl(env.PUBLIC_API_URL || env.RENDER_EXTERNAL_URL || "http://localhost:4000"),
+    publicWebUrl: normalizeUrl(env.PUBLIC_WEB_URL || "http://localhost:3000"),
     jwtSecret,
     uploadDir: env.UPLOAD_DIR ?? "./uploads",
     devLogin: bool(env.DEV_LOGIN),
@@ -37,7 +44,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     telegram: {
       token: env.TELEGRAM_BOT_TOKEN ?? "",
       username: (env.TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, ""),
-      webhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? "",
+      // Telegram фақат A-Z, a-z, 0-9, "_" ва "-" белгиларини қабул қилади.
+      webhookSecret: (env.TELEGRAM_WEBHOOK_SECRET ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 256),
     },
   };
 }
