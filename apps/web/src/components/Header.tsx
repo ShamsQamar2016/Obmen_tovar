@@ -2,6 +2,7 @@
 
 import { LANGS, LANG_NAMES, type Lang } from "@obmen/shared";
 import Link from "next/link";
+import { PRIVACY, TERMS } from "@/lib/legal";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -103,7 +104,7 @@ export function Header() {
 }
 
 export function Footer() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <footer className="mt-10 border-t border-stone-200/70">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-8 text-sm text-stone-500 sm:flex-row sm:justify-between">
@@ -111,7 +112,11 @@ export function Footer() {
           <span className="text-xl">📎</span> Obmen <span className="-ml-1 text-brand">Tovar</span>
         </span>
         <span>{t("app.tagline")}</span>
-        <span>© {new Date().getFullYear()}</span>
+        <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <Link href="/privacy" className="hover:text-stone-800 hover:underline">{PRIVACY[lang].title}</Link>
+          <Link href="/terms" className="hover:text-stone-800 hover:underline">{TERMS[lang].title}</Link>
+          <span>© {new Date().getFullYear()}</span>
+        </span>
       </div>
     </footer>
   );

@@ -1,0 +1,289 @@
+import type { Lang } from "@obmen/shared";
+
+/* Махфийлик сиёсати ва фойдаланиш шартлари (5 тилда). Сана ўзгарса, UPDATED ни янгиланг. */
+
+export const LEGAL_UPDATED = "2026-12-04";
+const BOT = "@obmen_tovar_bot";
+
+export interface LegalDoc {
+  title: string;
+  updated: string;
+  intro: string;
+  sections: { h: string; items: string[] }[];
+}
+
+export const PRIVACY: Record<Lang, LegalDoc> = {
+  uz: {
+    title: "Махфийлик сиёсати",
+    updated: "Охирги янгиланиш",
+    intro: "Obmen Tovar — буюмларни пулсиз алмашиш платформаси (сайт, мобил илова ва Telegram бот). Бу ерда қайси маълумотларингизни йиғишимиз ва улардан қандай фойдаланишимиз ёзилган.",
+    sections: [
+      { h: "Қандай маълумот йиғамиз", items: [
+        "Telegram орқали кирсангиз: Telegram ID, исм, username ва профиль расми.",
+        "Google орқали кирсангиз: Google ҳисоб ID'си, исм, тасдиқланган почта ва профиль расми.",
+        "Ўзингиз киритган маълумотлар: ҳудуд, телефон (ихтиёрий), ўзингиз ҳақингизда матн, буюмлар, расмлар, таклифлар, хабарлар, баҳо ва шарҳлар.",
+        "Техник маълумот: сайт ишлаши учун браузерда кириш калити ва тил танлови сақланади. Реклама ёки кузатув учун cookie ишлатмаймиз.",
+      ]},
+      { h: "Нима учун ишлатамиз", items: [
+        "Сизни тизимга киритиш ва ҳисобингизни юритиш.",
+        "Буюмларингизни кўрсатиш, таклиф ва хабарларни етказиш, Telegram орқали хабарнома юбориш.",
+        "Алдов ва қоидабузарликларнинг олдини олиш.",
+      ]},
+      { h: "Ким кўради", items: [
+        "Ҳамма кўради: исмингиз, ҳудудингиз, аватар, Telegram username'ингиз (боғланиш учун), буюмларингиз, алмашув занжирингиз, баҳо ва шарҳлар.",
+        "Суҳбатдаги хабарларни фақат алмашув иштирокчилари кўради.",
+        "Телефон рақамингиз ва почтангиз бошқаларга кўрсатилмайди.",
+        "Маълумотларингизни сотмаймиз ва реклама учун бермаймиз. Улар Render (Германия, Франкфурт) серверларида сақланади.",
+      ]},
+      { h: "Сизнинг ҳуқуқларингиз", items: [
+        "Профилингизни истаган пайт ўзгартиришингиз ва буюмларингизни ўчиришингиз мумкин.",
+        `Ҳисобингизни бутунлай ўчиришни хоҳласангиз, ${BOT} ботига ёзинг — 30 кун ичида ўчирамиз.`,
+      ]},
+      { h: "Алоқа", items: [`Саволлар бўйича: Telegram бот ${BOT}.`] },
+    ],
+  },
+  oz: {
+    title: "Maxfiylik siyosati",
+    updated: "Oxirgi yangilanish",
+    intro: "Obmen Tovar — buyumlarni pulsiz almashish platformasi (sayt, mobil ilova va Telegram bot). Bu yerda qaysi maʼlumotlaringizni yigʻishimiz va ulardan qanday foydalanishimiz yozilgan.",
+    sections: [
+      { h: "Qanday maʼlumot yigʻamiz", items: [
+        "Telegram orqali kirsangiz: Telegram ID, ism, username va profil rasmi.",
+        "Google orqali kirsangiz: Google hisob ID'si, ism, tasdiqlangan pochta va profil rasmi.",
+        "Oʻzingiz kiritgan maʼlumotlar: hudud, telefon (ixtiyoriy), oʻzingiz haqingizda matn, buyumlar, rasmlar, takliflar, xabarlar, baho va sharhlar.",
+        "Texnik maʼlumot: sayt ishlashi uchun brauzerda kirish kaliti va til tanlovi saqlanadi. Reklama yoki kuzatuv uchun cookie ishlatmaymiz.",
+      ]},
+      { h: "Nima uchun ishlatamiz", items: [
+        "Sizni tizimga kiritish va hisobingizni yuritish.",
+        "Buyumlaringizni koʻrsatish, taklif va xabarlarni yetkazish, Telegram orqali xabarnoma yuborish.",
+        "Aldov va qoidabuzarliklarning oldini olish.",
+      ]},
+      { h: "Kim koʻradi", items: [
+        "Hamma koʻradi: ismingiz, hududingiz, avatar, Telegram username'ingiz (bogʻlanish uchun), buyumlaringiz, almashuv zanjiringiz, baho va sharhlar.",
+        "Suhbatdagi xabarlarni faqat almashuv ishtirokchilari koʻradi.",
+        "Telefon raqamingiz va pochtangiz boshqalarga koʻrsatilmaydi.",
+        "Maʼlumotlaringizni sotmaymiz va reklama uchun bermaymiz. Ular Render (Germaniya, Frankfurt) serverlarida saqlanadi.",
+      ]},
+      { h: "Sizning huquqlaringiz", items: [
+        "Profilingizni istagan payt oʻzgartirishingiz va buyumlaringizni oʻchirishingiz mumkin.",
+        `Hisobingizni butunlay oʻchirishni xohlasangiz, ${BOT} botiga yozing — 30 kun ichida oʻchiramiz.`,
+      ]},
+      { h: "Aloqa", items: [`Savollar boʻyicha: Telegram bot ${BOT}.`] },
+    ],
+  },
+  ru: {
+    title: "Политика конфиденциальности",
+    updated: "Последнее обновление",
+    intro: "Obmen Tovar — платформа бесплатного обмена вещами (сайт, мобильное приложение и Telegram-бот). Здесь описано, какие данные мы собираем и как их используем.",
+    sections: [
+      { h: "Какие данные мы собираем", items: [
+        "При входе через Telegram: Telegram ID, имя, username и фото профиля.",
+        "При входе через Google: ID аккаунта Google, имя, подтверждённый email и фото профиля.",
+        "Данные, которые вы вводите сами: регион, телефон (необязательно), текст о себе, вещи, фото, предложения, сообщения, оценки и отзывы.",
+        "Технические данные: для работы сайта в браузере хранятся ключ входа и выбранный язык. Рекламные и следящие cookie мы не используем.",
+      ]},
+      { h: "Зачем мы их используем", items: [
+        "Чтобы вы могли войти и пользоваться аккаунтом.",
+        "Чтобы показывать ваши вещи, доставлять предложения и сообщения, отправлять уведомления в Telegram.",
+        "Чтобы предотвращать мошенничество и нарушения правил.",
+      ]},
+      { h: "Кто видит ваши данные", items: [
+        "Видят все: имя, регион, аватар, Telegram username (для связи), ваши вещи, цепочка обменов, оценки и отзывы.",
+        "Сообщения в чате видят только участники обмена.",
+        "Телефон и email другим пользователям не показываются.",
+        "Мы не продаём ваши данные и не передаём их для рекламы. Данные хранятся на серверах Render (Германия, Франкфурт).",
+      ]},
+      { h: "Ваши права", items: [
+        "Вы можете в любой момент изменить профиль и удалить свои вещи.",
+        `Чтобы полностью удалить аккаунт, напишите боту ${BOT} — мы удалим его в течение 30 дней.`,
+      ]},
+      { h: "Контакты", items: [`По вопросам: Telegram-бот ${BOT}.`] },
+    ],
+  },
+  en: {
+    title: "Privacy Policy",
+    updated: "Last updated",
+    intro: "Obmen Tovar is a free item-swapping platform (website, mobile app and Telegram bot). This page explains what data we collect and how we use it.",
+    sections: [
+      { h: "What we collect", items: [
+        "If you log in with Telegram: Telegram ID, name, username and profile photo.",
+        "If you log in with Google: Google account ID, name, verified email and profile photo.",
+        "Data you enter yourself: region, phone (optional), bio, items, photos, offers, messages, ratings and reviews.",
+        "Technical data: your login key and language choice are stored in your browser so the site works. We do not use advertising or tracking cookies.",
+      ]},
+      { h: "Why we use it", items: [
+        "To log you in and run your account.",
+        "To show your items, deliver offers and messages, and send Telegram notifications.",
+        "To prevent fraud and abuse.",
+      ]},
+      { h: "Who can see it", items: [
+        "Everyone: your name, region, avatar, Telegram username (so people can contact you), items, swap chain, ratings and reviews.",
+        "Chat messages are visible only to the people in that swap.",
+        "Your phone number and email are never shown to other users.",
+        "We do not sell your data or share it for advertising. It is stored on Render servers (Frankfurt, Germany).",
+      ]},
+      { h: "Your rights", items: [
+        "You can edit your profile and delete your items at any time.",
+        `To delete your account completely, message ${BOT} — we will delete it within 30 days.`,
+      ]},
+      { h: "Contact", items: [`Questions: Telegram bot ${BOT}.`] },
+    ],
+  },
+  zh: {
+    title: "隐私政策",
+    updated: "最后更新",
+    intro: "Obmen Tovar 是一个免费以物换物平台（网站、手机应用和 Telegram 机器人）。本页说明我们收集哪些数据以及如何使用。",
+    sections: [
+      { h: "我们收集的数据", items: [
+        "通过 Telegram 登录：Telegram ID、姓名、用户名和头像。",
+        "通过 Google 登录：Google 账号 ID、姓名、已验证的邮箱和头像。",
+        "您自己填写的数据：地区、电话（可选）、个人简介、物品、照片、交换请求、消息、评分和评价。",
+        "技术数据：为使网站正常运行，浏览器中会保存登录密钥和语言选择。我们不使用广告或跟踪 Cookie。",
+      ]},
+      { h: "使用目的", items: [
+        "让您登录并管理账号。",
+        "展示您的物品，传递交换请求和消息，并通过 Telegram 发送通知。",
+        "防止欺诈和违规行为。",
+      ]},
+      { h: "谁可以看到", items: [
+        "所有人可见：姓名、地区、头像、Telegram 用户名（便于联系）、物品、交换链、评分和评价。",
+        "聊天消息仅交换双方可见。",
+        "您的电话和邮箱不会向其他用户显示。",
+        "我们不出售您的数据，也不将其用于广告。数据存储在 Render 服务器（德国法兰克福）。",
+      ]},
+      { h: "您的权利", items: [
+        "您可以随时修改个人资料并删除物品。",
+        `如需彻底删除账号，请联系 ${BOT}，我们将在 30 天内删除。`,
+      ]},
+      { h: "联系方式", items: [`问题请联系 Telegram 机器人 ${BOT}。`] },
+    ],
+  },
+};
+
+export const TERMS: Record<Lang, LegalDoc> = {
+  uz: {
+    title: "Фойдаланиш шартлари",
+    updated: "Охирги янгиланиш",
+    intro: "Obmen Tovar'дан фойдаланиш орқали сиз қуйидаги шартларга розилик билдирасиз.",
+    sections: [
+      { h: "Платформа ҳақида", items: [
+        "Obmen Tovar одамларга буюмларини бир-бирига алмашишда ёрдам беради. Биз алмашувнинг томони эмасмиз ва буюмлар сифати учун жавоб бермаймиз.",
+        "Алмашув шартларини, учрашув жойи ва вақтини томонлар ўзаро келишади.",
+      ]},
+      { h: "Тақиқланади", items: [
+        "Қонунга зид, ўғирланган, қалбаки ёки хавфли буюмлар (қурол, дори-дармон, гиёҳванд моддалар ва ҳ.к.) жойлаш.",
+        "Бировни алдаш, ҳақорат қилиш ёки спам юбориш.",
+        "Бировнинг расми ёки маълумотидан рухсатсиз фойдаланиш.",
+      ]},
+      { h: "Хавфсизлик", items: [
+        "Учрашувни гавжум жойда ўтказинг ва буюмни олишдан олдин текширинг.",
+        "Олдиндан пул ўтказманг.",
+      ]},
+      { h: "Ҳисоб ва эълонлар", items: [
+        "Қоидабузарлик аниқланса, эълонни ёки ҳисобни огоҳлантиришсиз ўчиришимиз мумкин.",
+        "Шартлар ўзгариши мумкин; янги шартлар шу саҳифада эълон қилинади.",
+      ]},
+      { h: "Алоқа", items: [`Саволлар ва шикоятлар: Telegram бот ${BOT}.`] },
+    ],
+  },
+  oz: {
+    title: "Foydalanish shartlari",
+    updated: "Oxirgi yangilanish",
+    intro: "Obmen Tovar'dan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz.",
+    sections: [
+      { h: "Platforma haqida", items: [
+        "Obmen Tovar odamlarga buyumlarini bir-biriga almashishda yordam beradi. Biz almashuvning tomoni emasmiz va buyumlar sifati uchun javob bermaymiz.",
+        "Almashuv shartlarini, uchrashuv joyi va vaqtini tomonlar oʻzaro kelishadi.",
+      ]},
+      { h: "Taqiqlanadi", items: [
+        "Qonunga zid, oʻgʻirlangan, qalbaki yoki xavfli buyumlar (qurol, dori-darmon, giyohvand moddalar va h.k.) joylash.",
+        "Birovni aldash, haqorat qilish yoki spam yuborish.",
+        "Birovning rasmi yoki maʼlumotidan ruxsatsiz foydalanish.",
+      ]},
+      { h: "Xavfsizlik", items: [
+        "Uchrashuvni gavjum joyda oʻtkazing va buyumni olishdan oldin tekshiring.",
+        "Oldindan pul oʻtkazmang.",
+      ]},
+      { h: "Hisob va eʼlonlar", items: [
+        "Qoidabuzarlik aniqlansa, eʼlonni yoki hisobni ogohlantirishsiz oʻchirishimiz mumkin.",
+        "Shartlar oʻzgarishi mumkin; yangi shartlar shu sahifada eʼlon qilinadi.",
+      ]},
+      { h: "Aloqa", items: [`Savollar va shikoyatlar: Telegram bot ${BOT}.`] },
+    ],
+  },
+  ru: {
+    title: "Условия использования",
+    updated: "Последнее обновление",
+    intro: "Пользуясь Obmen Tovar, вы соглашаетесь со следующими условиями.",
+    sections: [
+      { h: "О платформе", items: [
+        "Obmen Tovar помогает людям обмениваться вещами. Мы не являемся стороной обмена и не отвечаем за качество вещей.",
+        "Условия обмена, место и время встречи стороны согласуют между собой.",
+      ]},
+      { h: "Запрещено", items: [
+        "Размещать незаконные, краденые, поддельные или опасные вещи (оружие, лекарства, наркотики и т. п.).",
+        "Обманывать, оскорблять других пользователей или рассылать спам.",
+        "Использовать чужие фото или данные без разрешения.",
+      ]},
+      { h: "Безопасность", items: [
+        "Встречайтесь в людных местах и проверяйте вещь до обмена.",
+        "Не переводите деньги заранее.",
+      ]},
+      { h: "Аккаунт и объявления", items: [
+        "При нарушении правил мы можем удалить объявление или аккаунт без предупреждения.",
+        "Условия могут меняться; новая редакция публикуется на этой странице.",
+      ]},
+      { h: "Контакты", items: [`Вопросы и жалобы: Telegram-бот ${BOT}.`] },
+    ],
+  },
+  en: {
+    title: "Terms of Use",
+    updated: "Last updated",
+    intro: "By using Obmen Tovar you agree to the following terms.",
+    sections: [
+      { h: "About the platform", items: [
+        "Obmen Tovar helps people swap items with each other. We are not a party to any swap and are not responsible for the quality of items.",
+        "The parties agree on the swap terms, meeting place and time between themselves.",
+      ]},
+      { h: "Not allowed", items: [
+        "Posting illegal, stolen, counterfeit or dangerous items (weapons, medicines, drugs, etc.).",
+        "Deceiving or insulting other users, or sending spam.",
+        "Using other people's photos or data without permission.",
+      ]},
+      { h: "Safety", items: [
+        "Meet in busy public places and check the item before swapping.",
+        "Never send money in advance.",
+      ]},
+      { h: "Accounts and listings", items: [
+        "We may remove listings or accounts that break these rules without notice.",
+        "These terms may change; the new version will be published on this page.",
+      ]},
+      { h: "Contact", items: [`Questions and complaints: Telegram bot ${BOT}.`] },
+    ],
+  },
+  zh: {
+    title: "使用条款",
+    updated: "最后更新",
+    intro: "使用 Obmen Tovar 即表示您同意以下条款。",
+    sections: [
+      { h: "关于平台", items: [
+        "Obmen Tovar 帮助人们互相交换物品。我们不是交换的任何一方，也不对物品质量负责。",
+        "交换条件、见面地点和时间由双方自行商定。",
+      ]},
+      { h: "禁止行为", items: [
+        "发布违法、被盗、假冒或危险物品（武器、药品、毒品等）。",
+        "欺骗、辱骂其他用户或发送垃圾信息。",
+        "未经许可使用他人的照片或信息。",
+      ]},
+      { h: "安全", items: [
+        "请在人多的公共场所见面，并在交换前检查物品。",
+        "切勿提前转账。",
+      ]},
+      { h: "账号与发布", items: [
+        "如违反规则，我们可能不经通知删除发布内容或账号。",
+        "条款可能会更新，新版本将在本页公布。",
+      ]},
+      { h: "联系方式", items: [`问题和投诉请联系 Telegram 机器人 ${BOT}。`] },
+    ],
+  },
+};

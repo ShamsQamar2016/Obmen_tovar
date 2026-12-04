@@ -1,0 +1,9 @@
+import type { Metadata } from "next";
+import { LegalPage } from "@/components/LegalPage";
+import { PRIVACY } from "@/lib/legal";
+
+export const metadata: Metadata = { title: "Privacy Policy — Obmen Tovar" };
+
+export default function PrivacyPage() {
+  return <LegalPage docs={PRIVACY} />;
+}
