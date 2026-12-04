@@ -86,7 +86,8 @@ export function Header() {
           </>
         ) : (
           <Link href="/login" className="btn-primary text-sm">
-            {t("nav.login")}
+            <span className="sm:hidden">{t("nav.loginShort")}</span>
+            <span className="hidden sm:inline">{t("nav.login")}</span>
           </Link>
         )}
       </div>

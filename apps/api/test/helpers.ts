@@ -5,9 +5,10 @@ import { PrismaClient } from "@prisma/client";
 import { buildApp } from "../src/app";
 import { loadConfig } from "../src/config";
 import { MemoryNotifier } from "../src/telegram/notifier";
+import type { GoogleVerifier } from "../src/services/google";
 import { TEST_DB } from "./global-setup";
 
-export async function setupTestApp() {
+export async function setupTestApp(opts: { googleVerify?: GoogleVerifier | null } = {}) {
   const db = new PrismaClient({ datasourceUrl: TEST_DB });
   const cfg = loadConfig({
     JWT_SECRET: "test-secret-test-secret-test-secret",
@@ -18,7 +19,7 @@ export async function setupTestApp() {
     UPLOAD_DIR: mkdtempSync(join(tmpdir(), "obmen-uploads-")),
   });
   const notifier = new MemoryNotifier();
-  const { app } = await buildApp({ db, cfg, notifier });
+  const { app } = await buildApp({ db, cfg, notifier, googleVerify: opts.googleVerify ?? null });
   await app.ready();
 
   async function reset() {

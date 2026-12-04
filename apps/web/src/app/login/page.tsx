@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { GoogleButton } from "@/components/GoogleButton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -11,7 +12,7 @@ function LoginInner() {
   const next = useSearchParams().get("next") || "/";
   const { user, signIn } = useAuth();
   const { t, lang } = useI18n();
-  const [cfg, setCfg] = useState<{ telegramBot: string | null; devLogin: boolean } | null>(null);
+  const [cfg, setCfg] = useState<{ telegramBot: string | null; googleClientId: string | null; devLogin: boolean } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [devName, setDevName] = useState("");
@@ -61,6 +62,16 @@ function LoginInner() {
     }
   }
 
+  async function googleLogin(credential: string) {
+    setError(null);
+    try {
+      const s = await api.googleLogin(credential);
+      if (s.status === "ok") signIn(s.token, s.user);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("login.googleFailed"));
+    }
+  }
+
   async function devLogin(e: React.FormEvent) {
     e.preventDefault();
     try {
@@ -83,10 +94,25 @@ function LoginInner() {
             {waiting ? t("login.waiting") : t("login.telegram")}
           </button>
         )}
+        {cfg?.telegramBot && !waiting && <p className="mt-2 text-xs text-stone-500">{t("login.recommended")}</p>}
         {waiting && (
           <p className="mt-3 text-sm text-stone-500">{t("login.waitingHint")}</p>
         )}
-        {cfg && !cfg.telegramBot && !cfg.devLogin && (
+
+        {cfg?.googleClientId && (
+          <>
+            {cfg.telegramBot && (
+              <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-stone-400">
+                <span className="h-px flex-1 bg-stone-200" />
+                {t("login.or")}
+                <span className="h-px flex-1 bg-stone-200" />
+              </div>
+            )}
+            <GoogleButton clientId={cfg.googleClientId} lang={lang} onCredential={googleLogin} onError={() => setError(t("login.googleFailed"))} />
+            {cfg.telegramBot && <p className="mt-2 text-xs text-stone-500">{t("login.googleNote")}</p>}
+          </>
+        )}
+        {cfg && !cfg.telegramBot && !cfg.googleClientId && !cfg.devLogin && (
           <p className="mt-6 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("login.notConfigured")}</p>
         )}
 
@@ -95,7 +121,7 @@ function LoginInner() {
             <p className="mb-2 text-xs font-medium uppercase tracking-wide text-stone-400">{t("login.devTitle")}</p>
             <div className="flex gap-2">
               <input className="input" placeholder={t("login.devName")} value={devName} onChange={(e) => setDevName(e.target.value)} minLength={2} required />
-              <button className="btn-ghost shrink-0">{t("nav.login")}</button>
+              <button className="btn-ghost shrink-0">{t("nav.loginShort")}</button>
             </div>
           </form>
         )}

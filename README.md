@@ -169,6 +169,18 @@ npm run dev:mobile
 
 Render'да доимий диск йўқ, шунинг учун расмлар базада сақланади (`PHOTO_STORAGE=db`, асосий йўл).
 
+### Google орқали кириш
+
+1. https://console.cloud.google.com да лойиҳа очинг (масалан, «Obmen Tovar»).
+2. **Google Auth Platform** → **Branding**: илова номи, қўллаб-қувватлаш почтаси; **Audience**: External → **Publish app**.
+3. **Clients** → **Create client** → тури **Web application**.
+   **Authorized JavaScript origins** га қўшинг: `https://obmen-tovar-web.onrender.com` ва `http://localhost:3000`.
+   (Redirect URI керак эмас.)
+4. Берилган **Client ID** ни (`....apps.googleusercontent.com`) API'нинг `GOOGLE_CLIENT_ID` ўзгарувчисига қўйинг.
+   Client ID махфий эмас, Client secret эса умуман керак эмас.
+
+Google орқали кирганлар профилда «Telegram'ни улаш» тугмаси орқали хабарномаларни ёқиши мумкин.
+
 ### Расмлар
 
 Юкланган расм сервернинг ўзида тўғриланади (телефон буриб олган бўлса), энг узун томони 1600px гача кичрайтирилади

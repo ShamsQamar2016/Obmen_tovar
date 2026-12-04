@@ -5,7 +5,7 @@ import type { Config } from "../config";
 import type { Db } from "../lib/db";
 import { HttpError } from "../lib/errors";
 import { makeStorage } from "../lib/storage";
-import { confirmLogin, upsertTelegramUser } from "../services/auth";
+import { confirmLogin, linkTelegram, upsertTelegramUser } from "../services/auth";
 import { acceptOffer, confirmTrade, rejectOffer, sendMessage } from "../services/offers";
 import type { NotifyEvent } from "./notifier";
 import { publicUrl } from "./telegram-notifier";
@@ -69,6 +69,18 @@ export function createBot(deps: BotDeps): Bot {
 
   bot.command("start", async (ctx) => {
     if (!ctx.from || ctx.chat.type !== "private") return;
+    const raw = ctx.match?.trim() ?? "";
+
+    // Сайтдаги ҳисобга Telegram'ни улаш: янги ҳисоб яратмаймиз.
+    if (raw.startsWith("link_")) {
+      const { result, user: linked } = await linkTelegram(db, raw.slice("link_".length), ctx.from);
+      const t = makeT(langOf(ctx, linked));
+      const key: TKey = result === "ok" ? "bot.linkOk" : result === "taken" ? "bot.linkTaken" : "bot.linkExpired";
+      await ctx.reply(t(key), { parse_mode: "HTML", reply_markup: result === "ok" && linked ? siteKeyboard(tFor(linked).lang) : undefined });
+      if (result === "ok" && linked) void fetchAvatar(bot, deps, linked, ctx.from.id);
+      return;
+    }
+
     const { user } = await upsertTelegramUser(db, ctx.from);
     void fetchAvatar(bot, deps, user, ctx.from.id);
     const { t, lang } = tFor(user);

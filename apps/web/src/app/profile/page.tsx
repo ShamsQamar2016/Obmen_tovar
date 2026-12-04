@@ -4,6 +4,7 @@ import { REGIONS, regionLabel } from "@obmen/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LangSelect } from "@/components/Header";
+import { LinkTelegram } from "@/components/LinkTelegram";
 import { Avatar, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -58,8 +59,14 @@ export default function ProfilePage() {
           <p className="text-sm text-stone-500">
             {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
           </p>
+          {user.googleEmail && <p className="text-sm text-stone-500">{t("profile.googleLinked", { email: user.googleEmail })}</p>}
         </div>
       </div>
+      {!user.telegramLinked && (
+        <div className="mb-6">
+          <LinkTelegram onLinked={setUser} />
+        </div>
+      )}
       <form onSubmit={save} className="card space-y-4 p-5 sm:p-6">
         <div>
           <label className="label" htmlFor="name">{t("profile.name")}</label>

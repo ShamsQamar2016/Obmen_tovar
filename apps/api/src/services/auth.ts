@@ -5,15 +5,16 @@ import type { Db } from "../lib/db";
 
 export const LOGIN_TTL_MS = 10 * 60 * 1000;
 
-export async function startLogin(db: Db, botUsername: string) {
+/** linkUserId берилса — кириш эмас, шу (кирган) фойдаланувчига Telegram'ни улаш. */
+export async function startLogin(db: Db, botUsername: string, linkUserId?: string) {
   const token = randomBytes(16).toString("hex");
   const expiresAt = new Date(Date.now() + LOGIN_TTL_MS);
-  await db.loginToken.create({ data: { id: token, expiresAt } });
+  await db.loginToken.create({ data: { id: token, expiresAt, linkUserId: linkUserId ?? null } });
   // Эскирган токенларни вақти-вақти билан тозалаймиз.
   await db.loginToken.deleteMany({ where: { expiresAt: { lt: new Date(Date.now() - 24 * 3600 * 1000) } } });
   return {
     token,
-    botUrl: botUsername ? `https://t.me/${botUsername}?start=login_${token}` : "",
+    botUrl: botUsername ? `https://t.me/${botUsername}?start=${linkUserId ? "link" : "login"}_${token}` : "",
     expiresAt: expiresAt.toISOString(),
   };
 }
@@ -54,6 +55,29 @@ export async function upsertTelegramUser(db: Db, p: TelegramProfile): Promise<{ 
 }
 
 export type ConfirmResult = "ok" | "expired" | "not_found" | "used";
+export type LinkResult = ConfirmResult | "taken";
+
+/**
+ * Бот /start link_<token> олганда: Telegram'ни сайтдаги (масалан, Google орқали очилган) ҳисобга улайди.
+ * Бу Telegram бошқа ҳисобга аллақачон уланган бўлса — "taken" (ҳисобларни ўзимиз бирлаштирмаймиз).
+ */
+export async function linkTelegram(db: Db, token: string, p: TelegramProfile): Promise<{ result: LinkResult; user: User | null }> {
+  const t = await db.loginToken.findUnique({ where: { id: token } });
+  if (!t || !t.linkUserId) return { result: "not_found", user: null };
+  if (t.status !== "PENDING") return { result: "used", user: null };
+  if (t.expiresAt < new Date()) return { result: "expired", user: null };
+  const target = await db.user.findUnique({ where: { id: t.linkUserId } });
+  if (!target) return { result: "not_found", user: null };
+  const owner = await db.user.findUnique({ where: { telegramId: BigInt(p.id) } });
+  if (owner && owner.id !== target.id) return { result: "taken", user: owner };
+  const r = await db.loginToken.updateMany({ where: { id: token, status: "PENDING" }, data: { status: "USED", userId: target.id } });
+  if (r.count !== 1) return { result: "used", user: null };
+  const user = await db.user.update({
+    where: { id: target.id },
+    data: { telegramId: BigInt(p.id), telegramUsername: p.username ?? null },
+  });
+  return { result: "ok", user };
+}
 
 /** Бот /start login_<token> олганда чақирилади. */
 export async function confirmLogin(db: Db, token: string, userId: string): Promise<ConfirmResult> {

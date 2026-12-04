@@ -19,7 +19,7 @@ export const uz = {
   "nav.profile": "Профил",
   "nav.add": "Қўшиш",
   "nav.addItem": "Буюм қўшиш",
-  "nav.login": "Кириш",
+  "nav.login": "Кириш / Рўйхатдан ўтиш",
   "nav.item": "Буюм",
   "nav.offer": "Таклиф",
   "nav.edit": "Таҳрирлаш",
@@ -106,10 +106,9 @@ export const uz = {
   "home.latest": "Янги эълонлар",
 
   // Кириш
-  "login.title": "Тизимга кириш",
-  "login.text":
-    "Telegram орқали бир босишда киринг. Шу билан бирга таклифлар ва хабарлар Telegram'ингизга келадиган бўлади.",
-  "login.telegram": "✈️ Telegram орқали кириш",
+  "login.title": "Кириш ёки рўйхатдан ўтиш",
+  "login.text": "Биринчи марта кирсангиз, ҳисобингиз ўзи очилади — алоҳида рўйхатдан ўтиш шарт эмас.",
+  "login.telegram": "✈️ Telegram орқали давом этиш",
   "login.waiting": "⏳ Telegram'да «Start» тугмасини босинг...",
   "login.waitingHint": "Telegram очилмадими? Ботда Start тугмасини босгач, шу саҳифа ўзи янгиланади.",
   "login.waitingHintApp": "Ботда Start тугмасини босгач, иловага қайтинг — ўзи киради.",
@@ -389,6 +388,21 @@ export const uz = {
   "bot.btnMyProfile": "👤 Профилимни кўриш",
   "bot.btnRate": "⭐ Баҳо қўйиш",
   "bot.reviewNew": "⭐ <b>{author}</b> сизга баҳо қўйди: {stars}{text}",
+  // Кириш усуллари
+  "nav.loginShort": "Кириш",
+  "login.recommended": "Тавсия этилади: таклиф ва хабарлар Telegram'ингизга дарҳол келади.",
+  "login.or": "ёки",
+  "login.googleNote": "Google орқали кирсангиз, хабарларни олиш учун кейин профилда Telegram'ни улашингиз мумкин.",
+  "login.googleFailed": "Google орқали кириб бўлмади. Қайтадан уриниб кўринг.",
+  "profile.linkTelegram": "✈️ Telegram'ни улаш",
+  "profile.linkTelegramHint": "Таклиф ва хабарлар Telegram'ингизга келиши учун уланг.",
+  "profile.linkWaiting": "⏳ Telegram'да «Start» тугмасини босинг...",
+  "profile.googleLinked": "Google: {email}",
+  "err.googleNotConfigured": "Google орқали кириш ҳали созланмаган.",
+  "err.googleInvalid": "Google орқали кириб бўлмади. Қайтадан уриниб кўринг.",
+  "bot.linkOk": "✅ Telegram ҳисобингизга уланди. Энди таклиф ва хабарлар шу ерга келади.",
+  "bot.linkTaken": "⚠️ Бу Telegram бошқа ҳисобга уланган. Аввал ўша ҳисобдан чиқинг ёки бошқа Telegram'дан уланг.",
+  "bot.linkExpired": "⌛ Улаш ҳаволаси эскирди. Профилда қайтадан «Telegram'ни улаш» тугмасини босинг.",
 } as const;
 
 export type TKey = keyof typeof uz;

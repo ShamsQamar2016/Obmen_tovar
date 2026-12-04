@@ -17,6 +17,7 @@ import { itemRoutes } from "./routes/items";
 import { offerRoutes } from "./routes/offers";
 import { uploadRoutes } from "./routes/uploads";
 import { makeStorage } from "./lib/storage";
+import { googleVerifier, type GoogleVerifier } from "./services/google";
 import { userRoutes } from "./routes/users";
 import { fireAndForget, type Notifier } from "./telegram/notifier";
 
@@ -25,9 +26,11 @@ export interface AppDeps {
   cfg: Config;
   notifier: Notifier;
   logger?: boolean;
+  /** Тестлар учун: Google token текширувчисини алмаштириш. */
+  googleVerify?: GoogleVerifier | null;
 }
 
-export async function buildApp({ db, cfg, notifier, logger = false }: AppDeps) {
+export async function buildApp({ db, cfg, notifier, logger = false, googleVerify }: AppDeps) {
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 1024 * 1024 });
 
   await app.register(cors, {
@@ -67,6 +70,7 @@ export async function buildApp({ db, cfg, notifier, logger = false }: AppDeps) {
     cfg,
     ser: new Serializer(cfg.publicApiUrl),
     storage: makeStorage(cfg, db),
+    googleVerify: googleVerify !== undefined ? googleVerify : cfg.googleClientId ? googleVerifier(cfg.googleClientId) : null,
     notifier,
     emit: (events) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed")),
   };

@@ -29,6 +29,8 @@ export class Serializer {
       notifyTelegram: u.notifyTelegram,
       lang: isLang(u.lang) ? u.lang : DEFAULT_LANG,
       telegramLinked: u.telegramId !== null,
+      googleEmail: u.googleId ? u.email : null,
+      googleLinked: u.googleId !== null,
     };
   }
 

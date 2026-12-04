@@ -102,7 +102,7 @@ export default function LoginScreen() {
       {cfg?.devLogin && (
         <View style={{ marginTop: 28, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 20 }}>
           <Field label={t("login.devTitle")} value={devName} onChangeText={setDevName} placeholder={t("login.devName")} />
-          <Button title={t("nav.login")} variant="ghost" onPress={dev} disabled={devName.trim().length < 2} />
+          <Button title={t("nav.loginShort")} variant="ghost" onPress={dev} disabled={devName.trim().length < 2} />
         </View>
       )}
 

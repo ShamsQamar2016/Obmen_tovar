@@ -14,6 +14,8 @@ const user = (id: string, name: string, tg: number | null, username: string | nu
   name,
   telegramId: tg === null ? null : BigInt(tg),
   telegramUsername: username,
+  googleId: null,
+  email: null,
   phone: null,
   city: null,
   bio: null,

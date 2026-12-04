@@ -32,6 +32,8 @@ export interface Config {
   cloudinary: CloudinaryCfg | null;
   /** Cloudinary бўлмаганда расмлар қаерда: "db" (база, асосий) ёки "disk" (UPLOAD_DIR). */
   photoStorage: "db" | "disk";
+  /** Google орқали кириш: Google Cloud'даги OAuth Client ID (махфий эмас). Бўш бўлса — ўчиқ. */
+  googleClientId: string;
   devLogin: boolean;
   corsOrigins: string[];
   telegram: {
@@ -61,6 +63,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     uploadDir: env.UPLOAD_DIR ?? "./uploads",
     cloudinary: parseCloudinaryUrl(env.CLOUDINARY_URL),
     photoStorage: env.PHOTO_STORAGE === "disk" ? "disk" : "db",
+    googleClientId: (env.GOOGLE_CLIENT_ID ?? "").trim(),
     devLogin: bool(env.DEV_LOGIN),
     corsOrigins: (env.CORS_ORIGINS ?? "")
       .split(",")

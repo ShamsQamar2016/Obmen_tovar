@@ -18,6 +18,9 @@ export interface Me extends UserPublic {
   bio: string | null;
   notifyTelegram: boolean;
   telegramLinked: boolean;
+  /** Google орқали кирган бўлса — Google почтаси (фақат ўзига кўринади). */
+  googleEmail: string | null;
+  googleLinked: boolean;
 }
 
 export interface Item {
