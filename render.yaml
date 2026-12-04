@@ -1,9 +1,10 @@
 # Render Blueprint: dashboard.render.com → New → Blueprint → шу репозиторий.
-# Ҳозирча ҳаммаси пулсиз тарифда (plan: free). Камчиликлари README'да ёзилган.
+# Пулли тариф: сервислар ухламайди, база 30 кунда ўчмайди.
+# starter — веб-сервис, ойига ~$7 (иккитаси); basic-256mb — PostgreSQL, ойига ~$6. Жами ~$20.
 
 databases:
   - name: obmen-tovar-db
-    plan: free
+    plan: basic-256mb
     region: frankfurt
     databaseName: obmen
     user: obmen
@@ -14,7 +15,7 @@ services:
   - type: web
     name: obmen-tovar-api
     runtime: node
-    plan: free
+    plan: starter
     region: frankfurt
     buildCommand: npm ci && npm run build -w @obmen/api
     # Базага миграциялар ҳар ишга тушганда қўлланади (янгилари бўлмаса, ҳеч нарса қилмайди).
@@ -49,7 +50,7 @@ services:
   - type: web
     name: obmen-tovar-web
     runtime: node
-    plan: free
+    plan: starter
     region: frankfurt
     buildCommand: npm ci && npm run build -w @obmen/web
     startCommand: cd apps/web && npx next start -p $PORT
