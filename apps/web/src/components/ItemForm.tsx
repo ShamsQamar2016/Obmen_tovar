@@ -4,6 +4,7 @@ import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, regionLabel, type Item }
 import { useEffect, useState } from "react";
 import { api, type AiDescribeResult, type ItemInput } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { SafetyTips } from "./SafetyTips";
 import { useI18n } from "@/lib/i18n";
 
 export function ItemForm({
@@ -187,6 +188,8 @@ export function ItemForm({
         <input id="wants" className="input" maxLength={300} value={wants} onChange={(e) => setWants(e.target.value)} placeholder={t("form.wantsPlaceholder")} />
         <p className="mt-1 text-xs text-stone-500">{t("form.wantsHint")}</p>
       </div>
+
+      {!initial && <SafetyTips compact />}
 
       {error && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 

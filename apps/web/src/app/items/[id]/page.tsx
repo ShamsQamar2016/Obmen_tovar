@@ -2,6 +2,7 @@
 
 import { categoryLabel, formatDate, regionLabel, timeAgo, type Item, type Offer } from "@obmen/shared";
 import Link from "next/link";
+import { SafetyTips } from "@/components/SafetyTips";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
@@ -108,6 +109,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
         <label className="label" htmlFor="msg">{t("offerForm.message")}</label>
         <textarea id="msg" className="input min-h-20" maxLength={1000} placeholder={t("offerForm.messagePlaceholder")} value={message} onChange={(e) => setMessage(e.target.value)} />
       </div>
+      <SafetyTips compact />
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button className="btn-primary w-full" onClick={submit} disabled={sending || !selected}>
         {sending ? t("offerForm.sending") : t("offerForm.send")}

@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Hero } from "@/components/Hero";
 import { ItemCard } from "@/components/ItemCard";
 import { Empty, ErrorBox, Spinner } from "@/components/ui";
+import { SafetyTips } from "@/components/SafetyTips";
+import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
@@ -35,6 +37,66 @@ function HowItWorks() {
   );
 }
 
+/** Алмашув занжири: мисол (скрепкадан уйгача) ва ўз занжирингизга ҳавола. */
+function ChainExplainer() {
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const steps = t("home.steps").split("|");
+  return (
+    <div className="flex h-full flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80">
+      <h3 className="flex items-center gap-2.5 text-lg font-semibold">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-[#0d9511] text-white shadow-sm shadow-emerald-700/30">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M9 15 15 9" />
+            <path d="M11 6.5 13 4.5a4.2 4.2 0 0 1 6 6l-2 2" />
+            <path d="M13 17.5l-2 2a4.2 4.2 0 0 1-6-6l2-2" />
+          </svg>
+        </span>
+        {t("home.chainTitle")}
+      </h3>
+      <ol className="mt-4 flex flex-wrap items-center gap-1.5">
+        {steps.map((s, i) => (
+          <li key={i} className="flex items-center gap-1.5">
+            <span
+              className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
+                i === steps.length - 1 ? "bg-emerald-100 text-emerald-800" : i === 0 ? "bg-indigo-50 text-indigo-800" : "bg-stone-100 text-stone-700"
+              }`}
+            >
+              {s}
+            </span>
+            {i < steps.length - 1 && <span className="text-xs text-stone-400" aria-hidden>→</span>}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 flex-1 text-sm leading-relaxed text-stone-600">{t("home.chainText")}</p>
+      <Link
+        href={user ? `/users/${user.id}/chain` : "/login?next=/items/new"}
+        className="mt-4 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0a7a0e] hover:underline"
+      >
+        {user ? t("home.chainSee") : t("home.chainStart")} →
+      </Link>
+    </div>
+  );
+}
+
+/** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
+function FeedSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i} className="card overflow-hidden">
+          <div className="aspect-[4/3] animate-pulse bg-stone-200/70" />
+          <div className="space-y-2 p-3.5">
+            <div className="h-4 w-3/4 animate-pulse rounded bg-stone-200/80" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-stone-100" />
+            <div className="h-3 w-2/3 animate-pulse rounded bg-stone-100" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function HomePage() {
   const { t, lang } = useI18n();
   const [q, setQ] = useState("");
@@ -45,6 +107,13 @@ export default function HomePage() {
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Жавоб 4 сониядан кечикса, сервер уйғонаётганини айтамиз.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   async function load(reset: boolean) {
     setLoading(true);
@@ -69,6 +138,10 @@ export default function HomePage() {
     <>
       <Hero />
       <HowItWorks />
+      <section className="mb-12 grid gap-4 md:grid-cols-2">
+        <ChainExplainer />
+        <SafetyTips />
+      </section>
       <section id="feed" className="scroll-mt-24">
         <h2 className="mb-4 text-2xl font-bold tracking-tight">{t("home.latest")}</h2>
         <form
@@ -116,10 +189,21 @@ export default function HomePage() {
         </div>
 
         {error && <ErrorBox message={error} onRetry={() => load(true)} />}
+        {loading && slow && (
+          <p className="mb-4 flex rounded-xl bg-emerald-50/70 py-2.5 items-center justify-center gap-2 text-sm text-stone-500" role="status">
+            <span className="h-2 w-2 animate-ping rounded-full bg-[#0d9511]" /> {t("home.wakeUp")}
+          </p>
+        )}
         {!error && !loading && items.length === 0 && (
           <Empty
             title={t("home.nothingFound")}
-            text={query || category || city ? t("home.tryFilters") : t("home.beFirst")}
+            text={
+              city && !query && !category
+                ? t("home.emptyRegion", { region: regionLabel(city, lang) })
+                : query || category || city
+                  ? t("home.tryFilters")
+                  : t("home.beFirst")
+            }
             action={<Link href="/items/new" className="btn-primary">{t("nav.addItem")}</Link>}
           />
         )}
@@ -128,7 +212,8 @@ export default function HomePage() {
             <ItemCard key={i.id} item={i} />
           ))}
         </div>
-        {loading && <Spinner />}
+        {loading && items.length === 0 && !error && <FeedSkeleton />}
+        {loading && items.length > 0 && <Spinner />}
         {!loading && cursor && (
           <div className="mt-8 text-center">
             <button className="btn-ghost" onClick={() => load(false)}>{t("home.loadMore")}</button>

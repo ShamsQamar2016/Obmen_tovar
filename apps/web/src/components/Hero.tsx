@@ -262,6 +262,9 @@ export function Hero() {
               {t("home.ctaBrowse")} ↓
             </a>
           </div>
+          <p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-xl bg-white/[.06] px-3.5 py-2 text-sm text-white/80 ring-1 ring-white/10">
+            {t("home.example")}
+          </p>
         </div>
       </div>
     </section>
