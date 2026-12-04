@@ -1,38 +1,21 @@
-import { randomBytes } from "node:crypto";
-import { createWriteStream } from "node:fs";
-import { mkdir, unlink } from "node:fs/promises";
-import { join } from "node:path";
-import { pipeline } from "node:stream/promises";
 import type { FastifyInstance } from "fastify";
 import { requireAuth } from "../lib/auth";
 import { absUrl } from "../lib/serialize";
+import { IMAGE_EXT } from "../lib/storage";
 import { HttpError, badRequest } from "../lib/errors";
 import type { Ctx } from "./context";
 
-const EXT: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/heic": "heic",
-};
-
-export async function uploadRoutes(app: FastifyInstance, { cfg }: Ctx) {
-  await mkdir(cfg.uploadDir, { recursive: true });
-
+export async function uploadRoutes(app: FastifyInstance, { cfg, storage }: Ctx) {
   app.post("/uploads", { preHandler: requireAuth }, async (req, reply) => {
     const file = await req.file();
     if (!file) throw badRequest("err.noFile");
-    const ext = EXT[file.mimetype];
-    if (!ext) throw badRequest("err.badFileType", "bad_type");
+    if (!IMAGE_EXT[file.mimetype]) throw badRequest("err.badFileType", "bad_type");
 
-    const name = `${Date.now().toString(36)}-${randomBytes(8).toString("hex")}.${ext}`;
-    const path = join(cfg.uploadDir, name);
-    await pipeline(file.file, createWriteStream(path));
-    if (file.file.truncated) {
-      await unlink(path).catch(() => {});
-      throw new HttpError(413, "err.fileTooLarge", "too_large");
-    }
-    const url = `/uploads/${name}`;
+    // Ҳажм чегарасидан ошса, toBuffer() FST_REQ_FILE_TOO_LARGE хатосини беради (413).
+    const data = await file.toBuffer();
+    if (file.file.truncated) throw new HttpError(413, "err.fileTooLarge", "too_large");
+
+    const url = await storage.save(data, file.mimetype);
     reply.code(201);
     return { url, absoluteUrl: absUrl(cfg.publicApiUrl, url) };
   });

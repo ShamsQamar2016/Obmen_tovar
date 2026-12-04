@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
@@ -15,6 +16,7 @@ import type { Ctx } from "./routes/context";
 import { itemRoutes } from "./routes/items";
 import { offerRoutes } from "./routes/offers";
 import { uploadRoutes } from "./routes/uploads";
+import { makeStorage } from "./lib/storage";
 import { userRoutes } from "./routes/users";
 import { fireAndForget, type Notifier } from "./telegram/notifier";
 
@@ -34,6 +36,7 @@ export async function buildApp({ db, cfg, notifier, logger = false }: AppDeps) {
   });
   await app.register(jwt, { secret: cfg.jwtSecret });
   await app.register(multipart, { limits: { fileSize: MAX_PHOTO_BYTES, files: 1 } });
+  await mkdir(cfg.uploadDir, { recursive: true });
   await app.register(fstatic, {
     root: resolve(cfg.uploadDir),
     prefix: "/uploads/",
@@ -63,6 +66,7 @@ export async function buildApp({ db, cfg, notifier, logger = false }: AppDeps) {
     db,
     cfg,
     ser: new Serializer(cfg.publicApiUrl),
+    storage: makeStorage(cfg),
     notifier,
     emit: (events) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed")),
   };

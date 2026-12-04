@@ -43,6 +43,10 @@ services:
         value: "false"
       - key: UPLOAD_DIR
         value: ./uploads
+      # Расмлар йўқолмаслиги учун: Cloudinary кабинетидаги «API environment variable»
+      # (cloudinary://API_KEY:API_SECRET@CLOUD_NAME). Бўш қолса, расмлар сервер дискида туради.
+      - key: CLOUDINARY_URL
+        sync: false
 
   # Сайт (Next.js)
   - type: web

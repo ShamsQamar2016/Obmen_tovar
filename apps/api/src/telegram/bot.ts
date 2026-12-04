@@ -1,12 +1,10 @@
-import { randomBytes } from "node:crypto";
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import { Bot, InlineKeyboard, type Context } from "grammy";
 import type { User } from "@prisma/client";
 import { DEFAULT_LANG, LANGS, LANG_NAMES, isLang, makeT, translate, type Lang, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
 import { HttpError } from "../lib/errors";
+import { makeStorage } from "../lib/storage";
 import { confirmLogin, upsertTelegramUser } from "../services/auth";
 import { acceptOffer, confirmTrade, rejectOffer, sendMessage } from "../services/offers";
 import type { NotifyEvent } from "./notifier";
@@ -31,9 +29,8 @@ async function fetchAvatar(bot: Bot, deps: BotDeps, user: User, telegramId: numb
     if (!file.file_path) return;
     const res = await fetch(`https://api.telegram.org/file/bot${deps.cfg.telegram.token}/${file.file_path}`);
     if (!res.ok) return;
-    const name = `avatar-${randomBytes(8).toString("hex")}.jpg`;
-    await writeFile(join(deps.cfg.uploadDir, name), Buffer.from(await res.arrayBuffer()));
-    await deps.db.user.update({ where: { id: user.id }, data: { avatarUrl: `/uploads/${name}` } });
+    const url = await makeStorage(deps.cfg).save(Buffer.from(await res.arrayBuffer()), "image/jpeg", "avatar-");
+    await deps.db.user.update({ where: { id: user.id }, data: { avatarUrl: url } });
   } catch (e) {
     deps.log("avatar fetch failed", e);
   }

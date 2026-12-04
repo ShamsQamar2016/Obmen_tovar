@@ -7,6 +7,7 @@ import { conflict, forbidden, notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
 import { closeOffersForWithdrawnItem } from "../services/offers";
 import type { Ctx } from "./context";
+import type { Storage } from "../lib/storage";
 
 const listQuery = z.object({
   q: z.string().trim().max(100).optional(),
@@ -17,23 +18,23 @@ const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(24),
 });
 
-function photoList(publicApiUrl: string) {
-  // Фақат ўз серверимизга юкланган расмларни қабул қиламиз.
+function photoList(publicApiUrl: string, storage: Storage) {
+  // Фақат ўзимиз сақлаган расмларни қабул қиламиз (ўз сервер ёки Cloudinary'даги папкамиз).
   return z
     .array(z.string())
     .max(MAX_PHOTOS)
-    .transform((arr) => arr.map((u) => (u.startsWith(publicApiUrl) ? u.slice(publicApiUrl.length) : u)))
-    .refine((arr) => arr.every((u) => /^\/uploads\/[A-Za-z0-9_.-]+$/.test(u)));
+    .transform((arr) => arr.map((u) => (u.startsWith(publicApiUrl + "/uploads/") ? u.slice(publicApiUrl.length) : u)))
+    .refine((arr) => arr.every((u) => storage.owns(u)));
 }
 
-export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit }: Ctx) {
+export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, storage }: Ctx) {
   const itemBody = z.object({
     title: z.string().trim().min(3).max(100),
     description: z.string().trim().max(3000).default(""),
     category: z.enum(CATEGORY_IDS),
     city: z.enum(REGIONS),
     wants: z.string().trim().max(300).nullable().optional(),
-    photos: photoList(cfg.publicApiUrl).default([]),
+    photos: photoList(cfg.publicApiUrl, storage).default([]),
   });
   const itemPatch = itemBody.partial().extend({
     status: z.enum(["ACTIVE", "HIDDEN"]).optional(),

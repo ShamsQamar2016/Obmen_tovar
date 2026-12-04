@@ -3,12 +3,29 @@ function bool(v: string | undefined, def = false): boolean {
   return ["1", "true", "yes", "on"].includes(v.toLowerCase());
 }
 
+export interface CloudinaryCfg {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
+}
+
+/** CLOUDINARY_URL = "cloudinary://API_KEY:API_SECRET@CLOUD_NAME" (Cloudinary кабинетидаги «API environment variable»). */
+export function parseCloudinaryUrl(v: string | undefined): CloudinaryCfg | null {
+  const s = (v ?? "").trim().replace(/^CLOUDINARY_URL=/, "");
+  if (!s) return null;
+  const m = /^cloudinary:\/\/([^:@\s]+):([^@\s]+)@([A-Za-z0-9_-]+)\/?$/.exec(s);
+  if (!m) throw new Error("CLOUDINARY_URL нотўғри: cloudinary://API_KEY:API_SECRET@CLOUD_NAME кўринишида бўлиши керак");
+  return { apiKey: m[1], apiSecret: decodeURIComponent(m[2]), cloudName: m[3] };
+}
+
 export interface Config {
   port: number;
   publicApiUrl: string;
   publicWebUrl: string;
   jwtSecret: string;
   uploadDir: string;
+  /** Берилган бўлса, расмлар Cloudinary'да сақланади. */
+  cloudinary: CloudinaryCfg | null;
   devLogin: boolean;
   corsOrigins: string[];
   telegram: {
@@ -36,6 +53,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     publicWebUrl: normalizeUrl(env.PUBLIC_WEB_URL || "http://localhost:3000"),
     jwtSecret,
     uploadDir: env.UPLOAD_DIR ?? "./uploads",
+    cloudinary: parseCloudinaryUrl(env.CLOUDINARY_URL),
     devLogin: bool(env.DEV_LOGIN),
     corsOrigins: (env.CORS_ORIGINS ?? "")
       .split(",")
