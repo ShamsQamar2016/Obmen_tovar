@@ -5,9 +5,9 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
 /*
- * Бош саҳифа баннери: тўқ кўк-бинафша фон, тўр чизиқлар, неон ёғду.
- * Ўртада ҳалқалар ичидаги скрепка, атрофида айланма йўл бўйлаб буюмлар.
- * Ҳаммаси SVG — расм файли йўқ, 5 тилда ишлайди.
+ * Бош саҳифа баннери: «пластилин» (claymorphism) услуби, тўқ фон.
+ * Орқада кўк ва қизил бўртма блоклар, ўртада сариқ саккизбурчак устида кўк скрепка,
+ * атрофида айланма йўл бўйлаб рангли буюмлар. Ҳаммаси SVG — расм файли йўқ, 5 тилда ишлайди.
  */
 
 const VB_W = 540;
@@ -22,7 +22,7 @@ const onOrbit = (deg: number) => {
   return { x: CX + RX * Math.cos(t), y: CY + RY * Math.sin(t), t };
 };
 
-/** Неон чизиқли белгилар (24×24 катакда). */
+/** Чизиқли белгилар (24×24 катакда). */
 const ICONS: Record<string, React.ReactNode> = {
   phone: (
     <>
@@ -55,135 +55,118 @@ const ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
-// Айланма йўлдаги жойлари (градусда, 0° — ўнг томон, соат йўналишида).
+// Айланма йўлдаги жойлари (градусда, 0° — ўнг томон, соат йўналишида) ва ранглари.
 const ORBIT = [
-  { icon: "phone", deg: 228 },
-  { icon: "house", deg: 305 },
-  { icon: "laptop", deg: 10 },
-  { icon: "guitar", deg: 65 },
-  { icon: "bike", deg: 165 },
+  { icon: "phone", deg: 228, c: "#ec4899", d: "#9d174d" },
+  { icon: "house", deg: 305, c: "#22c55e", d: "#15803d" },
+  { icon: "laptop", deg: 10, c: "#3b82f6", d: "#1e40af" },
+  { icon: "guitar", deg: 65, c: "#2563eb", d: "#1e3a8a" },
+  { icon: "bike", deg: 165, c: "#8b5cf6", d: "#5b21b6" },
 ];
 const CHEVRONS = [272, 338, 118, 200];
 
-// Ёруғ нуқталар (боке): ҳар сафар бир хил жойда бўлиши учун оддий кетма-кетлик.
-const BOKEH = (() => {
-  let seed = 11;
-  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  const colors = ["#ffffff", "#fde047", "#d9f99d", "#ffffff"];
-  return Array.from({ length: 26 }, (_, i) => ({
-    x: rnd() * VB_W,
-    y: rnd() * VB_H,
-    r: 1 + rnd() * 3.5,
-    o: 0.25 + rnd() * 0.55,
-    c: colors[i % colors.length],
-  }));
-})();
-
-function ring(cx: number, cy: number, rx: number, ry: number, half: "back" | "front") {
-  return half === "back"
-    ? `M${cx - rx} ${cy} A${rx} ${ry} 0 0 1 ${cx + rx} ${cy}`
-    : `M${cx + rx} ${cy} A${rx} ${ry} 0 0 1 ${cx - rx} ${cy}`;
+/** Юмалоқ бурчакли кўпбурчак (саккизбурчак ва ҳ.к.). */
+function polygon(cx: number, cy: number, r: number, n: number, rot = 0) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = ((rot + (360 / n) * i) * Math.PI) / 180;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
 }
 
-function Rings({ half }: { half: "back" | "front" }) {
-  const o = half === "back" ? 0.45 : 1;
+const CLIP_D = "M80 120 V290 a30 30 0 0 0 60 0 V80 a50 50 0 0 0 -100 0 V310 a70 70 0 0 0 140 0 V120";
+
+/** Рангли «пластилин» блок: остида қалинлик (тўқ), устида ёруғ юза ва ялтироқ. */
+function Block({ x, y, w, h, rot, side, grad }: { x: number; y: number; w: number; h: number; rot: number; side: string; grad: string }) {
   return (
-    <g filter="url(#hn-glow)" opacity={o}>
-      <path d={ring(CX, CY - 6, 122, 30, half)} transform={`rotate(-12 ${CX} ${CY})`} fill="none" stroke="#ff3d5a" strokeWidth="4" strokeLinecap="round" />
-      <path d={ring(CX, CY + 26, 112, 26, half)} transform={`rotate(-7 ${CX} ${CY})`} fill="none" stroke="#fbbf24" strokeWidth="3.5" strokeLinecap="round" />
+    <g transform={`rotate(${rot} ${x + w / 2} ${y + h / 2})`}>
+      <rect x={x} y={y + 16} width={w} height={h} rx="40" fill="#000" opacity="0.35" filter="url(#hc-shadow)" />
+      <rect x={x} y={y + 10} width={w} height={h} rx="40" fill={side} />
+      <rect x={x} y={y} width={w} height={h} rx="40" fill={`url(#${grad})`} />
+      <rect x={x + 14} y={y + 10} width={w - 28} height={h * 0.32} rx="28" fill="#fff" opacity="0.14" />
     </g>
   );
 }
 
-/** Ёғду филтрлари: битта жойда, ҳамма SVG'лар url(#...) орқали ишлатади. */
-function Filters() {
+function Defs() {
   return (
     <defs>
-      <filter id="hn-glow" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="4" result="b" />
-        <feMerge>
-          <feMergeNode in="b" />
-          <feMergeNode in="b" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
+      <filter id="hc-shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="8" />
       </filter>
-      <filter id="hn-soft" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="2.2" />
-      </filter>
-      <linearGradient id="hn-clip" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#ffb4c2" />
-        <stop offset="0.45" stopColor="#ff3d5a" />
-        <stop offset="1" stopColor="#b3122e" />
+      <linearGradient id="hc-blue" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#3b82f6" />
+        <stop offset="1" stopColor="#1d4ed8" />
       </linearGradient>
-      <radialGradient id="hn-core">
-        <stop offset="0" stopColor="#ffffff" stopOpacity="0.35" />
-        <stop offset="0.5" stopColor="#d9f99d" stopOpacity="0.12" />
-        <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-      </radialGradient>
-      <radialGradient id="hn-bubble" cx="0.35" cy="0.3">
-        <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
-        <stop offset="1" stopColor="#f0fdf4" stopOpacity="1" />
+      <linearGradient id="hc-red" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#f43f5e" />
+        <stop offset="1" stopColor="#dc2626" />
+      </linearGradient>
+      <linearGradient id="hc-yellow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fde047" />
+        <stop offset="1" stopColor="#facc15" />
+      </linearGradient>
+      <linearGradient id="hc-clip" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#60a5fa" />
+        <stop offset="1" stopColor="#1d4ed8" />
+      </linearGradient>
+      <radialGradient id="hc-ball" cx="0.35" cy="0.3" r="0.75">
+        <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
+        <stop offset="0.5" stopColor="#fff" stopOpacity="0.08" />
+        <stop offset="1" stopColor="#000" stopOpacity="0.12" />
       </radialGradient>
     </defs>
   );
 }
 
 /*
- * Тезлик учун: ҳамма оғир ёғдулар битта ҳаракатсиз SVG'да (браузер уни бир марта чизади).
- * Сузиб юрадиган шарлар эса алоҳида қатламлар: улар фақат transform билан силжийди,
+ * Тезлик учун: катта шакллар битта ҳаракатсиз SVG'да (браузер уни бир марта чизади).
+ * Сузиб юрадиган буюмлар алоҳида қатламлар: улар фақат transform билан силжийди,
  * шунинг учун браузер ҳеч нарсани қайта чизмайди.
  */
 function Scene({ labels }: { labels: string[] }) {
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-  const BW = 120; // шар қатламининг ўлчами (viewBox бирлигида)
+  const BW = 120; // буюм қатламининг ўлчами (viewBox бирлигида)
   const BH = 112;
+  const oct = polygon(CX, CY, 112, 8, 22.5);
   return (
     <div className="relative mx-auto w-full max-w-[540px]" style={{ aspectRatio: `${VB_W} / ${VB_H}` }} aria-hidden="true">
       <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="absolute inset-0 h-full w-full overflow-visible">
-        <Filters />
-        {BOKEH.map((b, i) => (
-          <circle key={i} cx={b.x} cy={b.y} r={b.r} fill={b.c} opacity={b.o} filter="url(#hn-soft)" />
-        ))}
-
-        {/* Марказдаги ёғду */}
-        <circle cx={CX} cy={CY} r="190" fill="url(#hn-core)" />
+        <Defs />
+        {/* Орқадаги кўк ва қизил блоклар */}
+        <Block x={6} y={150} w={200} h={240} rot={-5} side="#1e3a8a" grad="hc-blue" />
+        <Block x={330} y={100} w={200} h={270} rot={5} side="#991b1b" grad="hc-red" />
 
         {/* Айланма йўл */}
-        <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="2.2" strokeDasharray="1 9" strokeLinecap="round" />
+        <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2.2" strokeDasharray="2 9" strokeLinecap="round" />
         {CHEVRONS.map((deg) => {
           const { x, y, t } = onOrbit(deg);
           const ang = (Math.atan2(RY * Math.cos(t), -RX * Math.sin(t)) * 180) / Math.PI;
           return (
-            <g key={deg} transform={`translate(${x} ${y}) rotate(${ang})`} filter="url(#hn-glow)">
-              <path d="M-7 -5 L-2 0 L-7 5 M1 -5 L6 0 L1 5" fill="none" stroke="#fde047" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-            </g>
+            <path
+              key={deg}
+              transform={`translate(${x} ${y}) rotate(${ang})`}
+              d="M-7 -5 L-2 0 L-7 5 M1 -5 L6 0 L1 5"
+              fill="none"
+              stroke="#facc15"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           );
         })}
 
-        {/* Скрепка ва ҳалқалар */}
-        <Rings half="back" />
-        <g transform={`translate(${CX} ${CY}) rotate(24) scale(0.6) translate(-110 -205)`}>
-          <path
-            d="M80 120 V290 a30 30 0 0 0 60 0 V80 a50 50 0 0 0 -100 0 V310 a70 70 0 0 0 140 0 V120"
-            fill="none"
-            stroke="url(#hn-clip)"
-            strokeWidth="20"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            filter="url(#hn-glow)"
-          />
-          <path
-            d="M80 120 V290 a30 30 0 0 0 60 0 V80 a50 50 0 0 0 -100 0 V310 a70 70 0 0 0 140 0 V120"
-            fill="none"
-            stroke="#fff"
-            strokeOpacity="0.55"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            transform="translate(-3 -3)"
-          />
+        {/* Ўртадаги сариқ саккизбурчак */}
+        <polygon points={oct} transform="translate(0 18)" fill="#000" opacity="0.4" filter="url(#hc-shadow)" />
+        <polygon points={oct} transform="translate(0 12)" fill="#ca8a04" stroke="#ca8a04" strokeWidth="26" strokeLinejoin="round" />
+        <polygon points={oct} fill="url(#hc-yellow)" stroke="url(#hc-yellow)" strokeWidth="26" strokeLinejoin="round" />
+        <ellipse cx={CX - 52} cy={CY - 62} rx="34" ry="16" transform={`rotate(-38 ${CX - 52} ${CY - 62})`} fill="#fff" opacity="0.35" />
+
+        {/* Кўк скрепка */}
+        <g transform={`translate(${CX} ${CY}) rotate(24) scale(0.5) translate(-110 -205)`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d={CLIP_D} stroke="#1e3a8a" strokeWidth="30" transform="translate(4 16)" />
+          <path d={CLIP_D} stroke="url(#hc-clip)" strokeWidth="30" />
+          <path d={CLIP_D} stroke="#fff" strokeOpacity="0.45" strokeWidth="7" transform="translate(-5 -5)" />
         </g>
-        <Rings half="front" />
       </svg>
 
       {/* Буюмлар: ҳар бири алоҳида қатлам */}
@@ -202,21 +185,15 @@ function Scene({ labels }: { labels: string[] }) {
             }}
           >
             <svg viewBox={`0 0 ${BW} ${BH}`} className="h-full w-full overflow-visible">
-              <circle cx="60" cy="42" r="38" fill="#052e16" opacity="0.18" filter="url(#hn-soft)" />
-              <circle cx="60" cy="42" r="34" fill="url(#hn-bubble)" stroke="#ffffff" strokeOpacity="1" strokeWidth="1.5" />
-              <g
-                transform="translate(42 24) scale(1.5)"
-                fill="none"
-                stroke="#0d9511"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                filter="url(#hn-glow)"
-              >
+              <circle cx="60" cy="49" r="33" fill="#000" opacity="0.3" />
+              <circle cx="60" cy="47" r="33" fill={o.d} />
+              <circle cx="60" cy="41" r="33" fill={o.c} />
+              <circle cx="60" cy="41" r="33" fill="url(#hc-ball)" />
+              <g transform="translate(43 24) scale(1.42)" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 {ICONS[o.icon]}
               </g>
               {labels[i] && (
-                <text x="60" y="98" textAnchor="middle" fontSize="15" fontWeight="500" fill="#ffffff" fillOpacity="0.95">
+                <text x="60" y="98" textAnchor="middle" fontSize="15" fontWeight="600" fill="#fff" stroke="#16181d" strokeWidth="4" strokeOpacity="0.55" paintOrder="stroke">
                   {labels[i]}
                 </text>
               )}
@@ -244,55 +221,48 @@ export function Hero() {
 
   return (
     <section
-      className="relative isolate mb-10 overflow-hidden rounded-[28px] text-white shadow-xl shadow-green-900/25"
-      style={{
-        background:
-          "radial-gradient(600px 420px at 78% 45%, rgba(255,255,255,.22), transparent 62%), radial-gradient(520px 360px at 0% 0%, rgba(255,255,255,.12), transparent 60%), linear-gradient(120deg, #3aa716 0%, #1f9d15 50%, #0d9511 100%)",
-      }}
+      className="relative isolate mb-10 overflow-hidden rounded-[28px] text-white shadow-xl shadow-black/25"
+      style={{ background: "radial-gradient(700px 460px at 75% 40%, #2b2f3a, transparent 65%), linear-gradient(160deg, #22252d 0%, #1a1c22 100%)" }}
     >
-      <div
-        className="pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_60%_45%,black,transparent_75%)]"
-        style={{
-          backgroundImage: "linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px)",
-          backgroundSize: "46px 46px",
-        }}
-      />
-      <div className="grid items-center gap-6 px-6 py-9 sm:px-12 sm:py-12 md:grid-cols-[1.3fr_1fr]">
-        <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium text-white ring-1 ring-white/30">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 -rotate-45" fill="none" stroke="#fde047" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      {/* Телефонда тартиб: сарлавҳа → расм → матн ва тугмалар. Компьютерда: чапда матн, ўнгда расм. */}
+      <div className="grid items-center gap-x-6 gap-y-4 px-6 py-9 sm:px-12 sm:py-12 md:grid-cols-[1.2fr_1fr] xl:gap-x-10">
+        <div className="min-w-0 md:col-start-1 md:row-start-1 md:self-end">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-4 py-1.5 text-sm font-medium text-white/90 ring-1 ring-white/15">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 -rotate-45" fill="none" stroke="#c084fc" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <path d="M9 7v9a3 3 0 0 0 6 0V5a4.5 4.5 0 0 0-9 0v11a6 6 0 0 0 12 0V7" />
             </svg>
             {t("home.badge").replace(/^📎\s*/, "")}
           </span>
-          <h1 className="mt-6 text-[40px] font-extrabold leading-[1.06] tracking-tight sm:text-5xl xl:text-[52px]">
+          <h1 className="mt-6 text-[40px] font-extrabold leading-[1.06] tracking-tight sm:text-5xl xl:text-[50px]">
             {before}
             {after && <br className="hidden sm:block" />}
             <span className="xl:whitespace-nowrap">
-              {at >= 0 && (
-                <span className="text-[#fde047]">{accent}</span>
-              )}
+              {at >= 0 && <span className="text-[#facc15]">{accent}</span>}
               {after}
             </span>
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{p1}</p>
-          {p2 && <p className="mt-3 max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{p2}</p>}
-          <div className="mt-8 flex flex-wrap gap-4">
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">{p1}</p>
+        </div>
+        <div className="md:col-start-2 md:row-span-2 md:row-start-1">
+          <Scene labels={t("home.orbit").split("|")} />
+        </div>
+        <div className="min-w-0 md:col-start-1 md:row-start-2 md:self-start">
+          {p2 && <p className="max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">{p2}</p>}
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
             <Link
               href={user ? "/items/new" : "/login?next=/items/new"}
-              className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-semibold text-[#0d9511] shadow-lg shadow-green-950/20 transition hover:-translate-y-0.5 hover:shadow-xl"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-3 py-3.5 text-center text-sm font-semibold sm:text-base text-stone-900 shadow-[0_6px_0_#c9ccd3] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#c9ccd3] sm:px-6"
             >
-              <span className="text-xl leading-none">＋</span> {t("home.ctaPost")}
+              <span className="text-xl leading-none text-[#0d9511]">＋</span> {t("home.ctaPost")}
             </Link>
             <a
               href="#feed"
-              className="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-6 py-3.5 font-semibold text-white ring-1 ring-white/60 transition hover:bg-white/20"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#2f9a52] px-3 py-3.5 text-center text-sm font-semibold sm:text-base text-white shadow-[0_6px_0_#1d6b37] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#1d6b37] sm:px-6"
             >
               {t("home.ctaBrowse")} ↓
             </a>
           </div>
         </div>
-        <Scene labels={t("home.orbit").split("|")} />
       </div>
     </section>
   );
