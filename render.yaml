@@ -42,6 +42,10 @@ services:
         value: https://obmen-tovar-web.onrender.com
       - key: DEV_LOGIN
         value: "false"
+      # Google орқали кириш: Google Cloud → Google Auth Platform → Clients (Web application).
+      # Client ID махфий эмас (браузерда ҳам кўринади); Client secret бизга керак эмас.
+      - key: GOOGLE_CLIENT_ID
+        value: 77858887551-qfppgg4s4988lr53cebmlvnbu0t1rmnk.apps.googleusercontent.com
       - key: UPLOAD_DIR
         value: ./uploads
       # Расмлар базада сақланади (PHOTO_STORAGE=db, асосий йўл), шунинг учун диск керак эмас.
