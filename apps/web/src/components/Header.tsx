@@ -45,19 +45,15 @@ export function Header() {
     return () => clearInterval(timer);
   }, [user, pathname]);
 
-  const nav = (href: string, label: string, count = 0) => (
-    <Link
-      href={href}
-      className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-stone-100 ${
-        pathname.startsWith(href) ? "text-brand" : "text-stone-700"
-      }`}
-    >
-      {label}
-      {count > 0 && (
-        <span className="absolute -right-1 -top-1 rounded-full bg-brand px-1.5 text-[11px] font-bold text-white">{count}</span>
-      )}
-    </Link>
-  );
+  const links: NavLink[] = user
+    ? [
+        { href: "/my", label: t("nav.myItems"), icon: "box" },
+        { href: "/offers", label: t("nav.offers"), icon: "swap", count: badge },
+        { href: `/users/${user.id}/chain`, label: t("nav.chain"), icon: "chain" },
+        ...(user.isAdmin ? [{ href: "/admin", label: t("nav.admin"), icon: "shield" as const }] : []),
+      ]
+    : [];
+  const isActive = (href: string) => pathname.startsWith(href);
 
   return (
     <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-white/95">
@@ -69,11 +65,23 @@ export function Header() {
           </span>
         </Link>
         {user && (
-          <nav className="hidden items-center gap-1 md:flex">
-            {nav("/my", t("nav.myItems"))}
-            {nav("/offers", t("nav.offers"), badge)}
-            {nav(`/users/${user.id}/chain`, t("nav.chain"))}
-            {user.isAdmin && nav("/admin", `🛡 ${t("nav.admin")}`)}
+          <nav className="mr-2 hidden items-center gap-1 rounded-2xl border border-stone-200/80 bg-stone-100/70 p-1 shadow-inner shadow-stone-200/50 md:flex">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={isActive(l.href) ? "page" : undefined}
+                className={`group relative flex items-center gap-2 whitespace-nowrap rounded-xl py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition-all duration-200 ${
+                  isActive(l.href)
+                    ? "bg-white text-stone-900 shadow-md shadow-emerald-900/10 ring-1 ring-stone-200/80"
+                    : "text-stone-600 hover:bg-white/70 hover:text-stone-900"
+                }`}
+              >
+                <NavIcon name={l.icon} active={isActive(l.href)} />
+                {l.label}
+                <NavCount n={l.count} />
+              </Link>
+            ))}
           </nav>
         )}
         <LangSelect />
@@ -94,14 +102,77 @@ export function Header() {
         )}
       </div>
       {user && (
-        <nav className="flex justify-around border-t border-stone-100 md:hidden">
-          {nav("/my", t("nav.myItems"))}
-          {nav("/offers", t("nav.offers"), badge)}
-          {nav(`/users/${user.id}/chain`, t("nav.chain"))}
-          {user.isAdmin && nav("/admin", "🛡")}
+        <nav className="grid auto-cols-fr grid-flow-col gap-1 border-t border-stone-100 px-2 py-1.5 md:hidden">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={`relative flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold transition ${
+                isActive(l.href) ? "bg-emerald-50 text-brand-dark" : "text-stone-500 active:bg-stone-100"
+              }`}
+            >
+              <span className="relative">
+                <NavIcon name={l.icon} active={isActive(l.href)} />
+                <NavCount n={l.count} floating />
+              </span>
+              <span className="max-w-full truncate">{l.label}</span>
+            </Link>
+          ))}
         </nav>
       )}
     </header>
+  );
+}
+
+type IconName = "box" | "swap" | "chain" | "shield";
+interface NavLink {
+  href: string;
+  label: string;
+  icon: IconName;
+  count?: number;
+}
+
+const ICON_PATHS: Record<IconName, string[]> = {
+  // Қути: буюмларим
+  box: ["M21 8 12 3 3 8v8l9 5 9-5V8Z", "m3 8 9 5 9-5", "M12 13v8", "m7.5 5.5 9 5"],
+  // Икки томонлама стрелка: таклифлар (алмашув)
+  swap: ["M7 4 3 8l4 4", "M3 8h13a4 4 0 0 1 4 4", "m17 20 4-4-4-4", "M21 16H8a4 4 0 0 1-4-4"],
+  // Занжир
+  chain: ["M9 15 15 9", "M11 6.5 13 4.5a4.2 4.2 0 0 1 6 6l-2 2", "M13 17.5l-2 2a4.2 4.2 0 0 1-6-6l2-2"],
+  // Қалқон: админ
+  shield: ["M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z", "m9 12 2 2 4-4"],
+};
+
+/** Йўналиш тугмаси белгиси: фаол бўлса — яшил градиентли «плитка». */
+function NavIcon({ name, active }: { name: IconName; active: boolean }) {
+  return (
+    <span
+      className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-200 ${
+        active
+          ? "bg-gradient-to-br from-emerald-400 to-brand text-white shadow-sm shadow-emerald-700/30"
+          : "bg-white text-stone-500 ring-1 ring-stone-200 group-hover:text-brand group-hover:ring-emerald-200"
+      }`}
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {ICON_PATHS[name].map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
+function NavCount({ n, floating = false }: { n?: number; floating?: boolean }) {
+  if (!n) return null;
+  return (
+    <span
+      className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-rose-500 px-1.5 text-[11px] font-bold leading-none text-white shadow-sm shadow-rose-500/40 ring-2 ring-white ${
+        floating ? "absolute -right-2.5 -top-2" : ""
+      }`}
+    >
+      {n > 99 ? "99+" : n}
+    </span>
   );
 }
 
