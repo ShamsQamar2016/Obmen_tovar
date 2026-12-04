@@ -23,7 +23,7 @@ function HowItWorks() {
         {steps.map((s, i) => (
           <li key={i} className="relative rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 text-2xl">{s.icon}</span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-green-50 to-emerald-100 text-2xl">{s.icon}</span>
               <span className="text-sm font-bold text-indigo-900/40">0{i + 1}</span>
             </div>
             <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>

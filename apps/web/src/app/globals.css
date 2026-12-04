@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #d92d20;
-  --color-brand-dark: #b42318;
+  --color-brand: #0d9511;
+  --color-brand-dark: #0a7a0e;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -11,9 +11,9 @@ html { color-scheme: only light; }
 body {
   @apply text-stone-900 antialiased;
   background:
-    radial-gradient(1100px 520px at 0% -8%, #eef0ff 0%, transparent 60%),
-    radial-gradient(900px 480px at 100% 0%, #fff1e4 0%, transparent 55%),
-    #fbf9f6;
+    radial-gradient(1100px 520px at 0% -8%, #e9f7e6 0%, transparent 60%),
+    radial-gradient(900px 480px at 100% 0%, #eef6ff 0%, transparent 55%),
+    #f0f1f5;
 }
 
 /* Бош саҳифа баннеридаги шарлар: фақат transform ўзгаради — браузер қайта чизмайди. */

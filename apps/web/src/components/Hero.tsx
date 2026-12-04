@@ -69,7 +69,7 @@ const CHEVRONS = [272, 338, 118, 200];
 const BOKEH = (() => {
   let seed = 11;
   const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  const colors = ["#34d399", "#fb923c", "#10b981", "#f472b6"];
+  const colors = ["#ffffff", "#fde047", "#d9f99d", "#ffffff"];
   return Array.from({ length: 26 }, (_, i) => ({
     x: rnd() * VB_W,
     y: rnd() * VB_H,
@@ -116,13 +116,13 @@ function Filters() {
         <stop offset="1" stopColor="#b3122e" />
       </linearGradient>
       <radialGradient id="hn-core">
-        <stop offset="0" stopColor="#ff6b6b" stopOpacity="0.28" />
-        <stop offset="0.5" stopColor="#34d399" stopOpacity="0.14" />
-        <stop offset="1" stopColor="#10b981" stopOpacity="0" />
+        <stop offset="0" stopColor="#ffffff" stopOpacity="0.35" />
+        <stop offset="0.5" stopColor="#d9f99d" stopOpacity="0.12" />
+        <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="hn-bubble" cx="0.35" cy="0.3">
-        <stop offset="0" stopColor="#ffffff" stopOpacity="0.98" />
-        <stop offset="1" stopColor="#ecfdf5" stopOpacity="0.9" />
+        <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
+        <stop offset="1" stopColor="#f0fdf4" stopOpacity="1" />
       </radialGradient>
     </defs>
   );
@@ -149,13 +149,13 @@ function Scene({ labels }: { labels: string[] }) {
         <circle cx={CX} cy={CY} r="190" fill="url(#hn-core)" />
 
         {/* Айланма йўл */}
-        <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="#059669" strokeOpacity="0.45" strokeWidth="2.2" strokeDasharray="1 9" strokeLinecap="round" />
+        <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="2.2" strokeDasharray="1 9" strokeLinecap="round" />
         {CHEVRONS.map((deg) => {
           const { x, y, t } = onOrbit(deg);
           const ang = (Math.atan2(RY * Math.cos(t), -RX * Math.sin(t)) * 180) / Math.PI;
           return (
             <g key={deg} transform={`translate(${x} ${y}) rotate(${ang})`} filter="url(#hn-glow)">
-              <path d="M-7 -5 L-2 0 L-7 5 M1 -5 L6 0 L1 5" fill="none" stroke="#fb923c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M-7 -5 L-2 0 L-7 5 M1 -5 L6 0 L1 5" fill="none" stroke="#fde047" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </g>
           );
         })}
@@ -202,12 +202,12 @@ function Scene({ labels }: { labels: string[] }) {
             }}
           >
             <svg viewBox={`0 0 ${BW} ${BH}`} className="h-full w-full overflow-visible">
-              <circle cx="60" cy="42" r="38" fill="#10b981" opacity="0.22" filter="url(#hn-soft)" />
-              <circle cx="60" cy="42" r="34" fill="url(#hn-bubble)" stroke="#6ee7b7" strokeOpacity="0.9" strokeWidth="1.5" />
+              <circle cx="60" cy="42" r="38" fill="#052e16" opacity="0.18" filter="url(#hn-soft)" />
+              <circle cx="60" cy="42" r="34" fill="url(#hn-bubble)" stroke="#ffffff" strokeOpacity="1" strokeWidth="1.5" />
               <g
                 transform="translate(42 24) scale(1.5)"
                 fill="none"
-                stroke="#db2777"
+                stroke="#0d9511"
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -216,7 +216,7 @@ function Scene({ labels }: { labels: string[] }) {
                 {ICONS[o.icon]}
               </g>
               {labels[i] && (
-                <text x="60" y="98" textAnchor="middle" fontSize="15" fontWeight="500" fill="#064e3b" fillOpacity="0.9">
+                <text x="60" y="98" textAnchor="middle" fontSize="15" fontWeight="500" fill="#ffffff" fillOpacity="0.95">
                   {labels[i]}
                 </text>
               )}
@@ -244,23 +244,23 @@ export function Hero() {
 
   return (
     <section
-      className="relative isolate mb-10 overflow-hidden rounded-[28px] text-emerald-950 shadow-xl shadow-emerald-900/10 ring-1 ring-emerald-200/70"
+      className="relative isolate mb-10 overflow-hidden rounded-[28px] text-white shadow-xl shadow-green-900/25"
       style={{
         background:
-          "radial-gradient(620px 420px at 78% 42%, rgba(255,255,255,.75), transparent 62%), radial-gradient(520px 360px at 0% 0%, rgba(255,255,255,.6), transparent 60%), linear-gradient(120deg, #ecfdf3 0%, #d6f8e4 52%, #c2f0d4 100%)",
+          "radial-gradient(600px 420px at 78% 45%, rgba(255,255,255,.22), transparent 62%), radial-gradient(520px 360px at 0% 0%, rgba(255,255,255,.12), transparent 60%), linear-gradient(120deg, #3aa716 0%, #1f9d15 50%, #0d9511 100%)",
       }}
     >
       <div
         className="pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_60%_45%,black,transparent_75%)]"
         style={{
-          backgroundImage: "linear-gradient(rgba(16,185,129,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,.12) 1px, transparent 1px)",
+          backgroundImage: "linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px)",
           backgroundSize: "46px 46px",
         }}
       />
       <div className="grid items-center gap-6 px-6 py-9 sm:px-12 sm:py-12 md:grid-cols-[1.3fr_1fr]">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-sm font-medium text-emerald-900 ring-1 ring-emerald-200">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 -rotate-45" fill="none" stroke="#fb923c" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium text-white ring-1 ring-white/30">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 -rotate-45" fill="none" stroke="#fde047" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M9 7v9a3 3 0 0 0 6 0V5a4.5 4.5 0 0 0-9 0v11a6 6 0 0 0 12 0V7" />
             </svg>
             {t("home.badge").replace(/^📎\s*/, "")}
@@ -270,23 +270,23 @@ export function Hero() {
             {after && <br className="hidden sm:block" />}
             <span className="xl:whitespace-nowrap">
               {at >= 0 && (
-                <span className="text-[#ea580c]">{accent}</span>
+                <span className="text-[#fde047]">{accent}</span>
               )}
               {after}
             </span>
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-emerald-900/80 sm:text-lg">{p1}</p>
-          {p2 && <p className="mt-3 max-w-lg text-base leading-relaxed text-emerald-900/80 sm:text-lg">{p2}</p>}
+          <p className="mt-6 max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{p1}</p>
+          {p2 && <p className="mt-3 max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{p2}</p>}
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
               href={user ? "/items/new" : "/login?next=/items/new"}
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#ef3b2d] to-[#ff7a1a] px-6 py-3.5 font-semibold text-white shadow-lg shadow-orange-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/40"
+              className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-semibold text-[#0d9511] shadow-lg shadow-green-950/20 transition hover:-translate-y-0.5 hover:shadow-xl"
             >
               <span className="text-xl leading-none">＋</span> {t("home.ctaPost")}
             </Link>
             <a
               href="#feed"
-              className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-semibold text-emerald-900 ring-1 ring-emerald-300 shadow-sm transition hover:bg-emerald-50"
+              className="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-6 py-3.5 font-semibold text-white ring-1 ring-white/60 transition hover:bg-white/20"
             >
               {t("home.ctaBrowse")} ↓
             </a>

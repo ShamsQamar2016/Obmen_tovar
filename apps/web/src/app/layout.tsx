@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Телефон браузерларининг "тунги режими" сайт рангларини бузмаслиги учун: сайт фақат ёруғ.
-export const viewport: Viewport = { themeColor: "#d92d20", colorScheme: "only light" };
+export const viewport: Viewport = { themeColor: "#0d9511", colorScheme: "only light" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await currentLang();
