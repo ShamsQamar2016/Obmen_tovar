@@ -30,6 +30,8 @@ export interface Config {
   uploadDir: string;
   /** Берилган бўлса, расмлар Cloudinary'да сақланади. */
   cloudinary: CloudinaryCfg | null;
+  /** Cloudinary бўлмаганда расмлар қаерда: "db" (база, асосий) ёки "disk" (UPLOAD_DIR). */
+  photoStorage: "db" | "disk";
   devLogin: boolean;
   corsOrigins: string[];
   telegram: {
@@ -58,6 +60,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     jwtSecret,
     uploadDir: env.UPLOAD_DIR ?? "./uploads",
     cloudinary: parseCloudinaryUrl(env.CLOUDINARY_URL),
+    photoStorage: env.PHOTO_STORAGE === "disk" ? "disk" : "db",
     devLogin: bool(env.DEV_LOGIN),
     corsOrigins: (env.CORS_ORIGINS ?? "")
       .split(",")

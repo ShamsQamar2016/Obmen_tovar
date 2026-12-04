@@ -66,7 +66,7 @@ export async function buildApp({ db, cfg, notifier, logger = false }: AppDeps) {
     db,
     cfg,
     ser: new Serializer(cfg.publicApiUrl),
-    storage: makeStorage(cfg),
+    storage: makeStorage(cfg, db),
     notifier,
     emit: (events) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed")),
   };

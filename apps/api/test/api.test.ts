@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { confirmLogin, upsertTelegramUser } from "../src/services/auth";
 import { setupTestApp } from "./helpers";
@@ -139,26 +140,51 @@ describe("буюмлар", () => {
     expect(r2.statusCode).toBe(403);
   });
 
-  it("расм юклаш", async () => {
-    const a = await t.login("Ali");
+  async function upload(auth: Record<string, string>, body: Buffer, type = "image/png") {
     const boundary = "----obmen";
     const payload = Buffer.concat([
-      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="a.png"\r\nContent-Type: image/png\r\n\r\n`),
-      Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="a.png"\r\nContent-Type: ${type}\r\n\r\n`),
+      body,
       Buffer.from(`\r\n--${boundary}--\r\n`),
     ]);
-    const r = await t.app.inject({
+    return t.app.inject({
       method: "POST",
       url: "/uploads",
-      headers: { ...a.auth, "content-type": `multipart/form-data; boundary=${boundary}` },
+      headers: { ...auth, "content-type": `multipart/form-data; boundary=${boundary}` },
       payload,
     });
+  }
+
+  it("расм юклаш: кичрайтириб базага сақлайди ва беради", async () => {
+    const a = await t.login("Ali");
+    // 3000×2000 ли расм (телефон расмига ўхшаш катта)
+    const big = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#3a7" } }).png().toBuffer();
+    const r = await upload(a.auth, big);
     expect(r.statusCode).toBe(201);
     const { url, absoluteUrl } = r.json();
-    expect(url).toMatch(/^\/uploads\/.+\.png$/);
+    expect(url).toMatch(/^\/photos\/[a-f0-9]{32}\.jpg$/);
     expect(absoluteUrl).toBe(`https://api.example.uz${url}`);
+
     const get = await t.app.inject({ method: "GET", url });
     expect(get.statusCode).toBe(200);
+    expect(get.headers["content-type"]).toBe("image/jpeg");
+    expect(get.headers["cache-control"]).toContain("immutable");
+    const meta = await sharp(get.rawPayload).metadata();
+    expect([meta.format, meta.width, meta.height]).toEqual(["jpeg", 1600, 1067]);
+
+    // Юкланган расмни буюмга қўйиш мумкин
+    const item = await t.createItem(a.auth, "Расмли нарса", { photos: [absoluteUrl] });
+    expect(item.photos).toEqual([absoluteUrl]);
+  });
+
+  it("расм бўлмаган файлни ва йўқ расмни рад этади", async () => {
+    const a = await t.login("Ali");
+    const bad = await upload(a.auth, Buffer.from("бу расм эмас"));
+    expect(bad.statusCode).toBe(400);
+    const none = await t.app.inject({ method: "GET", url: `/photos/${"0".repeat(32)}.jpg` });
+    expect(none.statusCode).toBe(404);
+    const weird = await t.app.inject({ method: "GET", url: "/photos/..%2F..%2Fetc%2Fpasswd" });
+    expect(weird.statusCode).toBe(404);
   });
 });
 

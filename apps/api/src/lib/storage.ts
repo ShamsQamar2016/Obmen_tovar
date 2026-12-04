@@ -1,13 +1,17 @@
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import sharp from "sharp";
 import type { CloudinaryCfg, Config } from "../config";
+import type { Db } from "./db";
+import { badRequest } from "./errors";
 
 /*
  * Расмларни сақлаш.
- * - CLOUDINARY_URL берилган бўлса — Cloudinary'га (Render'нинг пулсиз тарифида диск
- *   ҳар қайта ишга тушганда тозаланади, расмлар йўқолмаслиги учун шу керак).
- * - Акс ҳолда — сервернинг ўз дискига (UPLOAD_DIR), локал ишлаш ва тестлар учун.
+ * - CLOUDINARY_URL берилган бўлса — Cloudinary'га.
+ * - Акс ҳолда PHOTO_STORAGE=db (асосий йўл) — ўз базамизга. Render'нинг пулсиз тарифида
+ *   диск ҳар қайта ишга тушганда тозаланади, база эса сақланиб қолади.
+ * - PHOTO_STORAGE=disk — сервер дискига (UPLOAD_DIR).
  */
 
 export const IMAGE_EXT: Record<string, string> = {
@@ -31,6 +35,37 @@ export interface Storage {
 }
 
 const LOCAL_RE = /^\/uploads\/[A-Za-z0-9_.-]+$/;
+export const DB_PHOTO_RE = /^\/photos\/([a-f0-9]{32})\.jpg$/;
+
+/**
+ * Расмни кичрайтиради: телефон буриб олган расмни тўғрилайди, энг узун томони 1600px,
+ * JPEG 80% (одатда 4–8 МБ ли расм 150–300 КБ бўлади). Расм бўлмаса — 400 хато.
+ */
+export async function optimizeImage(data: Buffer): Promise<Buffer> {
+  try {
+    return await sharp(data, { failOn: "none" })
+      .rotate()
+      .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+      .flatten({ background: "#ffffff" })
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toBuffer();
+  } catch {
+    throw badRequest("err.badFileType", "bad_type");
+  }
+}
+
+export function dbStorage(db: Db): Storage {
+  return {
+    async save(data) {
+      const jpeg = await optimizeImage(data);
+      const id = randomBytes(16).toString("hex");
+      await db.photo.create({ data: { id, mime: "image/jpeg", data: new Uint8Array(jpeg), size: jpeg.length } });
+      return `/photos/${id}.jpg`;
+    },
+    // Базага ўтишдан олдинги /uploads/ расмлари ҳам ҳақиқий деб қолади.
+    owns: (url) => DB_PHOTO_RE.test(url) || LOCAL_RE.test(url),
+  };
+}
 
 export function localStorage(dir: string): Storage {
   return {
@@ -80,10 +115,11 @@ export function cloudinaryStorage(c: CloudinaryCfg, fetchFn: typeof fetch = fetc
       return json.secure_url.startsWith(base) ? base + DELIVERY + "/" + json.secure_url.slice(base.length) : json.secure_url;
     },
     // Эски (Cloudinary'гача юкланган) /uploads/ расмлари ҳам ҳақиқий деб қолади.
-    owns: (url) => ownRe.test(url) || LOCAL_RE.test(url),
+    owns: (url) => ownRe.test(url) || DB_PHOTO_RE.test(url) || LOCAL_RE.test(url),
   };
 }
 
-export function makeStorage(cfg: Config): Storage {
-  return cfg.cloudinary ? cloudinaryStorage(cfg.cloudinary) : localStorage(cfg.uploadDir);
+export function makeStorage(cfg: Config, db: Db): Storage {
+  if (cfg.cloudinary) return cloudinaryStorage(cfg.cloudinary);
+  return cfg.photoStorage === "disk" ? localStorage(cfg.uploadDir) : dbStorage(db);
 }

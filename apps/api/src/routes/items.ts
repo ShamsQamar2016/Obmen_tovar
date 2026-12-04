@@ -23,7 +23,7 @@ function photoList(publicApiUrl: string, storage: Storage) {
   return z
     .array(z.string())
     .max(MAX_PHOTOS)
-    .transform((arr) => arr.map((u) => (u.startsWith(publicApiUrl + "/uploads/") ? u.slice(publicApiUrl.length) : u)))
+    .transform((arr) => arr.map((u) => (u.startsWith(publicApiUrl + "/") ? u.slice(publicApiUrl.length) : u)))
     .refine((arr) => arr.every((u) => storage.owns(u)));
 }
 

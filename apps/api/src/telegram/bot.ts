@@ -29,7 +29,7 @@ async function fetchAvatar(bot: Bot, deps: BotDeps, user: User, telegramId: numb
     if (!file.file_path) return;
     const res = await fetch(`https://api.telegram.org/file/bot${deps.cfg.telegram.token}/${file.file_path}`);
     if (!res.ok) return;
-    const url = await makeStorage(deps.cfg).save(Buffer.from(await res.arrayBuffer()), "image/jpeg", "avatar-");
+    const url = await makeStorage(deps.cfg, deps.db).save(Buffer.from(await res.arrayBuffer()), "image/jpeg", "avatar-");
     await deps.db.user.update({ where: { id: user.id }, data: { avatarUrl: url } });
   } catch (e) {
     deps.log("avatar fetch failed", e);

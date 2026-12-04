@@ -147,3 +147,13 @@ model Trade {
   @@index([userAId, createdAt])
   @@index([userBId, createdAt])
 }
+
+/// Расмлар базада сақланади (Render'нинг пулсиз тарифида доимий диск йўқ).
+/// Юклашда кичрайтирилган JPEG, одатда 100–300 КБ.
+model Photo {
+  id        String   @id
+  mime      String
+  data      Bytes
+  size      Int
+  createdAt DateTime @default(now())
+}

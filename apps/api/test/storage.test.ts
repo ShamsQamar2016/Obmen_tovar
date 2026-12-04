@@ -66,6 +66,7 @@ describe("Cloudinary'га юклаш", () => {
     const s = cloudinaryStorage(CFG);
     expect(s.owns("https://res.cloudinary.com/demo-cloud/image/upload/f_auto,q_auto/v17/obmen_tovar/abc.jpg")).toBe(true);
     expect(s.owns("/uploads/old.jpg")).toBe(true);
+    expect(s.owns("/photos/0123456789abcdef0123456789abcdef.jpg")).toBe(true);
     expect(s.owns("https://res.cloudinary.com/other-cloud/image/upload/v1/x.jpg")).toBe(false);
     expect(s.owns("https://evil.com/x.jpg")).toBe(false);
     expect(s.owns("https://res.cloudinary.com/demo-cloud/image/upload/../x\" onerror=")).toBe(false);
