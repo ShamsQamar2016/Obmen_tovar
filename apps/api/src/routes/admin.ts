@@ -148,7 +148,7 @@ export async function adminRoutes(app: FastifyInstance, { db, cfg, ser, emit }: 
       status: r.status,
       createdAt: r.createdAt.toISOString(),
       resolvedAt: r.resolvedAt?.toISOString() ?? null,
-      reporter: ser.user(r.reporter),
+      reporter: r.reporter ? ser.user(r.reporter) : null,
       target: { ...ser.user(r.target), isBlocked: r.target.isBlocked },
       item: r.item ? { id: r.item.id, title: r.item.title, status: r.item.status, photo: ser.item({ ...r.item, owner: r.target }).photos[0] ?? null } : null,
       review: r.review ? { id: r.review.id, rating: r.review.rating, text: r.review.text } : null,

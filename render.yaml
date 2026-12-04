@@ -56,6 +56,9 @@ services:
       # Render Dashboard → obmen-tovar-api → Environment'да қўйилади.
       - key: ADMIN_TELEGRAM_IDS
         sync: false
+      # Claude (AI): расмдан эълонни тўлдириш ва эълонларни текшириш. Бўш бўлса — ўчиқ.
+      - key: ANTHROPIC_API_KEY
+        sync: false
       - key: UPLOAD_DIR
         value: ./uploads
       # Расмлар базада сақланади (PHOTO_STORAGE=db, асосий йўл), шунинг учун диск керак эмас.

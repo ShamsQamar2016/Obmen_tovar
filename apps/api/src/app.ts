@@ -21,9 +21,12 @@ import { noMailer, resendMailer, type Mailer } from "./lib/mail";
 import { googleVerifier, type GoogleVerifier } from "./services/google";
 import { userRoutes } from "./routes/users";
 import { adminRoutes } from "./routes/admin";
+import { aiRoutes } from "./routes/ai";
+import { claudeAi, type AiClient } from "./services/ai";
+import { AiModeration } from "./services/ai-moderation";
 import { isAdmin } from "./lib/admin";
 import { blockedUsers } from "./lib/auth";
-import { fireAndForget, type Notifier } from "./telegram/notifier";
+import { fireAndForget, type Notifier, type NotifyEvent } from "./telegram/notifier";
 
 export interface AppDeps {
   db: Db;
@@ -34,9 +37,11 @@ export interface AppDeps {
   googleVerify?: GoogleVerifier | null;
   /** Тестлар учун: почта юборувчини алмаштириш. */
   mailer?: Mailer;
+  /** Тестлар учун: AI мижозини алмаштириш (null — ўчиқ). */
+  ai?: AiClient | null;
 }
 
-export async function buildApp({ db, cfg, notifier, logger = false, googleVerify, mailer }: AppDeps) {
+export async function buildApp({ db, cfg, notifier, logger = false, googleVerify, mailer, ai }: AppDeps) {
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 1024 * 1024 });
 
   await app.register(cors, {
@@ -71,15 +76,20 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
     return reply.code(500).send({ error: { message: translate(lang, "err.internal"), code: "internal" } });
   });
 
+  const storage = makeStorage(cfg, db);
+  const emit = (events: NotifyEvent[]) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed"));
+  const aiClient = ai !== undefined ? ai : cfg.ai ? claudeAi(cfg.ai.apiKey, cfg.ai.model) : null;
   const ctx: Ctx = {
     db,
     cfg,
     ser: new Serializer(cfg.publicApiUrl, (u) => isAdmin(cfg, u)),
-    storage: makeStorage(cfg, db),
+    storage,
     googleVerify: googleVerify !== undefined ? googleVerify : cfg.googleClientId ? googleVerifier(cfg.googleClientId) : null,
     notifier,
     mailer: mailer ?? (cfg.mail ? resendMailer(cfg.mail.resendApiKey, cfg.mail.from) : noMailer),
-    emit: (events) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed")),
+    emit,
+    ai: aiClient,
+    aiModeration: new AiModeration({ db, cfg, ai: aiClient, storage, emit, onError: (e) => app.log.error(e, "ai moderation failed") }),
   };
 
   app.get("/health", async () => ({ ok: true }));
@@ -89,6 +99,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
   await app.register(async (s) => offerRoutes(s, ctx));
   await app.register(async (s) => uploadRoutes(s, ctx));
   await app.register(async (s) => adminRoutes(s, ctx));
+  await app.register(async (s) => aiRoutes(s, ctx));
 
   // Блокланганлар рўйхатини хотирага юклаймиз (requireAuth шуни текширади).
   blockedUsers.clear();

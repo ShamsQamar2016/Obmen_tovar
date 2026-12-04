@@ -70,7 +70,7 @@ export class TelegramNotifier implements Notifier {
           force: true,
           keyboard: kb,
           text:
-            t("bot.reportNew", { reason: t(`report.reason.${r.reason}` as TKey), reporter: who(r.reporter), target: who(r.target) }) +
+            t("bot.reportNew", { reason: t(`report.reason.${r.reason}` as TKey), reporter: r.reporter ? who(r.reporter) : "🤖 AI", target: who(r.target) }) +
             "\n" +
             what +
             (r.text ? `\n💬 <i>${esc(r.text)}</i>` : ""),

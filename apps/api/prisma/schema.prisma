@@ -234,8 +234,9 @@ enum ReportStatus {
 /// Фойдаланувчи шикояти: эълон, фойдаланувчи ёки шарҳ устидан. targetId — шикоят қилинган одам.
 model Report {
   id         String       @id @default(cuid())
-  reporterId String
-  reporter   User         @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: Cascade)
+  /// null — шикоятни AI текширувчи қолдирган.
+  reporterId String?
+  reporter   User?        @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: Cascade)
   targetId   String
   target     User         @relation("ReportTarget", fields: [targetId], references: [id], onDelete: Cascade)
   itemId     String?

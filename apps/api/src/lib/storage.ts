@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import type { CloudinaryCfg, Config } from "../config";
@@ -122,4 +122,29 @@ export function cloudinaryStorage(c: CloudinaryCfg, fetchFn: typeof fetch = fetc
 export function makeStorage(cfg: Config, db: Db): Storage {
   if (cfg.cloudinary) return cloudinaryStorage(cfg.cloudinary);
   return cfg.photoStorage === "disk" ? localStorage(cfg.uploadDir) : dbStorage(db);
+}
+
+/**
+ * Сақланган расмнинг ўзини ўқийди (AI текшируви учун). url — базадаги кўринишда:
+ * /photos/x.jpg, /uploads/x.jpg ёки Cloudinary манзили. Топилмаса — null.
+ */
+export async function readPhoto(
+  url: string,
+  deps: { db: Db; uploadDir: string; storage: Storage; fetchFn?: typeof fetch },
+): Promise<Buffer | null> {
+  try {
+    const m = DB_PHOTO_RE.exec(url);
+    if (m) {
+      const p = await deps.db.photo.findUnique({ where: { id: m[1] } });
+      return p ? Buffer.from(p.data) : null;
+    }
+    if (LOCAL_RE.test(url)) return await readFile(join(deps.uploadDir, url.slice("/uploads/".length)));
+    if (url.startsWith("https://") && deps.storage.owns(url)) {
+      const res = await (deps.fetchFn ?? fetch)(url);
+      return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }

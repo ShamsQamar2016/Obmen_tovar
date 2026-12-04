@@ -1,0 +1,195 @@
+import sharp from "sharp";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { AiClient, AiDescription, AiVerdict, ModerationInput } from "../src/services/ai";
+import { cleanTerms } from "../src/services/ai";
+import { setupTestApp } from "./helpers";
+
+/** Claude ўрнига: жавобларни тест ўзи беради, чақирувларни ёзиб боради. */
+class FakeAi implements AiClient {
+  description: AiDescription | null = null;
+  verdict: AiVerdict = { decision: "ok", reason: "OTHER", note: "" };
+  described: { images: number; lang: string }[] = [];
+  moderated: ModerationInput[] = [];
+  async describe(images: Buffer[], lang: string) {
+    this.described.push({ images: images.length, lang });
+    return this.description;
+  }
+  async moderate(input: ModerationInput) {
+    this.moderated.push(input);
+    return this.verdict;
+  }
+}
+
+const ai = new FakeAi();
+let t: Awaited<ReturnType<typeof setupTestApp>>;
+const ADMIN_TG = 999002n;
+
+beforeAll(async () => {
+  t = await setupTestApp({ ai, env: { ADMIN_TELEGRAM_IDS: `${ADMIN_TG}` } });
+});
+afterAll(async () => {
+  await t.app.close();
+  await t.db.$disconnect();
+});
+beforeEach(async () => {
+  await t.db.$executeRawUnsafe('TRUNCATE "Report", "Review", "Photo" CASCADE');
+  await t.reset();
+  ai.description = null;
+  ai.verdict = { decision: "ok", reason: "OTHER", note: "" };
+  ai.described = [];
+  ai.moderated = [];
+});
+
+async function upload(auth: Record<string, string>) {
+  const png = await sharp({ create: { width: 40, height: 30, channels: 3, background: "#c00" } }).png().toBuffer();
+  const boundary = "----obmen";
+  const body = Buffer.concat([
+    Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="a.png"\r\nContent-Type: image/png\r\n\r\n`),
+    png,
+    Buffer.from(`\r\n--${boundary}--\r\n`),
+  ]);
+  const r = await t.app.inject({
+    method: "POST",
+    url: "/uploads",
+    headers: { ...auth, "content-type": `multipart/form-data; boundary=${boundary}` },
+    payload: body,
+  });
+  expect(r.statusCode).toBe(201);
+  return r.json() as { url: string; absoluteUrl: string };
+}
+
+const bike: AiDescription = {
+  isItem: true,
+  title: "Болалар велосипеди",
+  category: "kids",
+  description: "Қизил рангли болалар велосипеди.",
+  wants: "Самокат ёки конструктор",
+  swapIdeas: [{ label: "Самокат", searchTerms: ["samokat", "самокат"] }],
+  keywords: ["velosiped", "велосипед", "ve"],
+};
+
+describe("AI: расмдан эълон", () => {
+  it("майдонларни тўлдиради ва сайтдаги мос эълонларни топади", async () => {
+    const me = await t.login("Мен");
+    const other = await t.login("Бошқа");
+    const seeker = await t.createItem(other.auth, "Китоблар тўплами", { wants: "Болаларга велосипед керак" });
+    const scooter = await t.createItem(other.auth, "Самокат Xiaomi");
+    await t.createItem(other.auth, "Дазмол");
+    await t.createItem(me.auth, "Менинг самокатим"); // ўзиники чиқмаслиги керак
+    ai.description = bike;
+
+    const ph = await upload(me.auth);
+    const r = await t.app.inject({
+      method: "POST",
+      url: "/ai/describe",
+      headers: { ...me.auth, "accept-language": "ru" },
+      payload: { photos: [ph.absoluteUrl] },
+    });
+    expect(r.statusCode).toBe(200);
+    const body = r.json();
+    expect(body).toMatchObject({ title: bike.title, category: "kids", wants: bike.wants, swapIdeas: ["Самокат"] });
+    expect(body.matches.wantedBy.map((i: { id: string }) => i.id)).toEqual([seeker.id]);
+    expect(body.matches.forYou.map((i: { id: string }) => i.id)).toEqual([scooter.id]);
+    expect(ai.described).toEqual([{ images: 1, lang: "ru" }]);
+  });
+
+  it("расмда буюм бўлмаса 422, бегона расм 400, AI ўчиқ бўлса 503", async () => {
+    const me = await t.login("Мен");
+    const ph = await upload(me.auth);
+    ai.description = { ...bike, isItem: false };
+    const r = await t.app.inject({ method: "POST", url: "/ai/describe", headers: me.auth, payload: { photos: [ph.url] } });
+    expect(r.statusCode).toBe(422);
+    expect(r.json().error.code).toBe("ai_no_item");
+
+    const bad = await t.app.inject({
+      method: "POST",
+      url: "/ai/describe",
+      headers: me.auth,
+      payload: { photos: ["https://evil.example.com/x.jpg"] },
+    });
+    expect(bad.statusCode).toBe(400);
+    expect((await t.app.inject({ method: "POST", url: "/ai/describe", payload: { photos: [ph.url] } })).statusCode).toBe(401);
+
+    const off = await setupTestApp({ ai: null });
+    const u = await off.login("Мен2");
+    const r2 = await off.app.inject({ method: "POST", url: "/ai/describe", headers: u.auth, payload: { photos: [ph.url] } });
+    expect(r2.statusCode).toBe(503);
+    expect((await off.app.inject({ method: "GET", url: "/config" })).json().ai).toBe(false);
+    await off.app.close();
+    await off.db.$disconnect();
+    expect((await t.app.inject({ method: "GET", url: "/config" })).json().ai).toBe(true);
+  });
+
+  it("қидирув сўзларини тозалайди", () => {
+    expect(cleanTerms([" Velo ", "velo", "ab", "50%_off", "x".repeat(50)])).toEqual(["velo", "50off"]);
+  });
+});
+
+describe("AI: эълонларни текшириш", () => {
+  async function admin() {
+    const a = await t.login("Админ");
+    await t.db.user.update({ where: { id: a.id }, data: { telegramId: ADMIN_TG } });
+    return a;
+  }
+
+  it("оддий эълонга тегмайди", async () => {
+    const u = await t.login("Сотувчи");
+    const ph = await upload(u.auth);
+    await t.createItem(u.auth, "Эски стул", { photos: [ph.absoluteUrl] });
+    await t.ctx.aiModeration.idle();
+    expect(ai.moderated).toHaveLength(1);
+    expect(ai.moderated[0]).toMatchObject({ title: "Эски стул" });
+    expect(ai.moderated[0].images).toHaveLength(1);
+    expect(await t.db.report.count()).toBe(0);
+  });
+
+  it("шубҳали эълон: админга AI шикояти, эълон қолади", async () => {
+    const a = await admin();
+    const u = await t.login("Сотувчи");
+    ai.verdict = { decision: "review", reason: "FRAUD", note: "Олдиндан пул сўраяпти" };
+    const item = await t.createItem(u.auth, "Арзон iPhone, олдиндан тўлов");
+    await t.ctx.aiModeration.idle();
+    await new Promise((r) => setTimeout(r, 30));
+
+    const reports = (await t.app.inject({ method: "GET", url: "/admin/reports", headers: a.auth })).json();
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({ reason: "FRAUD", reporter: null, item: { id: item.id, status: "ACTIVE" } });
+    expect(reports[0].text).toContain("Олдиндан пул сўраяпти");
+    const ev = t.notifier.events.find((e) => e.type === "report_new");
+    expect(ev && ev.type === "report_new" && ev.admins.map((x) => x.id)).toEqual([a.id]);
+
+    // Қайта таҳрирланса — шикоят такрорланмайди, янгиланади.
+    ai.verdict = { decision: "review", reason: "SPAM", note: "Реклама" };
+    await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { description: "Янги матн" } });
+    await t.ctx.aiModeration.idle();
+    expect(await t.db.report.count()).toBe(1);
+    expect((await t.db.report.findFirstOrThrow()).reason).toBe("SPAM");
+  });
+
+  it("тақиқланган эълон олиб ташланади, эгаси огоҳлантирилади", async () => {
+    await admin();
+    const u = await t.login("Сотувчи");
+    ai.verdict = { decision: "remove", reason: "PROHIBITED", note: "Қурол" };
+    const item = await t.createItem(u.auth, "Ов милтиғи");
+    await t.ctx.aiModeration.idle();
+    await new Promise((r) => setTimeout(r, 30));
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: item.id } })).status).toBe("REMOVED");
+    expect(t.notifier.events.some((e) => e.type === "item_removed")).toBe(true);
+    const rep = await t.db.report.findFirstOrThrow();
+    expect(rep).toMatchObject({ reporterId: null, status: "OPEN", reason: "PROHIBITED" });
+  });
+
+  it("матн ўзгармаса ёки фақат ҳолат ўзгарса, қайта текширилмайди; админ эълонлари текширилмайди", async () => {
+    const u = await t.login("Сотувчи");
+    const item = await t.createItem(u.auth, "Китоб");
+    await t.ctx.aiModeration.idle();
+    await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { title: "Китоб", status: "HIDDEN" } });
+    await t.ctx.aiModeration.idle();
+    expect(ai.moderated).toHaveLength(1);
+
+    const a = await admin();
+    await t.createItem(a.auth, "Админ буюми");
+    await t.ctx.aiModeration.idle();
+    expect(ai.moderated).toHaveLength(1);
+  });
+});

@@ -138,7 +138,11 @@ function ReportCard({ r, reload }: { r: AdminReport; reload: () => void }) {
       <div className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
         <div>
           <span className="text-stone-500">{t("admin.from")}: </span>
-          <Link href={`/users/${r.reporter.id}`} className="font-medium hover:underline">{r.reporter.name}</Link>
+          {r.reporter ? (
+            <Link href={`/users/${r.reporter.id}`} className="font-medium hover:underline">{r.reporter.name}</Link>
+          ) : (
+            <span className="font-medium text-indigo-700">{t("report.byAi")}</span>
+          )}
         </div>
         <div>
           <span className="text-stone-500">{t("admin.against")}: </span>

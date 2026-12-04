@@ -7,9 +7,12 @@ import { loadConfig } from "../src/config";
 import { MemoryNotifier } from "../src/telegram/notifier";
 import type { GoogleVerifier } from "../src/services/google";
 import type { Mailer } from "../src/lib/mail";
+import type { AiClient } from "../src/services/ai";
 import { TEST_DB } from "./global-setup";
 
-export async function setupTestApp(opts: { googleVerify?: GoogleVerifier | null; mailer?: Mailer; env?: Record<string, string> } = {}) {
+export async function setupTestApp(
+  opts: { googleVerify?: GoogleVerifier | null; mailer?: Mailer; env?: Record<string, string>; ai?: AiClient | null } = {},
+) {
   const db = new PrismaClient({ datasourceUrl: TEST_DB });
   const cfg = loadConfig({
     JWT_SECRET: "test-secret-test-secret-test-secret",
@@ -21,7 +24,7 @@ export async function setupTestApp(opts: { googleVerify?: GoogleVerifier | null;
     ...opts.env,
   });
   const notifier = new MemoryNotifier();
-  const { app } = await buildApp({ db, cfg, notifier, googleVerify: opts.googleVerify ?? null, mailer: opts.mailer });
+  const { app, ctx } = await buildApp({ db, cfg, notifier, googleVerify: opts.googleVerify ?? null, mailer: opts.mailer, ai: opts.ai ?? null });
   await app.ready();
 
   async function reset() {
@@ -48,5 +51,5 @@ export async function setupTestApp(opts: { googleVerify?: GoogleVerifier | null;
     return r.json();
   }
 
-  return { app, db, cfg, notifier, reset, login, createItem };
+  return { app, ctx, db, cfg, notifier, reset, login, createItem };
 }

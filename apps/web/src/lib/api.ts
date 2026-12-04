@@ -86,10 +86,20 @@ export interface AdminReport {
   status: "OPEN" | "RESOLVED";
   createdAt: string;
   resolvedAt: string | null;
-  reporter: UserPublic;
+  /** null — AI текширув қолдирган. */
+  reporter: UserPublic | null;
   target: UserPublic & { isBlocked: boolean };
   item: { id: string; title: string; status: Item["status"]; photo: string | null } | null;
   review: { id: string; rating: number; text: string | null } | null;
+}
+
+export interface AiDescribeResult {
+  title: string;
+  category: string;
+  description: string;
+  wants: string;
+  swapIdeas: string[];
+  matches: { wantedBy: Item[]; forYou: Item[] };
 }
 
 export interface ItemDetail extends Item {
@@ -116,7 +126,7 @@ export interface ItemInput {
 
 export const api = {
   config: () =>
-    request<{ telegramBot: string | null; googleClientId: string | null; devLogin: boolean; passwordLogin?: boolean; mail?: boolean }>("/config"),
+    request<{ telegramBot: string | null; googleClientId: string | null; devLogin: boolean; passwordLogin?: boolean; mail?: boolean; ai?: boolean }>("/config"),
   register: (data: { name: string; email: string; password: string; phone: string | null; lang: Lang }) =>
     post<LoginStatus>("/auth/register", data),
   passwordLogin: (email: string, password: string) => post<LoginStatus>("/auth/login", { email, password }),
@@ -173,6 +183,8 @@ export const api = {
     request<Message[]>(`/offers/${id}/messages${after ? `?after=${encodeURIComponent(after)}` : ""}`),
   sendMessage: (id: string, text: string) => post<Message>(`/offers/${id}/messages`, { text }),
   review: (offerId: string, rating: number, text: string | null) => post<Review>(`/offers/${offerId}/review`, { rating, text }),
+
+  aiDescribe: (photos: string[]) => post<AiDescribeResult>("/ai/describe", { photos }),
 
   upload: async (file: File) => {
     const fd = new FormData();

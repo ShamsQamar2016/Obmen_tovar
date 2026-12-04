@@ -34,7 +34,7 @@ const resetToken = z.string().min(20).max(100);
 
 const tooMany = () => new HttpError(429, "err.tooManyAttempts", "too_many");
 
-export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVerify, mailer, emit }: Ctx) {
+export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVerify, mailer, emit, ai }: Ctx) {
   // Пароль танлашга қарши: битта почтага 15 дақиқада 10 та, битта IP'дан 30 та нотўғри уриниш.
   const loginFails = new RateLimiter(10, 15 * 60 * 1000);
   const ipFails = new RateLimiter(30, 15 * 60 * 1000);
@@ -176,5 +176,6 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     devLogin: cfg.devLogin,
     passwordLogin: true,
     mail: mailer.enabled,
+    ai: ai !== null,
   }));
 }

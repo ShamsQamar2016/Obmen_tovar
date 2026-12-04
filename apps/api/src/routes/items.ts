@@ -19,7 +19,7 @@ const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(24),
 });
 
-function photoList(publicApiUrl: string, storage: Storage) {
+export function photoList(publicApiUrl: string, storage: Storage) {
   // Фақат ўзимиз сақлаган расмларни қабул қиламиз (ўз сервер ёки Cloudinary'даги папкамиз).
   return z
     .array(z.string())
@@ -28,7 +28,7 @@ function photoList(publicApiUrl: string, storage: Storage) {
     .refine((arr) => arr.every((u) => storage.owns(u)));
 }
 
-export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, storage }: Ctx) {
+export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, storage, aiModeration }: Ctx) {
   const itemBody = z.object({
     title: z.string().trim().min(3).max(100),
     description: z.string().trim().max(3000).default(""),
@@ -112,6 +112,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       data: { ...body, wants: body.wants || null, ownerId: userId(req) },
       include: { owner: true },
     });
+    aiModeration.check(item.id);
     reply.code(201);
     return ser.item(item);
   });
@@ -137,6 +138,11 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       data: { ...fields, ...(status ? { status } : {}) },
       include: { owner: true },
     });
+    // Матн ёки расмлар ўзгарган бўлса — AI қайта текширади.
+    const changed = (["title", "description", "wants", "photos"] as const).some(
+      (k) => fields[k] !== undefined && JSON.stringify(fields[k] || null) !== JSON.stringify(item[k] || null),
+    );
+    if (changed) aiModeration.check(id);
     return ser.item(updated);
   });
 

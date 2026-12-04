@@ -30,6 +30,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Сизни тизимга киритиш ва ҳисобингизни юритиш.",
         "Буюмларингизни кўрсатиш, таклиф ва хабарларни етказиш, Telegram орқали хабарнома юбориш.",
         "Алдов ва қоидабузарликларнинг олдини олиш.",
+        "Сунъий интеллект: эълон матни ва расмлари Anthropic (Claude) хизматига юборилади — қоидаларга текшириш учун, «AI билан тўлдириш» босилганда эса эълонни ёзиб бериш учун. Шахсий маълумотларингиз (почта, телефон, Telegram) юборилмайди.",
       ]},
       { h: "Ким кўради", items: [
         "Ҳамма кўради: исмингиз, ҳудудингиз, аватар, Telegram username'ингиз (боғланиш учун), буюмларингиз, алмашув занжирингиз, баҳо ва шарҳлар.",
@@ -62,6 +63,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Sizni tizimga kiritish va hisobingizni yuritish.",
         "Buyumlaringizni koʻrsatish, taklif va xabarlarni yetkazish, Telegram orqali xabarnoma yuborish.",
         "Aldov va qoidabuzarliklarning oldini olish.",
+        "Sunʼiy intellekt: eʼlon matni va rasmlari Anthropic (Claude) xizmatiga yuboriladi — qoidalarga tekshirish uchun, «AI bilan toʻldirish» bosilganda esa eʼlonni yozib berish uchun. Shaxsiy maʼlumotlaringiz (pochta, telefon, Telegram) yuborilmaydi.",
       ]},
       { h: "Kim koʻradi", items: [
         "Hamma koʻradi: ismingiz, hududingiz, avatar, Telegram username'ingiz (bogʻlanish uchun), buyumlaringiz, almashuv zanjiringiz, baho va sharhlar.",
@@ -94,6 +96,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Чтобы вы могли войти и пользоваться аккаунтом.",
         "Чтобы показывать ваши вещи, доставлять предложения и сообщения, отправлять уведомления в Telegram.",
         "Чтобы предотвращать мошенничество и нарушения правил.",
+        "Искусственный интеллект: текст и фото объявлений отправляются в сервис Anthropic (Claude) — для проверки на соответствие правилам, а при нажатии «Заполнить с AI» — чтобы составить объявление. Ваши личные данные (почта, телефон, Telegram) не передаются.",
       ]},
       { h: "Кто видит ваши данные", items: [
         "Видят все: имя, регион, аватар, Telegram username (для связи), ваши вещи, цепочка обменов, оценки и отзывы.",
@@ -126,6 +129,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "To log you in and run your account.",
         "To show your items, deliver offers and messages, and send Telegram notifications.",
         "To prevent fraud and abuse.",
+        "Artificial intelligence: listing text and photos are sent to Anthropic (Claude) to check them against the rules and, when you press “Fill in with AI”, to write the listing for you. Your personal data (email, phone, Telegram) is not sent.",
       ]},
       { h: "Who can see it", items: [
         "Everyone: your name, region, avatar, Telegram username (so people can contact you), items, swap chain, ratings and reviews.",
@@ -158,6 +162,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "让您登录并管理账号。",
         "展示您的物品，传递交换请求和消息，并通过 Telegram 发送通知。",
         "防止欺诈和违规行为。",
+        "人工智能：物品的文字和照片会发送给 Anthropic（Claude）服务，用于检查是否符合规则；点击“用 AI 填写”时，用于帮你撰写物品信息。你的个人数据（邮箱、电话、Telegram）不会被发送。",
       ]},
       { h: "谁可以看到", items: [
         "所有人可见：姓名、地区、头像、Telegram 用户名（便于联系）、物品、交换链、评分和评价。",

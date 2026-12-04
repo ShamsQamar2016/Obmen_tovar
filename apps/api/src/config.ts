@@ -36,6 +36,11 @@ export interface Config {
   googleClientId: string;
   /** Почта (Resend). Иккаласи берилмаса — почта юборилмайди. */
   mail: { resendApiKey: string; from: string } | null;
+  /**
+   * Сунъий интеллект (Claude): расмдан эълонни тўлдириш ва янги эълонларни текшириш.
+   * ANTHROPIC_API_KEY берилмаса — ўчиқ.
+   */
+  ai: { apiKey: string; model: string } | null;
   devLogin: boolean;
   /** Админлар: Telegram ID'лари (ботда /id буйруғи кўрсатади) ва тасдиқланган почталар. */
   admins: { telegramIds: bigint[]; emails: string[] };
@@ -72,6 +77,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       env.RESEND_API_KEY?.trim() && env.MAIL_FROM?.trim()
         ? { resendApiKey: env.RESEND_API_KEY.trim(), from: env.MAIL_FROM.trim() }
         : null,
+    ai: env.ANTHROPIC_API_KEY?.trim()
+      ? { apiKey: env.ANTHROPIC_API_KEY.trim(), model: env.AI_MODEL?.trim() || "claude-opus-5-5" }
+      : null,
     devLogin: bool(env.DEV_LOGIN),
     admins: {
       telegramIds: (env.ADMIN_TELEGRAM_IDS ?? "")

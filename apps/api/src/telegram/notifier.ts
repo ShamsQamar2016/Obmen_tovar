@@ -7,7 +7,7 @@ export type FullOffer = Offer & {
   targetItem: Item & { owner: User };
 };
 
-export type ReportFull = Report & { reporter: User; target: User; item: Item | null; review: Review | null };
+export type ReportFull = Report & { reporter: User | null; target: User; item: Item | null; review: Review | null };
 
 export type NotifyEvent =
   | { type: "offer_new"; offer: FullOffer }

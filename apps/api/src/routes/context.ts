@@ -4,6 +4,8 @@ import type { Mailer } from "../lib/mail";
 import type { Serializer } from "../lib/serialize";
 import type { Storage } from "../lib/storage";
 import type { GoogleVerifier } from "../services/google";
+import type { AiClient } from "../services/ai";
+import type { AiModeration } from "../services/ai-moderation";
 import type { Notifier, NotifyEvent } from "../telegram/notifier";
 
 export interface Ctx {
@@ -17,4 +19,8 @@ export interface Ctx {
   /** Почта юбориш (уланмаган бўлса enabled=false). */
   mailer: Mailer;
   emit: (events: NotifyEvent[]) => void;
+  /** Claude (null — ANTHROPIC_API_KEY берилмаган). */
+  ai: AiClient | null;
+  /** Янги эълонларни фонда AI билан текшириш. */
+  aiModeration: AiModeration;
 }
