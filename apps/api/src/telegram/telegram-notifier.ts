@@ -125,6 +125,7 @@ export class TelegramNotifier implements Notifier {
         const make = (me: User, gave: string, got: string): Outgoing => {
           const { t, lang } = tFor(me);
           const kb = new InlineKeyboard();
+          this.link(kb, t("bot.btnRate"), offerPath);
           this.link(kb, t("bot.btnMyChain"), `/users/${me.id}/chain`);
           return { to: me, keyboard: kb, text: t("bot.completed", { gave: q(gave, lang), got: q(got, lang) }) };
         };
@@ -132,6 +133,15 @@ export class TelegramNotifier implements Notifier {
           make(o.fromUser, o.offeredItem.title, o.targetItem.title),
           make(o.toUser, o.targetItem.title, o.offeredItem.title),
         ];
+      }
+      case "review_new": {
+        const target = ev.review.targetId === o.fromUserId ? o.fromUser : o.toUser;
+        const { t } = tFor(target);
+        const kb = new InlineKeyboard();
+        this.link(kb, t("bot.btnMyProfile"), `/users/${target.id}`);
+        const stars = "★".repeat(ev.review.rating) + "☆".repeat(5 - ev.review.rating);
+        const text = ev.review.text ? `\n\n«${esc(ev.review.text)}»` : "";
+        return [{ to: target, keyboard: kb, text: t("bot.reviewNew", { author: esc(ev.review.author.name), stars, text }) }];
       }
       case "message": {
         const sender = ev.message.senderId === o.fromUserId ? o.fromUser : o.toUser;

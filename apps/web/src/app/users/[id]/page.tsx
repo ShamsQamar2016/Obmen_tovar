@@ -4,6 +4,7 @@ import { formatDate, regionLabel } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ItemCard } from "@/components/ItemCard";
+import { RatingBadge, ReviewCard } from "@/components/Reviews";
 import { Avatar, Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
@@ -16,7 +17,7 @@ export default function UserPage() {
   if (loading) return <Spinner />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return null;
-  const { user, bio, items, tradesCount } = data;
+  const { user, bio, items, tradesCount, rating, reviews } = data;
 
   return (
     <>
@@ -28,6 +29,9 @@ export default function UserPage() {
             {user.city && `📍 ${regionLabel(user.city, lang)} · `}
             {t("item.memberSince", { date: formatDate(user.createdAt, lang) })}
           </p>
+          <div className="mt-1.5">
+            <RatingBadge rating={rating} />
+          </div>
           {bio && <p className="mt-2 text-stone-700">{bio}</p>}
         </div>
         <Link href={`/users/${user.id}/chain`} className="rounded-2xl bg-brand/5 px-6 py-3 text-center hover:bg-brand/10">
@@ -44,6 +48,18 @@ export default function UserPage() {
         </div>
       ) : (
         <Empty title={t("user.noItems")} />
+      )}
+      {reviews.length > 0 && (
+        <>
+          <h2 className="mb-4 mt-10 text-lg font-semibold">
+            {t("review.listTitle")} <span className="font-normal text-stone-500">({rating.count})</span>
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {reviews.map((r) => (
+              <ReviewCard key={r.id} review={r} />
+            ))}
+          </div>
+        </>
       )}
     </>
   );

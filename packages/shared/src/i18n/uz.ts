@@ -367,6 +367,28 @@ export const uz = {
   "bot.cmdNotify": "Хабарномаларни ёқиш/ўчириш",
   "bot.cmdLang": "Тилни ўзгартириш",
   "bot.cmdHelp": "Ёрдам",
+  // Баҳо ва шарҳлар
+  "review.title": "Шеригингизни баҳоланг",
+  "review.hint": "Алмашув қандай ўтди? Баҳойингиз бошқаларга ишонч беради.",
+  "review.placeholder": "Шарҳ (ихтиёрий): нимаси ёқди ёки ёқмади",
+  "review.submit": "Баҳони юбориш",
+  "review.update": "Баҳони ўзгартириш",
+  "review.saved": "Раҳмат! Баҳойингиз сақланди ✅",
+  "review.yours": "Сизнинг баҳойингиз",
+  "review.partner": "{name} сизга қўйган баҳо",
+  "review.pickStars": "Юлдузчани танланг",
+  "review.r1": "Ёмон",
+  "review.r2": "Қониқарсиз",
+  "review.r3": "Ўртача",
+  "review.r4": "Яхши",
+  "review.r5": "Аъло",
+  "review.count": "{n} та баҳо",
+  "review.none": "Ҳали баҳо йўқ",
+  "review.listTitle": "Баҳолар ва шарҳлар",
+  "err.reviewNotAllowed": "Фақат якунланган алмашувда шеригингизга баҳо қўйиш мумкин",
+  "bot.btnMyProfile": "👤 Профилимни кўриш",
+  "bot.btnRate": "⭐ Баҳо қўйиш",
+  "bot.reviewNew": "⭐ <b>{author}</b> сизга баҳо қўйди: {stars}{text}",
 } as const;
 
 export type TKey = keyof typeof uz;

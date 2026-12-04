@@ -348,3 +348,72 @@ describe("таклифлар ва алмашув", () => {
     expect(get.statusCode).toBe(404);
   });
 });
+
+describe("баҳо ва шарҳлар", () => {
+  async function completedTrade() {
+    const a = await t.login("Ali");
+    const b = await t.login("Bobur");
+    const clip = await t.createItem(a.auth, "Қизил скрепка");
+    const pen = await t.createItem(b.auth, "Ручка");
+    const offer = (
+      await t.app.inject({ method: "POST", url: "/offers", headers: b.auth, payload: { targetItemId: clip.id, offeredItemId: pen.id } })
+    ).json();
+    const rate = (auth: Record<string, string>, payload: unknown) =>
+      t.app.inject({ method: "POST", url: `/offers/${offer.id}/review`, headers: auth, payload: payload as object });
+    return { a, b, offer, rate };
+  }
+
+  it("фақат якунланган алмашувдан кейин ва фақат томонлар баҳо қўя олади", async () => {
+    const { a, offer, rate } = await completedTrade();
+    expect((await rate(a.auth, { rating: 5 })).statusCode).toBe(409); // ҳали қабул қилинмаган
+
+    await t.app.inject({ method: "POST", url: `/offers/${offer.id}/accept`, headers: a.auth });
+    expect((await rate(a.auth, { rating: 5 })).statusCode).toBe(409); // қабул қилинган, лекин ҳали алмашилмаган
+
+    const stranger = await t.login("Sardor");
+    expect((await rate(stranger.auth, { rating: 1 })).statusCode).toBe(403);
+  });
+
+  it("баҳо қўйиш, ўзгартириш, профилда ўртача баҳо ва хабарнома", async () => {
+    const { a, b, offer, rate } = await completedTrade();
+    await t.app.inject({ method: "POST", url: `/offers/${offer.id}/accept`, headers: a.auth });
+    await t.app.inject({ method: "POST", url: `/offers/${offer.id}/confirm`, headers: a.auth });
+    await t.app.inject({ method: "POST", url: `/offers/${offer.id}/confirm`, headers: b.auth });
+    t.notifier.clear();
+
+    // Нотўғри баҳолар
+    for (const bad of [{ rating: 0 }, { rating: 6 }, { rating: 4.5 }, {}, { rating: 5, text: "x".repeat(501) }]) {
+      expect((await rate(a.auth, bad)).statusCode, JSON.stringify(bad).slice(0, 40)).toBe(400);
+    }
+
+    // Али Бобурга 4 қўяди → Бобурга хабар боради
+    const r1 = await rate(a.auth, { rating: 4, text: "  Ҳаммаси яхши ўтди  " });
+    expect(r1.statusCode).toBe(201);
+    expect(r1.json()).toMatchObject({ rating: 4, text: "Ҳаммаси яхши ўтди", author: { id: a.id } });
+    expect(t.notifier.events).toHaveLength(1);
+    expect(t.notifier.events[0]).toMatchObject({ type: "review_new", review: { rating: 4, targetId: b.id } });
+
+    // Ўзгартирса — янги ёзув эмас, хабар ҳам қайта бормайди
+    t.notifier.clear();
+    const r2 = await rate(a.auth, { rating: 5, text: "" });
+    expect(r2.statusCode).toBe(200);
+    expect(r2.json()).toMatchObject({ rating: 5, text: null });
+    expect(t.notifier.events).toHaveLength(0);
+
+    // Бобур ҳам Алига 3 қўяди
+    await rate(b.auth, { rating: 3 });
+
+    // Таклиф саҳифасида иккала баҳо кўринади (ҳар ким ўзиникини myReview сифатида)
+    const forA = (await t.app.inject({ method: "GET", url: `/offers/${offer.id}`, headers: a.auth })).json();
+    expect(forA.myReview).toMatchObject({ rating: 5 });
+    expect(forA.partnerReview).toMatchObject({ rating: 3, author: { id: b.id } });
+
+    // Профилда ўртача баҳо ва шарҳлар
+    const pb = (await t.app.inject({ method: "GET", url: `/users/${b.id}` })).json();
+    expect(pb.rating).toEqual({ avg: 5, count: 1 });
+    expect(pb.reviews).toHaveLength(1);
+    expect(pb.reviews[0]).toMatchObject({ rating: 5, author: { name: "Ali" } });
+    const pc = (await t.app.inject({ method: "GET", url: `/users/${(await t.login("Yangi")).id}` })).json();
+    expect(pc.rating).toEqual({ avg: null, count: 0 });
+  });
+});

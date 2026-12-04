@@ -48,6 +48,25 @@ export interface Offer {
   toUser: UserPublic;
   offeredItem: Item;
   targetItem: Item;
+  /** Фақат битта таклифни олганда (GET /offers/:id), алмашув якунланган бўлса. */
+  myReview?: Review | null;
+  partnerReview?: Review | null;
+}
+
+/** Алмашувдан кейинги баҳо: 1–5 юлдузча ва ихтиёрий шарҳ. */
+export interface Review {
+  id: string;
+  rating: number;
+  text: string | null;
+  createdAt: string;
+  updatedAt: string;
+  author: UserPublic;
+}
+
+export interface RatingSummary {
+  /** Ўртача баҳо (бир хона аниқликда) ёки ҳали баҳо бўлмаса null. */
+  avg: number | null;
+  count: number;
 }
 
 export interface Message {

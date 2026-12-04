@@ -29,6 +29,8 @@ model User {
   loginTokens    LoginToken[]
   tradesAsA      Trade[]      @relation("TradeUserA")
   tradesAsB      Trade[]      @relation("TradeUserB")
+  reviewsWritten Review[]     @relation("ReviewAuthor")
+  reviewsGot     Review[]     @relation("ReviewTarget")
 }
 
 enum LoginTokenStatus {
@@ -144,6 +146,8 @@ model Trade {
   cashTopUp Int      @default(0)
   createdAt DateTime @default(now())
 
+  reviews Review[]
+
   @@index([userAId, createdAt])
   @@index([userBId, createdAt])
 }
@@ -156,4 +160,22 @@ model Photo {
   data      Bytes
   size      Int
   createdAt DateTime @default(now())
+}
+
+/// Алмашувдан кейин ҳар бир томон шеригига 1–5 юлдузча ва ихтиёрий шарҳ қолдиради (кейин ўзгартириш мумкин).
+model Review {
+  id        String   @id @default(cuid())
+  tradeId   String
+  trade     Trade    @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  targetId  String
+  target    User     @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  rating    Int
+  text      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tradeId, authorId])
+  @@index([targetId, createdAt])
 }

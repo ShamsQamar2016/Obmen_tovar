@@ -1,5 +1,5 @@
-import type { Item as DbItem, Offer as DbOffer, User as DbUser, Message as DbMessage } from "@prisma/client";
-import { DEFAULT_LANG, isLang, type Item, type Me, type Message, type Offer, type UserPublic } from "@obmen/shared";
+import type { Item as DbItem, Offer as DbOffer, User as DbUser, Message as DbMessage, Review as DbReview } from "@prisma/client";
+import { DEFAULT_LANG, isLang, type Item, type Me, type Message, type Offer, type Review, type UserPublic } from "@obmen/shared";
 
 /** Расм манзилларини тўлиқ URL қилиб беради (/uploads/x.jpg -> https://api.../uploads/x.jpg). */
 export function absUrl(base: string, url: string | null): string | null {
@@ -46,6 +46,17 @@ export class Serializer {
       createdAt: i.createdAt.toISOString(),
       updatedAt: i.updatedAt.toISOString(),
       owner: this.user(i.owner),
+    };
+  }
+
+  review(r: DbReview & { author: DbUser }): Review {
+    return {
+      id: r.id,
+      rating: r.rating,
+      text: r.text,
+      createdAt: r.createdAt.toISOString(),
+      updatedAt: r.updatedAt.toISOString(),
+      author: this.user(r.author),
     };
   }
 

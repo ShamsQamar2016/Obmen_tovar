@@ -2,6 +2,7 @@ import { formatDate, formatSum, regionLabel } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ItemCard } from "../../components/ItemCard";
+import { RatingBadge, ReviewCard } from "../../components/Reviews";
 import { Avatar, ErrorView, ItemPhoto, Loading, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
@@ -20,7 +21,7 @@ export default function UserScreen() {
 
   if (loading) return <Loading />;
   if (error || !data) return <ErrorView message={error ?? t("err.notFound")} onRetry={reload} />;
-  const { user, bio, items, chain } = data;
+  const { user, bio, items, chain, rating, reviews } = data;
   const isMe = me?.id === id;
 
   return (
@@ -29,6 +30,7 @@ export default function UserScreen() {
         <Avatar name={user.name} url={user.avatarUrl} size={80} />
         <Text style={s.h1}>{user.name}</Text>
         <Text style={s.muted}>{user.city ? `📍 ${regionLabel(user.city, lang)} · ` : ""}{t("item.memberSince", { date: formatDate(user.createdAt, lang) })}</Text>
+        <RatingBadge rating={rating} />
         {bio ? <Text style={{ textAlign: "center", color: "#44403c" }}>{bio}</Text> : null}
       </View>
 
@@ -78,6 +80,16 @@ export default function UserScreen() {
         </View>
       ) : (
         <Text style={s.muted}>{t("user.noItems")}</Text>
+      )}
+      {reviews.length > 0 && (
+        <View style={{ gap: 10 }}>
+          <Text style={s.h2}>
+            {t("review.listTitle")} <Text style={s.muted}>({rating.count})</Text>
+          </Text>
+          {reviews.map((r) => (
+            <ReviewCard key={r.id} review={r} />
+          ))}
+        </View>
       )}
     </ScrollView>
   );

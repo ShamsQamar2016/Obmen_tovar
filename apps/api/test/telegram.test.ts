@@ -106,6 +106,19 @@ describe("Telegram хабарлари", () => {
     expect(outs.find((o) => o.to.id === "b")!.text).toContain("«Ручка» бериб, «Скрепка» олдингиз");
   });
 
+  it("алмашувдан кейин «Баҳо қўйиш» тугмаси; баҳо қўйилганда шерикка юлдузчали хабар", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const done = n.build({ type: "trade_completed", offer: offer() });
+    expect(done[0].keyboard!.inline_keyboard.flat().map((b) => b.text)).toContain("⭐ Баҳо қўйиш");
+
+    const o = offer();
+    const review = { id: "r", tradeId: "t", authorId: "a", targetId: "b", rating: 4, text: "Зўр <b>одам</b>", createdAt: new Date(), updatedAt: new Date(), author: o.toUser };
+    const [out] = n.build({ type: "review_new", offer: o, review });
+    expect(out.to.id).toBe("b");
+    expect(out.text).toContain("★★★★☆");
+    expect(out.text).toContain("«Зўр &lt;b&gt;одам&lt;/b&gt;»");
+  });
+
   it("ҳар бир қабул қилувчи хабарни ўз тилида олади", () => {
     const n = new TelegramNotifier({} as never, cfg);
     // a (эгаси) — русча, b (таклиф берувчи) — хитойча

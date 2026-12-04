@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
+import { TradeReview } from "@/components/Reviews";
 import { Avatar, ErrorBox, OfferBadge, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useLoad, useRequireAuth } from "@/lib/hooks";
@@ -212,6 +213,10 @@ export default function OfferPage() {
           <p className="text-center text-stone-500">{t("offer.closed")}</p>
         )}
       </section>
+
+      {offer.status === "COMPLETED" && (
+        <TradeReview offer={offer} meId={user.id} onSaved={(r) => setData({ ...offer, myReview: r })} />
+      )}
 
       <Chat offer={offer} meId={user.id} />
     </div>

@@ -1,7 +1,7 @@
 export const colors = {
-  brand: "#d92d20",
-  brandDark: "#b42318",
-  brandSoft: "#fdecea",
+  brand: "#0d9511",
+  brandDark: "#0a7a0e",
+  brandSoft: "#e6f6e7",
   bg: "#fafaf9",
   card: "#ffffff",
   text: "#1c1917",

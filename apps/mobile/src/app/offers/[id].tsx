@@ -2,6 +2,7 @@ import { HTML_LANG, describeCash, type Message, type Offer } from "@obmen/shared
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { TradeReview } from "../../components/Reviews";
 import { Button, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
@@ -192,6 +193,8 @@ export default function OfferScreen() {
           )}
           {(offer.status === "REJECTED" || offer.status === "CANCELLED") && <Text style={[s.muted, { textAlign: "center" }]}>{t("offer.closed")}</Text>}
         </View>
+
+        {offer.status === "COMPLETED" && <TradeReview offer={offer} meId={user.id} onSaved={(r) => setData({ ...offer, myReview: r })} />}
 
         <Chat offer={offer} meId={user.id} />
       </ScrollView>

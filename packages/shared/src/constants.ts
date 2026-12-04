@@ -41,6 +41,7 @@ export const REGIONS = [
 export type Region = (typeof REGIONS)[number];
 
 export const MAX_PHOTOS = 6;
+export const MAX_REVIEW_TEXT = 500;
 // Сервер расмни ўзи кичрайтиради, шунинг учун 50 МП камера расмлари ҳам сиғиши керак.
 export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 

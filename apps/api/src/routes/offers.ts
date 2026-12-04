@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { requireAuth, userId } from "../lib/auth";
+import { MAX_REVIEW_TEXT } from "@obmen/shared";
 import { forbidden, notFound } from "../lib/errors";
 import { offerInclude } from "../lib/serialize";
 import { parse } from "../lib/validate";
@@ -13,6 +14,7 @@ import {
   rejectOffer,
   sendMessage,
 } from "../services/offers";
+import { upsertReview } from "../services/reviews";
 import type { Ctx } from "./context";
 
 const idParam = z.object({ id: z.string() });
@@ -51,7 +53,32 @@ export async function offerRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) 
     if (!o) throw notFound("err.offerNotFound");
     const me = userId(req);
     if (o.fromUserId !== me && o.toUserId !== me) throw forbidden();
-    return ser.offer(o);
+    if (o.status !== "COMPLETED") return ser.offer(o);
+    // Якунланган алмашув: иккала томоннинг баҳоларини ҳам қўшамиз.
+    const reviews = await db.review.findMany({ where: { trade: { offerId: o.id } }, include: { author: true } });
+    const mine = reviews.find((r) => r.authorId === me);
+    const theirs = reviews.find((r) => r.authorId !== me);
+    return {
+      ...ser.offer(o),
+      myReview: mine ? ser.review(mine) : null,
+      partnerReview: theirs ? ser.review(theirs) : null,
+    };
+  });
+
+  /** Алмашувдан кейин шерикка баҳо қўйиш ёки баҳони ўзгартириш. */
+  app.post("/offers/:id/review", async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(
+      z.object({
+        rating: z.number().int().min(1).max(5),
+        text: z.string().max(MAX_REVIEW_TEXT).nullable().optional(),
+      }),
+      req.body,
+    );
+    const r = await upsertReview(db, userId(req), id, body);
+    emit(r.events);
+    reply.code(r.events.length ? 201 : 200);
+    return ser.review(r.value);
   });
 
   app.post("/offers", async (req, reply) => {

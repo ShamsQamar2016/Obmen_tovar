@@ -1,4 +1,4 @@
-import type { Item, Message, Offer, User } from "@prisma/client";
+import type { Item, Message, Offer, Review, User } from "@prisma/client";
 
 export type FullOffer = Offer & {
   fromUser: User;
@@ -15,7 +15,8 @@ export type NotifyEvent =
   | { type: "offer_cancelled"; offer: FullOffer; by: string; auto?: boolean }
   | { type: "offer_confirmed_by_one"; offer: FullOffer; by: string }
   | { type: "trade_completed"; offer: FullOffer }
-  | { type: "message"; offer: FullOffer; message: Message };
+  | { type: "message"; offer: FullOffer; message: Message }
+  | { type: "review_new"; offer: FullOffer; review: Review & { author: User } };
 
 export interface Notifier {
   send(event: NotifyEvent): Promise<void>;

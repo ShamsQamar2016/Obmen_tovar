@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAuth, userId } from "../lib/auth";
 import { notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
+import { ratingOf } from "../services/reviews";
 import type { Ctx } from "./context";
 
 const updateMe = z.object({
@@ -57,15 +58,24 @@ export async function userRoutes(app: FastifyInstance, { db, ser }: Ctx) {
     const { id } = parse(z.object({ id: z.string() }), req.params);
     const u = await db.user.findUnique({ where: { id } });
     if (!u) throw notFound("err.userNotFound");
-    const [items, trades] = await Promise.all([
+    const [items, trades, rating, reviews] = await Promise.all([
       db.item.findMany({
         where: { ownerId: id, status: "ACTIVE" },
         include: { owner: true },
         orderBy: { createdAt: "desc" },
       }),
       db.trade.count({ where: { OR: [{ userAId: id }, { userBId: id }] } }),
+      ratingOf(db, id),
+      db.review.findMany({ where: { targetId: id }, include: { author: true }, orderBy: { updatedAt: "desc" }, take: 30 }),
     ]);
-    return { user: ser.user(u), bio: u.bio, items: items.map((i) => ser.item(i)), tradesCount: trades };
+    return {
+      user: ser.user(u),
+      bio: u.bio,
+      items: items.map((i) => ser.item(i)),
+      tradesCount: trades,
+      rating,
+      reviews: reviews.map((r) => ser.review(r)),
+    };
   });
 
   /** «Скрепкадан уйгача»: фойдаланувчининг барча алмашувлари вақт бўйича. */

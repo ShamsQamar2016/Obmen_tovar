@@ -1,4 +1,4 @@
-import { translate, type ChainLink, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type UserPublic } from "@obmen/shared";
+import { translate, type ChainLink, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type UserPublic } from "@obmen/shared";
 import { shrinkImage } from "./image";
 
 const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim().replace(/\/$/, "");
@@ -99,7 +99,8 @@ export const api = {
   updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => patch<Item>(`/items/${id}`, data),
   deleteItem: (id: string) => request<void>(`/items/${id}`, { method: "DELETE" }),
 
-  user: (id: string) => request<{ user: UserPublic; bio: string | null; items: Item[]; tradesCount: number }>(`/users/${id}`),
+  user: (id: string) =>
+    request<{ user: UserPublic; bio: string | null; items: Item[]; tradesCount: number; rating: RatingSummary; reviews: Review[] }>(`/users/${id}`),
   chain: (id: string) => request<ChainLink[]>(`/users/${id}/chain`),
 
   offers: (box: "incoming" | "outgoing" | "all", item?: string) =>
@@ -111,6 +112,7 @@ export const api = {
   messages: (id: string, after?: string) =>
     request<Message[]>(`/offers/${id}/messages${after ? `?after=${encodeURIComponent(after)}` : ""}`),
   sendMessage: (id: string, text: string) => post<Message>(`/offers/${id}/messages`, { text }),
+  review: (offerId: string, rating: number, text: string | null) => post<Review>(`/offers/${offerId}/review`, { rating, text }),
 
   upload: async (file: File) => {
     const fd = new FormData();
