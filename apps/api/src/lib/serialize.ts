@@ -1,0 +1,91 @@
+import type { Item as DbItem, Offer as DbOffer, User as DbUser, Message as DbMessage } from "@prisma/client";
+import type { Item, Me, Message, Offer, UserPublic } from "@obmen/shared";
+
+/** Расм манзилларини тўлиқ URL қилиб беради (/uploads/x.jpg -> https://api.../uploads/x.jpg). */
+export function absUrl(base: string, url: string | null): string | null {
+  if (!url) return null;
+  return /^https?:\/\//.test(url) ? url : `${base}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
+export class Serializer {
+  constructor(private baseUrl: string) {}
+
+  user(u: DbUser): UserPublic {
+    return {
+      id: u.id,
+      name: u.name,
+      city: u.city,
+      avatarUrl: absUrl(this.baseUrl, u.avatarUrl),
+      telegramUsername: u.telegramUsername,
+      createdAt: u.createdAt.toISOString(),
+    };
+  }
+
+  me(u: DbUser): Me {
+    return {
+      ...this.user(u),
+      phone: u.phone,
+      bio: u.bio,
+      notifyTelegram: u.notifyTelegram,
+      telegramLinked: u.telegramId !== null,
+    };
+  }
+
+  item(i: DbItem & { owner: DbUser }): Item {
+    return {
+      id: i.id,
+      title: i.title,
+      description: i.description,
+      category: i.category as Item["category"],
+      city: i.city,
+      wants: i.wants,
+      photos: i.photos.map((p) => absUrl(this.baseUrl, p)!),
+      status: i.status,
+      views: i.views,
+      createdAt: i.createdAt.toISOString(),
+      updatedAt: i.updatedAt.toISOString(),
+      owner: this.user(i.owner),
+    };
+  }
+
+  offer(
+    o: DbOffer & {
+      fromUser: DbUser;
+      toUser: DbUser;
+      offeredItem: DbItem & { owner: DbUser };
+      targetItem: DbItem & { owner: DbUser };
+    },
+  ): Offer {
+    return {
+      id: o.id,
+      status: o.status,
+      cashTopUp: o.cashTopUp,
+      message: o.message,
+      fromConfirmed: o.fromConfirmed,
+      toConfirmed: o.toConfirmed,
+      createdAt: o.createdAt.toISOString(),
+      updatedAt: o.updatedAt.toISOString(),
+      fromUser: this.user(o.fromUser),
+      toUser: this.user(o.toUser),
+      offeredItem: this.item(o.offeredItem),
+      targetItem: this.item(o.targetItem),
+    };
+  }
+
+  message(m: DbMessage): Message {
+    return {
+      id: m.id,
+      offerId: m.offerId,
+      senderId: m.senderId,
+      text: m.text,
+      createdAt: m.createdAt.toISOString(),
+    };
+  }
+}
+
+export const offerInclude = {
+  fromUser: true,
+  toUser: true,
+  offeredItem: { include: { owner: true } },
+  targetItem: { include: { owner: true } },
+} as const;

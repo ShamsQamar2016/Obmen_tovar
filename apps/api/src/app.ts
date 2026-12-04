@@ -1,0 +1,71 @@
+import { resolve } from "node:path";
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import jwt from "@fastify/jwt";
+import multipart from "@fastify/multipart";
+import fstatic from "@fastify/static";
+import { MAX_PHOTO_BYTES } from "@obmen/shared";
+import type { Config } from "./config";
+import type { Db } from "./lib/db";
+import { HttpError } from "./lib/errors";
+import { Serializer } from "./lib/serialize";
+import { authRoutes } from "./routes/auth";
+import type { Ctx } from "./routes/context";
+import { itemRoutes } from "./routes/items";
+import { offerRoutes } from "./routes/offers";
+import { uploadRoutes } from "./routes/uploads";
+import { userRoutes } from "./routes/users";
+import { fireAndForget, type Notifier } from "./telegram/notifier";
+
+export interface AppDeps {
+  db: Db;
+  cfg: Config;
+  notifier: Notifier;
+  logger?: boolean;
+}
+
+export async function buildApp({ db, cfg, notifier, logger = false }: AppDeps) {
+  const app = Fastify({ logger, trustProxy: true, bodyLimit: 1024 * 1024 });
+
+  await app.register(cors, {
+    origin: cfg.corsOrigins.length ? cfg.corsOrigins : true,
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+  });
+  await app.register(jwt, { secret: cfg.jwtSecret });
+  await app.register(multipart, { limits: { fileSize: MAX_PHOTO_BYTES, files: 1 } });
+  await app.register(fstatic, {
+    root: resolve(cfg.uploadDir),
+    prefix: "/uploads/",
+    maxAge: "30d",
+    immutable: true,
+  });
+
+  app.setErrorHandler((err, req, reply) => {
+    if (err instanceof HttpError) {
+      return reply.code(err.statusCode).send({ error: { message: err.message, code: err.code } });
+    }
+    const e = err as { statusCode?: number; message?: string; code?: string };
+    if (e.statusCode && e.statusCode < 500) {
+      return reply.code(e.statusCode).send({ error: { message: e.message, code: e.code } });
+    }
+    req.log.error(err);
+    return reply.code(500).send({ error: { message: "Серверда хатолик юз берди", code: "internal" } });
+  });
+
+  const ctx: Ctx = {
+    db,
+    cfg,
+    ser: new Serializer(cfg.publicApiUrl),
+    notifier,
+    emit: (events) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed")),
+  };
+
+  app.get("/health", async () => ({ ok: true }));
+  await app.register(async (s) => authRoutes(s, ctx));
+  await app.register(async (s) => userRoutes(s, ctx));
+  await app.register(async (s) => itemRoutes(s, ctx));
+  await app.register(async (s) => offerRoutes(s, ctx));
+  await app.register(async (s) => uploadRoutes(s, ctx));
+
+  return { app, ctx };
+}

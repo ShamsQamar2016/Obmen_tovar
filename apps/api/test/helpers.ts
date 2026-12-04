@@ -1,0 +1,49 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { PrismaClient } from "@prisma/client";
+import { buildApp } from "../src/app";
+import { loadConfig } from "../src/config";
+import { MemoryNotifier } from "../src/telegram/notifier";
+import { TEST_DB } from "./global-setup";
+
+export async function setupTestApp() {
+  const db = new PrismaClient({ datasourceUrl: TEST_DB });
+  const cfg = loadConfig({
+    JWT_SECRET: "test-secret-test-secret-test-secret",
+    DEV_LOGIN: "true",
+    PUBLIC_API_URL: "https://api.example.uz",
+    PUBLIC_WEB_URL: "https://obmen.example.uz",
+    TELEGRAM_BOT_USERNAME: "obmen_test_bot",
+    UPLOAD_DIR: mkdtempSync(join(tmpdir(), "obmen-uploads-")),
+  });
+  const notifier = new MemoryNotifier();
+  const { app } = await buildApp({ db, cfg, notifier });
+  await app.ready();
+
+  async function reset() {
+    await db.$executeRawUnsafe(
+      'TRUNCATE "Message", "Trade", "Offer", "Item", "LoginToken", "User" RESTART IDENTITY CASCADE',
+    );
+    notifier.clear();
+  }
+
+  async function login(name: string) {
+    const r = await app.inject({ method: "POST", url: "/auth/dev", payload: { name } });
+    const body = r.json();
+    return { token: body.token as string, id: body.user.id as string, auth: { authorization: `Bearer ${body.token}` } };
+  }
+
+  async function createItem(auth: Record<string, string>, title: string, extra: Record<string, unknown> = {}) {
+    const r = await app.inject({
+      method: "POST",
+      url: "/items",
+      headers: auth,
+      payload: { title, description: `${title} тавсифи`, category: "other", city: "Тошкент шаҳри", ...extra },
+    });
+    if (r.statusCode !== 201) throw new Error(`createItem failed: ${r.body}`);
+    return r.json();
+  }
+
+  return { app, db, cfg, notifier, reset, login, createItem };
+}

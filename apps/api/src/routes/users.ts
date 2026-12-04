@@ -1,0 +1,96 @@
+import type { FastifyInstance } from "fastify";
+import { REGIONS, type ChainLink } from "@obmen/shared";
+import { z } from "zod";
+import { requireAuth, userId } from "../lib/auth";
+import { notFound } from "../lib/errors";
+import { parse } from "../lib/validate";
+import type { Ctx } from "./context";
+
+const updateMe = z.object({
+  name: z.string().trim().min(2).max(60).optional(),
+  city: z.enum(REGIONS).nullable().optional(),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9 ()-]{7,20}$/, "телефон рақам нотўғри")
+    .nullable()
+    .optional()
+    .or(z.literal("").transform(() => null)),
+  bio: z.string().trim().max(500).nullable().optional(),
+  notifyTelegram: z.boolean().optional(),
+});
+
+export async function userRoutes(app: FastifyInstance, { db, ser }: Ctx) {
+  app.get("/me", { preHandler: requireAuth }, async (req) => {
+    const u = await db.user.findUnique({ where: { id: userId(req) } });
+    if (!u) throw notFound("Фойдаланувчи топилмади");
+    return ser.me(u);
+  });
+
+  app.patch("/me", { preHandler: requireAuth }, async (req) => {
+    const data = parse(updateMe, req.body);
+    const u = await db.user.update({ where: { id: userId(req) }, data });
+    return ser.me(u);
+  });
+
+  /** Бош саҳифадаги белгилар учун: нечта янги таклиф ва келишилган алмашув бор. */
+  app.get("/me/summary", { preHandler: requireAuth }, async (req) => {
+    const me = userId(req);
+    const [incoming, active] = await Promise.all([
+      db.offer.count({ where: { toUserId: me, status: "PENDING" } }),
+      db.offer.count({ where: { status: "ACCEPTED", OR: [{ fromUserId: me }, { toUserId: me }] } }),
+    ]);
+    return { incomingPending: incoming, activeTrades: active };
+  });
+
+  app.get("/me/items", { preHandler: requireAuth }, async (req) => {
+    const items = await db.item.findMany({
+      where: { ownerId: userId(req), status: { not: "DELETED" } },
+      include: { owner: true },
+      orderBy: { updatedAt: "desc" },
+    });
+    return items.map((i) => ser.item(i));
+  });
+
+  app.get("/users/:id", async (req) => {
+    const { id } = parse(z.object({ id: z.string() }), req.params);
+    const u = await db.user.findUnique({ where: { id } });
+    if (!u) throw notFound("Фойдаланувчи топилмади");
+    const [items, trades] = await Promise.all([
+      db.item.findMany({
+        where: { ownerId: id, status: "ACTIVE" },
+        include: { owner: true },
+        orderBy: { createdAt: "desc" },
+      }),
+      db.trade.count({ where: { OR: [{ userAId: id }, { userBId: id }] } }),
+    ]);
+    return { user: ser.user(u), bio: u.bio, items: items.map((i) => ser.item(i)), tradesCount: trades };
+  });
+
+  /** «Скрепкадан уйгача»: фойдаланувчининг барча алмашувлари вақт бўйича. */
+  app.get("/users/:id/chain", async (req) => {
+    const { id } = parse(z.object({ id: z.string() }), req.params);
+    const trades = await db.trade.findMany({
+      where: { OR: [{ userAId: id }, { userBId: id }] },
+      include: {
+        userA: true,
+        userB: true,
+        itemA: { include: { owner: true } },
+        itemB: { include: { owner: true } },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    const chain: ChainLink[] = trades.map((t) => {
+      const isA = t.userAId === id;
+      return {
+        tradeId: t.id,
+        date: t.createdAt.toISOString(),
+        gave: ser.item(isA ? t.itemA : t.itemB),
+        got: ser.item(isA ? t.itemB : t.itemA),
+        partner: ser.user(isA ? t.userB : t.userA),
+        cash: isA ? t.cashTopUp : -t.cashTopUp,
+      };
+    });
+    return chain;
+  });
+}

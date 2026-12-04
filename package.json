@@ -1,0 +1,23 @@
+{
+  "name": "obmen-tovar",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Товар алмашиш платформаси: сайт, мобил илова ва Telegram бот",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @obmen/api",
+    "dev:web": "npm run dev -w @obmen/web",
+    "build": "npm run build -w @obmen/api && npm run build -w @obmen/web",
+    "test": "npm test -w @obmen/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:migrate": "npm run db:migrate -w @obmen/api",
+    "db:seed": "npm run db:seed -w @obmen/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,292 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { confirmLogin, upsertTelegramUser } from "../src/services/auth";
+import { setupTestApp } from "./helpers";
+
+let t: Awaited<ReturnType<typeof setupTestApp>>;
+
+beforeAll(async () => {
+  t = await setupTestApp();
+});
+afterAll(async () => {
+  await t.app.close();
+  await t.db.$disconnect();
+});
+beforeEach(async () => {
+  await t.reset();
+});
+
+describe("кириш", () => {
+  it("Telegram орқали кириш: токен → бот тасдиқлайди → JWT", async () => {
+    const start = await t.app.inject({ method: "POST", url: "/auth/telegram/start" });
+    expect(start.statusCode).toBe(200);
+    const { token, botUrl } = start.json();
+    expect(botUrl).toBe(`https://t.me/obmen_test_bot?start=login_${token}`);
+
+    let s = await t.app.inject({ method: "GET", url: `/auth/telegram/status?token=${token}` });
+    expect(s.json()).toEqual({ status: "pending" });
+
+    // Бот /start login_<token> олганда шундай қилади:
+    const { user } = await upsertTelegramUser(t.db, { id: 777, first_name: "Азиз", username: "aziz" });
+    expect(await confirmLogin(t.db, token, user.id)).toBe("ok");
+
+    s = await t.app.inject({ method: "GET", url: `/auth/telegram/status?token=${token}` });
+    const body = s.json();
+    expect(body.status).toBe("ok");
+    expect(body.user).toMatchObject({ name: "Азиз", telegramUsername: "aziz", telegramLinked: true });
+
+    const me = await t.app.inject({ method: "GET", url: "/me", headers: { authorization: `Bearer ${body.token}` } });
+    expect(me.json().id).toBe(user.id);
+
+    // Токен бир марта ишлатилади
+    s = await t.app.inject({ method: "GET", url: `/auth/telegram/status?token=${token}` });
+    expect(s.json()).toEqual({ status: "expired" });
+    expect(await confirmLogin(t.db, token, user.id)).toBe("used");
+  });
+
+  it("токенсиз ҳимояланган йўллар 401 қайтаради", async () => {
+    const r = await t.app.inject({ method: "GET", url: "/me" });
+    expect(r.statusCode).toBe(401);
+  });
+
+  it("профилни таҳрирлаш", async () => {
+    const a = await t.login("Ali");
+    const r = await t.app.inject({
+      method: "PATCH",
+      url: "/me",
+      headers: a.auth,
+      payload: { city: "Самарқанд", phone: "+998 90 123 45 67", notifyTelegram: false },
+    });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ city: "Самарқанд", phone: "+998 90 123 45 67", notifyTelegram: false });
+    const bad = await t.app.inject({ method: "PATCH", url: "/me", headers: a.auth, payload: { city: "Москва" } });
+    expect(bad.statusCode).toBe(400);
+  });
+});
+
+describe("буюмлар", () => {
+  it("жойлаш, қидириш, филтрлаш ва саҳифалаш", async () => {
+    const a = await t.login("Ali");
+    await t.createItem(a.auth, "Қизил скрепка", { wants: "Ручка" });
+    await t.createItem(a.auth, "Велосипед", { category: "sport", city: "Самарқанд" });
+    await t.createItem(a.auth, "iPhone 12", { category: "phones" });
+
+    let r = await t.app.inject({ method: "GET", url: "/items" });
+    expect(r.json().items).toHaveLength(3);
+
+    r = await t.app.inject({ method: "GET", url: `/items?q=${encodeURIComponent("скрепка")}` });
+    expect(r.json().items.map((i: { title: string }) => i.title)).toEqual(["Қизил скрепка"]);
+
+    r = await t.app.inject({ method: "GET", url: `/items?q=${encodeURIComponent("ручка")}` });
+    expect(r.json().items).toHaveLength(1); // "нимага алмашаман" майдони бўйича ҳам топади
+
+    r = await t.app.inject({ method: "GET", url: `/items?city=${encodeURIComponent("Самарқанд")}` });
+    expect(r.json().items.map((i: { title: string }) => i.title)).toEqual(["Велосипед"]);
+
+    r = await t.app.inject({ method: "GET", url: "/items?category=phones" });
+    expect(r.json().items).toHaveLength(1);
+
+    const p1 = (await t.app.inject({ method: "GET", url: "/items?limit=2" })).json();
+    expect(p1.items).toHaveLength(2);
+    expect(p1.nextCursor).toBeTruthy();
+    const p2 = (await t.app.inject({ method: "GET", url: `/items?limit=2&cursor=${p1.nextCursor}` })).json();
+    expect(p2.items).toHaveLength(1);
+    expect(p2.nextCursor).toBeNull();
+  });
+
+  it("бегона расм манзилини қабул қилмайди, ўзимизникини нисбий қилиб сақлайди", async () => {
+    const a = await t.login("Ali");
+    const bad = await t.app.inject({
+      method: "POST",
+      url: "/items",
+      headers: a.auth,
+      payload: { title: "Нарса", category: "other", city: "Андижон", photos: ["https://evil.com/x.jpg"] },
+    });
+    expect(bad.statusCode).toBe(400);
+    const ok = await t.createItem(a.auth, "Нарса", { photos: ["https://api.example.uz/uploads/abc.jpg"] });
+    expect(ok.photos).toEqual(["https://api.example.uz/uploads/abc.jpg"]);
+    const row = await t.db.item.findUniqueOrThrow({ where: { id: ok.id } });
+    expect(row.photos).toEqual(["/uploads/abc.jpg"]);
+  });
+
+  it("бошқанинг буюмини ўзгартириб ёки ўчириб бўлмайди", async () => {
+    const a = await t.login("Ali");
+    const b = await t.login("Bobur");
+    const item = await t.createItem(a.auth, "Соат");
+    const r1 = await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: b.auth, payload: { title: "Менинг" } });
+    expect(r1.statusCode).toBe(403);
+    const r2 = await t.app.inject({ method: "DELETE", url: `/items/${item.id}`, headers: b.auth });
+    expect(r2.statusCode).toBe(403);
+  });
+
+  it("расм юклаш", async () => {
+    const a = await t.login("Ali");
+    const boundary = "----obmen";
+    const payload = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="a.png"\r\nContent-Type: image/png\r\n\r\n`),
+      Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    const r = await t.app.inject({
+      method: "POST",
+      url: "/uploads",
+      headers: { ...a.auth, "content-type": `multipart/form-data; boundary=${boundary}` },
+      payload,
+    });
+    expect(r.statusCode).toBe(201);
+    const { url, absoluteUrl } = r.json();
+    expect(url).toMatch(/^\/uploads\/.+\.png$/);
+    expect(absoluteUrl).toBe(`https://api.example.uz${url}`);
+    const get = await t.app.inject({ method: "GET", url });
+    expect(get.statusCode).toBe(200);
+  });
+});
+
+describe("таклифлар ва алмашув", () => {
+  it("тўлиқ жараён: таклиф → қабул → иккала тасдиқ → эгалар алмашади → занжир", async () => {
+    const a = await t.login("Ali");
+    const b = await t.login("Bobur");
+    const c = await t.login("Sardor");
+    const clip = await t.createItem(a.auth, "Қизил скрепка");
+    const pen = await t.createItem(b.auth, "Балиқ шаклидаги ручка");
+    const cBook = await t.createItem(c.auth, "Китоб");
+
+    // Бобур ручкасини скрепкага таклиф қилади, Сардор ҳам китобини
+    const r = await t.app.inject({
+      method: "POST",
+      url: "/offers",
+      headers: b.auth,
+      payload: { targetItemId: clip.id, offeredItemId: pen.id, cashTopUp: 5000, message: "Алмашамизми?" },
+    });
+    expect(r.statusCode).toBe(201);
+    const offer = r.json();
+    expect(offer).toMatchObject({ status: "PENDING", cashTopUp: 5000, toUser: { id: a.id }, fromUser: { id: b.id } });
+    const other = (
+      await t.app.inject({ method: "POST", url: "/offers", headers: c.auth, payload: { targetItemId: clip.id, offeredItemId: cBook.id } })
+    ).json();
+    expect(t.notifier.events.map((e) => e.type)).toEqual(["offer_new", "offer_new"]);
+
+    // Такрорий таклиф рад этилади
+    const dup = await t.app.inject({ method: "POST", url: "/offers", headers: b.auth, payload: { targetItemId: clip.id, offeredItemId: pen.id } });
+    expect(dup.statusCode).toBe(409);
+
+    // Кирувчи/чиқувчи рўйхатлар
+    const inbox = (await t.app.inject({ method: "GET", url: "/offers?box=incoming", headers: a.auth })).json();
+    expect(inbox).toHaveLength(2);
+    const summary = (await t.app.inject({ method: "GET", url: "/me/summary", headers: a.auth })).json();
+    expect(summary).toEqual({ incomingPending: 2, activeTrades: 0 });
+
+    // Таклиф берувчи ўзи қабул қила олмайди
+    const wrong = await t.app.inject({ method: "POST", url: `/offers/${offer.id}/accept`, headers: b.auth });
+    expect(wrong.statusCode).toBe(403);
+
+    t.notifier.clear();
+    const acc = await t.app.inject({ method: "POST", url: `/offers/${offer.id}/accept`, headers: a.auth });
+    expect(acc.statusCode).toBe(200);
+    expect(acc.json().status).toBe("ACCEPTED");
+    expect(acc.json().offeredItem.status).toBe("RESERVED");
+    expect(acc.json().targetItem.status).toBe("RESERVED");
+    // Сардорнинг таклифи автоматик рад этилди ва унга хабар кетди
+    const otherNow = await t.db.offer.findUniqueOrThrow({ where: { id: other.id } });
+    expect(otherNow.status).toBe("REJECTED");
+    expect(t.notifier.events.map((e) => e.type)).toEqual(["offer_accepted", "offer_rejected"]);
+
+    // Банд буюм рўйхатда кўринмайди ва унга таклиф бериб бўлмайди
+    const list = (await t.app.inject({ method: "GET", url: "/items" })).json();
+    expect(list.items.map((i: { id: string }) => i.id)).toEqual([cBook.id]);
+
+    // Суҳбат
+    const msg = await t.app.inject({ method: "POST", url: `/offers/${offer.id}/messages`, headers: b.auth, payload: { text: "Эртага соат 10да?" } });
+    expect(msg.statusCode).toBe(201);
+    const msgs = (await t.app.inject({ method: "GET", url: `/offers/${offer.id}/messages`, headers: a.auth })).json();
+    expect(msgs.map((m: { text: string }) => m.text)).toEqual(["Эртага соат 10да?"]);
+    const spy = await t.app.inject({ method: "GET", url: `/offers/${offer.id}/messages`, headers: c.auth });
+    expect(spy.statusCode).toBe(403);
+
+    // Иккала томон тасдиқлайди
+    t.notifier.clear();
+    const c1 = (await t.app.inject({ method: "POST", url: `/offers/${offer.id}/confirm`, headers: a.auth })).json();
+    expect(c1).toMatchObject({ status: "ACCEPTED", toConfirmed: true, fromConfirmed: false });
+    const c2 = (await t.app.inject({ method: "POST", url: `/offers/${offer.id}/confirm`, headers: b.auth })).json();
+    expect(c2.status).toBe("COMPLETED");
+    expect(t.notifier.events.map((e) => e.type)).toEqual(["offer_confirmed_by_one", "trade_completed"]);
+
+    // Эгалар алмашди, буюмлар яширин (янги эгаси қайта жойлаши мумкин)
+    const clipNow = await t.db.item.findUniqueOrThrow({ where: { id: clip.id } });
+    const penNow = await t.db.item.findUniqueOrThrow({ where: { id: pen.id } });
+    expect(clipNow).toMatchObject({ ownerId: b.id, status: "HIDDEN" });
+    expect(penNow).toMatchObject({ ownerId: a.id, status: "HIDDEN" });
+
+    // Али ручкани қайта алмашувга қўяди
+    const relist = await t.app.inject({ method: "PATCH", url: `/items/${pen.id}`, headers: a.auth, payload: { status: "ACTIVE" } });
+    expect(relist.json()).toMatchObject({ status: "ACTIVE", owner: { id: a.id } });
+
+    // Занжир
+    const chainA = (await t.app.inject({ method: "GET", url: `/users/${a.id}/chain` })).json();
+    expect(chainA).toHaveLength(1);
+    expect(chainA[0]).toMatchObject({ gave: { id: clip.id }, got: { id: pen.id }, partner: { id: b.id }, cash: -5000 });
+    const chainB = (await t.app.inject({ method: "GET", url: `/users/${b.id}/chain` })).json();
+    expect(chainB[0]).toMatchObject({ gave: { id: pen.id }, got: { id: clip.id }, cash: 5000 });
+
+    const history = (await t.app.inject({ method: "GET", url: `/items/${clip.id}/history` })).json();
+    expect(history[0]).toMatchObject({ from: { id: a.id }, to: { id: b.id }, exchangedFor: { id: pen.id } });
+
+    const profile = (await t.app.inject({ method: "GET", url: `/users/${a.id}` })).json();
+    expect(profile.tradesCount).toBe(1);
+  });
+
+  it("рад этиш ва бекор қилиш; келишилган алмашув бекор бўлса буюмлар қайтади", async () => {
+    const a = await t.login("Ali");
+    const b = await t.login("Bobur");
+    const x = await t.createItem(a.auth, "Гитара");
+    const y = await t.createItem(b.auth, "Самокат");
+    const z = await t.createItem(b.auth, "Наушник");
+
+    const o1 = (await t.app.inject({ method: "POST", url: "/offers", headers: b.auth, payload: { targetItemId: x.id, offeredItemId: y.id } })).json();
+    const rej = await t.app.inject({ method: "POST", url: `/offers/${o1.id}/reject`, headers: a.auth });
+    expect(rej.json().status).toBe("REJECTED");
+    const again = await t.app.inject({ method: "POST", url: `/offers/${o1.id}/accept`, headers: a.auth });
+    expect(again.statusCode).toBe(409);
+
+    const o2 = (await t.app.inject({ method: "POST", url: "/offers", headers: b.auth, payload: { targetItemId: x.id, offeredItemId: z.id } })).json();
+    await t.app.inject({ method: "POST", url: `/offers/${o2.id}/accept`, headers: a.auth });
+    // Келишилган буюмни ўчириб бўлмайди
+    const del = await t.app.inject({ method: "DELETE", url: `/items/${x.id}`, headers: a.auth });
+    expect(del.statusCode).toBe(409);
+
+    t.notifier.clear();
+    const cancel = await t.app.inject({ method: "POST", url: `/offers/${o2.id}/cancel`, headers: a.auth });
+    expect(cancel.json().status).toBe("CANCELLED");
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: x.id } })).status).toBe("ACTIVE");
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: z.id } })).status).toBe("ACTIVE");
+    expect(t.notifier.events).toHaveLength(1);
+    expect(t.notifier.events[0]).toMatchObject({ type: "offer_cancelled", by: a.id });
+  });
+
+  it("ўз буюмига ёки бошқанинг буюмини таклиф қилиб бўлмайди", async () => {
+    const a = await t.login("Ali");
+    const b = await t.login("Bobur");
+    const x = await t.createItem(a.auth, "Гитара");
+    const y = await t.createItem(b.auth, "Самокат");
+    const own = await t.app.inject({ method: "POST", url: "/offers", headers: a.auth, payload: { targetItemId: x.id, offeredItemId: x.id } });
+    expect(own.statusCode).toBe(400);
+    const steal = await t.app.inject({ method: "POST", url: "/offers", headers: a.auth, payload: { targetItemId: y.id, offeredItemId: y.id } });
+    expect(steal.statusCode).toBe(400);
+    const notMine = await t.app.inject({ method: "POST", url: "/offers", headers: b.auth, payload: { targetItemId: x.id, offeredItemId: x.id } });
+    expect(notMine.statusCode).toBe(400);
+  });
+
+  it("буюм ўчирилса унга келган таклифлар ёпилади", async () => {
+    const a = await t.login("Ali");
+    const b = await t.login("Bobur");
+    const x = await t.createItem(a.auth, "Гитара");
+    const y = await t.createItem(b.auth, "Самокат");
+    const o = (await t.app.inject({ method: "POST", url: "/offers", headers: b.auth, payload: { targetItemId: x.id, offeredItemId: y.id } })).json();
+    t.notifier.clear();
+    const del = await t.app.inject({ method: "DELETE", url: `/items/${x.id}`, headers: a.auth });
+    expect(del.statusCode).toBe(204);
+    expect((await t.db.offer.findUniqueOrThrow({ where: { id: o.id } })).status).toBe("REJECTED");
+    expect(t.notifier.events[0]).toMatchObject({ type: "offer_rejected", auto: true });
+    const get = await t.app.inject({ method: "GET", url: `/items/${x.id}` });
+    expect(get.statusCode).toBe(404);
+  });
+});

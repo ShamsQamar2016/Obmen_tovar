@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import { loadConfig } from "../src/config";
+import type { FullOffer } from "../src/telegram/notifier";
+import { TelegramNotifier, publicUrl } from "../src/telegram/telegram-notifier";
+
+const cfg = loadConfig({
+  JWT_SECRET: "x".repeat(32),
+  PUBLIC_WEB_URL: "https://obmen.uz",
+  PUBLIC_API_URL: "https://api.obmen.uz",
+});
+
+const user = (id: string, name: string, tg: number | null, username: string | null = null) => ({
+  id,
+  name,
+  telegramId: tg === null ? null : BigInt(tg),
+  telegramUsername: username,
+  phone: null,
+  city: null,
+  bio: null,
+  avatarUrl: null,
+  notifyTelegram: true,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+});
+
+const item = (id: string, title: string, owner: ReturnType<typeof user>) => ({
+  id,
+  title,
+  description: "",
+  category: "other",
+  city: "Андижон",
+  wants: null,
+  photos: ["/uploads/p.jpg"],
+  status: "ACTIVE" as const,
+  views: 0,
+  ownerId: owner.id,
+  owner,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+});
+
+function offer(): FullOffer {
+  const a = user("a", "Ali <b>", 1, "ali");
+  const b = user("b", "Bobur", 2);
+  return {
+    id: "o1",
+    targetItemId: "t",
+    offeredItemId: "f",
+    fromUserId: "b",
+    toUserId: "a",
+    cashTopUp: 50000,
+    message: "Салом",
+    status: "PENDING",
+    fromConfirmed: false,
+    toConfirmed: false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    fromUser: b,
+    toUser: a,
+    targetItem: item("t", "Скрепка", a),
+    offeredItem: item("f", "Ручка", b),
+  };
+}
+
+describe("Telegram хабарлари", () => {
+  it("localhost манзилли тугма яратилмайди", () => {
+    expect(publicUrl("http://localhost:3000", "/x")).toBeNull();
+    expect(publicUrl("https://obmen.uz", "/x")).toBe("https://obmen.uz/x");
+  });
+
+  it("янги таклиф эгасига қабул/рад тугмалари билан боради", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const [out] = n.build({ type: "offer_new", offer: offer() });
+    expect(out.to.id).toBe("a");
+    expect(out.text).toContain("Янги таклиф");
+    expect(out.text).toContain("«Ручка»");
+    expect(out.text).toContain("50 000 сўм");
+    expect(out.photo).toBe("https://api.obmen.uz/uploads/p.jpg");
+    const buttons = out.keyboard!.inline_keyboard.flat();
+    expect(buttons.map((b) => ("callback_data" in b ? b.callback_data : "url" in b ? b.url : null))).toEqual([
+      "acc:o1",
+      "rej:o1",
+      "rep:o1",
+      "https://obmen.uz/offers/o1",
+    ]);
+  });
+
+  it("HTML белгилари экранланади ва хабар иккинчи томонга кетади", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const o = offer();
+    const [out] = n.build({
+      type: "message",
+      offer: o,
+      message: { id: "m", offerId: "o1", senderId: "a", text: "<script>", createdAt: new Date() },
+    });
+    expect(out.to.id).toBe("b");
+    expect(out.text).toContain("Ali &lt;b&gt;");
+    expect(out.text).toContain("&lt;script&gt;");
+  });
+
+  it("алмашув якунланганда иккала томонга хабар", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const outs = n.build({ type: "trade_completed", offer: offer() });
+    expect(outs.map((o) => o.to.id).sort()).toEqual(["a", "b"]);
+    expect(outs.find((o) => o.to.id === "b")!.text).toContain("«Ручка» бериб, «Скрепка» олдингиз");
+  });
+
+  it("Telegram уланмаган ёки хабарномани ўчирган фойдаланувчига юборилмайди", async () => {
+    const sent: unknown[] = [];
+    const api = { sendMessage: async (...a: unknown[]) => sent.push(a), sendPhoto: async (...a: unknown[]) => sent.push(a) };
+    const n = new TelegramNotifier(api as never, cfg);
+    const o = offer();
+    o.toUser.notifyTelegram = false;
+    await n.send({ type: "offer_new", offer: o });
+    o.toUser.notifyTelegram = true;
+    o.toUser.telegramId = null;
+    await n.send({ type: "offer_new", offer: o });
+    expect(sent).toHaveLength(0);
+    o.toUser.telegramId = BigInt(5);
+    await n.send({ type: "offer_new", offer: o });
+    expect(sent).toHaveLength(1);
+  });
+});

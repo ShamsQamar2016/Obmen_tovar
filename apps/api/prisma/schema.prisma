@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String   @id @default(cuid())
+  telegramId       BigInt?  @unique
+  telegramUsername String?
+  name             String
+  phone            String?
+  city             String?
+  bio              String?
+  avatarUrl        String?
+  notifyTelegram   Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  items          Item[]
+  offersSent     Offer[]      @relation("OfferFrom")
+  offersReceived Offer[]      @relation("OfferTo")
+  messages       Message[]
+  loginTokens    LoginToken[]
+  tradesAsA      Trade[]      @relation("TradeUserA")
+  tradesAsB      Trade[]      @relation("TradeUserB")
+}
+
+enum LoginTokenStatus {
+  PENDING
+  CONFIRMED
+  USED
+}
+
+/// Telegram орқали кириш: сайт/илова токен яратади, фойдаланувчи ботда /start босади.
+model LoginToken {
+  id        String           @id
+  status    LoginTokenStatus @default(PENDING)
+  userId    String?
+  user      User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime         @default(now())
+  expiresAt DateTime
+}
+
+enum ItemStatus {
+  ACTIVE
+  RESERVED
+  HIDDEN
+  DELETED
+}
+
+model Item {
+  id          String     @id @default(cuid())
+  ownerId     String
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  category    String
+  city        String
+  wants       String?
+  photos      String[]
+  status      ItemStatus @default(ACTIVE)
+  views       Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  offersAsTarget  Offer[] @relation("OfferTarget")
+  offersAsOffered Offer[] @relation("OfferOffered")
+  tradesAsA       Trade[] @relation("TradeItemA")
+  tradesAsB       Trade[] @relation("TradeItemB")
+
+  @@index([status, createdAt])
+  @@index([ownerId])
+  @@index([category])
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+/// fromUser ўзининг offeredItem'ини toUser'нинг targetItem'ига алмашишни таклиф қилади.
+model Offer {
+  id            String      @id @default(cuid())
+  targetItemId  String
+  targetItem    Item        @relation("OfferTarget", fields: [targetItemId], references: [id], onDelete: Cascade)
+  offeredItemId String
+  offeredItem   Item        @relation("OfferOffered", fields: [offeredItemId], references: [id], onDelete: Cascade)
+  fromUserId    String
+  fromUser      User        @relation("OfferFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId      String
+  toUser        User        @relation("OfferTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  /// Мусбат: таклиф берувчи устига пул қўшади. Манфий: таклиф берувчи пул сўрайди.
+  cashTopUp     Int         @default(0)
+  message       String?
+  status        OfferStatus @default(PENDING)
+  fromConfirmed Boolean     @default(false)
+  toConfirmed   Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  messages Message[]
+  trade    Trade?
+
+  @@index([toUserId, status])
+  @@index([fromUserId, status])
+  @@index([targetItemId])
+  @@index([offeredItemId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  offerId   String
+  offer     Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([offerId, createdAt])
+}
+
+/// Якунланган алмашув. userA (таклиф берган) itemA'ни берди ва itemB'ни олди.
+model Trade {
+  id        String   @id @default(cuid())
+  offerId   String   @unique
+  offer     Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  userAId   String
+  userA     User     @relation("TradeUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId   String
+  userB     User     @relation("TradeUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  itemAId   String
+  itemA     Item     @relation("TradeItemA", fields: [itemAId], references: [id], onDelete: Cascade)
+  itemBId   String
+  itemB     Item     @relation("TradeItemB", fields: [itemBId], references: [id], onDelete: Cascade)
+  cashTopUp Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userAId, createdAt])
+  @@index([userBId, createdAt])
+}
