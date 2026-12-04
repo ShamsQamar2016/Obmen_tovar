@@ -47,38 +47,41 @@ export function Header() {
 
   const links: NavLink[] = user
     ? [
+        { href: "/", label: t("nav.home"), icon: "home" },
         { href: "/my", label: t("nav.myItems"), icon: "box" },
         { href: "/offers", label: t("nav.offers"), icon: "swap", count: badge },
         { href: `/users/${user.id}/chain`, label: t("nav.chain"), icon: "chain" },
-        ...(user.isAdmin ? [{ href: "/admin", label: t("nav.admin"), icon: "shield" as const }] : []),
+        ...(user.isAdmin ? [{ href: "/admin", label: t("nav.admin"), icon: "shield" as const, iconOnly: true }] : []),
       ]
     : [];
-  const isActive = (href: string) => pathname.startsWith(href);
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-white/95">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-bold">
           <span className="text-2xl">📎</span>
-          <span className="hidden min-[400px]:inline">
+          <span className="hidden whitespace-nowrap min-[400px]:inline">
             Obmen <span className="text-brand">Tovar</span>
           </span>
         </Link>
         {user && (
-          <nav className="mr-2 hidden items-center gap-1 rounded-2xl border border-stone-200/80 bg-stone-100/70 p-1 shadow-inner shadow-stone-200/50 md:flex">
+          <nav className="mr-1 hidden items-center gap-0.5 rounded-2xl border border-stone-200/80 bg-stone-100/70 p-1 shadow-inner shadow-stone-200/50 md:flex">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`group relative flex items-center gap-2 whitespace-nowrap rounded-xl py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition-all duration-200 ${
+                title={l.label}
+                aria-label={l.iconOnly ? l.label : undefined}
+                className={`group relative flex items-center gap-2 whitespace-nowrap rounded-xl py-1.5 pl-1.5 text-sm font-semibold transition-all duration-200 ${l.iconOnly ? "pr-1.5" : "pr-3"} ${
                   isActive(l.href)
                     ? "bg-white text-stone-900 shadow-md shadow-emerald-900/10 ring-1 ring-stone-200/80"
                     : "text-stone-600 hover:bg-white/70 hover:text-stone-900"
                 }`}
               >
                 <NavIcon name={l.icon} active={isActive(l.href)} />
-                {l.label}
+                {!l.iconOnly && l.label}
                 <NavCount n={l.count} />
               </Link>
             ))}
@@ -87,8 +90,8 @@ export function Header() {
         <LangSelect />
         {user ? (
           <>
-            <Link href="/items/new" className="btn-primary ml-1 !px-3 !py-2 text-sm">
-              ＋ <span className="hidden sm:inline">{t("nav.addItem")}</span>
+            <Link href="/items/new" className="btn-primary ml-1 whitespace-nowrap !px-3 !py-2 text-sm" title={t("nav.addItem")}>
+              ＋ <span className="hidden sm:inline md:hidden xl:inline">{t("nav.addItem")}</span>
             </Link>
             <Link href="/profile" className="ml-1" title={t("nav.profile")}>
               <Avatar name={user.name} url={user.avatarUrl} size={36} />
@@ -102,13 +105,14 @@ export function Header() {
         )}
       </div>
       {user && (
-        <nav className="grid auto-cols-fr grid-flow-col gap-1 border-t border-stone-100 px-2 py-1.5 md:hidden">
+        <nav className="flex gap-0.5 border-t border-stone-100 px-1.5 py-1.5 md:hidden">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold transition ${
+              aria-label={l.iconOnly ? l.label : undefined}
+              className={`relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-0.5 py-1.5 text-[11px] font-semibold tracking-tight transition ${l.iconOnly ? "w-11 shrink-0 justify-center" : "flex-1"} ${
                 isActive(l.href) ? "bg-emerald-50 text-brand-dark" : "text-stone-500 active:bg-stone-100"
               }`}
             >
@@ -116,7 +120,7 @@ export function Header() {
                 <NavIcon name={l.icon} active={isActive(l.href)} />
                 <NavCount n={l.count} floating />
               </span>
-              <span className="max-w-full truncate">{l.label}</span>
+              {!l.iconOnly && <span className="max-w-full truncate">{l.label}</span>}
             </Link>
           ))}
         </nav>
@@ -125,15 +129,19 @@ export function Header() {
   );
 }
 
-type IconName = "box" | "swap" | "chain" | "shield";
+type IconName = "home" | "box" | "swap" | "chain" | "shield";
 interface NavLink {
   href: string;
   label: string;
   icon: IconName;
   count?: number;
+  /** Фақат белги (ёзув title'да): жой тежаш учун. */
+  iconOnly?: boolean;
 }
 
 const ICON_PATHS: Record<IconName, string[]> = {
+  // Уйча: бош саҳифа
+  home: ["M3 10.5 12 3l9 7.5", "M5 9v11h5v-6h4v6h5V9"],
   // Қути: буюмларим
   box: ["M21 8 12 3 3 8v8l9 5 9-5V8Z", "m3 8 9 5 9-5", "M12 13v8", "m7.5 5.5 9 5"],
   // Икки томонлама стрелка: таклифлар (алмашув)
