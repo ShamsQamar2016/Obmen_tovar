@@ -17,6 +17,7 @@ describe("CLOUDINARY_URL", () => {
   });
   it("нотўғри манзилда тушунарли хато беради", () => {
     expect(() => parseCloudinaryUrl("https://cloudinary.com")).toThrow(/CLOUDINARY_URL/);
+    expect(() => parseCloudinaryUrl("CLOUDINARY_URL=cloudinary://<your_api_key>:<your_api_secret>@demo-cloud")).toThrow(/API Secret/);
   });
 });
 

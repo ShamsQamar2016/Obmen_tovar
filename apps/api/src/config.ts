@@ -13,6 +13,10 @@ export interface CloudinaryCfg {
 export function parseCloudinaryUrl(v: string | undefined): CloudinaryCfg | null {
   const s = (v ?? "").trim().replace(/^CLOUDINARY_URL=/, "");
   if (!s) return null;
+  // Cloudinary кабинетида қатор «<your_api_key>:<your_api_secret>» билан кўрсатилади — уларни ҳақиқий калитлар билан алмаштириш керак.
+  if (/[<>]/.test(s)) {
+    throw new Error("CLOUDINARY_URL ичидаги <your_api_key> ва <your_api_secret> ўрнига ҳақиқий API Key ва API Secret қўйилмаган");
+  }
   const m = /^cloudinary:\/\/([^:@\s]+):([^@\s]+)@([A-Za-z0-9_-]+)\/?$/.exec(s);
   if (!m) throw new Error("CLOUDINARY_URL нотўғри: cloudinary://API_KEY:API_SECRET@CLOUD_NAME кўринишида бўлиши керак");
   return { apiKey: m[1], apiSecret: decodeURIComponent(m[2]), cloudName: m[3] };
