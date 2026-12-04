@@ -1,0 +1,91 @@
+"use client";
+
+import { ITEM_STATUS_LABELS, OFFER_STATUS_LABELS, type ItemStatus, type OfferStatus } from "@obmen/shared";
+import Link from "next/link";
+
+export function Spinner({ label = "Юкланмоқда..." }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-3 py-16 text-stone-500">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-stone-300 border-t-brand" />
+      {label}
+    </div>
+  );
+}
+
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+      {message}
+      {onRetry && (
+        <button onClick={onRetry} className="ml-3 underline">
+          Қайта уриниш
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function Empty({ title, text, action }: { title: string; text?: string; action?: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border-2 border-dashed border-stone-200 px-6 py-14 text-center">
+      <div className="text-4xl">📎</div>
+      <h3 className="mt-3 text-lg font-semibold">{title}</h3>
+      {text && <p className="mx-auto mt-1 max-w-md text-stone-500">{text}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+const offerColors: Record<OfferStatus, string> = {
+  PENDING: "bg-amber-100 text-amber-800",
+  ACCEPTED: "bg-sky-100 text-sky-800",
+  REJECTED: "bg-stone-200 text-stone-600",
+  CANCELLED: "bg-stone-200 text-stone-600",
+  COMPLETED: "bg-emerald-100 text-emerald-800",
+};
+
+export function OfferBadge({ status }: { status: OfferStatus }) {
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${offerColors[status]}`}>
+      {OFFER_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+const itemColors: Record<ItemStatus, string> = {
+  ACTIVE: "bg-emerald-100 text-emerald-800",
+  RESERVED: "bg-sky-100 text-sky-800",
+  HIDDEN: "bg-stone-200 text-stone-600",
+  DELETED: "bg-stone-200 text-stone-600",
+};
+
+export function ItemBadge({ status }: { status: ItemStatus }) {
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${itemColors[status]}`}>
+      {ITEM_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+export function Avatar({ name, url, size = 40 }: { name: string; url: string | null; size?: number }) {
+  if (url) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={url} alt={name} width={size} height={size} className="rounded-full object-cover" style={{ width: size, height: size }} />;
+  }
+  return (
+    <span
+      className="inline-flex items-center justify-center rounded-full bg-brand/10 font-semibold text-brand"
+      style={{ width: size, height: size, fontSize: size * 0.42 }}
+    >
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+export function ButtonLink({ href, children, variant = "primary" }: { href: string; children: React.ReactNode; variant?: "primary" | "ghost" }) {
+  return (
+    <Link href={href} className={variant === "primary" ? "btn-primary" : "btn-ghost"}>
+      {children}
+    </Link>
+  );
+}

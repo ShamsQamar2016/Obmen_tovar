@@ -1,0 +1,111 @@
+import type { ChainLink, Item, LoginStart, LoginStatus, Me, Message, Offer, Page, UserPublic } from "@obmen/shared";
+
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+const TOKEN_KEY = "obmen_token";
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public code?: string,
+  ) {
+    super(message);
+  }
+}
+
+export function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string | null) {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  const token = getToken();
+  if (token) headers.set("authorization", `Bearer ${token}`);
+  if (init.body && !(init.body instanceof FormData)) headers.set("content-type", "application/json");
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...init, headers });
+  } catch {
+    throw new ApiError(0, "Серверга уланиб бўлмади. Интернетни текширинг.");
+  }
+  if (res.status === 204) return undefined as T;
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (res.status === 401) setToken(null);
+    throw new ApiError(res.status, data?.error?.message ?? "Хатолик юз берди", data?.error?.code);
+  }
+  return data as T;
+}
+
+const post = <T,>(path: string, body?: unknown) =>
+  request<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
+const patch = <T,>(path: string, body: unknown) => request<T>(path, { method: "PATCH", body: JSON.stringify(body) });
+
+export interface ItemDetail extends Item {
+  offersCount: number;
+  tradesCount: number;
+}
+
+export interface ItemHistoryEntry {
+  tradeId: string;
+  date: string;
+  from: UserPublic;
+  to: UserPublic;
+  exchangedFor: Item;
+}
+
+export interface ItemInput {
+  title: string;
+  description: string;
+  category: string;
+  city: string;
+  wants: string | null;
+  photos: string[];
+}
+
+export const api = {
+  config: () => request<{ telegramBot: string | null; devLogin: boolean }>("/config"),
+  loginStart: () => post<LoginStart>("/auth/telegram/start"),
+  loginStatus: (token: string) => request<LoginStatus>(`/auth/telegram/status?token=${encodeURIComponent(token)}`),
+  devLogin: (name: string) => post<LoginStatus>("/auth/dev", { name }),
+
+  me: () => request<Me>("/me"),
+  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram">>) => patch<Me>("/me", data),
+  summary: () => request<{ incomingPending: number; activeTrades: number }>("/me/summary"),
+  myItems: () => request<Item[]>("/me/items"),
+
+  items: (params: Record<string, string | undefined>) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
+    return request<Page<Item>>(`/items?${qs}`);
+  },
+  item: (id: string) => request<ItemDetail>(`/items/${id}`),
+  itemHistory: (id: string) => request<ItemHistoryEntry[]>(`/items/${id}/history`),
+  createItem: (data: ItemInput) => post<Item>("/items", data),
+  updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => patch<Item>(`/items/${id}`, data),
+  deleteItem: (id: string) => request<void>(`/items/${id}`, { method: "DELETE" }),
+
+  user: (id: string) => request<{ user: UserPublic; bio: string | null; items: Item[]; tradesCount: number }>(`/users/${id}`),
+  chain: (id: string) => request<ChainLink[]>(`/users/${id}/chain`),
+
+  offers: (box: "incoming" | "outgoing" | "all", item?: string) =>
+    request<Offer[]>(`/offers?box=${box}${item ? `&item=${item}` : ""}`),
+  offer: (id: string) => request<Offer>(`/offers/${id}`),
+  createOffer: (data: { targetItemId: string; offeredItemId: string; cashTopUp: number; message: string | null }) =>
+    post<Offer>("/offers", data),
+  offerAction: (id: string, action: "accept" | "reject" | "cancel" | "confirm") => post<Offer>(`/offers/${id}/${action}`),
+  messages: (id: string, after?: string) =>
+    request<Message[]>(`/offers/${id}/messages${after ? `?after=${encodeURIComponent(after)}` : ""}`),
+  sendMessage: (id: string, text: string) => post<Message>(`/offers/${id}/messages`, { text }),
+
+  upload: async (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request<{ url: string; absoluteUrl: string }>("/uploads", { method: "POST", body: fd });
+  },
+};
