@@ -54,7 +54,8 @@ export async function upsertTelegramUser(db: Db, p: TelegramProfile): Promise<{ 
   return { user, created: true };
 }
 
-export type ConfirmResult = "ok" | "expired" | "not_found" | "used";
+/** already — шу одам бу ҳавола билан аллақачон кирган (масалан, Telegram ҳаволани иккинчи марта юборди). */
+export type ConfirmResult = "ok" | "expired" | "not_found" | "used" | "already";
 export type LinkResult = ConfirmResult | "taken";
 
 /**
@@ -83,7 +84,7 @@ export async function linkTelegram(db: Db, token: string, p: TelegramProfile): P
 export async function confirmLogin(db: Db, token: string, userId: string): Promise<ConfirmResult> {
   const t = await db.loginToken.findUnique({ where: { id: token } });
   if (!t) return "not_found";
-  if (t.status !== "PENDING") return "used";
+  if (t.status !== "PENDING") return t.userId === userId ? "already" : "used";
   if (t.expiresAt < new Date()) return "expired";
   const r = await db.loginToken.updateMany({
     where: { id: token, status: "PENDING" },

@@ -296,7 +296,7 @@ export const oz: Dict = {
   "bot.loginOk":
     "✅ <b>Muvaffaqiyatli kirdingiz!</b>\n\nSayt yoki ilovaga qayting — u oʻzi ochiladi.\nEndi barcha taklif va xabarlar shu yerga keladi. 🔔",
   "bot.loginExpired": "⌛ Kirish havolasi eskirgan. Sayt yoki ilovada «Telegram orqali kirish» tugmasini qayta bosing.",
-  "bot.loginUsed": "⚠️ Bu kirish havolasi allaqachon ishlatilgan yoki notoʻgʻri. Qaytadan urinib koʻring.",
+  "bot.loginUsed": "⚠️ Bu kirish havolasi boshqa Telegram hisobi bilan ishlatilgan. Saytda «Telegram orqali davom etish» tugmasini qayta bosing.",
   "bot.startFirst": "Avval /start bosing.",
   "bot.notifyOn": "🔔 Xabarnomalar yoqildi.",
   "bot.notifyOff": "🔕 Xabarnomalar oʻchirildi. Qayta yoqish uchun /notify.",
@@ -433,4 +433,5 @@ export const oz: Dict = {
   "bot.btnResetPassword": "🔑 Yangi parol qoʻyish",
   "forgot.textTg": "Hisobingiz pochtasini kiriting. Tiklash havolasini Telegram botimiz yuboradi (hisobingizga Telegram ulangan boʻlishi kerak). Ulanmagan boʻlsa, @obmen_tovar_bot botiga yozing.",
   "forgot.sentTg": "Agar bu pochta bilan hisob boʻlsa va unga Telegram ulangan boʻlsa, tiklash havolasi botga yuborildi. Havola 1 soat amal qiladi.",
+  "bot.loginAlready": "✅ Siz bu havola bilan allaqachon kirgansiz. Sayt yoki ilovaga qayting — hammasi joyida.",
 };

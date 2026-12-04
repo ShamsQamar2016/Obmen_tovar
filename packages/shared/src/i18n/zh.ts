@@ -291,7 +291,7 @@ export const zh: Dict = {
     "<b>如何使用？</b>\n\n1️⃣ 在网站或应用中发布物品，并写明你想换什么。\n2️⃣ 用你的物品去交换别人的物品。\n3️⃣ 收到请求时，机器人会通知你，你可以点击「✅ 接受」或「❌ 拒绝」。\n4️⃣ 见面交换物品，双方都确认「已完成交换」。\n5️⃣ 把换来的物品再拿去交换——你的交换链会不断变长！\n\n/offers — 我收到的请求\n/notify — 开启/关闭通知\n/lang — 更改语言",
   "bot.loginOk": "✅ <b>登录成功！</b>\n\n请返回网站或应用，它会自动打开。\n今后所有交换请求和消息都会发到这里。🔔",
   "bot.loginExpired": "⌛ 登录链接已过期。请在网站或应用中再次点击「通过 Telegram 登录」。",
-  "bot.loginUsed": "⚠️ 该登录链接已被使用或无效，请重试。",
+  "bot.loginUsed": "⚠️ 该登录链接已被其他 Telegram 账号使用。请在网站上再次点击「通过 Telegram 继续」。",
   "bot.startFirst": "请先点击 /start。",
   "bot.notifyOn": "🔔 通知已开启。",
   "bot.notifyOff": "🔕 通知已关闭。如需重新开启，请使用 /notify。",
@@ -422,4 +422,5 @@ export const zh: Dict = {
   "bot.btnResetPassword": "🔑 设置新密码",
   "forgot.textTg": "请输入账号邮箱。我们的 Telegram 机器人会发送重置链接（账号需已连接 Telegram）。如未连接，请联系 @obmen_tovar_bot。",
   "forgot.sentTg": "如果存在使用该邮箱且已连接 Telegram 的账号，重置链接已发送到机器人。链接 1 小时内有效。",
+  "bot.loginAlready": "✅ 您已通过此链接登录。请返回网站或应用即可。",
 };

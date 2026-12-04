@@ -41,7 +41,10 @@ describe("кириш", () => {
     // Токен бир марта ишлатилади
     s = await t.app.inject({ method: "GET", url: `/auth/telegram/status?token=${token}` });
     expect(s.json()).toEqual({ status: "expired" });
-    expect(await confirmLogin(t.db, token, user.id)).toBe("used");
+    expect(await confirmLogin(t.db, token, user.id)).toBe("already");
+    const { user: other } = await upsertTelegramUser(t.db, { id: 778, first_name: "Бошқа" });
+    expect(await confirmLogin(t.db, token, other.id)).toBe("used");
+    expect(await confirmLogin(t.db, "no-such-token-123", user.id)).toBe("not_found");
   });
 
   it("янги Telegram фойдаланувчиси Telegram тилидан қатъи назар ўзбекча (кирилл) бошлайди", async () => {

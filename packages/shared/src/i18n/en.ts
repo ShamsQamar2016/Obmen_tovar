@@ -293,7 +293,7 @@ export const en: Dict = {
   "bot.loginOk":
     "✅ <b>You're logged in!</b>\n\nGo back to the website or the app — it will open by itself.\nFrom now on all offers and messages will come here. 🔔",
   "bot.loginExpired": "⌛ The login link has expired. Tap «Log in with Telegram» on the website or in the app again.",
-  "bot.loginUsed": "⚠️ This login link was already used or is invalid. Please try again.",
+  "bot.loginUsed": "⚠️ This login link was already used by another Telegram account. Tap «Continue with Telegram» on the website again.",
   "bot.startFirst": "Please press /start first.",
   "bot.notifyOn": "🔔 Notifications turned on.",
   "bot.notifyOff": "🔕 Notifications turned off. Use /notify to turn them back on.",
@@ -426,4 +426,5 @@ export const en: Dict = {
   "bot.btnResetPassword": "🔑 Set new password",
   "forgot.textTg": "Enter your account email. Our Telegram bot will send you a reset link (Telegram must be connected to your account). If it isn't, message @obmen_tovar_bot.",
   "forgot.sentTg": "If an account with this email exists and has Telegram connected, a reset link has been sent to the bot. The link is valid for 1 hour.",
+  "bot.loginAlready": "✅ You've already logged in with this link. Go back to the website or app — you're all set.",
 };

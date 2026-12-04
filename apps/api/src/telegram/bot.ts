@@ -88,8 +88,10 @@ export function createBot(deps: BotDeps): Bot {
 
     if (payload.startsWith("login_")) {
       const r = await confirmLogin(db, payload.slice("login_".length), user.id);
-      const key: TKey = r === "ok" ? "bot.loginOk" : r === "expired" ? "bot.loginExpired" : "bot.loginUsed";
-      await ctx.reply(t(key), { parse_mode: "HTML" });
+      // Эски (базадан тозаланган) ҳавола ҳам эскирган деб тушунтирилади.
+      const key: TKey =
+        r === "ok" ? "bot.loginOk" : r === "already" ? "bot.loginAlready" : r === "used" ? "bot.loginUsed" : "bot.loginExpired";
+      await ctx.reply(t(key), { parse_mode: "HTML", reply_markup: r === "already" ? siteKeyboard(lang) : undefined });
       return;
     }
     await ctx.reply(t("bot.welcome", { name: esc(user.name) }), { parse_mode: "HTML", reply_markup: siteKeyboard(lang) });
