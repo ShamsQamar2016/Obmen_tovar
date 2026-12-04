@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Bot, InlineKeyboard, type Context } from "grammy";
 import type { User } from "@prisma/client";
-import { LANGS, LANG_NAMES, isLang, makeT, normalizeLang, translate, type Lang, type TKey } from "@obmen/shared";
+import { DEFAULT_LANG, LANGS, LANG_NAMES, isLang, makeT, translate, type Lang, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
 import { HttpError } from "../lib/errors";
@@ -62,7 +62,7 @@ export function createBot(deps: BotDeps): Bot {
 
   /** Фойдаланувчи тили; рўйхатдан ўтмаган бўлса — Telegram созламасидаги тил. */
   function langOf(ctx: Context, user: User | null): Lang {
-    return user ? userLang(user) : (normalizeLang(ctx.from?.language_code) ?? "uz");
+    return user ? userLang(user) : DEFAULT_LANG;
   }
 
   function siteKeyboard(lang: Lang, path = "/"): InlineKeyboard | undefined {

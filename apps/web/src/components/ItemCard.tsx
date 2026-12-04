@@ -20,7 +20,7 @@ export function ItemPhoto({ item, className = "" }: { item: Item; className?: st
 export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?: boolean }) {
   const { lang } = useI18n();
   return (
-    <Link href={`/items/${item.id}`} className="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
+    <Link href={`/items/${item.id}`} className="card group overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10">
       <div className="relative aspect-[4/3] overflow-hidden">
         <ItemPhoto item={item} className="h-full w-full transition group-hover:scale-105" />
         {showStatus && (
@@ -32,8 +32,9 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
       <div className="p-3.5">
         <h3 className="line-clamp-1 font-semibold">{item.title}</h3>
         {item.wants && (
-          <p className="mt-1 line-clamp-1 text-sm text-stone-600">
-            <span className="text-brand">⇄</span> {item.wants}
+          <p className="mt-1.5 line-clamp-1 text-sm text-stone-600">
+            <span className="mr-1 rounded-md bg-brand/10 px-1.5 py-0.5 text-xs font-bold text-brand">⇄</span>
+            {item.wants}
           </p>
         )}
         <div className="mt-2 flex items-center justify-between gap-2 text-xs text-stone-500">

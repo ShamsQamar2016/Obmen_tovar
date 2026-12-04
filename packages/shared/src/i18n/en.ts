@@ -72,7 +72,7 @@ export const en: Dict = {
   "region.khorezm": "Khorezm",
   "region.karakalpakstan": "Karakalpakstan",
 
-  "home.heroTitle": "Swap item for item. No money.",
+  "home.heroTitle": "Swap item for item",
   "home.heroText":
     "Canadian Kyle MacDonald traded one red paperclip 14 times and got a house within a year. Start with something you don't need — every swap makes your chain longer.",
   "home.heroShortTitle": "Swap item for item 📎→🏠",
@@ -88,6 +88,15 @@ export const en: Dict = {
   "home.tryFilters": "Try changing the filters.",
   "home.beFirst": "Be the first to list an item!",
   "home.loadMore": "Show more",
+  "home.badge": "📎 A money-free swap platform",
+  "home.howTitle": "How it works",
+  "home.how1Title": "Post your item",
+  "home.how1Text": "Take a photo and say what you'd like in return. It takes a minute.",
+  "home.how2Title": "Make an offer",
+  "home.how2Text": "Offer your item for one you like. The reply comes to Telegram.",
+  "home.how3Title": "Swap and keep going",
+  "home.how3Text": "Meet and swap. Trade what you got again — your chain can grow all the way to a house.",
+  "home.latest": "Latest items",
 
   "login.title": "Log in",
   "login.text": "Log in with Telegram in one tap. Offers and messages will be delivered to your Telegram.",

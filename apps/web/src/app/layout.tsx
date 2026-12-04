@@ -1,17 +1,17 @@
-import { HTML_LANG, isLang, langFromAcceptLanguage, translate, type Lang } from "@obmen/shared";
+import { DEFAULT_LANG, HTML_LANG, isLang, translate, type Lang } from "@obmen/shared";
 import type { Metadata, Viewport } from "next";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { Footer, Header } from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
 import "./globals.css";
 
-/** Тил: аввал cookie, бўлмаса браузер тили (Accept-Language), бўлмаса ўзбекча. */
+/** Тил: фойдаланувчи танлаган бўлса (cookie) — ўша, бўлмаса ҳар доим ўзбекча (кирилл). */
 async function currentLang(): Promise<Lang> {
   const fromCookie = (await cookies()).get(LANG_COOKIE)?.value;
   if (isLang(fromCookie)) return fromCookie;
-  return langFromAcceptLanguage((await headers()).get("accept-language"));
+  return DEFAULT_LANG;
 }
 
 export async function generateMetadata(): Promise<Metadata> {

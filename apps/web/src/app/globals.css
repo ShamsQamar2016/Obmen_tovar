@@ -7,7 +7,31 @@
 }
 
 body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+  @apply text-stone-900 antialiased;
+  background:
+    radial-gradient(1100px 520px at 0% -8%, #eef0ff 0%, transparent 60%),
+    radial-gradient(900px 480px at 100% 0%, #fff1e4 0%, transparent 55%),
+    #fbf9f6;
+  background-attachment: fixed;
+}
+
+/* Бош саҳифа баннеридаги енгил ҳаракатлар */
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes hero-road {
+  to { stroke-dashoffset: -140; }
+}
+@keyframes hero-twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.3; }
+}
+.hero-float { animation: hero-float 4s ease-in-out infinite; transform-box: fill-box; }
+.hero-road { animation: hero-road 9s linear infinite; }
+.hero-twinkle { animation: hero-twinkle 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-float, .hero-road, .hero-twinkle { animation: none; }
 }
 
 @layer components {
@@ -27,6 +51,6 @@ body {
     @apply mb-1.5 block text-sm font-medium text-stone-700;
   }
   .card {
-    @apply rounded-2xl border border-stone-200 bg-white;
+    @apply rounded-2xl border border-stone-200/80 bg-white shadow-sm;
   }
 }

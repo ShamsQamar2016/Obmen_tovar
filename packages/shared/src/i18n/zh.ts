@@ -72,7 +72,7 @@ export const zh: Dict = {
   "region.khorezm": "花拉子模",
   "region.karakalpakstan": "卡拉卡尔帕克斯坦",
 
-  "home.heroTitle": "以物换物，无需金钱。",
+  "home.heroTitle": "以物换物",
   "home.heroText":
     "加拿大人凯尔·麦克唐纳用一枚红色回形针交换了14次，一年内换到了一栋房子。你也可以从一件闲置物品开始——每一次交换都会让你的交换链更长。",
   "home.heroShortTitle": "以物换物 📎→🏠",
@@ -88,6 +88,15 @@ export const zh: Dict = {
   "home.tryFilters": "请尝试更改筛选条件。",
   "home.beFirst": "成为第一个发布物品的人！",
   "home.loadMore": "加载更多",
+  "home.badge": "📎 无需金钱的交换平台",
+  "home.howTitle": "如何运作？",
+  "home.how1Title": "发布你的物品",
+  "home.how1Text": "拍张照片，写下你想换什么。一分钟就好。",
+  "home.how2Title": "提出交换",
+  "home.how2Text": "用你的物品换你喜欢的物品。回复会发到 Telegram。",
+  "home.how3Title": "交换并继续",
+  "home.how3Text": "见面交换。再把换来的物品拿去交换——你的交换链可以一直延伸到房子。",
+  "home.latest": "最新物品",
 
   "login.title": "登录",
   "login.text": "通过 Telegram 一键登录。交换请求和消息将发送到你的 Telegram。",

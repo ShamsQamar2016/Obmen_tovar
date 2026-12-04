@@ -42,7 +42,7 @@ export default function FeedScreen() {
 
   const header = (
     <View style={{ paddingBottom: 8 }}>
-      <View style={{ backgroundColor: colors.brand, borderRadius: 16, padding: 16, marginBottom: 12 }}>
+      <View style={{ backgroundColor: "#1e1b4b", borderRadius: 16, padding: 16, marginBottom: 12 }}>
         <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>{t("home.heroShortTitle")}</Text>
         <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("home.heroShortText")}</Text>
       </View>

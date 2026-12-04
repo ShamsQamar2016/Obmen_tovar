@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { User } from "@prisma/client";
-import { DEFAULT_LANG, normalizeLang } from "@obmen/shared";
+import { DEFAULT_LANG } from "@obmen/shared";
 import type { Db } from "../lib/db";
 
 export const LOGIN_TTL_MS = 10 * 60 * 1000;
@@ -46,7 +46,8 @@ export async function upsertTelegramUser(db: Db, p: TelegramProfile): Promise<{ 
       telegramUsername: p.username ?? null,
       name: displayName(p),
       // Янги фойдаланувчи тилини Telegram созламасидан оламиз.
-      lang: normalizeLang(p.language_code) ?? DEFAULT_LANG,
+      // Янги фойдаланувчи ҳар доим ўзбекча (кирилл) бошлайди; /lang орқали ўзгартиради.
+      lang: DEFAULT_LANG,
     },
   });
   return { user, created: true };

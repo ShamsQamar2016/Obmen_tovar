@@ -2,7 +2,7 @@ import type { Dict } from "./uz";
 
 /** Oʻzbekcha (lotin). Kirill lugʻatidan (uz.ts) olingan. */
 export const oz: Dict = {
-  "app.tagline": "Buyumni buyumga almashing",
+  "app.tagline": "Buyumni buyumga almashtiring",
   "common.loading": "Yuklanmoqda...",
   "common.retry": "Qayta urinish",
   "common.error": "Xatolik yuz berdi",
@@ -25,7 +25,7 @@ export const oz: Dict = {
   "nav.offer": "Taklif",
   "nav.edit": "Tahrirlash",
   "nav.newItem": "Yangi buyum",
-  "footer": "📎 Obmen Tovar — buyumni buyumga almashing",
+  "footer": "📎 Obmen Tovar — buyumni buyumga almashtiring",
   "meta.description": "Pulsiz almashuv platformasi. Skrepkadan uygacha — oʻz almashuv zanjiringizni boshlang.",
 
   "time.justNow": "hozirgina",
@@ -73,10 +73,10 @@ export const oz: Dict = {
   "region.khorezm": "Xorazm",
   "region.karakalpakstan": "Qoraqalpogʻiston",
 
-  "home.heroTitle": "Buyumni buyumga almashing. Pulsiz.",
+  "home.heroTitle": "Buyumni buyumga almashtiring",
   "home.heroText":
     "Kanadalik Kayl Makdonald bitta qizil skrepkani 14 marta almashtirib, bir yilda uyga ega boʻlgan. Siz ham keraksiz buyumingizdan boshlang — har bir almashuv zanjiringizni uzaytiradi.",
-  "home.heroShortTitle": "Buyumni buyumga almashing 📎→🏠",
+  "home.heroShortTitle": "Buyumni buyumga almashtiring 📎→🏠",
   "home.heroShortText": "Bitta skrepkadan boshlab uygacha yetish mumkin. Oʻz zanjiringizni boshlang!",
   "home.steps": "📎 Skrepka|🖊️ Ruchka|🚪 Eshik dastasi|🔥 Plita|⚡ Generator|🎉 ...|🏠 Uy",
   "home.ctaPost": "Buyumimni joylash",
@@ -89,6 +89,15 @@ export const oz: Dict = {
   "home.tryFilters": "Filtrlarni oʻzgartirib koʻring.",
   "home.beFirst": "Birinchi boʻlib buyumingizni joylang!",
   "home.loadMore": "Yana koʻrsatish",
+  "home.badge": "📎 Pulsiz almashuv platformasi",
+  "home.howTitle": "Qanday ishlaydi?",
+  "home.how1Title": "Buyumingizni joylang",
+  "home.how1Text": "Rasmga oling va nimaga almashmoqchi ekaningizni yozing. Bir daqiqalik ish.",
+  "home.how2Title": "Taklif yuboring",
+  "home.how2Text": "Yoqqan buyumga oʻz buyumingizni taklif qiling. Javob Telegramga keladi.",
+  "home.how3Title": "Almashtiring va davom eting",
+  "home.how3Text": "Uchrashib almashing. Olgan buyumingizni yana almashtiring — zanjiringiz uygacha oʻsishi mumkin.",
+  "home.latest": "Yangi eʼlonlar",
 
   "login.title": "Tizimga kirish",
   "login.text":

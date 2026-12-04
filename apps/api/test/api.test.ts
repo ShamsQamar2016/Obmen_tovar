@@ -43,12 +43,12 @@ describe("кириш", () => {
     expect(await confirmLogin(t.db, token, user.id)).toBe("used");
   });
 
-  it("янги Telegram фойдаланувчисининг тили Telegram созламасидан олинади", async () => {
+  it("янги Telegram фойдаланувчиси Telegram тилидан қатъи назар ўзбекча (кирилл) бошлайди", async () => {
     const ru = await upsertTelegramUser(t.db, { id: 1001, first_name: "Иван", language_code: "ru" });
     const zh = await upsertTelegramUser(t.db, { id: 1002, first_name: "Li", language_code: "zh-hans" });
     const other = await upsertTelegramUser(t.db, { id: 1003, first_name: "Hans", language_code: "de" });
     const latn = await upsertTelegramUser(t.db, { id: 1004, first_name: "Aziz", language_code: "uz-Latn" });
-    expect([ru.user.lang, zh.user.lang, other.user.lang, latn.user.lang]).toEqual(["ru", "zh", "uz", "oz"]);
+    expect([ru.user.lang, zh.user.lang, other.user.lang, latn.user.lang]).toEqual(["uz", "uz", "uz", "uz"]);
   });
 
   it("хатолик матни Accept-Language бўйича таржима қилинади", async () => {
