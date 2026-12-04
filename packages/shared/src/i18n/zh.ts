@@ -73,6 +73,8 @@ export const zh: Dict = {
   "region.karakalpakstan": "卡拉卡尔帕克斯坦",
 
   "home.heroTitle": "以物换物",
+  "home.heroAccent": "换物",
+  "home.orbit": "手机|房子|笔记本|吉他|自行车",
   "home.heroText":
     "加拿大人凯尔·麦克唐纳用一枚红色回形针交换了14次，一年内换到了一栋房子。你也可以从一件闲置物品开始——每一次交换都会让你的交换链更长。",
   "home.heroShortTitle": "以物换物 📎→🏠",

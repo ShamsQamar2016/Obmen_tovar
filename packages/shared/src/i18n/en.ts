@@ -73,6 +73,8 @@ export const en: Dict = {
   "region.karakalpakstan": "Karakalpakstan",
 
   "home.heroTitle": "Swap item for item",
+  "home.heroAccent": "for item",
+  "home.orbit": "Phone|House|Laptop|Guitar|Bicycle",
   "home.heroText":
     "Canadian Kyle MacDonald traded one red paperclip 14 times and got a house within a year. Start with something you don't need — every swap makes your chain longer.",
   "home.heroShortTitle": "Swap item for item 📎→🏠",

@@ -3,48 +3,11 @@
 import { CATEGORIES, REGIONS, regionLabel, type Item, type TKey } from "@obmen/shared";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { HeroScene } from "@/components/HeroScene";
+import { Hero } from "@/components/Hero";
 import { ItemCard } from "@/components/ItemCard";
 import { Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-
-function Hero() {
-  const { user } = useAuth();
-  const { t } = useI18n();
-  // "📎 Скрепка|🖊️ Ручка|..." → эмодзилар (охиргиси — уй, у расмда чизилган)
-  const emojis = t("home.steps").split("|").map((x) => x.split(" ")[0]).slice(0, -1);
-  return (
-    <section className="relative isolate mb-10 min-h-[480px] overflow-hidden rounded-[28px] bg-[#0b1026] text-white shadow-2xl shadow-indigo-950/25 sm:min-h-[460px]">
-      <HeroScene emojis={emojis} className="absolute bottom-0 right-0 -z-10 h-auto w-[190%] max-w-none sm:inset-0 sm:h-full sm:w-full" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b1026]/90 via-[#0b1026]/55 to-transparent sm:bg-gradient-to-r sm:from-[#0b1026]/90 sm:via-[#0b1026]/45 sm:to-transparent" />
-      <div className="max-w-xl px-6 pb-52 pt-8 sm:px-12 sm:pb-14 sm:pt-14">
-        <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-amber-100 ring-1 ring-white/20 backdrop-blur">
-          {t("home.badge")}
-        </span>
-        <h1 className="mt-5 bg-gradient-to-r from-white via-amber-50 to-amber-200 bg-clip-text text-4xl font-extrabold leading-[1.08] tracking-tight text-transparent sm:text-5xl lg:text-[56px]">
-          {t("home.heroTitle")}
-        </h1>
-        <p className="mt-4 max-w-lg text-base leading-relaxed text-indigo-100/85 sm:text-lg">{t("home.heroText")}</p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link
-            href={user ? "/items/new" : "/login?next=/items/new"}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 hover:bg-brand-dark"
-          >
-            ＋ {t("home.ctaPost")}
-          </Link>
-          <a
-            href="#feed"
-            className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
-          >
-            {t("home.ctaBrowse")} ↓
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function HowItWorks() {
   const { t } = useI18n();

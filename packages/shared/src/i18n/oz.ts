@@ -74,6 +74,8 @@ export const oz: Dict = {
   "region.karakalpakstan": "Qoraqalpogʻiston",
 
   "home.heroTitle": "Buyumni buyumga almashtiring",
+  "home.heroAccent": "buyumga",
+  "home.orbit": "Telefon|Uy|Noutbuk|Gitara|Velosiped",
   "home.heroText":
     "Kanadalik Kayl Makdonald bitta qizil skrepkani 14 marta almashtirib, bir yilda uyga ega boʻlgan. Siz ham keraksiz buyumingizdan boshlang — har bir almashuv zanjiringizni uzaytiradi.",
   "home.heroShortTitle": "Buyumni buyumga almashtiring 📎→🏠",
