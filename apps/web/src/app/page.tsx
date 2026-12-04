@@ -21,7 +21,7 @@ function HowItWorks() {
       <h2 className="mb-5 text-2xl font-bold tracking-tight">{t("home.howTitle")}</h2>
       <ol className="grid gap-4 md:grid-cols-3">
         {steps.map((s, i) => (
-          <li key={i} className="relative rounded-2xl bg-white/80 p-5 shadow-sm ring-1 ring-stone-200/80 backdrop-blur">
+          <li key={i} className="relative rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80">
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 text-2xl">{s.icon}</span>
               <span className="text-sm font-bold text-indigo-900/40">0{i + 1}</span>

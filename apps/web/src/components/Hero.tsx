@@ -95,108 +95,136 @@ function Rings({ half }: { half: "back" | "front" }) {
   );
 }
 
-function Scene({ labels }: { labels: string[] }) {
+/** Ёғду филтрлари: битта жойда, ҳамма SVG'лар url(#...) орқали ишлатади. */
+function Filters() {
   return (
-    <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="mx-auto w-full max-w-[540px] overflow-visible" aria-hidden="true">
-      <defs>
-        <filter id="hn-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="4" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <filter id="hn-soft" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.2" />
-        </filter>
-        <linearGradient id="hn-clip" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffb4c2" />
-          <stop offset="0.45" stopColor="#ff3d5a" />
-          <stop offset="1" stopColor="#b3122e" />
-        </linearGradient>
-        <radialGradient id="hn-core">
-          <stop offset="0" stopColor="#ff3d5a" stopOpacity="0.55" />
-          <stop offset="0.5" stopColor="#a21caf" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#7c3aed" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="hn-bubble" cx="0.35" cy="0.3">
-          <stop offset="0" stopColor="#c4b5fd" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#4c1d95" stopOpacity="0.15" />
-        </radialGradient>
-      </defs>
+    <defs>
+      <filter id="hn-glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="4" result="b" />
+        <feMerge>
+          <feMergeNode in="b" />
+          <feMergeNode in="b" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <filter id="hn-soft" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="2.2" />
+      </filter>
+      <linearGradient id="hn-clip" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#ffb4c2" />
+        <stop offset="0.45" stopColor="#ff3d5a" />
+        <stop offset="1" stopColor="#b3122e" />
+      </linearGradient>
+      <radialGradient id="hn-core">
+        <stop offset="0" stopColor="#ff3d5a" stopOpacity="0.55" />
+        <stop offset="0.5" stopColor="#a21caf" stopOpacity="0.2" />
+        <stop offset="1" stopColor="#7c3aed" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="hn-bubble" cx="0.35" cy="0.3">
+        <stop offset="0" stopColor="#c4b5fd" stopOpacity="0.35" />
+        <stop offset="1" stopColor="#4c1d95" stopOpacity="0.15" />
+      </radialGradient>
+    </defs>
+  );
+}
 
-      {BOKEH.map((b, i) => (
-        <circle key={i} cx={b.x} cy={b.y} r={b.r} fill={b.c} opacity={b.o} filter="url(#hn-soft)" className="hero-twinkle" style={{ animationDelay: `${(i % 6) * 0.7}s` }} />
-      ))}
+/*
+ * Тезлик учун: ҳамма оғир ёғдулар битта ҳаракатсиз SVG'да (браузер уни бир марта чизади).
+ * Сузиб юрадиган шарлар эса алоҳида қатламлар: улар фақат transform билан силжийди,
+ * шунинг учун браузер ҳеч нарсани қайта чизмайди.
+ */
+function Scene({ labels }: { labels: string[] }) {
+  const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+  const BW = 120; // шар қатламининг ўлчами (viewBox бирлигида)
+  const BH = 112;
+  return (
+    <div className="relative mx-auto w-full max-w-[540px]" style={{ aspectRatio: `${VB_W} / ${VB_H}` }} aria-hidden="true">
+      <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="absolute inset-0 h-full w-full overflow-visible">
+        <Filters />
+        {BOKEH.map((b, i) => (
+          <circle key={i} cx={b.x} cy={b.y} r={b.r} fill={b.c} opacity={b.o} filter="url(#hn-soft)" />
+        ))}
 
-      {/* Марказдаги ёғду */}
-      <circle cx={CX} cy={CY} r="190" fill="url(#hn-core)" />
+        {/* Марказдаги ёғду */}
+        <circle cx={CX} cy={CY} r="190" fill="url(#hn-core)" />
 
-      {/* Айланма йўл */}
-      <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="#f9a8d4" strokeOpacity="0.55" strokeWidth="2.2" strokeDasharray="1 9" strokeLinecap="round" className="hero-road" />
-      {CHEVRONS.map((deg) => {
-        const { x, y, t } = onOrbit(deg);
-        const ang = (Math.atan2(RY * Math.cos(t), -RX * Math.sin(t)) * 180) / Math.PI;
-        return (
-          <g key={deg} transform={`translate(${x} ${y}) rotate(${ang})`} filter="url(#hn-glow)">
-            <path d="M-7 -5 L-2 0 L-7 5 M1 -5 L6 0 L1 5" fill="none" stroke="#fb923c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        );
-      })}
+        {/* Айланма йўл */}
+        <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="#f9a8d4" strokeOpacity="0.55" strokeWidth="2.2" strokeDasharray="1 9" strokeLinecap="round" />
+        {CHEVRONS.map((deg) => {
+          const { x, y, t } = onOrbit(deg);
+          const ang = (Math.atan2(RY * Math.cos(t), -RX * Math.sin(t)) * 180) / Math.PI;
+          return (
+            <g key={deg} transform={`translate(${x} ${y}) rotate(${ang})`} filter="url(#hn-glow)">
+              <path d="M-7 -5 L-2 0 L-7 5 M1 -5 L6 0 L1 5" fill="none" stroke="#fb923c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          );
+        })}
 
-      {/* Скрепка ва ҳалқалар */}
-      <Rings half="back" />
-      <g transform={`translate(${CX} ${CY}) rotate(24) scale(0.6) translate(-110 -205)`}>
-        <path
-          d="M80 120 V290 a30 30 0 0 0 60 0 V80 a50 50 0 0 0 -100 0 V310 a70 70 0 0 0 140 0 V120"
-          fill="none"
-          stroke="url(#hn-clip)"
-          strokeWidth="20"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          filter="url(#hn-glow)"
-        />
-        <path
-          d="M80 120 V290 a30 30 0 0 0 60 0 V80 a50 50 0 0 0 -100 0 V310 a70 70 0 0 0 140 0 V120"
-          fill="none"
-          stroke="#fff"
-          strokeOpacity="0.55"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          transform="translate(-3 -3)"
-        />
-      </g>
-      <Rings half="front" />
+        {/* Скрепка ва ҳалқалар */}
+        <Rings half="back" />
+        <g transform={`translate(${CX} ${CY}) rotate(24) scale(0.6) translate(-110 -205)`}>
+          <path
+            d="M80 120 V290 a30 30 0 0 0 60 0 V80 a50 50 0 0 0 -100 0 V310 a70 70 0 0 0 140 0 V120"
+            fill="none"
+            stroke="url(#hn-clip)"
+            strokeWidth="20"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            filter="url(#hn-glow)"
+          />
+          <path
+            d="M80 120 V290 a30 30 0 0 0 60 0 V80 a50 50 0 0 0 -100 0 V310 a70 70 0 0 0 140 0 V120"
+            fill="none"
+            stroke="#fff"
+            strokeOpacity="0.55"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            transform="translate(-3 -3)"
+          />
+        </g>
+        <Rings half="front" />
+      </svg>
 
-      {/* Буюмлар */}
+      {/* Буюмлар: ҳар бири алоҳида қатлам */}
       {ORBIT.map((o, i) => {
         const { x, y } = onOrbit(o.deg);
         return (
-          <g key={o.icon} className="hero-float" style={{ animationDelay: `${i * 0.45}s` }}>
-            <circle cx={x} cy={y} r="38" fill="#7c3aed" opacity="0.25" filter="url(#hn-soft)" />
-            <circle cx={x} cy={y} r="34" fill="url(#hn-bubble)" stroke="#e9d5ff" strokeOpacity="0.35" strokeWidth="1.5" />
-            <g
-              transform={`translate(${x - 18} ${y - 18}) scale(1.5)`}
-              fill="none"
-              stroke="#ff5fd2"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              filter="url(#hn-glow)"
-            >
-              {ICONS[o.icon]}
-            </g>
-            {labels[i] && (
-              <text x={x} y={y + 56} textAnchor="middle" fontSize="15" fontWeight="500" fill="#fff" fillOpacity="0.9">
-                {labels[i]}
-              </text>
-            )}
-          </g>
+          <div
+            key={o.icon}
+            className="hero-float absolute"
+            style={{
+              left: pct(x - BW / 2, VB_W),
+              top: pct(y - 42, VB_H),
+              width: pct(BW, VB_W),
+              height: pct(BH, VB_H),
+              animationDelay: `${i * 0.45}s`,
+            }}
+          >
+            <svg viewBox={`0 0 ${BW} ${BH}`} className="h-full w-full overflow-visible">
+              <circle cx="60" cy="42" r="38" fill="#7c3aed" opacity="0.25" filter="url(#hn-soft)" />
+              <circle cx="60" cy="42" r="34" fill="url(#hn-bubble)" stroke="#e9d5ff" strokeOpacity="0.35" strokeWidth="1.5" />
+              <g
+                transform="translate(42 24) scale(1.5)"
+                fill="none"
+                stroke="#ff5fd2"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                filter="url(#hn-glow)"
+              >
+                {ICONS[o.icon]}
+              </g>
+              {labels[i] && (
+                <text x="60" y="98" textAnchor="middle" fontSize="15" fontWeight="500" fill="#fff" fillOpacity="0.9">
+                  {labels[i]}
+                </text>
+              )}
+            </svg>
+          </div>
         );
       })}
-    </svg>
+    </div>
   );
 }
 
@@ -231,7 +259,7 @@ export function Hero() {
       />
       <div className="grid items-center gap-6 px-6 py-9 sm:px-12 sm:py-12 md:grid-cols-[1.3fr_1fr]">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/[.06] px-4 py-1.5 text-sm font-medium text-white/90 ring-1 ring-white/20 backdrop-blur">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/[.06] px-4 py-1.5 text-sm font-medium text-white/90 ring-1 ring-white/20">
             <svg viewBox="0 0 24 24" className="h-4 w-4 -rotate-45" fill="none" stroke="#fb923c" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M9 7v9a3 3 0 0 0 6 0V5a4.5 4.5 0 0 0-9 0v11a6 6 0 0 0 12 0V7" />
             </svg>
@@ -258,7 +286,7 @@ export function Hero() {
             </Link>
             <a
               href="#feed"
-              className="inline-flex items-center gap-2 rounded-2xl bg-white/[.04] px-6 py-3.5 font-semibold text-white ring-1 ring-indigo-400/70 shadow-[0_0_26px_rgba(129,140,248,.35)] backdrop-blur transition hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-2xl bg-white/[.04] px-6 py-3.5 font-semibold text-white ring-1 ring-indigo-400/70 shadow-[0_0_26px_rgba(129,140,248,.35)] transition hover:bg-white/10"
             >
               {t("home.ctaBrowse")} ↓
             </a>
