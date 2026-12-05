@@ -45,10 +45,8 @@ export function SearchSuggest({
   const q = value.trim();
 
   useEffect(() => {
-    if (!q) {
-      setData(null);
-      return;
-    }
+    // Майдон бўш бўлса рўйхат кўрсатилмайди (show q'га қарайди), сўров ҳам юборилмайди.
+    if (!q) return;
     let alive = true;
     const timer = setTimeout(() => {
       api
