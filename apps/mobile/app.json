@@ -32,8 +32,18 @@
       "expo-secure-store",
       [
         "expo-image-picker",
-        { "photosPermission": "Буюмингиз расмини юклаш учун галереяга рухсат керак." }
+        {
+          "photosPermission": "Буюмингиз расмини юклаш учун галереяга рухсат керак.",
+          "microphonePermission": false,
+          "cameraPermission": false
+        }
       ]
-    ]
+    ],
+    "owner": "muhiddin_salahov",
+    "extra": {
+      "eas": {
+        "projectId": "30eb056c-50c3-442e-8d59-5300e6df33f1"
+      }
+    }
   }
 }
