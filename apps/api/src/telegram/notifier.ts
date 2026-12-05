@@ -20,7 +20,8 @@ export type NotifyEvent =
   | { type: "message"; offer: FullOffer; message: Message }
   | { type: "review_new"; offer: FullOffer; review: Review & { author: User } }
   /** Модератор келишилган алмашувни бекор қилди (буюм олиб ташланди ёки томон блокланди). */
-  | { type: "offer_moderated"; offer: FullOffer }
+  /** leftUserId — шерик ҳисобини ўчирган: хабар фақат иккинчи томонга боради. */
+  | { type: "offer_moderated"; offer: FullOffer; leftUserId?: string }
   /** Модератор эълонни олиб ташлади — эгасига. */
   | { type: "item_removed"; item: Item & { owner: User } }
   /** Янги шикоят — админларга. */

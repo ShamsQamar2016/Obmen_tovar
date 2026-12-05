@@ -110,6 +110,7 @@ export const api = {
   devLogin: (name: string, lang: Lang) => post<LoginStatus>("/auth/dev", { name, lang }),
 
   me: () => request<Me>("/me"),
+  deleteAccount: () => request<void>("/me", { method: "DELETE", body: JSON.stringify({ confirm: true }) }),
   updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram" | "lang">>) => patch<Me>("/me", data),
   summary: () => request<{ incomingPending: number; activeTrades: number }>("/me/summary"),
   myItems: () => request<Item[]>("/me/items"),

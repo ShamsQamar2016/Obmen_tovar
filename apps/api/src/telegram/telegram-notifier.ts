@@ -128,10 +128,14 @@ export class TelegramNotifier implements Notifier {
     const o = ev.offer;
     const offerPath = `/offers/${o.id}`;
     if (ev.type === "offer_moderated") {
-      return [o.fromUser, o.toUser].map((u) => {
-        const { t, lang } = tFor(u);
-        return { to: u, text: t("bot.tradeModerated", { offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }) };
-      });
+      const left = ev.leftUserId;
+      return [o.fromUser, o.toUser]
+        .filter((u) => u.id !== left)
+        .map((u) => {
+          const { t, lang } = tFor(u);
+          const key = left ? "bot.tradePartnerLeft" : "bot.tradeModerated";
+          return { to: u, text: t(key, { offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }) };
+        });
     }
     switch (ev.type) {
       case "offer_new": {

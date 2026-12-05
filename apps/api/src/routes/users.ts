@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAuth, userId } from "../lib/auth";
 import { notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
+import { deleteAccount } from "../services/account";
 import { ratingOf } from "../services/reviews";
 import type { Ctx } from "./context";
 
@@ -22,7 +23,7 @@ const updateMe = z.object({
   lang: z.enum(LANGS).optional(),
 });
 
-export async function userRoutes(app: FastifyInstance, { db, ser }: Ctx) {
+export async function userRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) {
   app.get("/me", { preHandler: requireAuth }, async (req) => {
     const u = await db.user.findUnique({ where: { id: userId(req) } });
     if (!u) throw notFound("err.userNotFound");
@@ -33,6 +34,13 @@ export async function userRoutes(app: FastifyInstance, { db, ser }: Ctx) {
     const data = parse(updateMe, req.body);
     const u = await db.user.update({ where: { id: userId(req) }, data });
     return ser.me(u);
+  });
+
+  /** Ҳисобни бутунлай ўчириш (қайтариб бўлмайди). Тасдиқ учун {confirm:true} керак. */
+  app.delete("/me", { preHandler: requireAuth }, async (req, reply) => {
+    parse(z.object({ confirm: z.literal(true) }), req.body ?? {});
+    emit(await deleteAccount(db, userId(req)));
+    return reply.code(204).send();
   });
 
   /** Бош саҳифадаги белгилар учун: нечта янги таклиф ва келишилган алмашув бор. */

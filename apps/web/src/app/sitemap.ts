@@ -39,6 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push({ url: url(`/items/${i.id}`), changeFrequency: "weekly", priority: 0.5, lastModified: i.updatedAt });
     }
   }
+  entries.push({ url: url("/download"), changeFrequency: "monthly", priority: 0.5 });
   entries.push({ url: url("/privacy"), changeFrequency: "yearly", priority: 0.1 }, { url: url("/terms"), changeFrequency: "yearly", priority: 0.1 });
   return entries;
 }

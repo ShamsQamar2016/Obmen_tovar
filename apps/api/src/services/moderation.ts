@@ -16,7 +16,14 @@ type Tx = Prisma.TransactionClient;
  * Буюмларни муомаладан чиқаради: очиқ таклифлар ёпилади, келишилган алмашувлар бекор қилинади
  * (иккинчи томоннинг буюми бўшатилади), буюм ҳолати status га ўтади.
  */
-async function withdrawItems(tx: Tx, itemIds: string[], status: "HIDDEN" | "REMOVED", actorId: string): Promise<NotifyEvent[]> {
+export async function withdrawItems(
+  tx: Tx,
+  itemIds: string[],
+  status: "HIDDEN" | "REMOVED",
+  actorId: string,
+  /** Эгаси ҳисобини ўчиряпти: шерикка бошқача хабар боради. */
+  leftUserId?: string,
+): Promise<NotifyEvent[]> {
   if (!itemIds.length) return [];
   const events = await closeOpenOffersForItems(tx, itemIds, null, actorId);
   const accepted = await tx.offer.findMany({
@@ -28,7 +35,7 @@ async function withdrawItems(tx: Tx, itemIds: string[], status: "HIDDEN" | "REMO
       where: { id: { in: [o.targetItemId, o.offeredItemId].filter((id) => !itemIds.includes(id)) }, status: "RESERVED" },
       data: { status: "ACTIVE" },
     });
-    events.push({ type: "offer_moderated", offer: await tx.offer.findUniqueOrThrow({ where: { id: o.id }, include: offerInclude }) });
+    events.push({ type: "offer_moderated", offer: await tx.offer.findUniqueOrThrow({ where: { id: o.id }, include: offerInclude }), leftUserId });
   }
   await tx.item.updateMany({ where: { id: { in: itemIds } }, data: { status } });
   return events;

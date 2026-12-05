@@ -1,7 +1,7 @@
 import { REGIONS, regionLabel } from "@obmen/shared";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, Switch, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
@@ -19,6 +19,27 @@ function Profile() {
   const [bio, setBio] = useState("");
   const [notify, setNotify] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  // Google Play талаби: ҳисобни илованинг ўзида ўчириш мумкин бўлиши керак.
+  function confirmDelete() {
+    Alert.alert(t("account.deleteTitle"), `${t("account.deleteText")}\n\n${t("account.deleteWarn")}`, [
+      { text: t("common.no"), style: "cancel" },
+      {
+        text: t("account.deleteConfirm"),
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await api.deleteAccount();
+            await signOut();
+            Alert.alert(t("account.deleteDone"));
+            router.replace("/");
+          } catch (e) {
+            Alert.alert(t("common.error"), e instanceof Error ? e.message : "");
+          }
+        },
+      },
+    ]);
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -84,6 +105,9 @@ function Profile() {
             ])
           }
         />
+        <Pressable onPress={confirmDelete} hitSlop={8} style={{ alignSelf: "center", marginTop: 22, padding: 6 }}>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>{t("account.delete")}</Text>
+        </Pressable>
       </ScrollView>
     </KeyboardSafe>
   );

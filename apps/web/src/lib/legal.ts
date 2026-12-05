@@ -41,7 +41,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       ]},
       { h: "Сизнинг ҳуқуқларингиз", items: [
         "Профилингизни истаган пайт ўзгартиришингиз ва буюмларингизни ўчиришингиз мумкин.",
-        `Ҳисобингизни бутунлай ўчиришни хоҳласангиз, ${BOT} ботига ёзинг — 30 кун ичида ўчирамиз.`,
+        `Ҳисобингизни профилдаги «Ҳисобни ўчириш» тугмаси орқали (сайтда ва иловада) истаган пайт бутунлай ўчиришингиз мумкин: эълонлар, расмлар, таклифлар, ёзишмалар, шарҳлар ва сараланганлар дарҳол ўчади. Саҳифа: /delete-account. Кира олмасангиз, ${BOT} ботига ёзинг — 30 кун ичида ўчирамиз.`,
       ]},
       { h: "Алоқа", items: [`Саволлар бўйича: Telegram бот ${BOT}.`] },
     ],
@@ -74,7 +74,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       ]},
       { h: "Sizning huquqlaringiz", items: [
         "Profilingizni istagan payt oʻzgartirishingiz va buyumlaringizni oʻchirishingiz mumkin.",
-        `Hisobingizni butunlay oʻchirishni xohlasangiz, ${BOT} botiga yozing — 30 kun ichida oʻchiramiz.`,
+        `Hisobingizni profildagi «Hisobni oʻchirish» tugmasi orqali (saytda va ilovada) istalgan payt butunlay oʻchirishingiz mumkin: eʼlonlar, rasmlar, takliflar, yozishmalar, sharhlar va saralanganlar darhol oʻchadi. Sahifa: /delete-account. Kira olmasangiz, ${BOT} botiga yozing — 30 kun ichida oʻchiramiz.`,
       ]},
       { h: "Aloqa", items: [`Savollar boʻyicha: Telegram bot ${BOT}.`] },
     ],
@@ -107,7 +107,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       ]},
       { h: "Ваши права", items: [
         "Вы можете в любой момент изменить профиль и удалить свои вещи.",
-        `Чтобы полностью удалить аккаунт, напишите боту ${BOT} — мы удалим его в течение 30 дней.`,
+        `Вы можете в любой момент полностью удалить аккаунт кнопкой «Удалить аккаунт» в профиле (на сайте и в приложении): объявления, фото, предложения, переписка, отзывы и избранное удаляются сразу. Страница: /delete-account. Если не можете войти, напишите боту ${BOT} — мы удалим аккаунт в течение 30 дней.`,
       ]},
       { h: "Контакты", items: [`По вопросам: Telegram-бот ${BOT}.`] },
     ],
@@ -140,7 +140,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       ]},
       { h: "Your rights", items: [
         "You can edit your profile and delete your items at any time.",
-        `To delete your account completely, message ${BOT} — we will delete it within 30 days.`,
+        `You can delete your account at any time with the “Delete account” button in your profile (on the website and in the app): listings, photos, offers, chats, reviews and favorites are deleted immediately. Page: /delete-account. If you cannot sign in, message ${BOT} — we will delete it within 30 days.`,
       ]},
       { h: "Contact", items: [`Questions: Telegram bot ${BOT}.`] },
     ],
@@ -173,7 +173,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       ]},
       { h: "您的权利", items: [
         "您可以随时修改个人资料并删除物品。",
-        `如需彻底删除账号，请联系 ${BOT}，我们将在 30 天内删除。`,
+        `您可随时通过个人资料中的“删除账户”按钮（网站和应用均可）彻底删除账号：物品、照片、交换请求、聊天、评价和收藏将立即删除。页面：/delete-account。如无法登录，请联系 ${BOT}，我们将在 30 天内删除。`,
       ]},
       { h: "联系方式", items: [`问题请联系 Telegram 机器人 ${BOT}。`] },
     ],
