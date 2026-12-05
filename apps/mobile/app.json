@@ -17,7 +17,7 @@
     "android": {
       "package": "uz.obmentovar.app",
       "adaptiveIcon": {
-        "backgroundColor": "#D92D20",
+        "backgroundColor": "#0d9511",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

@@ -7,6 +7,7 @@ import { useAuth } from "../../lib/auth";
 import { HeartIcon, useFavorites } from "../../lib/favorites";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
+import { BrandTitle } from "../../components/BrandTitle";
 import { TabBar } from "../../components/TabBar";
 
 /** Сарлавҳадаги тил тугмаси: 🌐 UZ */
@@ -79,7 +80,7 @@ export default function TabsLayout() {
         ),
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Obmen Tovar", tabBarLabel: t("nav.home") }} />
+      <Tabs.Screen name="index" options={{ title: "Obmen Tovar", headerTitle: () => <BrandTitle />, tabBarLabel: t("nav.home") }} />
       <Tabs.Screen name="my" options={{ title: t("nav.myItems") }} />
       <Tabs.Screen name="new" options={{ title: t("nav.newItem"), tabBarLabel: t("nav.add") }} />
       <Tabs.Screen
