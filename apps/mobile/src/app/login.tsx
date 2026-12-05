@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Linking, ScrollView, Text, View } from "react-native";
 import { Button, Field, LangPicker, s } from "../components/ui";
-import { api } from "../lib/api";
+import { WEB_URL, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
@@ -11,7 +11,7 @@ export default function LoginScreen() {
   const { user, signIn } = useAuth();
   const { t, lang } = useI18n();
   const [cfg, setCfg] = useState<{ telegramBot: string | null; devLogin: boolean } | null>(null);
-  const [waiting, setWaiting] = useState(false);
+  const [waiting, setWaiting] = useState<false | "telegram" | "web">(false);
   const [error, setError] = useState<string | null>(null);
   const [devName, setDevName] = useState("");
   const pending = useRef<{ token: string; expires: number } | null>(null);
@@ -60,8 +60,22 @@ export default function LoginScreen() {
     try {
       const start = await api.loginStart();
       pending.current = { token: start.token, expires: new Date(start.expiresAt).getTime() };
-      setWaiting(true);
+      setWaiting("telegram");
       await Linking.openURL(start.botUrl);
+    } catch (e) {
+      setWaiting(false);
+      setError(e instanceof Error ? e.message : t("login.openFailed"));
+    }
+  }
+
+  /** Google ёки почта: сайтни браузерда очамиз, у ерда кирилгач, илова шу токен билан киради. */
+  async function web() {
+    setError(null);
+    try {
+      const start = await api.appLoginStart();
+      pending.current = { token: start.token, expires: new Date(start.expiresAt).getTime() };
+      setWaiting("web");
+      await Linking.openURL(`${WEB_URL}/auth/app?t=${start.token}`);
     } catch (e) {
       setWaiting(false);
       setError(e instanceof Error ? e.message : t("login.openFailed"));
@@ -87,17 +101,31 @@ export default function LoginScreen() {
 
       {cfg?.telegramBot ? (
         <Button
-          title={waiting ? t("login.waiting") : t("login.telegram")}
+          title={waiting === "telegram" ? t("login.waiting") : t("login.telegram")}
           variant="telegram"
           onPress={telegram}
-          disabled={waiting}
+          disabled={!!waiting}
         />
-      ) : cfg && !cfg.devLogin ? (
-        <Text style={{ color: colors.amber, textAlign: "center" }}>{t("login.notConfigured")}</Text>
       ) : null}
-      {waiting && (
+      {waiting === "telegram" && (
         <Text style={[s.muted, { textAlign: "center", marginTop: 10 }]}>{t("login.waitingHintApp")}</Text>
       )}
+
+      {cfg?.telegramBot && (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 16 }}>
+          <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+          <Text style={s.muted}>{t("login.or")}</Text>
+          <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+        </View>
+      )}
+
+      <Button
+        title={waiting === "web" ? t("login.waiting") : `🌐 ${t("login.web")}`}
+        variant="ghost"
+        onPress={web}
+        disabled={!!waiting}
+      />
+      {waiting === "web" && <Text style={[s.muted, { textAlign: "center", marginTop: 10 }]}>{t("login.webHint")}</Text>}
 
       {cfg?.devLogin && (
         <View style={{ marginTop: 28, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 20 }}>

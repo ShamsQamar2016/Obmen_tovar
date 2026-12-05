@@ -6,7 +6,7 @@ import { requireAuth, userId } from "../lib/auth";
 import { HttpError } from "../lib/errors";
 import { parse } from "../lib/validate";
 import { RateLimiter } from "../lib/rate-limit";
-import { pollLogin, startLogin } from "../services/auth";
+import { confirmAppLogin, pollLogin, startLogin } from "../services/auth";
 import {
   loginWithPassword,
   normEmail,
@@ -56,6 +56,21 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     assertNotBlocked(r.user);
     const jwt = app.jwt.sign({ sub: r.user.id }, { expiresIn: TOKEN_TTL });
     return { status: "ok", token: jwt, user: ser.me(r.user) };
+  });
+
+  /**
+   * Илова сайт орқали киради (Google ёки почта): илова токен олади, сайтни шу токен билан очади
+   * ва /auth/telegram/status орқали тасдиқланишини кутади.
+   */
+  app.post("/auth/app/start", async () => {
+    const { token, expiresAt } = await startLogin(db, "");
+    return { token, expiresAt };
+  });
+
+  /** Сайтга кирган фойдаланувчи иловадаги кириш сўровини ўз ҳисоби билан тасдиқлайди. */
+  app.post("/auth/app/confirm", { preHandler: requireAuth }, async (req) => {
+    const { token } = parse(z.object({ token: z.string().min(10).max(64) }), req.body);
+    return { status: await confirmAppLogin(db, token, userId(req)) };
   });
 
   /** Кирган фойдаланувчи (масалан, Google орқали) ўз ҳисобига Telegram'ни улайди. */

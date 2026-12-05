@@ -105,6 +105,17 @@ export async function confirmLogin(db: Db, token: string, userId: string): Promi
   return r.count === 1 ? "ok" : "used";
 }
 
+/**
+ * Илова сайт орқали кириши (Google, почта): илова токен олади ва сайтни очади,
+ * сайтга кирган фойдаланувчи «Иловага кириш» ни босиб, шу токенни ўз ҳисоби билан тасдиқлайди.
+ * Telegram'ни улаш учун берилган токенлар (linkUserId) бу йўл билан тасдиқланмайди.
+ */
+export async function confirmAppLogin(db: Db, token: string, userId: string): Promise<ConfirmResult> {
+  const t = await db.loginToken.findUnique({ where: { id: token } });
+  if (!t || t.linkUserId) return "not_found";
+  return confirmLogin(db, token, userId);
+}
+
 /** Сайт/илова шу функция орқали кириш тасдиқланганини сўраб туради. Токен бир марта ишлатилади. */
 export async function pollLogin(db: Db, token: string): Promise<{ status: "pending" | "expired" } | { status: "ok"; user: User }> {
   const t = await db.loginToken.findUnique({ where: { id: token } });

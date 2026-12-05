@@ -30,6 +30,37 @@ describe("ботдан сайтга кириш (/site)", () => {
   });
 });
 
+describe("иловага сайт орқали кириш (Google, почта)", () => {
+  it("илова токен олади → сайтдаги фойдаланувчи тасдиқлайди → илова JWT олади", async () => {
+    const start = await t.app.inject({ method: "POST", url: "/auth/app/start" });
+    expect(start.statusCode).toBe(200);
+    const { token } = start.json();
+    expect((await t.app.inject({ method: "GET", url: `/auth/telegram/status?token=${token}` })).json()).toEqual({ status: "pending" });
+
+    // Кирмаган одам тасдиқлай олмайди.
+    const anon = await t.app.inject({ method: "POST", url: "/auth/app/confirm", payload: { token } });
+    expect(anon.statusCode).toBe(401);
+
+    const u = await t.login("Гуглчи");
+    const ok = await t.app.inject({ method: "POST", url: "/auth/app/confirm", headers: u.auth, payload: { token } });
+    expect(ok.json()).toEqual({ status: "ok" });
+    const s = await t.app.inject({ method: "GET", url: `/auth/telegram/status?token=${token}` });
+    expect(s.json()).toMatchObject({ status: "ok", user: { id: u.id } });
+
+    // Бошқа одам ўша токенни қайта тасдиқлай олмайди.
+    const other = await t.login("Бегона");
+    const again = await t.app.inject({ method: "POST", url: "/auth/app/confirm", headers: other.auth, payload: { token } });
+    expect(again.json()).toEqual({ status: "used" });
+  });
+
+  it("Telegram улаш токени бу йўл билан тасдиқланмайди", async () => {
+    const u = await t.login("Уловчи");
+    const link = await t.app.inject({ method: "POST", url: "/auth/telegram/link", headers: u.auth });
+    const r = await t.app.inject({ method: "POST", url: "/auth/app/confirm", headers: u.auth, payload: { token: link.json().token } });
+    expect(r.json()).toEqual({ status: "not_found" });
+  });
+});
+
 describe("кириш", () => {
   it("Telegram орқали кириш: токен → бот тасдиқлайди → JWT", async () => {
     const start = await t.app.inject({ method: "POST", url: "/auth/telegram/start" });

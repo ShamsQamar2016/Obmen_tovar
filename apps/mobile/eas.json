@@ -6,13 +6,23 @@
   "build": {
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com",
+        "EXPO_PUBLIC_WEB_URL": "https://obmen-tovar-web.onrender.com"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com" }
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com",
+        "EXPO_PUBLIC_WEB_URL": "https://obmen-tovar-web.onrender.com"
+      }
     }
   }
 }

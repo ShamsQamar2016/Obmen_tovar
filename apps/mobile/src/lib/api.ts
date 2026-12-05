@@ -7,6 +7,8 @@ import { Platform } from "react-native";
  * компьютерингизнинг локал IP манзилини қўйинг: EXPO_PUBLIC_API_URL=http://192.168.1.10:4000
  */
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+/** Сайт манзили: Google ва почта орқали кириш сайтда бўлади. */
+export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const TOKEN_KEY = "obmen_token";
 
 let token: string | null = null;
@@ -100,6 +102,8 @@ export interface AiDescribeResult {
 export const api = {
   config: () => request<{ telegramBot: string | null; devLogin: boolean; ai?: boolean }>("/config"),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),
+  /** Сайт орқали кириш (Google, почта) учун токен: сайт уни тасдиқлайди, илова loginStatus билан кутади. */
+  appLoginStart: () => post<{ token: string; expiresAt: string }>("/auth/app/start"),
   loginStatus: (t: string) => request<LoginStatus>(`/auth/telegram/status?token=${encodeURIComponent(t)}`),
   devLogin: (name: string, lang: Lang) => post<LoginStatus>("/auth/dev", { name, lang }),
 

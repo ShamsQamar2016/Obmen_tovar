@@ -11,7 +11,9 @@ import { useI18n } from "@/lib/i18n";
 function LoginInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") || "/";
+  // Фақат ўз сайтимиз ичидаги манзилга қайтамиз (бошқа сайтга йўналтириб бўлмасин).
+  const rawNext = params.get("next") ?? "";
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
   const m = params.get("mode");
   const initialMode = m === "register" || m === "forgot" ? m : "login";
   const { user, signIn } = useAuth();

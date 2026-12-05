@@ -131,6 +131,9 @@ export const api = {
     post<LoginStatus>("/auth/register", data),
   passwordLogin: (email: string, password: string) => post<LoginStatus>("/auth/login", { email, password }),
   forgotPassword: (email: string) => post<{ ok: true }>("/auth/password/forgot", { email }),
+  /** Иловадаги кириш сўровини шу (сайтга кирган) ҳисоб билан тасдиқлаш. */
+  appLoginConfirm: (token: string) =>
+    post<{ status: "ok" | "expired" | "not_found" | "used" | "already" }>("/auth/app/confirm", { token }),
   resetPassword: (token: string, password: string) => post<LoginStatus>("/auth/password/reset", { token, password }),
   verifyEmail: (token: string) => post<{ ok: true }>("/auth/email/verify", { token }),
   resendVerify: () => post<{ ok: true; sent: boolean }>("/auth/email/resend"),
