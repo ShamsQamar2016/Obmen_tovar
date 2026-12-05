@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "../lib/auth";
+import { FavoritesProvider } from "../lib/favorites";
 import { I18nProvider, useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 
@@ -22,6 +23,7 @@ function AppStack() {
       <Stack.Screen name="items/edit/[id]" options={{ title: t("nav.edit") }} />
       <Stack.Screen name="offers/[id]" options={{ title: t("nav.offer") }} />
       <Stack.Screen name="users/[id]" options={{ title: t("nav.profile") }} />
+      <Stack.Screen name="favorites" options={{ title: t("fav.title") }} />
     </Stack>
   );
 }
@@ -30,8 +32,10 @@ export default function RootLayout() {
   return (
     <I18nProvider>
       <AuthProvider>
-        <StatusBar style="dark" />
-        <AppStack />
+        <FavoritesProvider>
+          <StatusBar style="dark" />
+          <AppStack />
+        </FavoritesProvider>
       </AuthProvider>
     </I18nProvider>
   );

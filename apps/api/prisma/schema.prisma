@@ -45,6 +45,7 @@ model User {
   reviewsGot     Review[]     @relation("ReviewTarget")
   reportsMade    Report[]     @relation("ReportAuthor")
   reportsGot     Report[]     @relation("ReportTarget")
+  favorites      Favorite[]
 }
 
 enum LoginTokenStatus {
@@ -94,6 +95,7 @@ model Item {
   tradesAsA       Trade[]  @relation("TradeItemA")
   tradesAsB       Trade[]  @relation("TradeItemB")
   reports         Report[]
+  favoredBy       Favorite[]
 
   @@index([status, createdAt])
   @@index([ownerId])
@@ -251,4 +253,16 @@ model Report {
 
   @@index([status, createdAt])
   @@index([reporterId, createdAt])
+}
+
+/// Сараланганлар: фойдаланувчи юракча босиб сақлаган эълонлар.
+model Favorite {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, itemId])
+  @@index([itemId])
 }

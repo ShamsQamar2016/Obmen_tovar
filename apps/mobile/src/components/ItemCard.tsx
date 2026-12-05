@@ -1,12 +1,16 @@
 import { regionLabel, timeAgo, type Item } from "@obmen/shared";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import { useAuth } from "../lib/auth";
+import { HeartButton } from "../lib/favorites";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 import { ItemBadge, ItemPhoto, s } from "./ui";
 
 export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolean }) {
   const { lang } = useI18n();
+  const { user } = useAuth();
+  const mine = user?.id === item.owner.id;
   return (
     <Pressable onPress={() => router.push(`/items/${item.id}`)} style={({ pressed }) => [s.card, { flex: 1, overflow: "hidden", opacity: pressed ? 0.9 : 1 }]}>
       <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 4 / 3 }} />
@@ -15,6 +19,7 @@ export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolea
           <ItemBadge status={item.status} />
         </View>
       )}
+      {!mine && <HeartButton itemId={item.id} style={{ position: "absolute", top: 8, right: 8 }} />}
       <View style={{ padding: 10 }}>
         <Text numberOfLines={1} style={{ fontWeight: "600", fontSize: 15, color: colors.text }}>{item.title}</Text>
         {item.wants ? (

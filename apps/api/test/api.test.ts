@@ -465,3 +465,36 @@ describe("баҳо ва шарҳлар", () => {
     expect(pc.rating).toEqual({ avg: null, count: 0 });
   });
 });
+
+describe("сараланганлар (юракча)", () => {
+  it("қўшиш, рўйхат, ID'лар, олиб ташлаш", async () => {
+    const a = await t.login("Сотувчи");
+    const b = await t.login("Харидор");
+    const x = await t.createItem(a.auth, "Соат");
+    const y = await t.createItem(a.auth, "Китоб");
+
+    const anon = await t.app.inject({ method: "PUT", url: `/items/${x.id}/favorite` });
+    expect(anon.statusCode).toBe(401);
+
+    for (const id of [x.id, y.id, x.id]) {
+      const r = await t.app.inject({ method: "PUT", url: `/items/${id}/favorite`, headers: b.auth });
+      expect(r.json()).toEqual({ favorite: true });
+    }
+    const ids = await t.app.inject({ method: "GET", url: "/me/favorites/ids", headers: b.auth });
+    expect(ids.json().sort()).toEqual([x.id, y.id].sort());
+    const list = await t.app.inject({ method: "GET", url: "/me/favorites", headers: b.auth });
+    expect(list.json().map((i: { title: string }) => i.title)).toEqual(["Китоб", "Соат"]);
+
+    // Эгаси эълонни ўчирса, рўйхатда кўринмайди.
+    await t.app.inject({ method: "DELETE", url: `/items/${y.id}`, headers: a.auth });
+    const list2 = await t.app.inject({ method: "GET", url: "/me/favorites", headers: b.auth });
+    expect(list2.json().map((i: { id: string }) => i.id)).toEqual([x.id]);
+    const gone = await t.app.inject({ method: "PUT", url: `/items/${y.id}/favorite`, headers: b.auth });
+    expect(gone.statusCode).toBe(404);
+
+    const del = await t.app.inject({ method: "DELETE", url: `/items/${x.id}/favorite`, headers: b.auth });
+    expect(del.json()).toEqual({ favorite: false });
+    const list3 = await t.app.inject({ method: "GET", url: "/me/favorites", headers: b.auth });
+    expect(list3.json()).toEqual([]);
+  });
+});

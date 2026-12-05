@@ -545,4 +545,14 @@ export const en: Dict = {
   "bot.adminReplyFailed": "⚠️ Couldn't deliver the reply (the user may have stopped the bot).",
   "bot.blocked": "⛔ Your account is blocked. If you have questions, write here — the admin will get your message.",
   "bot.yourId": "Your Telegram ID: <code>{id}</code>",
+  // Сараланганлар
+  "fav.title": "Favorites",
+  "fav.add": "Add to favorites",
+  "fav.remove": "Remove from favorites",
+  "fav.emptyTitle": "Nothing here yet",
+  "fav.emptyText": "Tap ♡ on a listing you like — it will be saved here.",
+  "fav.promptTitle": "Favorites always at hand",
+  "fav.promptText": "Save the items you like with a heart and see them on any device — on the website and in the app.",
+  "fav.promptLogin": "Sign in or create a profile",
+  "fav.promptLater": "Maybe later",
 };

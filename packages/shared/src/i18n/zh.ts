@@ -541,4 +541,14 @@ export const zh: Dict = {
   "bot.adminReplyFailed": "⚠️ 回复未送达（用户可能已停用机器人）。",
   "bot.blocked": "⛔ 您的账号已被封禁。如有疑问，请在此留言，管理员会收到。",
   "bot.yourId": "您的 Telegram ID：<code>{id}</code>",
+  // Сараланганлар
+  "fav.title": "收藏",
+  "fav.add": "加入收藏",
+  "fav.remove": "取消收藏",
+  "fav.emptyTitle": "暂无收藏",
+  "fav.emptyText": "点击喜欢的物品上的 ♡，它就会保存在这里。",
+  "fav.promptTitle": "收藏随时可见",
+  "fav.promptText": "用爱心收藏喜欢的物品，并在任何设备上查看——网站和应用均可。",
+  "fav.promptLogin": "登录或创建账户",
+  "fav.promptLater": "以后再说",
 };

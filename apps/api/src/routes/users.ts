@@ -54,6 +54,23 @@ export async function userRoutes(app: FastifyInstance, { db, ser }: Ctx) {
     return items.map((i) => ser.item(i));
   });
 
+  /** Сараланганлар (юракча босилган эълонлар), энг янгиси аввал. Ўчирилган/яширилганлар кўрсатилмайди. */
+  app.get("/me/favorites", { preHandler: requireAuth }, async (req) => {
+    const favs = await db.favorite.findMany({
+      where: { userId: userId(req), item: { status: "ACTIVE", owner: { isBlocked: false } } },
+      include: { item: { include: { owner: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    });
+    return favs.map((f) => ser.item(f.item));
+  });
+
+  /** Юракчаларни бўяш учун: фақат ID'лар. */
+  app.get("/me/favorites/ids", { preHandler: requireAuth }, async (req) => {
+    const favs = await db.favorite.findMany({ where: { userId: userId(req) }, select: { itemId: true } });
+    return favs.map((f) => f.itemId);
+  });
+
   app.get("/users/:id", async (req) => {
     const { id } = parse(z.object({ id: z.string() }), req.params);
     const u = await db.user.findUnique({ where: { id } });

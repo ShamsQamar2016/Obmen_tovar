@@ -111,6 +111,10 @@ export const api = {
   updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram" | "lang">>) => patch<Me>("/me", data),
   summary: () => request<{ incomingPending: number; activeTrades: number }>("/me/summary"),
   myItems: () => request<Item[]>("/me/items"),
+  favorites: () => request<Item[]>("/me/favorites"),
+  favoriteIds: () => request<string[]>("/me/favorites/ids"),
+  setFavorite: (id: string, on: boolean) =>
+    request<{ favorite: boolean }>(`/items/${id}/favorite`, { method: on ? "PUT" : "DELETE" }),
 
   items: (params: Record<string, string | undefined>) => {
     const qs = Object.entries(params)

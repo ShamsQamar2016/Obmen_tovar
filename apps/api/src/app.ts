@@ -46,7 +46,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
 
   await app.register(cors, {
     origin: cfg.corsOrigins.length ? cfg.corsOrigins : true,
-    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
   await app.register(jwt, { secret: cfg.jwtSecret });
   await app.register(multipart, { limits: { fileSize: MAX_PHOTO_BYTES, files: 1 } });

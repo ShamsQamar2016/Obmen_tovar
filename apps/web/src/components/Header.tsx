@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { HeartIcon, useFavorites } from "@/lib/favorites";
 import { useI18n } from "@/lib/i18n";
 import { Avatar } from "./ui";
 
@@ -34,6 +35,7 @@ export function LangSelect({ className = "" }: { className?: string }) {
 export function Header() {
   const { user } = useAuth();
   const { t } = useI18n();
+  const { ids: favIds } = useFavorites();
   const pathname = usePathname();
   const [badge, setBadge] = useState(0);
 
@@ -88,6 +90,16 @@ export function Header() {
           </nav>
         )}
         <LangSelect />
+        <Link
+          href="/favorites"
+          title={t("fav.title")}
+          aria-label={t("fav.title")}
+          aria-current={pathname === "/favorites" ? "page" : undefined}
+          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-stone-100 ${pathname === "/favorites" ? "text-rose-500" : "text-stone-700"}`}
+        >
+          <HeartIcon filled={pathname === "/favorites"} className="h-6 w-6" />
+          <NavCount n={favIds.size} floating />
+        </Link>
         {user ? (
           <>
             <Link href="/items/new" className="btn-primary ml-1 whitespace-nowrap !px-3 !py-2 text-sm" title={t("nav.addItem")}>

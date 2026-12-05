@@ -5,6 +5,7 @@ import { Alert, Dimensions, Image, Pressable, ScrollView, Text, View } from "rea
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { Avatar, Button, ErrorView, Field, ItemBadge, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api, type ItemDetail } from "../../lib/api";
+import { HeartButton } from "../../lib/favorites";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
 import { useI18n } from "../../lib/i18n";
@@ -174,7 +175,10 @@ export default function ItemScreen() {
         <View style={{ padding: 16, gap: 14 }}>
           <View>
             <Text style={s.muted}>{categoryLabel(item.category, lang)} · 📍 {regionLabel(item.city, lang)}</Text>
-            <Text style={[s.h1, { marginTop: 4 }]}>{item.title}</Text>
+            <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 4 }}>
+              <Text style={[s.h1, { flex: 1 }]}>{item.title}</Text>
+              {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" />}
+            </View>
             <Text style={[s.muted, { marginTop: 2 }]}>
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}
               {item.offersCount > 0 ? ` · ${t("item.offersCount", { n: item.offersCount })}` : ""}

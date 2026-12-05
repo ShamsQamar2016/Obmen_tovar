@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Footer, Header } from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
+import { FavoritesProvider } from "@/lib/favorites";
 import { I18nProvider } from "@/lib/i18n";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
 import "./globals.css";
@@ -32,9 +33,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <I18nProvider initialLang={lang}>
           <AuthProvider>
-            <Header />
-            <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">{children}</main>
-            <Footer />
+            <FavoritesProvider>
+              <Header />
+              <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">{children}</main>
+              <Footer />
+            </FavoritesProvider>
           </AuthProvider>
         </I18nProvider>
       </body>

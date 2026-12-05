@@ -552,4 +552,14 @@ export const oz: Dict = {
   "bot.adminReplyFailed": "⚠️ Javob yetkazilmadi (foydalanuvchi botni toʻxtatgan boʻlishi mumkin).",
   "bot.blocked": "⛔ Hisobingiz bloklangan. Savollar boʻlsa, shu yerga yozing — xabaringiz adminga yetkaziladi.",
   "bot.yourId": "Sizning Telegram ID'ingiz: <code>{id}</code>",
+  // Сараланганлар
+  "fav.title": "Saralanganlar",
+  "fav.add": "Saralanganlarga qoʻshish",
+  "fav.remove": "Saralanganlardan olib tashlash",
+  "fav.emptyTitle": "Hozircha boʻsh",
+  "fav.emptyText": "Yoqqan eʼlon yonidagi ♡ yurakchani bosing — u shu yerda saqlanadi.",
+  "fav.promptTitle": "Saralanganlar doim qoʻl ostida",
+  "fav.promptText": "Yoqqan buyumlarni yurakcha bilan saqlang va ularni istagan qurilmada — saytda ham, ilovada ham koʻring.",
+  "fav.promptLogin": "Kirish yoki profil yaratish",
+  "fav.promptLater": "Keyinroq",
 };

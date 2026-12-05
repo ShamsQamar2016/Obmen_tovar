@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { useEffect, useState } from "react";
-import { AppState, Pressable, Text } from "react-native";
+import { AppState, Pressable, Text, View } from "react-native";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { HeartIcon, useFavorites } from "../../lib/favorites";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 import { TabBar } from "../../components/TabBar";
@@ -20,6 +21,28 @@ function LangButton() {
       style={{ marginRight: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: colors.border }}
     >
       <Text style={{ fontSize: 13, fontWeight: "600", color: colors.text }}>🌐 {lang.toUpperCase()}</Text>
+    </Pressable>
+  );
+}
+
+/** Сарлавҳадаги юракча: сараланганлар экрани (сони билан). */
+function FavButton() {
+  const { t } = useI18n();
+  const { ids } = useFavorites();
+  return (
+    <Pressable
+      onPress={() => router.push("/favorites")}
+      accessibilityRole="button"
+      accessibilityLabel={t("fav.title")}
+      hitSlop={8}
+      style={{ marginRight: 12, padding: 4 }}
+    >
+      <HeartIcon filled={false} size={24} />
+      {ids.size > 0 && (
+        <View style={{ position: "absolute", top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: "#f43f5e", alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#fff" }}>
+          <Text style={{ color: "#fff", fontSize: 10, fontWeight: "800" }}>{ids.size > 99 ? "99+" : ids.size}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -48,7 +71,12 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brand,
         headerTitleStyle: { fontWeight: "700" },
         sceneStyle: { backgroundColor: colors.bg },
-        headerRight: () => <LangButton />,
+        headerRight: () => (
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <FavButton />
+            <LangButton />
+          </View>
+        ),
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Obmen Tovar", tabBarLabel: t("nav.home") }} />

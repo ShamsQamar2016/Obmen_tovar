@@ -10,6 +10,7 @@ import { ReportButton } from "@/components/ReportButton";
 import { Avatar, ErrorBox, ItemBadge, OfferBadge, Spinner } from "@/components/ui";
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { HeartButton } from "@/lib/favorites";
 import { useLoad } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
@@ -237,7 +238,10 @@ export default function ItemPage() {
         <div className="space-y-5">
           <div>
             <div className="text-sm text-stone-500">{categoryLabel(item.category, lang)} · 📍 {regionLabel(item.city, lang)}</div>
-            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{item.title}</h1>
+            <div className="mt-1 flex items-start gap-3">
+              <h1 className="min-w-0 flex-1 text-2xl font-bold sm:text-3xl">{item.title}</h1>
+              {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" className="shrink-0" />}
+            </div>
             <div className="mt-1 text-sm text-stone-400">
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}
               {item.offersCount > 0 && ` · ${t("item.offersCount", { n: item.offersCount })}`}

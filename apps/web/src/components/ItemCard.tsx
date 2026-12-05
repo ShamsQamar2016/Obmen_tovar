@@ -2,6 +2,8 @@
 
 import { categoryIcon, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import Link from "next/link";
+import { useAuth } from "@/lib/auth";
+import { HeartButton } from "@/lib/favorites";
 import { useI18n } from "@/lib/i18n";
 import { ItemBadge } from "./ui";
 
@@ -19,29 +21,34 @@ export function ItemPhoto({ item, className = "" }: { item: Item; className?: st
 
 export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?: boolean }) {
   const { lang } = useI18n();
+  const { user } = useAuth();
+  const mine = user?.id === item.owner.id;
   return (
-    <Link href={`/items/${item.id}`} className="card group overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10">
-      <div className="relative aspect-[4/3] overflow-hidden">
-        <ItemPhoto item={item} className="h-full w-full transition group-hover:scale-105" />
-        {showStatus && (
-          <div className="absolute left-2 top-2">
-            <ItemBadge status={item.status} />
-          </div>
-        )}
-      </div>
-      <div className="p-3.5">
-        <h3 className="line-clamp-1 font-semibold">{item.title}</h3>
-        {item.wants && (
-          <p className="mt-1.5 line-clamp-1 text-sm text-stone-600">
-            <span className="mr-1 rounded-md bg-brand/10 px-1.5 py-0.5 text-xs font-bold text-brand">⇄</span>
-            {item.wants}
-          </p>
-        )}
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-stone-500">
-          <span className="truncate">📍 {regionLabel(item.city, lang)}</span>
-          <span className="shrink-0">{timeAgo(item.createdAt, lang)}</span>
+    <div className="card group relative overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10">
+      <Link href={`/items/${item.id}`} className="block">
+        <div className="relative aspect-[4/3] overflow-hidden">
+          <ItemPhoto item={item} className="h-full w-full transition group-hover:scale-105" />
+          {showStatus && (
+            <div className="absolute left-2 top-2">
+              <ItemBadge status={item.status} />
+            </div>
+          )}
         </div>
-      </div>
-    </Link>
+        <div className="p-3.5">
+          <h3 className="line-clamp-1 font-semibold">{item.title}</h3>
+          {item.wants && (
+            <p className="mt-1.5 line-clamp-1 text-sm text-stone-600">
+              <span className="mr-1 rounded-md bg-brand/10 px-1.5 py-0.5 text-xs font-bold text-brand">⇄</span>
+              {item.wants}
+            </p>
+          )}
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-stone-500">
+            <span className="truncate">📍 {regionLabel(item.city, lang)}</span>
+            <span className="shrink-0">{timeAgo(item.createdAt, lang)}</span>
+          </div>
+        </div>
+      </Link>
+      {!mine && <HeartButton itemId={item.id} className="absolute right-2 top-2" />}
+    </div>
   );
 }

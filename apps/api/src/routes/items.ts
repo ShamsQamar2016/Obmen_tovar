@@ -154,4 +154,23 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     return null;
   });
 
+  /** Юракча: эълонни сараланганларга қўшиш. Қайта босилса ҳам хато бермайди. */
+  app.put("/items/:id/favorite", { preHandler: requireAuth }, async (req) => {
+    const { id } = parse(z.object({ id: z.string() }), req.params);
+    const me = userId(req);
+    const item = await db.item.findUnique({ where: { id }, include: { owner: true } });
+    if (!item || item.status !== "ACTIVE" || item.owner.isBlocked) throw notFound("err.itemNotFound");
+    await db.favorite.upsert({
+      where: { userId_itemId: { userId: me, itemId: id } },
+      create: { userId: me, itemId: id },
+      update: {},
+    });
+    return { favorite: true };
+  });
+
+  app.delete("/items/:id/favorite", { preHandler: requireAuth }, async (req) => {
+    const { id } = parse(z.object({ id: z.string() }), req.params);
+    await db.favorite.deleteMany({ where: { userId: userId(req), itemId: id } });
+    return { favorite: false };
+  });
 }
