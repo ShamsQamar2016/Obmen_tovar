@@ -91,6 +91,7 @@ export const uz = {
   "home.search": "Қидириш",
   "home.allRegions": "📍 Барча ҳудудлар",
   "home.all": "Ҳаммаси",
+  "home.allCategories": "Барча тоифалар",
   "home.nothingFound": "Ҳеч нарса топилмади",
   "home.tryFilters": "Филтрларни ўзгартириб кўринг.",
   "home.beFirst": "Биринчи бўлиб буюмингизни жойланг!",

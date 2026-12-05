@@ -171,22 +171,7 @@ export default function HomePage() {
           <button className="btn-primary shrink-0 !px-6">{t("home.search")}</button>
         </form>
 
-        <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-          {[{ id: "", icon: "✨" }, ...CATEGORIES].map((c) => {
-            const active = c.id === category;
-            return (
-              <button
-                key={c.id || "all"}
-                onClick={() => setCategory(active ? "" : c.id)}
-                className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium transition ${
-                  active ? "bg-[#1e1b4b] text-white shadow-md shadow-indigo-950/20" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300"
-                }`}
-              >
-                {c.icon} {c.id ? t(`cat.${c.id}` as TKey) : t("home.all")}
-              </button>
-            );
-          })}
-        </div>
+        <CategoryTiles value={category} onChange={setCategory} />
 
         {error && <ErrorBox message={error} onRetry={() => load(true)} />}
         {loading && slow && (
@@ -221,5 +206,55 @@ export default function HomePage() {
         )}
       </section>
     </>
+  );
+}
+
+/**
+ * Тоифалар: катта квадрат плиткалар (белги + ном). Телефонда икки қатор (7 + 6) бўлиб ёнга сурилади,
+ * катта экранда ҳаммаси бир кўринишда туради.
+ */
+function CategoryTiles({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { t } = useI18n();
+  const tiles = [{ id: "", icon: "" }, ...CATEGORIES];
+  return (
+    <div className="-mx-4 mb-6 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <div className="grid w-max grid-cols-[repeat(7,78px)] gap-x-2 gap-y-3 sm:w-auto sm:grid-cols-7 lg:grid-cols-[repeat(13,minmax(0,1fr))]">
+        {tiles.map((c) => {
+          const active = c.id === value;
+          const label = c.id ? t(`cat.${c.id}` as TKey) : t("home.allCategories");
+          return (
+            <button
+              key={c.id || "all"}
+              type="button"
+              onClick={() => onChange(active ? "" : c.id)}
+              aria-pressed={active}
+              className="group flex flex-col items-center gap-1.5 text-center"
+            >
+              <span
+                className={`flex aspect-square w-full max-w-[76px] items-center justify-center rounded-2xl text-[32px] transition duration-200 ${
+                  active
+                    ? "bg-emerald-50 shadow-md shadow-emerald-900/10 ring-2 ring-brand"
+                    : "bg-white shadow-sm ring-1 ring-stone-200 group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:ring-stone-300"
+                }`}
+              >
+                {c.id ? (
+                  <span className="transition-transform duration-200 group-hover:scale-110">{c.icon}</span>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="h-8 w-8 text-stone-800" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" aria-hidden>
+                    <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+                    <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+                    <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+                    <path d="M17 3.5v7M13.5 7h7" strokeLinecap="round" />
+                  </svg>
+                )}
+              </span>
+              <span className={`line-clamp-2 text-xs leading-tight sm:text-[13px] ${active ? "font-semibold text-brand" : "font-medium text-stone-700"}`}>
+                {label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

@@ -1,8 +1,9 @@
-import { CATEGORIES, type Item } from "@obmen/shared";
+import { type Item } from "@obmen/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, View } from "react-native";
+import { CategoryTiles } from "../../components/CategoryTiles";
 import { ItemCard } from "../../components/ItemCard";
-import { Chips, Empty, ErrorView, s } from "../../components/ui";
+import { Empty, ErrorView, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
@@ -55,7 +56,7 @@ export default function FeedScreen() {
         placeholderTextColor="#a8a29e"
         style={[s.input, { marginBottom: 12 }]}
       />
-      <Chips value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c.id, label: `${c.icon} ${t(`cat.${c.id}`)}` }))} />
+      <CategoryTiles value={category} onChange={setCategory} />
     </View>
   );
 

@@ -87,6 +87,7 @@ export const oz: Dict = {
   "home.search": "Qidirish",
   "home.allRegions": "📍 Barcha hududlar",
   "home.all": "Hammasi",
+  "home.allCategories": "Barcha toifalar",
   "home.nothingFound": "Hech narsa topilmadi",
   "home.tryFilters": "Filtrlarni oʻzgartirib koʻring.",
   "home.beFirst": "Birinchi boʻlib buyumingizni joylang!",

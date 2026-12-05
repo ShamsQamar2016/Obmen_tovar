@@ -86,6 +86,7 @@ export const zh: Dict = {
   "home.search": "搜索",
   "home.allRegions": "📍 所有地区",
   "home.all": "全部",
+  "home.allCategories": "全部分类",
   "home.nothingFound": "没有找到结果",
   "home.tryFilters": "请尝试更改筛选条件。",
   "home.beFirst": "成为第一个发布物品的人！",

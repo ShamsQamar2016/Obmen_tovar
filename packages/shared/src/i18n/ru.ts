@@ -86,6 +86,7 @@ export const ru: Dict = {
   "home.search": "Найти",
   "home.allRegions": "📍 Все регионы",
   "home.all": "Все",
+  "home.allCategories": "Все категории",
   "home.nothingFound": "Ничего не найдено",
   "home.tryFilters": "Попробуйте изменить фильтры.",
   "home.beFirst": "Разместите свою вещь первым!",

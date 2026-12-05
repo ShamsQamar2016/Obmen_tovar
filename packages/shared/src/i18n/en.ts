@@ -86,6 +86,7 @@ export const en: Dict = {
   "home.search": "Search",
   "home.allRegions": "📍 All regions",
   "home.all": "All",
+  "home.allCategories": "All categories",
   "home.nothingFound": "Nothing found",
   "home.tryFilters": "Try changing the filters.",
   "home.beFirst": "Be the first to list an item!",
