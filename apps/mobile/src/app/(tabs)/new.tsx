@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
+import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { ItemForm } from "../../components/ItemForm";
 import { RequireAuth } from "../../components/RequireAuth";
 import { api } from "../../lib/api";
@@ -12,7 +13,7 @@ export default function NewItemScreen() {
   const [formKey, setFormKey] = useState(0);
   return (
     <RequireAuth text={t("auth.requiredNewItem")}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardSafe>
         <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
           <ItemForm
             key={formKey}
@@ -24,7 +25,7 @@ export default function NewItemScreen() {
             }}
           />
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardSafe>
     </RequireAuth>
   );
 }

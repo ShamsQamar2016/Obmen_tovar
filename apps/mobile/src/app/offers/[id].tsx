@@ -1,7 +1,8 @@
 import { HTML_LANG, describeCash, type Message, type Offer } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { TradeReview } from "../../components/Reviews";
 import { Button, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -144,7 +145,7 @@ export default function OfferScreen() {
     ]);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
+    <KeyboardSafe>
       <ScrollView contentContainerStyle={{ padding: 14, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: "flex-end" }}>
           <OfferBadge status={offer.status} />
@@ -198,6 +199,6 @@ export default function OfferScreen() {
 
         <Chat offer={offer} meId={user.id} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSafe>
   );
 }

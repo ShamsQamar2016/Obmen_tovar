@@ -1,7 +1,8 @@
 import { categoryLabel, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Dimensions, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Dimensions, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { Avatar, Button, ErrorView, Field, ItemBadge, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api, type ItemDetail } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
@@ -167,7 +168,7 @@ export default function ItemScreen() {
   const isOwner = user?.id === item.owner.id;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
+    <KeyboardSafe>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
         <Photos item={item} />
         <View style={{ padding: 16, gap: 14 }}>
@@ -213,6 +214,6 @@ export default function ItemScreen() {
           </View>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSafe>
   );
 }

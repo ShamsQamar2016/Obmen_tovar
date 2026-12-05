@@ -2,6 +2,7 @@ import { REGIONS, regionLabel } from "@obmen/shared";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, Switch, Text, View } from "react-native";
+import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -44,43 +45,45 @@ function Profile() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 }}>
-        <Avatar name={user.name} url={user.avatarUrl} size={64} />
-        <View style={{ flex: 1 }}>
-          <Text style={s.h1}>{user.name}</Text>
-          <Text style={s.muted}>
-            {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
-          </Text>
+    <KeyboardSafe>
+      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 }}>
+          <Avatar name={user.name} url={user.avatarUrl} size={64} />
+          <View style={{ flex: 1 }}>
+            <Text style={s.h1}>{user.name}</Text>
+            <Text style={s.muted}>
+              {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
+            </Text>
+          </View>
         </View>
-      </View>
-      <Button title={`📎 ${t("chain.mine")}`} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 20 }} />
-      <LangPicker style={{ marginBottom: 14 }} />
+        <Button title={`📎 ${t("chain.mine")}`} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 20 }} />
+        <LangPicker style={{ marginBottom: 14 }} />
 
-      <Field label={t("profile.name")} value={name} onChangeText={setName} maxLength={60} />
-      <Chips label={t("profile.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
-      <Field label={t("profile.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+998 90 123 45 67" hint={t("profile.phoneHint")} />
-      <Field label={t("profile.bio")} value={bio} onChangeText={setBio} multiline maxLength={500} />
-      <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 12, marginBottom: 16 }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontWeight: "600", color: colors.text }}>{t("profile.notify")}</Text>
-          <Text style={s.muted}>{t("profile.notifyHint")}</Text>
+        <Field label={t("profile.name")} value={name} onChangeText={setName} maxLength={60} />
+        <Chips label={t("profile.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
+        <Field label={t("profile.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+998 90 123 45 67" hint={t("profile.phoneHint")} />
+        <Field label={t("profile.bio")} value={bio} onChangeText={setBio} multiline maxLength={500} />
+        <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 12, marginBottom: 16 }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: "600", color: colors.text }}>{t("profile.notify")}</Text>
+            <Text style={s.muted}>{t("profile.notifyHint")}</Text>
+          </View>
+          <Switch value={notify} onValueChange={setNotify} trackColor={{ true: colors.brand }} />
         </View>
-        <Switch value={notify} onValueChange={setNotify} trackColor={{ true: colors.brand }} />
-      </View>
-      <Button title={t("common.save")} onPress={save} loading={saving} />
-      <Button
-        title={t("profile.logout")}
-        variant="ghost"
-        style={{ marginTop: 10 }}
-        onPress={() =>
-          Alert.alert(t("profile.logoutConfirm"), "", [
-            { text: t("common.no"), style: "cancel" },
-            { text: t("profile.logout"), style: "destructive", onPress: () => void signOut() },
-          ])
-        }
-      />
-    </ScrollView>
+        <Button title={t("common.save")} onPress={save} loading={saving} />
+        <Button
+          title={t("profile.logout")}
+          variant="ghost"
+          style={{ marginTop: 10 }}
+          onPress={() =>
+            Alert.alert(t("profile.logoutConfirm"), "", [
+              { text: t("common.no"), style: "cancel" },
+              { text: t("profile.logout"), style: "destructive", onPress: () => void signOut() },
+            ])
+          }
+        />
+      </ScrollView>
+    </KeyboardSafe>
   );
 }
 

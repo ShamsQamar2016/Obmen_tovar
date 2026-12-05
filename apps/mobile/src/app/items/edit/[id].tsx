@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
+import { KeyboardSafe } from "../../../components/KeyboardSafe";
 import { ItemForm } from "../../../components/ItemForm";
 import { ErrorView, Loading } from "../../../components/ui";
 import { api } from "../../../lib/api";
@@ -13,7 +14,7 @@ export default function EditItemScreen() {
   if (loading) return <Loading />;
   if (error || !item) return <ErrorView message={error ?? t("err.notFound")} />;
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardSafe>
       <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
         <ItemForm
           initial={item}
@@ -24,6 +25,6 @@ export default function EditItemScreen() {
           }}
         />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSafe>
   );
 }
