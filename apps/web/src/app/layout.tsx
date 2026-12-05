@@ -1,25 +1,21 @@
-import { DEFAULT_LANG, HTML_LANG, isLang, translate, type Lang } from "@obmen/shared";
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
 import { Footer, Header } from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
 import { FavoritesProvider } from "@/lib/favorites";
 import { I18nProvider } from "@/lib/i18n";
-import { LANG_COOKIE } from "@/lib/lang-cookie";
+import { currentLang, DEFAULT_OG_IMAGES, SITE_URL, t } from "@/lib/seo";
+import { HTML_LANG } from "@obmen/shared";
 import "./globals.css";
-
-/** Тил: фойдаланувчи танлаган бўлса (cookie) — ўша, бўлмаса ҳар доим ўзбекча (кирилл). */
-async function currentLang(): Promise<Lang> {
-  const fromCookie = (await cookies()).get(LANG_COOKIE)?.value;
-  if (isLang(fromCookie)) return fromCookie;
-  return DEFAULT_LANG;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await currentLang();
   return {
-    title: `Obmen Tovar — ${translate(lang, "app.tagline")}`,
-    description: translate(lang, "meta.description"),
+    metadataBase: new URL(SITE_URL),
+    title: { default: t(lang, "seo.homeTitle"), template: "%s | Obmen Tovar" },
+    description: t(lang, "seo.homeDescription"),
+    applicationName: "Obmen Tovar",
+    openGraph: { siteName: "Obmen Tovar", type: "website", locale: HTML_LANG[lang].replace("-", "_"), images: DEFAULT_OG_IMAGES },
+    twitter: { card: "summary_large_image" },
   };
 }
 

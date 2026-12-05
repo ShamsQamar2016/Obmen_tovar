@@ -77,3 +77,7 @@ services:
         value: "22"
       - key: NEXT_PUBLIC_API_URL
         value: https://obmen-tovar-api.onrender.com
+      # Сайтнинг асосий манзили (Google, sitemap, Telegram ҳавола кўриниши учун).
+      # almashaman.uz Render'да тасдиқлангач: https://almashaman.uz
+      - key: SITE_URL
+        value: https://obmen-tovar-web.onrender.com

@@ -555,4 +555,17 @@ export const en: Dict = {
   "fav.promptText": "Save the items you like with a heart and see them on any device — on the website and in the app.",
   "fav.promptLogin": "Sign in or create a profile",
   "fav.promptLater": "Maybe later",
+  // Қидирув тизимлари (SEO)
+  "seo.homeTitle": "Obmen Tovar — swap items in Uzbekistan: trade what you don't need for what you do",
+  "seo.homeDescription": "A free barter platform in Uzbekistan: swap phones, clothes, books, bikes and other things without money. Posting listings is free.",
+  "seo.catTitle": "Swap {category} — {place}",
+  "seo.regionTitle": "Swap items — {place}",
+  "seo.allUzbekistan": "all of Uzbekistan",
+  "seo.catDescription": "Swap listings in {category} ({place}). Trade what you don't need for what you do, no money involved — Obmen Tovar.",
+  "seo.regionDescription": "Item swap listings ({place}): phones, clothes, books, electronics and more. Trade what you don't need, no money involved — Obmen Tovar.",
+  "seo.itemTitle": "{title} — swap, {place}",
+  "seo.itemWants": "Wants in return: {wants}.",
+  "seo.itemFallback": "Item up for swap ({place}). Send an offer on Obmen Tovar.",
+  "seo.otherRegions": "By region",
+  "seo.otherCategories": "Other categories",
 };

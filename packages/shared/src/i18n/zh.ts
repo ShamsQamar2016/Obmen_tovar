@@ -551,4 +551,17 @@ export const zh: Dict = {
   "fav.promptText": "用爱心收藏喜欢的物品，并在任何设备上查看——网站和应用均可。",
   "fav.promptLogin": "登录或创建账户",
   "fav.promptLater": "以后再说",
+  // Қидирув тизимлари (SEO)
+  "seo.homeTitle": "Obmen Tovar — 乌兹别克斯坦以物换物平台：用闲置换所需",
+  "seo.homeDescription": "乌兹别克斯坦免费以物换物平台：无需金钱即可交换手机、衣物、书籍、自行车等物品。发布信息免费。",
+  "seo.catTitle": "{category}交换 — {place}",
+  "seo.regionTitle": "以物换物 — {place}",
+  "seo.allUzbekistan": "乌兹别克斯坦全境",
+  "seo.catDescription": "「{category}」类交换信息（{place}）。无需金钱，用闲置换所需 — Obmen Tovar。",
+  "seo.regionDescription": "以物换物信息（{place}）：手机、衣物、书籍、电子产品等。无需金钱，用闲置换所需 — Obmen Tovar。",
+  "seo.itemTitle": "{title} — 交换，{place}",
+  "seo.itemWants": "希望换取：{wants}。",
+  "seo.itemFallback": "待交换物品（{place}）。在 Obmen Tovar 上发送交换提议。",
+  "seo.otherRegions": "按地区",
+  "seo.otherCategories": "其他类别",
 };

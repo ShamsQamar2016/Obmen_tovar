@@ -76,7 +76,9 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       const me = viewer && viewer !== item.ownerId ? await db.user.findUnique({ where: { id: viewer } }) : null;
       if (item.ownerId !== viewer && !(me && isAdmin(cfg, me))) throw notFound("err.itemNotFound");
     }
-    if (viewer !== item.ownerId) {
+    // Сайт сервери саҳифани олдиндан тайёрлаганда (x-no-view) кўришлар санамайди:
+    // уни браузердаги ҳақиқий очилиш санайди.
+    if (viewer !== item.ownerId && req.headers["x-no-view"] !== "1") {
       await db.item.update({ where: { id }, data: { views: { increment: 1 } } });
     }
     const [offersCount, tradesCount] = await Promise.all([
@@ -152,6 +154,19 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     emit(r.events);
     reply.code(204);
     return null;
+  });
+
+  /** Қидирув тизимлари учун (sitemap.xml): фаол эълонлар ва эълони бор «тоифа + вилоят» жуфтлари. */
+  app.get("/sitemap", async () => {
+    const where: Prisma.ItemWhereInput = { status: "ACTIVE", owner: { isBlocked: false } };
+    const [items, groups] = await Promise.all([
+      db.item.findMany({ where, select: { id: true, updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 45000 }),
+      db.item.groupBy({ by: ["category", "city"], where, _count: { _all: true }, _max: { updatedAt: true } }),
+    ]);
+    return {
+      items: items.map((i) => ({ id: i.id, updatedAt: i.updatedAt.toISOString() })),
+      groups: groups.map((g) => ({ category: g.category, city: g.city, count: g._count._all, updatedAt: g._max.updatedAt?.toISOString() ?? null })),
+    };
   });
 
   /** Юракча: эълонни сараланганларга қўшиш. Қайта босилса ҳам хато бермайди. */

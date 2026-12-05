@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./auth";
 
 /** Оддий маълумот юклаш хуки. */
-export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
-  const [data, setData] = useState<T | null>(null);
+export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = [], initial: T | null = null) {
+  const [data, setData] = useState<T | null>(initial);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 

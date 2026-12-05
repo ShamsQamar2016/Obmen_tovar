@@ -562,4 +562,17 @@ export const oz: Dict = {
   "fav.promptText": "Yoqqan buyumlarni yurakcha bilan saqlang va ularni istagan qurilmada — saytda ham, ilovada ham koʻring.",
   "fav.promptLogin": "Kirish yoki profil yaratish",
   "fav.promptLater": "Keyinroq",
+  // Қидирув тизимлари (SEO)
+  "seo.homeTitle": "Obmen Tovar — buyum almashish: keraksizini kerakli buyumga almashtiring",
+  "seo.homeDescription": "Oʻzbekistondagi pulsiz almashuv platformasi: telefon, kiyim, kitob, velosiped va boshqa buyumlarni bir-biriga almashtiring. Eʼlon joylash bepul.",
+  "seo.catTitle": "{category} almashish — {place}",
+  "seo.regionTitle": "Buyum almashish — {place}",
+  "seo.allUzbekistan": "butun Oʻzbekiston",
+  "seo.catDescription": "{category} toifasidagi almashuv eʼlonlari ({place}). Keraksiz buyumingizni kerakli buyumga pulsiz almashtiring — Obmen Tovar.",
+  "seo.regionDescription": "Buyum almashuv eʼlonlari ({place}): telefon, kiyim, kitob, texnika va boshqalar. Keraksiz buyumingizni pulsiz almashtiring — Obmen Tovar.",
+  "seo.itemTitle": "{title} — almashish, {place}",
+  "seo.itemWants": "Evaziga: {wants}.",
+  "seo.itemFallback": "Almashishga qoʻyilgan buyum ({place}). Obmen Tovar'da taklif yuboring.",
+  "seo.otherRegions": "Viloyatlar boʻyicha",
+  "seo.otherCategories": "Boshqa toifalar",
 };

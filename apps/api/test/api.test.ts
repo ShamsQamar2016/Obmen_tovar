@@ -498,3 +498,22 @@ describe("сараланганлар (юракча)", () => {
     expect(list3.json()).toEqual([]);
   });
 });
+
+describe("қидирув тизимлари учун", () => {
+  it("/sitemap фаол эълонларни ва тоифа+вилоят жуфтларини беради; x-no-view кўришни санамайди", async () => {
+    const a = await t.login("Эгаси");
+    const x = await t.createItem(a.auth, "Велосипед", { category: "sport", city: "samarkand" });
+    await t.createItem(a.auth, "Тўп", { category: "sport", city: "samarkand" });
+    const hidden = await t.createItem(a.auth, "Яширин");
+    await t.app.inject({ method: "PATCH", url: `/items/${hidden.id}`, headers: a.auth, payload: { status: "HIDDEN" } });
+
+    const r = (await t.app.inject({ method: "GET", url: "/sitemap" })).json();
+    expect(r.items).toHaveLength(2);
+    expect(r.groups).toEqual([expect.objectContaining({ category: "sport", city: "samarkand", count: 2 })]);
+
+    await t.app.inject({ method: "GET", url: `/items/${x.id}`, headers: { "x-no-view": "1" } });
+    await t.app.inject({ method: "GET", url: `/items/${x.id}` });
+    // Жавобдаги views сўровдан олдинги қиймат: 2-ўқишда фақат битта (оддий) кўриш саналган бўлади.
+    expect((await t.app.inject({ method: "GET", url: `/items/${x.id}`, headers: { "x-no-view": "1" } })).json().views).toBe(1);
+  });
+});

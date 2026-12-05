@@ -575,6 +575,19 @@ export const uz = {
   "fav.promptText": "Ёққан буюмларни юракча билан сақланг ва уларни истаган қурилмада — сайтда ҳам, иловада ҳам кўринг.",
   "fav.promptLogin": "Кириш ёки профил яратиш",
   "fav.promptLater": "Кейинроқ",
+  // Қидирув тизимлари (SEO)
+  "seo.homeTitle": "Obmen Tovar — буюм алмашиш: кераксизини керакли буюмга алмаштиринг",
+  "seo.homeDescription": "Ўзбекистондаги пулсиз алмашув платформаси: телефон, кийим, китоб, велосипед ва бошқа буюмларни бир-бирига алмаштиринг. Эълон жойлаш бепул.",
+  "seo.catTitle": "{category} алмашиш — {place}",
+  "seo.regionTitle": "Буюм алмашиш — {place}",
+  "seo.allUzbekistan": "бутун Ўзбекистон",
+  "seo.catDescription": "{category} тоифасидаги алмашув эълонлари ({place}). Кераксиз буюмингизни керакли буюмга пулсиз алмаштиринг — Obmen Tovar.",
+  "seo.regionDescription": "Буюм алмашув эълонлари ({place}): телефон, кийим, китоб, техника ва бошқалар. Кераксиз буюмингизни пулсиз алмаштиринг — Obmen Tovar.",
+  "seo.itemTitle": "{title} — алмашиш, {place}",
+  "seo.itemWants": "Эвазига: {wants}.",
+  "seo.itemFallback": "Алмашишга қўйилган буюм ({place}). Obmen Tovar'да таклиф юборинг.",
+  "seo.otherRegions": "Вилоятлар бўйича",
+  "seo.otherCategories": "Бошқа тоифалар",
 } as const;
 
 export type TKey = keyof typeof uz;

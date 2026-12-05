@@ -1,0 +1,44 @@
+import { CATEGORY_IDS } from "@obmen/shared";
+import type { MetadataRoute } from "next";
+import { landingHref } from "@/lib/links";
+import { serverApi, SITE_URL } from "@/lib/seo";
+
+/** Ҳар сафар сўралганда тайёрланади: сайт манзили (SITE_URL) ва эълонлар доим янги бўлсин. API жавоби 1 соат кешланади. */
+export const dynamic = "force-dynamic";
+
+
+interface SitemapData {
+  items: { id: string; updatedAt: string }[];
+  groups: { category: string; city: string; count: number; updatedAt: string | null }[];
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const data = await serverApi<SitemapData>("/sitemap", 3600);
+  const url = (path: string) => `${SITE_URL}${path}`;
+  const latest = (list: (string | null)[]) => list.filter(Boolean).sort().at(-1) ?? undefined;
+
+  const entries: MetadataRoute.Sitemap = [
+    { url: url("/"), changeFrequency: "hourly", priority: 1, lastModified: latest(data?.items.map((i) => i.updatedAt) ?? []) },
+  ];
+  // Ҳар бир тоифа (эълони бўлмаса ҳам — тоифа саҳифаси доим бор).
+  for (const c of CATEGORY_IDS) {
+    const groups = data?.groups.filter((g) => g.category === c) ?? [];
+    entries.push({ url: url(landingHref(c, "")), changeFrequency: "daily", priority: 0.8, lastModified: latest(groups.map((g) => g.updatedAt)) });
+  }
+  if (data) {
+    // Эълони бор «тоифа + вилоят» ва «вилоят» саҳифалари (бўш саҳифаларни бермаймиз).
+    const cities = new Map<string, (string | null)[]>();
+    for (const g of data.groups) {
+      entries.push({ url: url(landingHref(g.category, g.city)), changeFrequency: "daily", priority: 0.6, lastModified: g.updatedAt ?? undefined });
+      cities.set(g.city, [...(cities.get(g.city) ?? []), g.updatedAt]);
+    }
+    for (const [city, dates] of cities) {
+      entries.push({ url: url(landingHref("", city)), changeFrequency: "daily", priority: 0.7, lastModified: latest(dates) });
+    }
+    for (const i of data.items) {
+      entries.push({ url: url(`/items/${i.id}`), changeFrequency: "weekly", priority: 0.5, lastModified: i.updatedAt });
+    }
+  }
+  entries.push({ url: url("/privacy"), changeFrequency: "yearly", priority: 0.1 }, { url: url("/terms"), changeFrequency: "yearly", priority: 0.1 });
+  return entries;
+}

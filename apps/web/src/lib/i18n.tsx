@@ -20,6 +20,12 @@ export function I18nProvider({ initialLang, children }: { initialLang: Lang; chi
   const setLang = useCallback((l: Lang) => {
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = HTML_LANG[l];
+    // Манзилдаги ?lang= эскирди: олиб ташлаймиз (янгиланганда ҳам танланган тил қолсин).
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.delete("lang");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
     setApiLang(l);
     setLangState(l);
   }, []);

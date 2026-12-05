@@ -558,4 +558,17 @@ export const ru: Dict = {
   "fav.promptText": "Сохраняйте понравившиеся вещи сердечком и смотрите их на любом устройстве — на сайте и в приложении.",
   "fav.promptLogin": "Войти или создать профиль",
   "fav.promptLater": "Ещё подумаю",
+  // Қидирув тизимлари (SEO)
+  "seo.homeTitle": "Obmen Tovar — обмен вещей в Узбекистане: меняйте ненужное на нужное",
+  "seo.homeDescription": "Бесплатная площадка обмена вещей в Узбекистане: меняйте телефоны, одежду, книги, велосипеды и другие вещи без денег. Размещение объявлений бесплатно.",
+  "seo.catTitle": "Обмен: {category} — {place}",
+  "seo.regionTitle": "Обмен вещей — {place}",
+  "seo.allUzbekistan": "весь Узбекистан",
+  "seo.catDescription": "Объявления об обмене в категории «{category}» ({place}). Меняйте ненужные вещи на нужные без денег — Obmen Tovar.",
+  "seo.regionDescription": "Объявления об обмене вещей ({place}): телефоны, одежда, книги, техника и другое. Меняйте ненужное без денег — Obmen Tovar.",
+  "seo.itemTitle": "{title} — обмен, {place}",
+  "seo.itemWants": "Взамен хочет: {wants}.",
+  "seo.itemFallback": "Вещь для обмена ({place}). Предложите обмен на Obmen Tovar.",
+  "seo.otherRegions": "По регионам",
+  "seo.otherCategories": "Другие категории",
 };

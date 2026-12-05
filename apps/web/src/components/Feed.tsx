@@ -1,0 +1,212 @@
+"use client";
+
+import { CATEGORIES, REGIONS, regionLabel, type Item, type Page, type TKey } from "@obmen/shared";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { ItemCard } from "@/components/ItemCard";
+import { Empty, ErrorBox, Spinner } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import { landingHref } from "@/lib/links";
+
+/** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
+function FeedSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i} className="card overflow-hidden">
+          <div className="aspect-[4/3] animate-pulse bg-stone-200/70" />
+          <div className="space-y-2 p-3.5">
+            <div className="h-4 w-3/4 animate-pulse rounded bg-stone-200/80" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-stone-100" />
+            <div className="h-3 w-2/3 animate-pulse rounded bg-stone-100" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Эълонлар тасмаси: қидирув, вилоят, тоифалар ва карточкалар.
+ * `initial` — сайт серверида олдиндан олинган биринчи саҳифа (Google ва AI'лар учун HTML'да тайёр туради).
+ * `landing` — тоифа/вилоят саҳифасида: тоифа ёки вилоят танланса, ўша саҳифага ўтади.
+ */
+export function Feed({
+  initial = null,
+  category: fixedCategory = "",
+  city: fixedCity = "",
+  landing = false,
+}: {
+  initial?: Page<Item> | null;
+  category?: string;
+  city?: string;
+  landing?: boolean;
+}) {
+  const { t, lang } = useI18n();
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState(fixedCategory);
+  const [city, setCity] = useState(fixedCity);
+  const [items, setItems] = useState<Item[]>(initial?.items ?? []);
+  const [cursor, setCursor] = useState<string | null>(initial?.nextCursor ?? null);
+  const [loading, setLoading] = useState(!initial);
+  const [error, setError] = useState<string | null>(null);
+  // Жавоб 4 сониядан кечикса, сервер уйғонаётганини айтамиз.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
+  async function load(reset: boolean) {
+    setLoading(true);
+    setError(null);
+    try {
+      const page = await api.items({ q: query, category, city, cursor: reset ? undefined : (cursor ?? undefined) });
+      setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
+      setCursor(page.nextCursor);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("common.error"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Сервер берган биринчи саҳифа бор бўлса, қайта юкламаймиз (фильтр ўзгармагунча).
+  const skipFirst = useRef(!!initial);
+  useEffect(() => {
+    if (skipFirst.current) {
+      skipFirst.current = false;
+      return;
+    }
+    void load(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, category, city]);
+
+  const pickCategory = (c: string) => (landing ? router.push(landingHref(c, city)) : setCategory(c));
+  const pickCity = (r: string) => (landing ? router.push(landingHref(category, r)) : setCity(r));
+
+  return (
+    <>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setQuery(q.trim());
+        }}
+        className="mb-4 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-stone-200 sm:flex-row"
+      >
+        <input
+          className="min-w-0 flex-1 rounded-xl px-3.5 py-2.5 outline-none placeholder:text-stone-400 focus:bg-stone-50"
+          placeholder={t("home.searchPlaceholder")}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <select
+          className="rounded-xl bg-stone-100 px-3 py-2.5 text-sm font-medium text-stone-700 outline-none hover:bg-stone-200/70 sm:w-56"
+          value={city}
+          onChange={(e) => pickCity(e.target.value)}
+          aria-label={t("profile.region")}
+        >
+          <option value="">{t("home.allRegions")}</option>
+          {REGIONS.map((r) => (
+            <option key={r} value={r}>{regionLabel(r, lang)}</option>
+          ))}
+        </select>
+        <button className="btn-primary shrink-0 !px-6">{t("home.search")}</button>
+      </form>
+
+      <CategoryTiles value={category} city={city} onChange={pickCategory} />
+
+      {error && <ErrorBox message={error} onRetry={() => load(true)} />}
+      {loading && slow && (
+        <p className="mb-4 flex rounded-xl bg-emerald-50/70 py-2.5 items-center justify-center gap-2 text-sm text-stone-500" role="status">
+          <span className="h-2 w-2 animate-ping rounded-full bg-[#0d9511]" /> {t("home.wakeUp")}
+        </p>
+      )}
+      {!error && !loading && items.length === 0 && (
+        <Empty
+          title={t("home.nothingFound")}
+          text={
+            city && !query && !category
+              ? t("home.emptyRegion", { region: regionLabel(city, lang) })
+              : query || category || city
+                ? t("home.tryFilters")
+                : t("home.beFirst")
+          }
+          action={<Link href="/items/new" className="btn-primary">{t("nav.addItem")}</Link>}
+        />
+      )}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {items.map((i) => (
+          <ItemCard key={i.id} item={i} />
+        ))}
+      </div>
+      {loading && items.length === 0 && !error && <FeedSkeleton />}
+      {loading && items.length > 0 && <Spinner />}
+      {!loading && cursor && (
+        <div className="mt-8 text-center">
+          <button className="btn-ghost" onClick={() => load(false)}>{t("home.loadMore")}</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Тоифалар: катта квадрат плиткалар (белги + ном). Телефонда икки қатор (7 + 6) бўлиб ёнга сурилади,
+ * катта экранда ҳаммаси бир кўринишда туради.
+ */
+function CategoryTiles({ value, city, onChange }: { value: string; city: string; onChange: (v: string) => void }) {
+  const { t } = useI18n();
+  const tiles = [{ id: "", icon: "" }, ...CATEGORIES];
+  return (
+    <div className="-mx-4 mb-6 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <div className="grid w-max grid-cols-[repeat(7,78px)] gap-x-2 gap-y-3 sm:w-auto sm:grid-cols-7 lg:grid-cols-[repeat(13,minmax(0,1fr))]">
+        {tiles.map((c) => {
+          const active = c.id === value;
+          const label = c.id ? t(`cat.${c.id}` as TKey) : t("home.allCategories");
+          return (
+            // Ҳавола (қидирув тизимлари тоифа саҳифаларини топсин), лекин босилганда жойида фильтрлайди.
+            <a
+              key={c.id || "all"}
+              href={landingHref(active ? "" : c.id, city)}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                onChange(active ? "" : c.id);
+              }}
+              aria-current={active ? "true" : undefined}
+              className="group flex flex-col items-center gap-1.5 text-center"
+            >
+              <span
+                className={`flex aspect-square w-full max-w-[76px] items-center justify-center rounded-2xl text-[32px] transition duration-200 ${
+                  active
+                    ? "bg-emerald-50 shadow-md shadow-emerald-900/10 ring-2 ring-brand"
+                    : "bg-white shadow-sm ring-1 ring-stone-200 group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:ring-stone-300"
+                }`}
+              >
+                {c.id ? (
+                  <span className="transition-transform duration-200 group-hover:scale-110">{c.icon}</span>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="h-8 w-8 text-stone-800" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" aria-hidden>
+                    <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+                    <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+                    <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+                    <path d="M17 3.5v7M13.5 7h7" strokeLinecap="round" />
+                  </svg>
+                )}
+              </span>
+              <span className={`line-clamp-2 text-xs leading-tight sm:text-[13px] ${active ? "font-semibold text-brand" : "font-medium text-stone-700"}`}>
+                {label}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
