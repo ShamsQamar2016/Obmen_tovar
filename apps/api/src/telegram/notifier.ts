@@ -1,4 +1,4 @@
-import type { Item, Message, Offer, Report, Review, User } from "@prisma/client";
+import type { Feedback, Item, Message, Offer, Report, Review, User } from "@prisma/client";
 
 export type FullOffer = Offer & {
   fromUser: User;
@@ -25,6 +25,10 @@ export type NotifyEvent =
   | { type: "item_removed"; item: Item & { owner: User } }
   /** Янги шикоят — админларга. */
   | { type: "report_new"; admins: User[]; report: ReportFull }
+  /** Админга янги мурожаат (сайт/илова шаклидан). */
+  | { type: "feedback_new"; admins: User[]; feedback: Feedback & { user: User | null } }
+  /** Админ мурожаатга жавоб берди — фойдаланувчига (Telegram'и бор бўлса). */
+  | { type: "feedback_reply"; user: User; feedback: Feedback }
   /** Паролни тиклаш ҳаволаси (хабарномалар ўчиқ бўлса ҳам юборилади). */
   | { type: "password_reset"; user: User; link: string };
 

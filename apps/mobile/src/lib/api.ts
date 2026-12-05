@@ -102,6 +102,8 @@ export interface AiDescribeResult {
 export const api = {
   config: () => request<{ telegramBot: string | null; devLogin: boolean; ai?: boolean }>("/config"),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),
+  /** Админга мурожаат (савол, муаммо, таклиф). */
+  feedback: (data: { kind: "QUESTION" | "PROBLEM" | "IDEA"; text: string; contact: string | null }) => post<{ ok: true }>("/feedback", data),
   /** Сайт орқали кириш (Google, почта) учун токен: сайт уни тасдиқлайди, илова loginStatus билан кутади. */
   appLoginStart: () => post<{ token: string; expiresAt: string }>("/auth/app/start"),
   loginStatus: (t: string) => request<LoginStatus>(`/auth/telegram/status?token=${encodeURIComponent(t)}`),

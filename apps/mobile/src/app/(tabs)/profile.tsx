@@ -57,7 +57,8 @@ function Profile() {
           </View>
         </View>
         <Button title={`📎 ${t("chain.mine")}`} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 10 }} />
-        <Button title={`♡ ${t("fav.title")}`} variant="ghost" onPress={() => router.push("/favorites")} style={{ marginBottom: 20 }} />
+        <Button title={`♡ ${t("fav.title")}`} variant="ghost" onPress={() => router.push("/favorites")} style={{ marginBottom: 10 }} />
+        <Button title={t("footer.contact")} variant="ghost" onPress={() => router.push("/contact")} style={{ marginBottom: 20 }} />
         <LangPicker style={{ marginBottom: 14 }} />
 
         <Field label={t("profile.name")} value={name} onChangeText={setName} maxLength={60} />

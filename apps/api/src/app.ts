@@ -9,6 +9,7 @@ import { MAX_PHOTO_BYTES, translate } from "@obmen/shared";
 import type { Config } from "./config";
 import type { Db } from "./lib/db";
 import { HttpError } from "./lib/errors";
+import { feedbackRoutes } from "./routes/feedback";
 import { reqLang } from "./lib/lang";
 import { Serializer } from "./lib/serialize";
 import { authRoutes } from "./routes/auth";
@@ -100,6 +101,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
   await app.register(async (s) => uploadRoutes(s, ctx));
   await app.register(async (s) => adminRoutes(s, ctx));
   await app.register(async (s) => aiRoutes(s, ctx));
+  await app.register(async (s) => feedbackRoutes(s, ctx));
 
   // Блокланганлар рўйхатини хотирага юклаймиз (requireAuth шуни текширади).
   blockedUsers.clear();

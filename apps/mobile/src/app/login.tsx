@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { AppState, Linking, ScrollView, Text, View } from "react-native";
+import { AppState, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { Button, Field, LangPicker, s } from "../components/ui";
 import { WEB_URL, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -137,6 +137,9 @@ export default function LoginScreen() {
       {error && <Text style={{ color: "#b91c1c", textAlign: "center", marginTop: 16 }}>{error}</Text>}
 
       <LangPicker style={{ marginTop: 32, alignItems: "center" }} />
+      <Pressable onPress={() => router.push("/contact")} hitSlop={8} style={{ marginTop: 20, alignSelf: "center", padding: 6 }}>
+        <Text style={{ color: colors.muted, fontSize: 14, textDecorationLine: "underline" }}>{t("footer.contact")}</Text>
+      </Pressable>
     </ScrollView>
   );
 }

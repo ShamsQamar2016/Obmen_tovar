@@ -46,6 +46,7 @@ model User {
   reportsMade    Report[]     @relation("ReportAuthor")
   reportsGot     Report[]     @relation("ReportTarget")
   favorites      Favorite[]
+  feedback       Feedback[]
 }
 
 enum LoginTokenStatus {
@@ -265,4 +266,36 @@ model Favorite {
 
   @@id([userId, itemId])
   @@index([itemId])
+}
+
+enum FeedbackKind {
+  QUESTION
+  PROBLEM
+  IDEA
+}
+
+enum FeedbackStatus {
+  OPEN
+  RESOLVED
+}
+
+/// Админга мурожаат: савол, муаммо ёки таклиф (сайт ва иловадаги шакл орқали).
+model Feedback {
+  id        String         @id @default(cuid())
+  /// Кирмасдан ёзган бўлса — null (унда contact бўлади).
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  kind      FeedbackKind
+  text      String
+  /// Жавоб учун алоқа (почта ёки телефон).
+  contact   String?
+  /// Ёзилган тил: жавоб хати шу тилда.
+  lang      String         @default("uz")
+  status    FeedbackStatus @default(OPEN)
+  reply     String?
+  repliedAt DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId])
 }

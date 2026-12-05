@@ -77,6 +77,31 @@ export class TelegramNotifier implements Notifier {
       this.link(kb, t("bot.btnTerms"), "/terms");
       return [{ to: ev.item.owner, force: true, keyboard: kb, text: t("bot.itemRemoved", { title: q(ev.item.title, lang) }) }];
     }
+    if (ev.type === "feedback_new") {
+      const f = ev.feedback;
+      return ev.admins.map((admin) => {
+        const { t } = tFor(admin);
+        const kb = new InlineKeyboard();
+        this.link(kb, t("bot.btnAdmin"), "/admin?tab=feedback");
+        return {
+          to: admin,
+          force: true,
+          keyboard: kb,
+          text: t("bot.feedbackNew", {
+            kind: t(`feedback.kind.${f.kind}` as TKey),
+            from: f.user ? who(f.user) : t("admin.anonymous"),
+            text: esc(f.text),
+            contact: f.contact ? t("bot.feedbackContact", { contact: esc(f.contact) }) : "",
+            id: f.id,
+          }),
+        };
+      });
+    }
+    if (ev.type === "feedback_reply") {
+      const { t } = tFor(ev.user);
+      const question = ev.feedback.text.length > 200 ? `${ev.feedback.text.slice(0, 200)}…` : ev.feedback.text;
+      return [{ to: ev.user, force: true, text: t("bot.feedbackReply", { question: esc(question), text: esc(ev.feedback.reply ?? "") }) }];
+    }
     if (ev.type === "report_new") {
       const r = ev.report;
       return ev.admins.map((admin) => {

@@ -126,7 +126,7 @@ export async function createReport(
 
 export async function stats(db: Db) {
   const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
-  const [users, usersWeek, blocked, items, trades, tradesWeek, openReports] = await Promise.all([
+  const [users, usersWeek, blocked, items, trades, tradesWeek, openReports, openFeedback] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { createdAt: { gt: weekAgo } } }),
     db.user.count({ where: { isBlocked: true } }),
@@ -134,8 +134,9 @@ export async function stats(db: Db) {
     db.trade.count(),
     db.trade.count({ where: { createdAt: { gt: weekAgo } } }),
     db.report.count({ where: { status: "OPEN" } }),
+    db.feedback.count({ where: { status: "OPEN" } }),
   ]);
-  return { users, usersWeek, blocked, items, trades, tradesWeek, openReports };
+  return { users, usersWeek, blocked, items, trades, tradesWeek, openReports, openFeedback };
 }
 
 export function adminUserView(u: User & { _count?: { items: number } }) {

@@ -24,6 +24,7 @@ function AppStack() {
       <Stack.Screen name="offers/[id]" options={{ title: t("nav.offer") }} />
       <Stack.Screen name="users/[id]" options={{ title: t("nav.profile") }} />
       <Stack.Screen name="favorites" options={{ title: t("fav.title") }} />
+      <Stack.Screen name="contact" options={{ title: t("contact.title") }} />
     </Stack>
   );
 }

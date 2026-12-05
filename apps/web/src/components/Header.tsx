@@ -206,6 +206,7 @@ export function Footer() {
         </span>
         <span>{t("app.tagline")}</span>
         <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <Link href="/contact" className="font-medium text-stone-700 hover:text-stone-900 hover:underline">{t("footer.contact")}</Link>
           <Link href="/privacy" className="hover:text-stone-800 hover:underline">{PRIVACY[lang].title}</Link>
           <Link href="/terms" className="hover:text-stone-800 hover:underline">{TERMS[lang].title}</Link>
           <span>© {new Date().getFullYear()}</span>

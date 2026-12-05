@@ -7,13 +7,13 @@ import { Suspense, useEffect, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
 import { Stars } from "@/components/Reviews";
 import { ErrorBox, ItemBadge, Spinner } from "@/components/ui";
-import { api, type AdminReport, type AdminUser } from "@/lib/api";
+import { api, type AdminFeedback, type AdminReport, type AdminUser } from "@/lib/api";
 import { useLoad, useRequireAuth } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
-const TABS = ["stats", "reports", "users", "items"] as const;
+const TABS = ["stats", "feedback", "reports", "users", "items"] as const;
 type Tab = (typeof TABS)[number];
-const TAB_LABEL: Record<Tab, TKey> = { stats: "admin.tabStats", reports: "admin.tabReports", users: "admin.tabUsers", items: "admin.tabItems" };
+const TAB_LABEL: Record<Tab, TKey> = { stats: "admin.tabStats", feedback: "admin.tabFeedback", reports: "admin.tabReports", users: "admin.tabUsers", items: "admin.tabItems" };
 
 /** Амални бажариб, хатони кўрсатади ва рўйхатни янгилайди. */
 function useAction(reload: () => void) {
@@ -62,6 +62,7 @@ function AdminInner() {
         ))}
       </div>
       {tab === "stats" && <StatsTab />}
+      {tab === "feedback" && <FeedbackTab />}
       {tab === "reports" && <ReportsTab />}
       {tab === "users" && <UsersTab />}
       {tab === "items" && <ItemsTab />}
@@ -81,6 +82,7 @@ function StatsTab() {
     ["admin.statItems", data.items],
     ["admin.statTrades", data.trades],
     ["admin.statTradesWeek", data.tradesWeek],
+    ["admin.statFeedback", data.openFeedback, data.openFeedback ? "text-amber-600" : undefined],
     ["admin.statReports", data.openReports, data.openReports ? "text-red-600" : undefined],
     ["admin.statBlocked", data.blocked],
   ];
@@ -92,6 +94,108 @@ function StatsTab() {
           <div className="mt-1 text-sm text-stone-500">{t(k)}</div>
         </div>
       ))}
+    </div>
+  );
+}
+
+function FeedbackTab() {
+  const { t } = useI18n();
+  const [status, setStatus] = useState<"OPEN" | "RESOLVED">("OPEN");
+  const { data, error, loading, reload } = useLoad(() => api.admin.feedback(status), [status]);
+  return (
+    <div>
+      <div className="mb-4 flex gap-2">
+        {(["OPEN", "RESOLVED"] as const).map((s) => (
+          <button key={s} onClick={() => setStatus(s)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${status === s ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}>
+            {t(s === "OPEN" ? "admin.open" : "admin.resolved")}
+          </button>
+        ))}
+      </div>
+      {loading && !data ? (
+        <Spinner />
+      ) : error ? (
+        <ErrorBox message={error} onRetry={reload} />
+      ) : !data?.length ? (
+        <p className="py-12 text-center text-stone-500">{t("admin.feedbackEmpty")}</p>
+      ) : (
+        <div className="space-y-3">
+          {data.map((f) => (
+            <FeedbackCard key={f.id} f={f} reload={reload} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const KIND_STYLE: Record<AdminFeedback["kind"], string> = {
+  QUESTION: "bg-sky-100 text-sky-800",
+  PROBLEM: "bg-red-100 text-red-700",
+  IDEA: "bg-amber-100 text-amber-800",
+};
+
+function FeedbackCard({ f, reload }: { f: AdminFeedback; reload: () => void }) {
+  const { t, lang } = useI18n();
+  const { busy, run } = useAction(reload);
+  const [text, setText] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const contacts = [f.contact, f.user?.email, f.user?.phone, f.user?.telegramUsername ? `@${f.user.telegramUsername}` : null].filter(Boolean);
+  return (
+    <div className="card p-4">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className={`rounded-full px-2.5 py-0.5 font-medium ${KIND_STYLE[f.kind]}`}>{t(`feedback.kind.${f.kind}`)}</span>
+        <span className="text-stone-400">{timeAgo(f.createdAt, lang)}</span>
+      </div>
+      <div className="mt-2 text-sm">
+        <span className="text-stone-500">{t("admin.from")}: </span>
+        {f.user ? (
+          <Link href={`/users/${f.user.id}`} className="font-medium hover:underline">{f.user.name}</Link>
+        ) : (
+          <span className="font-medium">{t("admin.anonymous")}</span>
+        )}
+        {f.user?.telegramLinked && <span className="ml-1.5 text-xs text-[#229ED9]">Telegram ✓</span>}
+      </div>
+      {contacts.length > 0 && (
+        <div className="mt-1 text-sm">
+          <span className="text-stone-500">{t("admin.feedbackContact")}: </span>
+          <span className="select-all font-medium">{contacts.join(" · ")}</span>
+        </div>
+      )}
+      <p className="mt-3 whitespace-pre-line rounded-xl bg-stone-50 p-3 text-stone-800">{f.text}</p>
+      {f.reply && (
+        <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm">
+          <div className="text-xs font-semibold text-brand-dark">
+            {t("admin.replied")}
+            {f.repliedAt && ` · ${formatDate(f.repliedAt, lang)}`}
+          </div>
+          <p className="mt-1 whitespace-pre-line text-stone-800">{f.reply}</p>
+        </div>
+      )}
+      {note && <p className="mt-3 text-sm font-medium">{note}</p>}
+      {f.status === "OPEN" && (
+        <div className="mt-3 space-y-2">
+          <textarea rows={3} maxLength={3000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("admin.replyPlaceholder")} className="input" />
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="btn-primary !py-1.5 text-sm"
+              disabled={busy || !text.trim()}
+              onClick={() =>
+                run(async () => {
+                  const r = await api.admin.feedbackReply(f.id, text.trim());
+                  const key = r.delivered === "telegram" ? "admin.deliveredTelegram" : r.delivered === "email" ? "admin.deliveredEmail" : "admin.deliveredNone";
+                  alert(t(key));
+                  setNote(t(key));
+                })
+              }
+            >
+              {t("admin.replySend")}
+            </button>
+            <button className="btn-ghost !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.feedbackResolve(f.id))}>
+              {t("admin.resolve")}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

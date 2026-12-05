@@ -1,6 +1,7 @@
 import { webhookCallback } from "grammy";
 import { buildApp } from "./app";
 import { loadConfig } from "./config";
+import { noMailer, resendMailer } from "./lib/mail";
 import { prisma } from "./lib/db";
 import { createBot, setBotCommands } from "./telegram/bot";
 import { MemoryNotifier, fireAndForget, type Notifier } from "./telegram/notifier";
@@ -8,17 +9,19 @@ import { TelegramNotifier } from "./telegram/telegram-notifier";
 
 async function main() {
   const cfg = loadConfig();
+  const mailer = cfg.mail ? resendMailer(cfg.mail.resendApiKey, cfg.mail.from) : noMailer;
   const bot = cfg.telegram.token
     ? createBot({
         db: prisma,
         cfg,
+        mailer,
         emit: (events) => fireAndForget(notifier, events, (e) => console.error("notification failed", e)),
         log: (msg, err) => console.error(msg, err),
       })
     : null;
   const notifier: Notifier = bot ? new TelegramNotifier(bot.api, cfg) : new MemoryNotifier();
 
-  const { app } = await buildApp({ db: prisma, cfg, notifier, logger: true });
+  const { app } = await buildApp({ db: prisma, cfg, notifier, logger: true, mailer });
 
   if (bot && cfg.telegram.webhookSecret) {
     app.post("/telegram/webhook", webhookCallback(bot, "fastify", { secretToken: cfg.telegram.webhookSecret }));

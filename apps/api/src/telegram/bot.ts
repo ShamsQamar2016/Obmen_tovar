@@ -1,3 +1,5 @@
+import { noMailer, type Mailer } from "../lib/mail";
+import { replyToFeedback } from "../services/feedback";
 import { Bot, InlineKeyboard, type Context } from "grammy";
 import type { User } from "@prisma/client";
 import { DEFAULT_LANG, LANGS, LANG_NAMES, isLang, makeT, translate, type Lang, type TKey } from "@obmen/shared";
@@ -16,6 +18,8 @@ import { cashLine, esc, q, tFor, userLang, who } from "./texts";
 interface BotDeps {
   db: Db;
   cfg: Config;
+  /** Мурожаатга жавобни почтага юбориш учун (Telegram'и йўқ фойдаланувчилар). */
+  mailer?: Mailer;
   emit: (events: NotifyEvent[]) => void;
   log: (msg: string, err?: unknown) => void;
 }
@@ -266,6 +270,20 @@ export function createBot(deps: BotDeps): Bot {
         });
         await ctx.reply(t("bot.adminReplySent"));
       } catch {
+        await ctx.reply(t("bot.adminReplyFailed"));
+      }
+      return;
+    }
+
+    // Админ «📨 Янги мурожаат» хабарига Reply қилиб жавоб ёзди.
+    const fb = /#f([a-z0-9]{10,40})\s*$/.exec(replied);
+    if (fb && user && isAdmin(cfg, user)) {
+      try {
+        const r = await replyToFeedback(db, deps.mailer ?? noMailer, emit, fb[1], ctx.message.text.slice(0, 3000));
+        const key = !r ? "bot.genericError" : r.delivered === "telegram" ? "bot.adminReplySent" : r.delivered === "email" ? "bot.feedbackReplyEmail" : "bot.feedbackReplyNone";
+        await ctx.reply(t(key));
+      } catch (e) {
+        deps.log("feedback reply failed", e);
         await ctx.reply(t("bot.adminReplyFailed"));
       }
       return;

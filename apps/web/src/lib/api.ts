@@ -67,6 +67,21 @@ export interface AdminStats {
   trades: number;
   tradesWeek: number;
   openReports: number;
+  openFeedback: number;
+}
+
+export type FeedbackKind = "QUESTION" | "PROBLEM" | "IDEA";
+export interface AdminFeedback {
+  id: string;
+  kind: FeedbackKind;
+  text: string;
+  contact: string | null;
+  status: "OPEN" | "RESOLVED";
+  reply: string | null;
+  repliedAt: string | null;
+  createdAt: string;
+  /** null — кирмасдан ёзган. */
+  user: { id: string; name: string; telegramUsername: string | null; telegramLinked: boolean; email: string | null; phone: string | null } | null;
 }
 export interface AdminUser {
   id: string;
@@ -137,6 +152,8 @@ export const api = {
   resetPassword: (token: string, password: string) => post<LoginStatus>("/auth/password/reset", { token, password }),
   verifyEmail: (token: string) => post<{ ok: true }>("/auth/email/verify", { token }),
   resendVerify: () => post<{ ok: true; sent: boolean }>("/auth/email/resend"),
+  /** Админга мурожаат (савол, муаммо, таклиф). */
+  feedback: (data: { kind: FeedbackKind; text: string; contact: string | null }) => post<{ ok: true }>("/feedback", data),
   report: (data: ({ itemId: string } | { userId: string } | { reviewId: string }) & { reason: ReportReason; text: string | null }) =>
     post<{ ok: true }>("/reports", data),
   admin: {
@@ -150,6 +167,10 @@ export const api = {
     removeItem: (id: string) => post<{ ok: true }>(`/admin/items/${id}/remove`),
     restoreItem: (id: string) => post<{ ok: true }>(`/admin/items/${id}/restore`),
     deleteReview: (id: string) => request<void>(`/admin/reviews/${id}`, { method: "DELETE" }),
+    feedback: (status: "OPEN" | "RESOLVED") => request<AdminFeedback[]>(`/admin/feedback?status=${status}`),
+    feedbackResolve: (id: string) => post<{ ok: true }>(`/admin/feedback/${id}/resolve`),
+    feedbackReply: (id: string, text: string) =>
+      post<{ delivered: "telegram" | "email" | "none"; feedback: AdminFeedback }>(`/admin/feedback/${id}/reply`, { text }),
   },
   googleLogin: (credential: string) => post<LoginStatus>("/auth/google", { credential }),
   telegramLink: () => post<LoginStart>("/auth/telegram/link"),

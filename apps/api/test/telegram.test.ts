@@ -249,3 +249,38 @@ describe("бот жавоблари остида «Сайтга кириш»", (
     expect(rows.at(-1)).toEqual([{ text: "🌐 Войти на сайт", url: "https://obmen.uz/" }]);
   });
 });
+
+describe("мурожаат хабарлари", () => {
+  const fb = (u: ReturnType<typeof user> | null) => ({
+    id: "cfeedback000000000001",
+    userId: u?.id ?? null,
+    user: u,
+    kind: "PROBLEM" as const,
+    text: "Расм <юкланмаяпти>",
+    contact: u ? null : "+998901112233",
+    lang: "uz",
+    status: "OPEN" as const,
+    reply: null,
+    repliedAt: null,
+    createdAt: new Date(),
+  });
+
+  it("админга: тури, кимдан, матн, алоқа ва жавоб учун #f белгиси", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const admin = user("adm", "Админ", 77, null, "ru");
+    const [out] = n.build({ type: "feedback_new", admins: [admin], feedback: fb(null) });
+    expect(out.to.id).toBe("adm");
+    expect(out.text).toContain("Новое обращение");
+    expect(out.text).toContain("Расм &lt;юкланмаяпти&gt;");
+    expect(out.text).toContain("+998901112233");
+    expect(out.text.trim().endsWith("#fcfeedback000000000001")).toBe(true);
+  });
+
+  it("фойдаланувчига жавоб унинг тилида", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const u = user("u", "Ali", 5, null, "en");
+    const [out] = n.build({ type: "feedback_reply", user: u, feedback: { ...fb(u), reply: "Fixed <now>" } });
+    expect(out.text).toContain("Reply from the admin");
+    expect(out.text).toContain("Fixed &lt;now&gt;");
+  });
+});
