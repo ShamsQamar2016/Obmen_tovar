@@ -35,7 +35,7 @@
         {
           "photosPermission": "Буюмингиз расмини юклаш учун галереяга рухсат керак.",
           "microphonePermission": false,
-          "cameraPermission": false
+          "cameraPermission": "Буюмингизни расмга олиш учун камерага рухсат керак."
         }
       ]
     ],

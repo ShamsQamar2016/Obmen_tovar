@@ -59,17 +59,26 @@ export function ItemForm({
     setWants((w) => (w.toLowerCase().includes(idea.toLowerCase()) ? w : (w.trim() ? `${w.trim()}, ${idea}` : idea).slice(0, 300)));
   }
 
-  async function pick() {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsMultipleSelection: true,
-      selectionLimit: MAX_PHOTOS - photos.length,
-      quality: 0.7,
-    });
+  /** Расм қўшиш: камерадан суратга олиш ёки галереядан танлаш. */
+  async function pick(source: "camera" | "gallery") {
+    const left = MAX_PHOTOS - photos.length;
+    let res: ImagePicker.ImagePickerResult;
+    if (source === "camera") {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) return Alert.alert(t("form.cameraDenied"));
+      res = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.7 });
+    } else {
+      res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsMultipleSelection: true,
+        selectionLimit: left,
+        quality: 0.7,
+      });
+    }
     if (res.canceled) return;
     setUploading(true);
     try {
-      for (const a of res.assets.slice(0, MAX_PHOTOS - photos.length)) {
+      for (const a of res.assets.slice(0, left)) {
         const type = a.mimeType ?? "image/jpeg";
         const name = a.fileName ?? `photo.${type.split("/")[1] ?? "jpg"}`;
         const up = await api.upload({ uri: a.uri, name, type });
@@ -107,12 +116,24 @@ export function ItemForm({
             </Pressable>
           </View>
         ))}
-        {photos.length < MAX_PHOTOS && (
-          <Pressable onPress={pick} disabled={uploading} style={{ width: 90, height: 90, borderRadius: 12, borderWidth: 2, borderStyle: "dashed", borderColor: "#d6d3d1", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ fontSize: 24 }}>{uploading ? "⏳" : "📷"}</Text>
-            <Text style={[s.muted, { fontSize: 11 }]}>{uploading ? t("form.uploading") : t("form.addPhoto")}</Text>
-          </Pressable>
-        )}
+        {photos.length < MAX_PHOTOS &&
+          (uploading ? (
+            <View style={tile.box}>
+              <ActivityIndicator color={colors.brand} />
+              <Text style={[s.muted, { fontSize: 11, marginTop: 6 }]}>{t("form.uploading")}</Text>
+            </View>
+          ) : (
+            <>
+              <Pressable onPress={() => void pick("camera")} accessibilityRole="button" style={({ pressed }) => [tile.box, pressed && tile.pressed]}>
+                <Text style={{ fontSize: 24 }}>📷</Text>
+                <Text style={[s.muted, { fontSize: 11 }]}>{t("form.camera")}</Text>
+              </Pressable>
+              <Pressable onPress={() => void pick("gallery")} accessibilityRole="button" style={({ pressed }) => [tile.box, pressed && tile.pressed]}>
+                <Text style={{ fontSize: 24 }}>🖼️</Text>
+                <Text style={[s.muted, { fontSize: 11 }]}>{t("form.gallery")}</Text>
+              </Pressable>
+            </>
+          ))}
       </ScrollView>
 
       {aiOn && (
@@ -197,6 +218,11 @@ function MatchList({ title, items, showWants = false }: { title: string; items: 
     </View>
   );
 }
+
+const tile = StyleSheet.create({
+  box: { width: 90, height: 90, borderRadius: 12, borderWidth: 2, borderStyle: "dashed", borderColor: "#d6d3d1", alignItems: "center", justifyContent: "center" },
+  pressed: { borderColor: colors.brand, backgroundColor: colors.brandSoft },
+});
 
 const ai = StyleSheet.create({
   panel: { marginBottom: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "#c7d2fe", backgroundColor: "#eef2ff" },
