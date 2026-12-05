@@ -167,6 +167,29 @@ describe("Telegram хабарлари", () => {
     expect(sent).toHaveLength(1);
   });
 
+  it("ҳар бир хабар остида «Сайтга кириш» тугмаси (ўз тилида), бошқа тугмалар сақланади", async () => {
+    const sent: unknown[][] = [];
+    const api = { sendMessage: async (...a: unknown[]) => sent.push(a), sendPhoto: async (...a: unknown[]) => sent.push(a) };
+    const n = new TelegramNotifier(api as never, cfg);
+    const o = offer();
+    await n.send({ type: "offer_new", offer: o });
+    const markup = (sent[0][2] as { reply_markup: { inline_keyboard: { text: string; url?: string }[][] } }).reply_markup;
+    const rows = markup.inline_keyboard;
+    expect(rows.every((r) => r.length > 0)).toBe(true);
+    expect(rows.at(-1)).toEqual([{ text: "🌐 Сайтга кириш", url: "https://obmen.uz/" }]);
+    expect(rows.length).toBeGreaterThan(1);
+
+    const ru = { ...user("r", "Рустам", 7, null, "ru") };
+    sent.length = 0;
+    await n.send({ type: "password_reset", user: ru, link: "https://obmen.uz/reset-password?token=x" });
+    const last = (sent[0][2] as { reply_markup: { inline_keyboard: { text: string }[][] } }).reply_markup.inline_keyboard.at(-1);
+    expect(last?.[0].text).toBe("🌐 Войти на сайт");
+
+    // Локал манзилда (https эмас) тугма қўшилмайди.
+    const local = new TelegramNotifier(api as never, loadConfig({ JWT_SECRET: "x".repeat(32), PUBLIC_WEB_URL: "http://localhost:3000" }));
+    expect(local.withSiteButton({ to: ru, text: "x" })).toBeUndefined();
+  });
+
   it("модерация хабарлари: эгасига, иккала томонга ва админларга", () => {
     const n = new TelegramNotifier({} as never, cfg);
     const o = offer();

@@ -312,7 +312,7 @@ export const en: Dict = {
   "bot.welcome":
     "Hello, <b>{name}</b>! 👋\n\nThis is the <b>Obmen Tovar</b> bot — a platform for swapping item for item, no money involved.\n\nA Canadian guy traded one red paperclip 14 times and ended up with a house. Start your own chain! 📎➡️🏠\n\nYou'll receive offers, replies and messages here. You can accept or decline offers right in this chat.\n\n/offers — offers I received\n/lang — change language\n/help — help",
   "bot.help":
-    "<b>How does it work?</b>\n\n1️⃣ List your item on the website or in the app and say what you'd like in exchange.\n2️⃣ Offer your items for other people's items.\n3️⃣ When you get an offer, this bot will message you and you tap «✅ Accept» or «❌ Decline».\n4️⃣ Meet, swap the items and both confirm «Swap done».\n5️⃣ Swap your new item again — and your chain keeps growing!\n\n/offers — offers I received\n/notify — turn notifications on/off\n/lang — change language",
+    "<b>How does it work?</b>\n\n1️⃣ List your item on the website or in the app and say what you'd like in exchange.\n2️⃣ Offer your items for other people's items.\n3️⃣ When you get an offer, this bot will message you and you tap «✅ Accept» or «❌ Decline».\n4️⃣ Meet, swap the items and both confirm «Swap done».\n5️⃣ Swap your new item again — and your chain keeps growing!\n\n/offers — offers I received\n/notify — turn notifications on/off\n/lang — change language\n/site — open the website",
   "bot.loginOk":
     "✅ <b>You're logged in!</b>\n\nGo back to the website or the app — it will open by itself.\nFrom now on all offers and messages will come here. 🔔",
   "bot.loginExpired": "⌛ The login link has expired. Tap «Log in with Telegram» on the website or in the app again.",
@@ -350,6 +350,13 @@ export const en: Dict = {
   "bot.btnYesDone": "✅ Yes, swap done",
   "bot.btnMyChain": "📎 My chain",
   "bot.btnOpenSite": "🌐 Open website",
+  "bot.cmdSite": "🌐 Open the website",
+  "bot.btnSite": "🌐 Open the website",
+  "bot.siteLink": "🌐 <b>Open the website</b>\n\nTap the button — the website opens already signed in to your account, no password needed.\n⏳ The link works once and for 10 minutes. Don't share it.",
+  "bot.siteLocal": "Website: {url}",
+  "tgLink.signingIn": "Signing you in…",
+  "tgLink.expired": "This sign-in link has expired or was already used. Send /site to the bot again, or sign in here.",
+  "tgLink.toLogin": "Sign-in page",
   "bot.cashFromAdds": "💰 {name} adds <b>{sum}</b>",
   "bot.cashFromAsks": "💰 {name} asks you to add <b>{sum}</b>",
   "bot.newOffer": "🔄 <b>New offer!</b>\n\n{from} offers their {offered} in exchange for your {target}.",

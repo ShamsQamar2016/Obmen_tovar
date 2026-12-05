@@ -19,6 +19,18 @@ export async function startLogin(db: Db, botUsername: string, linkUserId?: strin
   };
 }
 
+/**
+ * Ботдан сайтга кириш (/site): дарҳол тасдиқланган, бир марталик, 10 дақиқалик токен.
+ * Сайт уни /auth/telegram/status орқали JWT'га алмаштиради.
+ */
+export async function createSiteLogin(db: Db, userId: string): Promise<string> {
+  const token = randomBytes(24).toString("hex");
+  await db.loginToken.create({
+    data: { id: token, status: "CONFIRMED", userId, expiresAt: new Date(Date.now() + LOGIN_TTL_MS) },
+  });
+  return token;
+}
+
 export interface TelegramProfile {
   id: number;
   first_name: string;

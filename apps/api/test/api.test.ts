@@ -16,6 +16,20 @@ beforeEach(async () => {
   await t.reset();
 });
 
+describe("ботдан сайтга кириш (/site)", () => {
+  it("бир марталик ҳавола JWT'га алмашади, иккинчи марта ишламайди", async () => {
+    const u = await t.login("Ботчи");
+    const { createSiteLogin } = await import("../src/services/auth");
+    const token = await createSiteLogin(t.db, u.id);
+    const r = await t.app.inject({ method: "GET", url: `/auth/telegram/status?token=${token}` });
+    expect(r.json()).toMatchObject({ status: "ok", user: { id: u.id } });
+    const me = await t.app.inject({ method: "GET", url: "/me", headers: { authorization: `Bearer ${r.json().token}` } });
+    expect(me.json().id).toBe(u.id);
+    const again = await t.app.inject({ method: "GET", url: `/auth/telegram/status?token=${token}` });
+    expect(again.json().status).toBe("expired");
+  });
+});
+
 describe("кириш", () => {
   it("Telegram орқали кириш: токен → бот тасдиқлайди → JWT", async () => {
     const start = await t.app.inject({ method: "POST", url: "/auth/telegram/start" });

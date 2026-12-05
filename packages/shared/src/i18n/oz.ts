@@ -315,7 +315,7 @@ export const oz: Dict = {
   "bot.welcome":
     "Assalomu alaykum, <b>{name}</b>! 👋\n\nBu <b>Obmen Tovar</b> boti — pulsiz, buyumni buyumga almashish platformasi.\n\nBir kanadalik yigit bitta qizil skrepkani 14 marta almashtirib, oxirida uyga ega boʻlgan. Siz ham oʻz zanjiringizni boshlang! 📎➡️🏠\n\nBu yerga sizga kelgan takliflar, javoblar va xabarlar kelib turadi. Takliflarni shu yerning oʻzida qabul yoki rad etishingiz mumkin.\n\n/offers — menga kelgan takliflar\n/lang — tilni oʻzgartirish\n/help — yordam",
   "bot.help":
-    "<b>Qanday ishlaydi?</b>\n\n1️⃣ Sayt yoki ilovada buyumingizni joylang va nimaga almashmoqchi ekaningizni yozing.\n2️⃣ Boshqalarning buyumlariga oʻz buyumingizni taklif qiling.\n3️⃣ Taklif kelsa, shu bot orqali xabar olasiz va «✅ Qabul qilish» yoki «❌ Rad etish» tugmasini bosasiz.\n4️⃣ Uchrashib, buyumlarni almashing va ikkalangiz «Almashuv boʻldi» deb tasdiqlang.\n5️⃣ Olgan buyumingizni yana almashtiring — zanjiringiz oʻsib boraveradi!\n\n/offers — menga kelgan takliflar\n/notify — xabarnomalarni yoqish/oʻchirish\n/lang — tilni oʻzgartirish",
+    "<b>Qanday ishlaydi?</b>\n\n1️⃣ Sayt yoki ilovada buyumingizni joylang va nimaga almashmoqchi ekaningizni yozing.\n2️⃣ Boshqalarning buyumlariga oʻz buyumingizni taklif qiling.\n3️⃣ Taklif kelsa, shu bot orqali xabar olasiz va «✅ Qabul qilish» yoki «❌ Rad etish» tugmasini bosasiz.\n4️⃣ Uchrashib, buyumlarni almashing va ikkalangiz «Almashuv boʻldi» deb tasdiqlang.\n5️⃣ Olgan buyumingizni yana almashtiring — zanjiringiz oʻsib boraveradi!\n\n/offers — menga kelgan takliflar\n/notify — xabarnomalarni yoqish/oʻchirish\n/lang — tilni oʻzgartirish\n/site — saytga kirish",
   "bot.loginOk":
     "✅ <b>Muvaffaqiyatli kirdingiz!</b>\n\nSayt yoki ilovaga qayting — u oʻzi ochiladi.\nEndi barcha taklif va xabarlar shu yerga keladi. 🔔",
   "bot.loginExpired": "⌛ Kirish havolasi eskirgan. Sayt yoki ilovada «Telegram orqali kirish» tugmasini qayta bosing.",
@@ -353,6 +353,13 @@ export const oz: Dict = {
   "bot.btnYesDone": "✅ Ha, almashuv boʻldi",
   "bot.btnMyChain": "📎 Mening zanjirim",
   "bot.btnOpenSite": "🌐 Saytni ochish",
+  "bot.cmdSite": "🌐 Saytga kirish",
+  "bot.btnSite": "🌐 Saytga kirish",
+  "bot.siteLink": "🌐 <b>Saytga kirish</b>\n\nTugmani bosing — sayt hisobingiz bilan oʻzi ochiladi, parol kerak emas.\n⏳ Havola 10 daqiqa va bir marta ishlaydi. Uni boshqalarga yubormang.",
+  "bot.siteLocal": "Sayt manzili: {url}",
+  "tgLink.signingIn": "Saytga kirilmoqda…",
+  "tgLink.expired": "Bu kirish havolasi eskirgan yoki ishlatilgan. Botda /site buyrugʻini qayta bosing yoki shu yerda kiring.",
+  "tgLink.toLogin": "Kirish sahifasi",
   "bot.cashFromAdds": "💰 {name} ustiga <b>{sum}</b> qoʻshadi",
   "bot.cashFromAsks": "💰 {name} sizdan ustiga <b>{sum}</b> soʻraydi",
   "bot.newOffer":

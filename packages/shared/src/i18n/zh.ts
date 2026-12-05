@@ -311,7 +311,7 @@ export const zh: Dict = {
   "bot.welcome":
     "你好，<b>{name}</b>！👋\n\n这是 <b>Obmen Tovar</b> 机器人——一个无需金钱、以物换物的平台。\n\n一位加拿大人用一枚红色回形针交换了14次，最终换到了一栋房子。开始你自己的交换链吧！📎➡️🏠\n\n你会在这里收到交换请求、回复和消息，也可以直接在这里接受或拒绝请求。\n\n/offers — 我收到的请求\n/lang — 更改语言\n/help — 帮助",
   "bot.help":
-    "<b>如何使用？</b>\n\n1️⃣ 在网站或应用中发布物品，并写明你想换什么。\n2️⃣ 用你的物品去交换别人的物品。\n3️⃣ 收到请求时，机器人会通知你，你可以点击「✅ 接受」或「❌ 拒绝」。\n4️⃣ 见面交换物品，双方都确认「已完成交换」。\n5️⃣ 把换来的物品再拿去交换——你的交换链会不断变长！\n\n/offers — 我收到的请求\n/notify — 开启/关闭通知\n/lang — 更改语言",
+    "<b>如何使用？</b>\n\n1️⃣ 在网站或应用中发布物品，并写明你想换什么。\n2️⃣ 用你的物品去交换别人的物品。\n3️⃣ 收到请求时，机器人会通知你，你可以点击「✅ 接受」或「❌ 拒绝」。\n4️⃣ 见面交换物品，双方都确认「已完成交换」。\n5️⃣ 把换来的物品再拿去交换——你的交换链会不断变长！\n\n/offers — 我收到的请求\n/notify — 开启/关闭通知\n/lang — 更改语言\n/site — 登录网站",
   "bot.loginOk": "✅ <b>登录成功！</b>\n\n请返回网站或应用，它会自动打开。\n今后所有交换请求和消息都会发到这里。🔔",
   "bot.loginExpired": "⌛ 登录链接已过期。请在网站或应用中再次点击「通过 Telegram 登录」。",
   "bot.loginUsed": "⚠️ 该登录链接已被其他 Telegram 账号使用。请在网站上再次点击「通过 Telegram 继续」。",
@@ -348,6 +348,13 @@ export const zh: Dict = {
   "bot.btnYesDone": "✅ 是的，已完成交换",
   "bot.btnMyChain": "📎 我的交换链",
   "bot.btnOpenSite": "🌐 打开网站",
+  "bot.cmdSite": "🌐 登录网站",
+  "bot.btnSite": "🌐 登录网站",
+  "bot.siteLink": "🌐 <b>登录网站</b>\n\n点击按钮——网站会直接以你的账户打开，无需密码。\n⏳ 链接仅可使用一次，10 分钟内有效。请勿转发给他人。",
+  "bot.siteLocal": "网站地址：{url}",
+  "tgLink.signingIn": "正在登录…",
+  "tgLink.expired": "此登录链接已过期或已被使用。请再次向机器人发送 /site，或在此登录。",
+  "tgLink.toLogin": "登录页面",
   "bot.cashFromAdds": "💰 {name}补差价 <b>{sum}</b>",
   "bot.cashFromAsks": "💰 {name}要求你补差价 <b>{sum}</b>",
   "bot.newOffer": "🔄 <b>新的交换请求！</b>\n\n{from}想用 {offered} 交换你的 {target}。",

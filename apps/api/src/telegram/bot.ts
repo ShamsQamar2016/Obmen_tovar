@@ -7,7 +7,7 @@ import { HttpError } from "../lib/errors";
 import { findAdmins, isAdmin } from "../lib/admin";
 import { RateLimiter } from "../lib/rate-limit";
 import { makeStorage } from "../lib/storage";
-import { confirmLogin, linkTelegram, upsertTelegramUser } from "../services/auth";
+import { confirmLogin, createSiteLogin, linkTelegram, upsertTelegramUser } from "../services/auth";
 import { acceptOffer, confirmTrade, rejectOffer, sendMessage } from "../services/offers";
 import type { NotifyEvent } from "./notifier";
 import { publicUrl } from "./telegram-notifier";
@@ -116,6 +116,23 @@ export function createBot(deps: BotDeps): Bot {
       return;
     }
     await ctx.reply(t("bot.welcome", { name: esc(user.name) }), { parse_mode: "HTML", reply_markup: siteKeyboard(lang) });
+  });
+
+  /** Сайтга парол сўрамасдан кириш: бир марталик ҳавола. */
+  bot.command("site", async (ctx) => {
+    if (!ctx.from || ctx.chat.type !== "private") return;
+    const { user } = await upsertTelegramUser(db, ctx.from);
+    const { t, lang } = tFor(user);
+    const token = await createSiteLogin(db, user.id);
+    const url = publicUrl(cfg.publicWebUrl, `/auth/tg?t=${token}`);
+    if (!url) {
+      await ctx.reply(t("bot.siteLocal", { url: `${cfg.publicWebUrl}/auth/tg?t=${token}` }));
+      return;
+    }
+    await ctx.reply(t("bot.siteLink"), {
+      parse_mode: "HTML",
+      reply_markup: new InlineKeyboard().url(translate(lang, "bot.btnSite"), url),
+    });
   });
 
   bot.command("help", async (ctx) => {
@@ -285,6 +302,7 @@ export async function setBotCommands(bot: Bot) {
     const t = makeT(lang);
     return [
       { command: "start", description: t("bot.cmdStart") },
+      { command: "site", description: t("bot.cmdSite") },
       { command: "offers", description: t("bot.cmdOffers") },
       { command: "notify", description: t("bot.cmdNotify") },
       { command: "lang", description: t("bot.cmdLang") },

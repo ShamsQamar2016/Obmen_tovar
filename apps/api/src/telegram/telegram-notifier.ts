@@ -40,6 +40,14 @@ export class TelegramNotifier implements Notifier {
     return url && /^https:\/\//.test(url) && !/localhost/.test(url) ? url : null;
   }
 
+  /** Ҳар бир хабар остида — «🌐 Сайтга кириш» (сайт бош саҳифаси). */
+  withSiteButton(out: Outgoing): KB | undefined {
+    const url = publicUrl(this.cfg.publicWebUrl, "/");
+    if (!url) return out.keyboard;
+    const rows = (out.keyboard?.inline_keyboard ?? []).filter((r) => r.length > 0);
+    return new InlineKeyboard([...rows, [InlineKeyboard.url(tFor(out.to).t("bot.btnSite"), url)]]);
+  }
+
   /** Ҳар бир хабар қабул қилувчининг ўз тилида ясалади. */
   build(ev: NotifyEvent): Outgoing[] {
     if (ev.type === "password_reset") {
@@ -213,7 +221,7 @@ export class TelegramNotifier implements Notifier {
     for (const out of this.build(ev)) {
       if (!out.to.telegramId || (!out.to.notifyTelegram && !out.force)) continue;
       const chatId = Number(out.to.telegramId);
-      const extra = { parse_mode: "HTML" as const, reply_markup: out.keyboard };
+      const extra = { parse_mode: "HTML" as const, reply_markup: this.withSiteButton(out) };
       if (out.photo) {
         try {
           await this.api.sendPhoto(chatId, out.photo, { caption: out.text, ...extra });
