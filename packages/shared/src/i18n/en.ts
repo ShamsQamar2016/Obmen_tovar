@@ -545,6 +545,8 @@ export const en: Dict = {
   "bot.adminReplyFailed": "⚠️ Couldn't deliver the reply (the user may have stopped the bot).",
   "bot.blocked": "⛔ Your account is blocked. If you have questions, write here — the admin will get your message.",
   "bot.yourId": "Your Telegram ID: <code>{id}</code>",
+  "bot.youAreAdmin": "🛡 <b>You are an admin.</b> The admin panel is on the site (🛡 icon in the menu).",
+  "bot.notAdmin": "This account is not an admin.",
   // Сараланганлар
   "fav.title": "Favorites",
   "fav.add": "Add to favorites",

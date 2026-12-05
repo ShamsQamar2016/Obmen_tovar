@@ -541,6 +541,8 @@ export const zh: Dict = {
   "bot.adminReplyFailed": "⚠️ 回复未送达（用户可能已停用机器人）。",
   "bot.blocked": "⛔ 您的账号已被封禁。如有疑问，请在此留言，管理员会收到。",
   "bot.yourId": "您的 Telegram ID：<code>{id}</code>",
+  "bot.youAreAdmin": "🛡 <b>您是管理员。</b>管理面板在网站上（菜单中的 🛡 图标）。",
+  "bot.notAdmin": "此账户不是管理员。",
   // Сараланганлар
   "fav.title": "收藏",
   "fav.add": "加入收藏",

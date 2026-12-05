@@ -250,6 +250,34 @@ describe("бот жавоблари остида «Сайтга кириш»", (
   });
 });
 
+describe("/id буйруғи админликни кўрсатади", () => {
+  async function idReply(adminIds: bigint[]) {
+    const u = user("a", "Али", 77);
+    const db = { user: { findUnique: async () => u } };
+    const c = { ...cfg, telegram: { ...cfg.telegram, token: "1:x" }, admins: { ...cfg.admins, telegramIds: adminIds } };
+    const bot = createBot({ db, cfg: c, emit: () => {} } as never);
+    bot.botInfo = { id: 1, is_bot: true, first_name: "b", username: "b_bot", can_join_groups: false, can_read_all_group_messages: false, supports_inline_queries: false, can_connect_to_business: false, has_main_web_app: false } as never;
+    const texts: string[] = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      if (method === "sendMessage") texts.push((payload as { text: string }).text);
+      return { ok: true, result: { message_id: 1, date: 0, chat: { id: 77, type: "private" } } } as never;
+    });
+    await bot.handleUpdate({
+      update_id: 1,
+      message: { message_id: 1, date: 0, chat: { id: 77, type: "private", first_name: "A" }, from: { id: 77, is_bot: false, first_name: "A" }, text: "/id", entities: [{ type: "bot_command", offset: 0, length: 3 }] },
+    } as never);
+    return texts[0];
+  }
+
+  it("рўйхатдаги ID — «Сиз админсиз», бошқаси — «админ эмас»", async () => {
+    const yes = await idReply([77n]);
+    expect(yes).toContain("<code>77</code>");
+    expect(yes).toContain("Сиз админсиз");
+    const no = await idReply([]);
+    expect(no).toContain("админ эмас");
+  });
+});
+
 describe("мурожаат хабарлари", () => {
   const fb = (u: ReturnType<typeof user> | null) => ({
     id: "cfeedback000000000001",

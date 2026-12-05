@@ -73,6 +73,13 @@ export function createBot(deps: BotDeps): Bot {
     return url ? new InlineKeyboard().url(translate(lang, "bot.btnOpenSite"), url) : undefined;
   }
 
+  /** Админ бўлса — «🛡 Админ панели» тугмаси (бўлмаса undefined). */
+  function adminKeyboard(lang: Lang, base?: InlineKeyboard): InlineKeyboard | undefined {
+    const url = publicUrl(cfg.publicWebUrl, "/admin");
+    if (!url) return base;
+    return (base ? base.row() : new InlineKeyboard()).url(translate(lang, "bot.btnAdmin"), url);
+  }
+
   // Бот юборадиган ҳар бир хабар остида — «🌐 Сайтга кириш» тугмаси (фойдаланувчи тилида).
   bot.use(async (ctx, next) => {
     let lang: Lang | null = null;
@@ -102,8 +109,11 @@ export function createBot(deps: BotDeps): Bot {
   /** Админ қилиш учун керак: Render'даги ADMIN_TELEGRAM_IDS га шу рақам ёзилади. */
   bot.command("id", async (ctx) => {
     if (!ctx.from) return;
-    const t = makeT(langOf(ctx, await currentUser(ctx)));
-    await ctx.reply(t("bot.yourId", { id: String(ctx.from.id) }), { parse_mode: "HTML" });
+    const user = await currentUser(ctx);
+    const t = makeT(langOf(ctx, user));
+    // Админ қилинганини шу ерда текшириш мумкин (Render'га ID ёзилгач).
+    const status = user ? `\n\n${t(isAdmin(cfg, user) ? "bot.youAreAdmin" : "bot.notAdmin")}` : "";
+    await ctx.reply(t("bot.yourId", { id: String(ctx.from.id) }) + status, { parse_mode: "HTML" });
   });
 
   bot.command("start", async (ctx) => {
@@ -124,16 +134,21 @@ export function createBot(deps: BotDeps): Bot {
     void fetchAvatar(bot, deps, user, ctx.from.id);
     const { t, lang } = tFor(user);
     const payload = ctx.match?.trim() ?? "";
+    const admin = isAdmin(cfg, user);
+    const adminNote = admin ? `\n\n${t("bot.youAreAdmin")}` : "";
 
     if (payload.startsWith("login_")) {
       const r = await confirmLogin(db, payload.slice("login_".length), user.id);
       // Эски (базадан тозаланган) ҳавола ҳам эскирган деб тушунтирилади.
       const key: TKey =
         r === "ok" ? "bot.loginOk" : r === "already" ? "bot.loginAlready" : r === "used" ? "bot.loginUsed" : "bot.loginExpired";
-      await ctx.reply(t(key), { parse_mode: "HTML", reply_markup: r === "already" ? siteKeyboard(lang) : undefined });
+      const ok = r === "ok" || r === "already";
+      const kb = r === "already" ? siteKeyboard(lang) : undefined;
+      await ctx.reply(t(key) + (ok ? adminNote : ""), { parse_mode: "HTML", reply_markup: ok && admin ? adminKeyboard(lang, kb) : kb });
       return;
     }
-    await ctx.reply(t("bot.welcome", { name: esc(user.name) }), { parse_mode: "HTML", reply_markup: siteKeyboard(lang) });
+    const kb = siteKeyboard(lang);
+    await ctx.reply(t("bot.welcome", { name: esc(user.name) }) + adminNote, { parse_mode: "HTML", reply_markup: admin ? adminKeyboard(lang, kb) : kb });
   });
 
   /** Сайтга парол сўрамасдан кириш: бир марталик ҳавола. */
