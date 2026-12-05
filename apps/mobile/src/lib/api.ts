@@ -135,13 +135,46 @@ export const api = {
   sendMessage: (id: string, text: string) => post<Message>(`/offers/${id}/messages`, { text }),
   review: (offerId: string, rating: number, text: string | null) => post<Review>(`/offers/${offerId}/review`, { rating, text }),
 
-  /** Телефондаги расмни серверга юклайди. */
+  /** AI расмга қараб эълонни тўлдиради. */
   aiDescribe: (photos: string[]) => post<AiDescribeResult>("/ai/describe", { photos }),
 
-  upload: (file: { uri: string; name: string; type: string }) => {
-    const fd = new FormData();
-    // React Native'да файл {uri, name, type} кўринишида юборилади.
-    fd.append("file", file as unknown as Blob);
-    return request<{ url: string; absoluteUrl: string }>("/uploads", { method: "POST", body: fd });
+  /** Телефондаги расмни серверга юклайди. */
+  upload: async (file: { uri: string; name: string; type: string }) => {
+    if (Platform.OS === "web") {
+      const blob = await (await fetch(file.uri)).blob();
+      const fd = new FormData();
+      fd.append("file", blob, file.name);
+      return request<{ url: string; absoluteUrl: string }>("/uploads", { method: "POST", body: fd });
+    }
+    return uploadNative(file);
   },
 };
+
+/**
+ * Телефонда файлни XMLHttpRequest орқали юборамиз: Expo'нинг янги fetch'и FormData ичидаги
+ * {uri, name, type} файлини юбора олмайди («серверга уланиб бўлмади» хатоси), React Native XHR эса юборади.
+ */
+function uploadNative(file: { uri: string; name: string; type: string }): Promise<{ url: string; absoluteUrl: string }> {
+  return new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append("file", file as unknown as Blob);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_URL}/uploads`);
+    if (token) xhr.setRequestHeader("authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("accept-language", apiLang);
+    xhr.timeout = 120_000;
+    xhr.onload = () => {
+      let data: { url?: string; absoluteUrl?: string; error?: { message?: string; code?: string } } | null = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        data = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && data?.url) return resolve(data as { url: string; absoluteUrl: string });
+      reject(new ApiError(xhr.status, data?.error?.message ?? translate(apiLang, "common.error"), data?.error?.code));
+    };
+    xhr.onerror = () => reject(new ApiError(0, translate(apiLang, "common.networkError")));
+    xhr.ontimeout = () => reject(new ApiError(0, translate(apiLang, "common.networkError")));
+    xhr.send(fd);
+  });
+}
