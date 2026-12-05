@@ -607,4 +607,8 @@ export const ru: Dict = {
   "bot.feedbackReplyNone": "⚠️ Ответ сохранён, но не доставлен: у человека нет ни Telegram, ни почты.",
   "mail.feedbackSubject": "Obmen Tovar: ответ на ваше обращение",
   "mail.feedbackBody": "Здравствуйте{name}!\n\nВаше обращение:\n«{question}»\n\nОтвет администратора:\n{reply}\n\nКоманда Obmen Tovar",
+  // Қидирувда таклифлар
+  "search.all": "Все объявления по запросу «{q}»",
+  "search.category": "категория",
+  "search.clear": "Очистить",
 };

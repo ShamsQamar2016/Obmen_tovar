@@ -611,4 +611,8 @@ export const oz: Dict = {
   "bot.feedbackReplyNone": "⚠️ Javob saqlandi, lekin yetkazib boʻlmadi: bu odamda Telegram ham, pochta ham yoʻq.",
   "mail.feedbackSubject": "Obmen Tovar: murojaatingizga javob",
   "mail.feedbackBody": "Assalomu alaykum{name}!\n\nSiz yozgan murojaat:\n«{question}»\n\nAdmin javobi:\n{reply}\n\nObmen Tovar jamoasi",
+  // Қидирувда таклифлар
+  "search.all": "«{q}» boʻyicha barcha eʼlonlar",
+  "search.category": "toifa",
+  "search.clear": "Tozalash",
 };

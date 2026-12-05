@@ -517,3 +517,32 @@ describe("қидирув тизимлари учун", () => {
     expect((await t.app.inject({ method: "GET", url: `/items/${x.id}`, headers: { "x-no-view": "1" } })).json().views).toBe(1);
   });
 });
+
+describe("қидирувда таклифлар (/items/suggest)", () => {
+  it("ҳарфлардан бошланадиган эълонлар, кирилл/лотин фарқсиз, мос тоифалар", async () => {
+    const a = await t.login("Сотувчи");
+    await t.createItem(a.auth, "Телефон Samsung A52", { category: "phones" });
+    await t.createItem(a.auth, "Телевизор LG", { category: "electronics" });
+    await t.createItem(a.auth, "Эски телескоп", { category: "hobby" });
+    await t.createItem(a.auth, "Tennis raketkasi", { category: "sport" });
+    await t.createItem(a.auth, "Велосипед");
+
+    const titles = async (q: string) =>
+      (await t.app.inject({ method: "GET", url: `/items/suggest?q=${encodeURIComponent(q)}` })).json().items.map((i: { title: string }) => i.title);
+
+    // «Т» — номи ёки ундаги сўз т/t билан бошланадиганлар; аввал номи шундан бошланадиганлар.
+    const t1 = await titles("т");
+    expect(t1.slice(0, 3).sort()).toEqual(["Tennis raketkasi", "Телевизор LG", "Телефон Samsung A52"]);
+    expect(t1).toContain("Эски телескоп");
+    expect(t1).not.toContain("Велосипед");
+    // «те» → торайди; «теле» → «Tennis» йўқ.
+    expect((await titles("теле")).sort()).toEqual(["Телевизор LG", "Телефон Samsung A52", "Эски телескоп"]);
+    // Лотинда ёзса ҳам топади.
+    expect((await titles("telef"))).toEqual(["Телефон Samsung A52"]);
+    // Махсус белгилар ҳаммасини очиб юбормайди.
+    expect(await titles("%")).toEqual([]);
+
+    const cats = (await t.app.inject({ method: "GET", url: "/items/suggest?q=tel" })).json().categories;
+    expect(cats).toContain("phones");
+  });
+});

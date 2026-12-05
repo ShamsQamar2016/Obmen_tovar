@@ -1,9 +1,10 @@
 import { type Item } from "@obmen/shared";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, Text, View } from "react-native";
 import { CategoryTiles } from "../../components/CategoryTiles";
+import { SearchSuggest } from "../../components/SearchSuggest";
 import { ItemCard } from "../../components/ItemCard";
-import { Empty, ErrorView, s } from "../../components/ui";
+import { Empty, ErrorView } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
@@ -47,15 +48,7 @@ export default function FeedScreen() {
         <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>{t("home.heroShortTitle")}</Text>
         <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("home.heroShortText")}</Text>
       </View>
-      <TextInput
-        value={q}
-        onChangeText={setQ}
-        onSubmitEditing={() => setQuery(q.trim())}
-        returnKeyType="search"
-        placeholder={t("home.searchPlaceholder")}
-        placeholderTextColor="#a8a29e"
-        style={[s.input, { marginBottom: 12 }]}
-      />
+      <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={setCategory} />
       <CategoryTiles value={category} onChange={setCategory} />
     </View>
   );
@@ -70,6 +63,7 @@ export default function FeedScreen() {
       columnWrapperStyle={{ gap: 10 }}
       contentContainerStyle={{ padding: 12, gap: 10 }}
       ListHeaderComponent={header}
+      keyboardShouldPersistTaps="handled"
       renderItem={({ item }) => (
         <View style={{ flex: 1, maxWidth: "50%" }}>
           <ItemCard item={item} />

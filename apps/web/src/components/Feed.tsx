@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ItemCard } from "@/components/ItemCard";
+import { SearchSuggest } from "@/components/SearchSuggest";
 import { Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -99,12 +100,7 @@ export function Feed({
         }}
         className="mb-4 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-stone-200 sm:flex-row"
       >
-        <input
-          className="min-w-0 flex-1 rounded-xl px-3.5 py-2.5 outline-none placeholder:text-stone-400 focus:bg-stone-50"
-          placeholder={t("home.searchPlaceholder")}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
+        <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
         <select
           className="rounded-xl bg-stone-100 px-3 py-2.5 text-sm font-medium text-stone-700 outline-none hover:bg-stone-200/70 sm:w-56"
           value={city}

@@ -125,6 +125,11 @@ export const api = {
       .join("&");
     return request<Page<Item>>(`/items?${qs}`);
   },
+  /** Қидирувда ёзиш давомида таклифлар. */
+  suggest: (q: string) =>
+    request<{ items: { id: string; title: string; category: string; city: string; photo: string | null }[]; categories: string[] }>(
+      `/items/suggest?q=${encodeURIComponent(q)}`,
+    ),
   item: (id: string) => request<ItemDetail>(`/items/${id}`),
   createItem: (data: ItemInput) => post<Item>("/items", data),
   updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => patch<Item>(`/items/${id}`, data),

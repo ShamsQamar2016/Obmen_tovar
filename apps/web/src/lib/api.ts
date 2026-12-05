@@ -122,6 +122,11 @@ export interface ItemDetail extends Item {
   tradesCount: number;
 }
 
+export interface Suggestions {
+  items: { id: string; title: string; category: string; city: string; photo: string | null }[];
+  categories: string[];
+}
+
 export interface ItemHistoryEntry {
   tradeId: string;
   date: string;
@@ -191,6 +196,8 @@ export const api = {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
     return request<Page<Item>>(`/items?${qs}`);
   },
+  /** Қидирувда ёзиш давомида таклифлар. */
+  suggest: (q: string, signal?: AbortSignal) => request<Suggestions>(`/items/suggest?q=${encodeURIComponent(q)}`, { signal }),
   item: (id: string) => request<ItemDetail>(`/items/${id}`),
   itemHistory: (id: string) => request<ItemHistoryEntry[]>(`/items/${id}/history`),
   createItem: (data: ItemInput) => post<Item>("/items", data),

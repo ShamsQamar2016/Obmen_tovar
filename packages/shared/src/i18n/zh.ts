@@ -600,4 +600,8 @@ export const zh: Dict = {
   "bot.feedbackReplyNone": "⚠️ 回复已保存但无法送达：此人没有 Telegram 或邮箱。",
   "mail.feedbackSubject": "Obmen Tovar：对您留言的回复",
   "mail.feedbackBody": "您好{name}！\n\n您的留言：\n“{question}”\n\n管理员回复：\n{reply}\n\nObmen Tovar 团队",
+  // Қидирувда таклифлар
+  "search.all": "查看“{q}”的全部结果",
+  "search.category": "类别",
+  "search.clear": "清除",
 };

@@ -624,6 +624,10 @@ export const uz = {
   "bot.feedbackReplyNone": "⚠️ Жавоб сақланди, лекин етказиб бўлмади: бу одамда Telegram ҳам, почта ҳам йўқ.",
   "mail.feedbackSubject": "Obmen Tovar: мурожаатингизга жавоб",
   "mail.feedbackBody": "Ассалому алайкум{name}!\n\nСиз ёзган мурожаат:\n«{question}»\n\nАдмин жавоби:\n{reply}\n\nObmen Tovar жамоаси",
+  // Қидирувда таклифлар
+  "search.all": "«{q}» бўйича барча эълонлар",
+  "search.category": "тоифа",
+  "search.clear": "Тозалаш",
 } as const;
 
 export type TKey = keyof typeof uz;

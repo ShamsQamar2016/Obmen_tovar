@@ -1,10 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import type { Prisma } from "@prisma/client";
-import { CATEGORY_IDS, MAX_PHOTOS, REGIONS } from "@obmen/shared";
+import { CATEGORY_IDS, LANGS, MAX_PHOTOS, REGIONS, translate, type TKey } from "@obmen/shared";
 import { z } from "zod";
 import { optionalAuth, requireAuth, userId } from "../lib/auth";
 import { conflict, forbidden, notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
+import { absUrl } from "../lib/serialize";
+import { escapeLike, scriptVariants } from "../lib/translit";
 import { closeOffersForWithdrawnItem } from "../services/offers";
 import { isAdmin } from "../lib/admin";
 import type { Ctx } from "./context";
@@ -48,11 +50,14 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     if (q.city) where.city = q.city;
     if (q.owner) where.ownerId = q.owner;
     if (q.q) {
-      where.OR = [
-        { title: { contains: q.q, mode: "insensitive" } },
-        { description: { contains: q.q, mode: "insensitive" } },
-        { wants: { contains: q.q, mode: "insensitive" } },
-      ];
+      // Кирилл/лотин фарқсиз: «telefon» ҳам «телефон»ни топади.
+      where.OR = scriptVariants(q.q)
+        .map(escapeLike)
+        .flatMap((v) => [
+          { title: { contains: v, mode: "insensitive" as const } },
+          { description: { contains: v, mode: "insensitive" as const } },
+          { wants: { contains: v, mode: "insensitive" as const } },
+        ]);
     }
     const rows = await db.item.findMany({
       where,
@@ -64,6 +69,48 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const hasMore = rows.length > q.limit;
     const page = rows.slice(0, q.limit);
     return { items: page.map((i) => ser.item(i)), nextCursor: hasMore ? page[page.length - 1].id : null };
+  });
+
+  /**
+   * Қидирувда ёзиш давомида таклифлар: номи шу ҳарфлардан бошланадиган эълонлар (ёки ичидаги сўз шундан бошланади)
+   * ва мос тоифалар. Кирилл/лотинда ёзилгани фарқ қилмайди.
+   */
+  app.get("/items/suggest", async (req) => {
+    const { q, limit } = parse(
+      z.object({ q: z.string().trim().min(1).max(60), limit: z.coerce.number().int().min(1).max(12).default(8) }),
+      req.query,
+    );
+    const variants = scriptVariants(q).map(escapeLike);
+    const visible: Prisma.ItemWhereInput = { status: "ACTIVE", owner: { isBlocked: false } };
+    const pick = { id: true, title: true, category: true, city: true, photos: true } as const;
+    const [starts, words] = await Promise.all([
+      db.item.findMany({
+        where: { ...visible, OR: variants.map((v) => ({ title: { startsWith: v, mode: "insensitive" as const } })) },
+        select: pick,
+        orderBy: { createdAt: "desc" },
+        take: limit,
+      }),
+      db.item.findMany({
+        where: { ...visible, OR: variants.map((v) => ({ title: { contains: ` ${v}`, mode: "insensitive" as const } })) },
+        select: pick,
+        orderBy: { createdAt: "desc" },
+        take: limit,
+      }),
+    ]);
+    const seen = new Set<string>();
+    const items = [...starts, ...words]
+      .filter((i) => !seen.has(i.id) && seen.add(i.id))
+      .slice(0, limit)
+      .map((i) => ({ id: i.id, title: i.title, category: i.category, city: i.city, photo: absUrl(cfg.publicApiUrl, i.photos[0] ?? null) }));
+
+    // Тоифа номи (ҳар қандай тилда) ёки ундаги сўз шу ҳарфлардан бошланса.
+    const categories = CATEGORY_IDS.filter((c) =>
+      LANGS.some((l) => {
+        const name = translate(l, `cat.${c}` as TKey).toLowerCase();
+        return variants.some((v) => name.startsWith(v) || name.includes(` ${v}`));
+      }),
+    ).slice(0, 4);
+    return { items, categories };
   });
 
   app.get("/items/:id", { preHandler: optionalAuth }, async (req) => {

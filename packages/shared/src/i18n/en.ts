@@ -604,4 +604,8 @@ export const en: Dict = {
   "bot.feedbackReplyNone": "⚠️ Reply saved but not delivered: this person has no Telegram or email.",
   "mail.feedbackSubject": "Obmen Tovar: reply to your message",
   "mail.feedbackBody": "Hello{name}!\n\nYour message:\n“{question}”\n\nReply from the admin:\n{reply}\n\nThe Obmen Tovar team",
+  // Қидирувда таклифлар
+  "search.all": "All listings for “{q}”",
+  "search.category": "category",
+  "search.clear": "Clear",
 };
