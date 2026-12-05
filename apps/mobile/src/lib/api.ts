@@ -87,8 +87,18 @@ export interface ItemInput {
   photos: string[];
 }
 
+/** AI жавоби: эълон майдонлари, алмашиш ғоялари ва сайтдаги мос эълонлар. */
+export interface AiDescribeResult {
+  title: string;
+  category: string;
+  description: string;
+  wants: string;
+  swapIdeas: string[];
+  matches: { wantedBy: Item[]; forYou: Item[] };
+}
+
 export const api = {
-  config: () => request<{ telegramBot: string | null; devLogin: boolean }>("/config"),
+  config: () => request<{ telegramBot: string | null; devLogin: boolean; ai?: boolean }>("/config"),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),
   loginStatus: (t: string) => request<LoginStatus>(`/auth/telegram/status?token=${encodeURIComponent(t)}`),
   devLogin: (name: string, lang: Lang) => post<LoginStatus>("/auth/dev", { name, lang }),
@@ -126,6 +136,8 @@ export const api = {
   review: (offerId: string, rating: number, text: string | null) => post<Review>(`/offers/${offerId}/review`, { rating, text }),
 
   /** Телефондаги расмни серверга юклайди. */
+  aiDescribe: (photos: string[]) => post<AiDescribeResult>("/ai/describe", { photos }),
+
   upload: (file: { uri: string; name: string; type: string }) => {
     const fd = new FormData();
     // React Native'да файл {uri, name, type} кўринишида юборилади.
