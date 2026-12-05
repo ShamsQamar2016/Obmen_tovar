@@ -13,6 +13,24 @@ export function publicUrl(base: string, path: string): string | null {
   return `${base}${path}`;
 }
 
+type Markup = { inline_keyboard?: { url?: string }[][] } & Record<string, unknown>;
+
+/**
+ * Хабар тугмалари остига «🌐 Сайтга кириш» қаторини қўшади.
+ * Қўшилмайди: сайт манзили маҳаллий бўлса, хабарда оддий клавиатура бўлса (keyboard, force_reply)
+ * ёки сайтга кириш тугмаси аллақачон бор бўлса (бош саҳифа ёки бир марталик /auth/tg ҳаволаси).
+ */
+export function addSiteRow<M>(markup: M | undefined, base: string, label: string): M | InlineKeyboard | undefined {
+  const home = publicUrl(base, "/");
+  if (!home) return markup;
+  const m = markup as Markup | undefined;
+  if (m && !m.inline_keyboard && Object.keys(m).length > 0) return markup;
+  const rows = (m?.inline_keyboard ?? []).filter((r) => r.length > 0);
+  const hasSite = rows.some((r) => r.some((b) => b.url === home || b.url?.startsWith(`${base}/auth/tg`)));
+  if (hasSite) return markup;
+  return new InlineKeyboard([...(rows as InlineKeyboard["inline_keyboard"]), [InlineKeyboard.url(label, home)]]);
+}
+
 interface Outgoing {
   to: User;
   text: string;
@@ -42,10 +60,7 @@ export class TelegramNotifier implements Notifier {
 
   /** Ҳар бир хабар остида — «🌐 Сайтга кириш» (сайт бош саҳифаси). */
   withSiteButton(out: Outgoing): KB | undefined {
-    const url = publicUrl(this.cfg.publicWebUrl, "/");
-    if (!url) return out.keyboard;
-    const rows = (out.keyboard?.inline_keyboard ?? []).filter((r) => r.length > 0);
-    return new InlineKeyboard([...rows, [InlineKeyboard.url(tFor(out.to).t("bot.btnSite"), url)]]);
+    return addSiteRow(out.keyboard, this.cfg.publicWebUrl, tFor(out.to).t("bot.btnSite"));
   }
 
   /** Ҳар бир хабар қабул қилувчининг ўз тилида ясалади. */

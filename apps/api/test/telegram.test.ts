@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config";
 import type { FullOffer } from "../src/telegram/notifier";
-import { TelegramNotifier, publicUrl } from "../src/telegram/telegram-notifier";
+import { createBot } from "../src/telegram/bot";
+import { TelegramNotifier, addSiteRow, publicUrl } from "../src/telegram/telegram-notifier";
 
 const cfg = loadConfig({
   JWT_SECRET: "x".repeat(32),
@@ -208,5 +209,43 @@ describe("Telegram хабарлари", () => {
     expect(toAdmin.text).toContain("Алдов");
     expect(toAdmin.text).toContain("&lt;b&gt;пул сўради");
     expect(JSON.stringify(toAdmin.keyboard)).toContain("/admin?tab=reports");
+  });
+});
+
+describe("бот жавоблари остида «Сайтга кириш»", () => {
+  it("addSiteRow: қўшади, мавжуд тугмаларни сақлайди, такрорламайди", () => {
+    const base = "https://obmen.uz";
+    const plain = addSiteRow(undefined, base, "🌐 Сайтга кириш") as { inline_keyboard: { text: string; url?: string }[][] };
+    expect(plain.inline_keyboard).toEqual([[{ text: "🌐 Сайтга кириш", url: "https://obmen.uz/" }]]);
+    const withBtns = addSiteRow({ inline_keyboard: [[{ text: "A", callback_data: "a" }]] }, base, "S") as { inline_keyboard: unknown[][] };
+    expect(withBtns.inline_keyboard).toHaveLength(2);
+    // Бир марталик кириш ҳаволаси ёки бош саҳифа тугмаси бор бўлса — иккинчиси қўшилмайди.
+    const once = { inline_keyboard: [[{ text: "Кириш", url: "https://obmen.uz/auth/tg?t=abc" }]] };
+    expect(addSiteRow(once, base, "S")).toBe(once);
+    const home = { inline_keyboard: [[{ text: "Сайт", url: "https://obmen.uz/" }]] };
+    expect(addSiteRow(home, base, "S")).toBe(home);
+    // Оддий клавиатура ва локал манзилга тегилмайди.
+    const reply = { force_reply: true };
+    expect(addSiteRow(reply, base, "S")).toBe(reply);
+    expect(addSiteRow(undefined, "http://localhost:3000", "S")).toBeUndefined();
+  });
+
+  it("ботнинг оддий жавобига (масалан /help) тугма фойдаланувчи тилида қўшилади", async () => {
+    const ru = user("r", "Рустам", 55, null, "ru");
+    const db = { user: { findUnique: async () => ru } };
+    const bot = createBot({ db, cfg: { ...cfg, telegram: { ...cfg.telegram, token: "1:x" } }, emit: () => {} } as never);
+    bot.botInfo = { id: 1, is_bot: true, first_name: "b", username: "b_bot", can_join_groups: false, can_read_all_group_messages: false, supports_inline_queries: false, can_connect_to_business: false, has_main_web_app: false } as never;
+    const calls: { method: string; payload: Record<string, unknown> }[] = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      calls.push({ method, payload: payload as Record<string, unknown> });
+      return { ok: true, result: { message_id: 1, date: 0, chat: { id: 55, type: "private" } } } as never;
+    });
+    await bot.handleUpdate({
+      update_id: 1,
+      message: { message_id: 1, date: 0, chat: { id: 55, type: "private", first_name: "R" }, from: { id: 55, is_bot: false, first_name: "R" }, text: "/help", entities: [{ type: "bot_command", offset: 0, length: 5 }] },
+    } as never);
+    const sent = calls.find((c) => c.method === "sendMessage");
+    const rows = (sent?.payload.reply_markup as { inline_keyboard: { text: string; url: string }[][] }).inline_keyboard;
+    expect(rows.at(-1)).toEqual([{ text: "🌐 Войти на сайт", url: "https://obmen.uz/" }]);
   });
 });

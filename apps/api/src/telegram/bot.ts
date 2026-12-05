@@ -10,7 +10,7 @@ import { makeStorage } from "../lib/storage";
 import { confirmLogin, createSiteLogin, linkTelegram, upsertTelegramUser } from "../services/auth";
 import { acceptOffer, confirmTrade, rejectOffer, sendMessage } from "../services/offers";
 import type { NotifyEvent } from "./notifier";
-import { publicUrl } from "./telegram-notifier";
+import { addSiteRow, publicUrl } from "./telegram-notifier";
 import { cashLine, esc, q, tFor, userLang, who } from "./texts";
 
 interface BotDeps {
@@ -68,6 +68,20 @@ export function createBot(deps: BotDeps): Bot {
     const url = publicUrl(cfg.publicWebUrl, path);
     return url ? new InlineKeyboard().url(translate(lang, "bot.btnOpenSite"), url) : undefined;
   }
+
+  // Бот юборадиган ҳар бир хабар остида — «🌐 Сайтга кириш» тугмаси (фойдаланувчи тилида).
+  bot.use(async (ctx, next) => {
+    let lang: Lang | null = null;
+    ctx.api.config.use(async (prev, method, payload, signal) => {
+      if (method === "sendMessage" || method === "sendPhoto") {
+        const p = payload as { reply_markup?: unknown };
+        lang ??= langOf(ctx, await currentUser(ctx));
+        p.reply_markup = addSiteRow(p.reply_markup, cfg.publicWebUrl, translate(lang, "bot.btnSite"));
+      }
+      return prev(method, payload, signal);
+    });
+    await next();
+  });
 
   // Блокланган фойдаланувчи: буйруқ ва тугмалар ишламайди, лекин админга ёзиши мумкин (оддий матн).
   bot.use(async (ctx, next) => {
