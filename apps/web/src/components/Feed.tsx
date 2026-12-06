@@ -39,11 +39,14 @@ export function Feed({
   category: fixedCategory = "",
   city: fixedCity = "",
   landing = false,
+  title,
 }: {
   initial?: Page<Item> | null;
   category?: string;
   city?: string;
   landing?: boolean;
+  /** Эълонлар рўйхати сарлавҳаси: қидирув ва тоифалардан кейин, эълонлар олдидан чиқади. */
+  title?: string;
 }) {
   const { t, lang } = useI18n();
   const router = useRouter();
@@ -116,6 +119,8 @@ export function Feed({
       </form>
 
       <CategoryTiles value={category} city={city} onChange={pickCategory} />
+
+      {title && <h2 className="mb-4 text-2xl font-bold tracking-tight">{title}</h2>}
 
       {error && <ErrorBox message={error} onRetry={() => load(true)} />}
       {loading && slow && (

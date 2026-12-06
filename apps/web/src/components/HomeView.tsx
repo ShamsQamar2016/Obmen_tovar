@@ -81,14 +81,14 @@ export function HomeView({ initial }: { initial: Page<Item> | null }) {
   return (
     <>
       <Hero />
+      {/* Қидирув қора банердан кейиноқ туради: сайтга кирган одамнинг кўзи биринчи унга тушсин. */}
+      <section id="feed" className="mb-14 scroll-mt-24">
+        <Feed initial={initial} title={t("home.latest")} />
+      </section>
       <HowItWorks />
       <section className="mb-12 grid gap-4 md:grid-cols-2">
         <ChainExplainer />
         <SafetyTips />
-      </section>
-      <section id="feed" className="scroll-mt-24">
-        <h2 className="mb-4 text-2xl font-bold tracking-tight">{t("home.latest")}</h2>
-        <Feed initial={initial} />
       </section>
     </>
   );
