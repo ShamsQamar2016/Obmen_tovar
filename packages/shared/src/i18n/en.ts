@@ -545,6 +545,12 @@ export const en: Dict = {
   "bot.adminReplyFailed": "⚠️ Couldn't deliver the reply (the user may have stopped the bot).",
   "bot.blocked": "⛔ Your account is blocked. If you have questions, write here — the admin will get your message.",
   "bot.yourId": "Your Telegram ID: <code>{id}</code>",
+  "bot.adminLogin": "🛡 <b>Someone signed in to your admin account</b>\n\n🕒 {time} (Tashkent time)\n🔑 Method: {method}\n📱 Device: {device}\n🌐 IP: {ip}\n\nIf this wasn't you: end unknown sessions in Telegram → Settings → Devices and change your Google/email password.",
+  "bot.via.telegram": "Telegram link",
+  "bot.via.google": "Google",
+  "bot.via.password": "email and password",
+  "bot.via.reset": "password reset link",
+  "bot.via.dev": "test login",
   "bot.youAreAdmin": "🛡 <b>You are an admin.</b> The admin panel is on the site (🛡 icon in the menu).",
   "bot.notAdmin": "This account is not an admin.",
   // Сараланганлар

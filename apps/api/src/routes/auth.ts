@@ -1,7 +1,10 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { User } from "@prisma/client";
 import { LANGS } from "@obmen/shared";
 import { z } from "zod";
-import { assertNotBlocked } from "../lib/admin";
+import { assertNotBlocked, isAdmin } from "../lib/admin";
+import { deviceOf } from "../lib/device";
+import type { LoginMethod } from "../telegram/notifier";
 import { requireAuth, userId } from "../lib/auth";
 import { HttpError } from "../lib/errors";
 import { parse } from "../lib/validate";
@@ -40,7 +43,13 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
   const ipFails = new RateLimiter(30, 15 * 60 * 1000);
   const registers = new RateLimiter(10, 60 * 60 * 1000);
   const forgots = new RateLimiter(10, 60 * 60 * 1000);
-  const sign = (id: string) => app.jwt.sign({ sub: id }, { expiresIn: TOKEN_TTL });
+  /** Токен беради; админ кирса — унинг Telegram'ига «ҳисобингизга кирилди» хабари боради. */
+  const issue = (req: FastifyRequest, user: User, method: LoginMethod) => {
+    if (isAdmin(cfg, user)) {
+      emit([{ type: "admin_login", user, method, ip: req.ip, device: deviceOf(req.headers["user-agent"]), at: new Date() }]);
+    }
+    return app.jwt.sign({ sub: user.id }, { expiresIn: TOKEN_TTL });
+  };
 
   app.post("/auth/telegram/start", async () => {
     if (!cfg.telegram.username && !cfg.devLogin) {
@@ -54,8 +63,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     const r = await pollLogin(db, token);
     if (r.status !== "ok") return r;
     assertNotBlocked(r.user);
-    const jwt = app.jwt.sign({ sub: r.user.id }, { expiresIn: TOKEN_TTL });
-    return { status: "ok", token: jwt, user: ser.me(r.user) };
+    return { status: "ok", token: issue(req, r.user, "telegram"), user: ser.me(r.user) };
   });
 
   /**
@@ -92,8 +100,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     }
     const { user, created } = await upsertGoogleUser(db, profile);
     assertNotBlocked(user);
-    const jwt = app.jwt.sign({ sub: user.id }, { expiresIn: TOKEN_TTL });
-    return { status: "ok", token: jwt, user: ser.me(user), created };
+    return { status: "ok", token: issue(req, user, "google"), user: ser.me(user), created };
   });
 
   /** Почта ва пароль билан рўйхатдан ўтиш. */
@@ -113,7 +120,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     });
     // Тасдиқлаш хати кириш учун шарт эмас; юборилмаса ҳам рўйхатдан ўтиш давом этади.
     sendVerifyEmail(db, mailer, cfg.publicWebUrl, user).catch((e) => req.log.error(e, "verify email failed"));
-    return reply.code(201).send({ status: "ok", token: sign(user.id), user: ser.me(user), created: true });
+    return reply.code(201).send({ status: "ok", token: issue(req, user, "password"), user: ser.me(user), created: true });
   });
 
   /** Почта ва пароль билан кириш. */
@@ -125,7 +132,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
       const user = await loginWithPassword(db, body.email, body.password);
       assertNotBlocked(user);
       loginFails.reset(key);
-      return { status: "ok", token: sign(user.id), user: ser.me(user) };
+      return { status: "ok", token: issue(req, user, "password"), user: ser.me(user) };
     } catch (e) {
       loginFails.hit(key);
       ipFails.hit(req.ip);
@@ -150,7 +157,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
     const user = await resetPassword(db, body.token, body.password);
     if (!user) throw new HttpError(400, "err.linkInvalid", "link_invalid");
     assertNotBlocked(user);
-    return { status: "ok", token: sign(user.id), user: ser.me(user) };
+    return { status: "ok", token: issue(req, user, "reset"), user: ser.me(user) };
   });
 
   /** Почтадаги ҳавола орқали почтани тасдиқлаш. */
@@ -181,8 +188,7 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
       (await db.user.findFirst({ where: { name, telegramId: null } })) ??
       (await db.user.create({ data: { name, city: "tashkent_city", lang: lang ?? "uz" } }));
     assertNotBlocked(user);
-    const jwt = app.jwt.sign({ sub: user.id }, { expiresIn: TOKEN_TTL });
-    return { status: "ok", token: jwt, user: ser.me(user) };
+    return { status: "ok", token: issue(req, user, "dev"), user: ser.me(user) };
   });
 
   app.get("/config", async () => ({

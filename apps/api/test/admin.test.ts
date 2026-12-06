@@ -135,3 +135,34 @@ describe("блоклаш", () => {
     expect(r.map((x: { name: string }) => x.name)).toEqual(["Алишер Навоий"]);
   });
 });
+
+describe("админ кирганда огоҳлантириш", () => {
+  it("админ кирса унга хабар (усул, қурилма, IP), оддий фойдаланувчига — йўқ", async () => {
+    const reg = (email: string) =>
+      t.app.inject({ method: "POST", url: "/auth/register", payload: { name: "Синов", email, password: "parol12345" } });
+    const login = (email: string) =>
+      t.app.inject({
+        method: "POST",
+        url: "/auth/login",
+        payload: { email, password: "parol12345" },
+        headers: { "user-agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36" },
+      });
+    const a = (await reg("boss@example.uz")).json();
+    await reg("oddiy@example.uz");
+    await t.db.user.update({ where: { id: a.user.id }, data: { telegramId: ADMIN_TG } });
+    t.notifier.clear();
+
+    expect((await login("oddiy@example.uz")).statusCode).toBe(200);
+    await wait();
+    expect(t.notifier.events.filter((e) => e.type === "admin_login")).toHaveLength(0);
+
+    expect((await login("boss@example.uz")).statusCode).toBe(200);
+    await wait();
+    const ev = t.notifier.events.find((e) => e.type === "admin_login");
+    expect(ev && ev.type === "admin_login" && { id: ev.user.id, method: ev.method, device: ev.device }).toEqual({
+      id: a.user.id,
+      method: "password",
+      device: "Android · Chrome",
+    });
+  });
+});

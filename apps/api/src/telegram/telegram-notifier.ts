@@ -71,6 +71,12 @@ export class TelegramNotifier implements Notifier {
       const kb = url ? new InlineKeyboard().url(t("bot.btnResetPassword"), url) : undefined;
       return [{ to: ev.user, force: true, keyboard: kb, text: t("bot.passwordReset") + (url ? "" : `\n${esc(ev.link)}`) }];
     }
+    if (ev.type === "admin_login") {
+      const { t } = tFor(ev.user);
+      const time = ev.at.toLocaleString("ru-RU", { timeZone: "Asia/Tashkent", dateStyle: "short", timeStyle: "short" });
+      const text = t("bot.adminLogin", { time, method: t(`bot.via.${ev.method}` as TKey), device: esc(ev.device), ip: esc(ev.ip) });
+      return [{ to: ev.user, force: true, text }];
+    }
     if (ev.type === "item_removed") {
       const { t, lang } = tFor(ev.item.owner);
       const kb = new InlineKeyboard();

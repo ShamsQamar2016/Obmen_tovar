@@ -31,7 +31,11 @@ export type NotifyEvent =
   /** Админ мурожаатга жавоб берди — фойдаланувчига (Telegram'и бор бўлса). */
   | { type: "feedback_reply"; user: User; feedback: Feedback }
   /** Паролни тиклаш ҳаволаси (хабарномалар ўчиқ бўлса ҳам юборилади). */
-  | { type: "password_reset"; user: User; link: string };
+  | { type: "password_reset"; user: User; link: string }
+  /** Админ ҳисобига кирилди — ўша админнинг ўзига огоҳлантириш. */
+  | { type: "admin_login"; user: User; method: LoginMethod; ip: string; device: string; at: Date };
+
+export type LoginMethod = "telegram" | "google" | "password" | "reset" | "dev";
 
 export interface Notifier {
   send(event: NotifyEvent): Promise<void>;

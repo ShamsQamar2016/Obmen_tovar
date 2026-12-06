@@ -541,6 +541,12 @@ export const zh: Dict = {
   "bot.adminReplyFailed": "⚠️ 回复未送达（用户可能已停用机器人）。",
   "bot.blocked": "⛔ 您的账号已被封禁。如有疑问，请在此留言，管理员会收到。",
   "bot.yourId": "您的 Telegram ID：<code>{id}</code>",
+  "bot.adminLogin": "🛡 <b>您的管理员账户刚刚登录</b>\n\n🕒 {time}（塔什干时间）\n🔑 方式：{method}\n📱 设备：{device}\n🌐 IP：{ip}\n\n如果不是您本人：请在 Telegram → 设置 → 设备 中结束陌生会话，并更改 Google/邮箱密码。",
+  "bot.via.telegram": "Telegram 链接",
+  "bot.via.google": "Google",
+  "bot.via.password": "邮箱和密码",
+  "bot.via.reset": "重置密码链接",
+  "bot.via.dev": "测试登录",
   "bot.youAreAdmin": "🛡 <b>您是管理员。</b>管理面板在网站上（菜单中的 🛡 图标）。",
   "bot.notAdmin": "此账户不是管理员。",
   // Сараланганлар

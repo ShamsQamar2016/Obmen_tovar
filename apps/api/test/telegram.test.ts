@@ -3,6 +3,7 @@ import { loadConfig } from "../src/config";
 import type { FullOffer } from "../src/telegram/notifier";
 import { createBot } from "../src/telegram/bot";
 import { TelegramNotifier, addSiteRow, publicUrl } from "../src/telegram/telegram-notifier";
+import { deviceOf } from "../src/lib/device";
 
 const cfg = loadConfig({
   JWT_SECRET: "x".repeat(32),
@@ -247,6 +248,26 @@ describe("бот жавоблари остида «Сайтга кириш»", (
     const sent = calls.find((c) => c.method === "sendMessage");
     const rows = (sent?.payload.reply_markup as { inline_keyboard: { text: string; url: string }[][] }).inline_keyboard;
     expect(rows.at(-1)).toEqual([{ text: "🌐 Войти на сайт", url: "https://obmen.uz/" }]);
+  });
+});
+
+describe("админ кирганда хабар", () => {
+  it("вақт Тошкент бўйича, қурилма экранланади, хабарномалар ўчиқ бўлса ҳам боради", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const admin = { ...user("a", "Али", 77), notifyTelegram: false };
+    const msgs = n.build({ type: "admin_login", user: admin, method: "google", ip: "1.2.3.4", device: "<x>", at: new Date("2026-12-06T05:30:00Z") });
+    expect(msgs).toHaveLength(1);
+    expect(msgs[0].force).toBe(true);
+    expect(msgs[0].text).toContain("10:30");
+    expect(msgs[0].text).toContain("Google");
+    expect(msgs[0].text).toContain("&lt;x&gt;");
+  });
+
+  it("deviceOf: браузер ва илова", () => {
+    expect(deviceOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36")).toBe("Windows · Chrome");
+    expect(deviceOf("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1")).toBe("iPhone · Safari");
+    expect(deviceOf("okhttp/4.12.0")).toBe("Obmen Tovar app (Android)");
+    expect(deviceOf(undefined)).toBe("?");
   });
 });
 

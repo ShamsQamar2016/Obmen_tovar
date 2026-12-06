@@ -552,6 +552,12 @@ export const oz: Dict = {
   "bot.adminReplyFailed": "⚠️ Javob yetkazilmadi (foydalanuvchi botni toʻxtatgan boʻlishi mumkin).",
   "bot.blocked": "⛔ Hisobingiz bloklangan. Savollar boʻlsa, shu yerga yozing — xabaringiz adminga yetkaziladi.",
   "bot.yourId": "Sizning Telegram ID'ingiz: <code>{id}</code>",
+  "bot.adminLogin": "🛡 <b>Admin hisobingizga kirildi</b>\n\n🕒 {time} (Toshkent vaqti)\n🔑 Usul: {method}\n📱 Qurilma: {device}\n🌐 IP: {ip}\n\nBu siz bo‘lmasangiz: Telegram → Sozlamalar → Qurilmalar bo‘limida begona seanslarni yoping va Google/pochta parolingizni almashtiring.",
+  "bot.via.telegram": "Telegram havolasi",
+  "bot.via.google": "Google",
+  "bot.via.password": "pochta va parol",
+  "bot.via.reset": "parolni tiklash havolasi",
+  "bot.via.dev": "sinov kirishi",
   "bot.youAreAdmin": "🛡 <b>Siz adminsiz.</b> Admin paneli saytda ochiladi (menyudagi 🛡 belgisi).",
   "bot.notAdmin": "Bu hisob admin emas.",
   // Сараланганлар
