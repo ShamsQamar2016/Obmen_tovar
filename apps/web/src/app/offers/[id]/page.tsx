@@ -118,6 +118,8 @@ export default function OfferPage() {
   const { user } = useRequireAuth();
   const { data: offer, error, loading, setData, reload } = useLoad(() => (user ? api.offer(id) : Promise.resolve(null)), [id, user?.id]);
   const [busy, setBusy] = useState(false);
+  /** «Ҳа, алмашув бўлди» босилганда саҳифанинг ўзида аниқ савол ва «Ҳа / Йўқ» тугмалари чиқади. */
+  const [asking, setAsking] = useState(false);
   const { t, lang } = useI18n();
 
   if (!user || (loading && !offer)) return <Spinner />;
@@ -190,10 +192,31 @@ export default function OfferPage() {
               <span className={`rounded-full px-3 py-1 ${myConfirmed ? "bg-emerald-100 text-emerald-800" : "bg-stone-100"}`}>{t("offer.you")}: {myConfirmed ? t("offer.youConfirmed") : t("offer.pending")}</span>
               <span className={`rounded-full px-3 py-1 ${otherConfirmed ? "bg-emerald-100 text-emerald-800" : "bg-stone-100"}`}>{other.name}: {otherConfirmed ? t("offer.theyConfirmed") : t("offer.pending")}</span>
             </div>
+            {!myConfirmed ? (
+              <div className="rounded-2xl border border-emerald-600 bg-emerald-50 p-4">
+                <p className="text-lg font-extrabold text-stone-900">{t("offer.doneTitle")}</p>
+                <p className="mt-1 text-stone-700">{t("offer.doneHint")}</p>
+                {!asking ? (
+                  <button className="btn-primary mt-3" disabled={busy} onClick={() => setAsking(true)}>{t("offer.done")}</button>
+                ) : (
+                  <div className="mt-3 rounded-xl bg-white p-3 shadow-sm">
+                    <p className="font-semibold text-stone-900">
+                      {t("offer.doneConfirm", {
+                        give: isFrom ? offer.offeredItem.title : offer.targetItem.title,
+                        get: isFrom ? offer.targetItem.title : offer.offeredItem.title,
+                      })}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button className="btn-primary" disabled={busy} onClick={() => { setAsking(false); void act("confirm"); }}>{t("offer.doneYes")}</button>
+                      <button className="btn-ghost" disabled={busy} onClick={() => setAsking(false)}>{t("offer.doneNo")}</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              !otherConfirmed && <p className="text-stone-700">{t("offer.waitOther", { name: other.name })}</p>
+            )}
             <div className="flex flex-wrap gap-2">
-              {!myConfirmed && (
-                <button className="btn-primary" disabled={busy} onClick={() => act("confirm", t("offer.doneConfirm"))}>{t("offer.done")}</button>
-              )}
               <button className="btn-danger" disabled={busy} onClick={() => act("cancel", t("offer.cancelConfirm"))}>{t("offer.cancel")}</button>
             </div>
           </>

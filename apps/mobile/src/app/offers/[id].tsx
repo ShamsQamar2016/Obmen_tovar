@@ -144,6 +144,16 @@ export default function OfferScreen() {
       { text: t("common.yes"), onPress: () => void run(action) },
     ]);
 
+  // Ўзи берадиган ва оладиган буюм номлари билан аниқ савол: «Люстрани бердингизми ва Билетни олдингизми?»
+  const confirmDone = () => {
+    const give = isFrom ? offer.offeredItem.title : offer.targetItem.title;
+    const get = isFrom ? offer.targetItem.title : offer.offeredItem.title;
+    Alert.alert(t("offer.doneTitle"), t("offer.doneConfirm", { give, get }), [
+      { text: t("offer.doneNo"), style: "cancel" },
+      { text: t("offer.doneYes"), onPress: () => void run("confirm") },
+    ]);
+  };
+
   return (
     <KeyboardSafe>
       <ScrollView contentContainerStyle={{ padding: 14, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
@@ -179,7 +189,15 @@ export default function OfferScreen() {
                 <Button title={t("offer.writeTelegram", { username: other.telegramUsername })} variant="telegram" onPress={() => Linking.openURL(`https://t.me/${other.telegramUsername}`)} />
               )}
               <Text style={s.muted}>{t("offer.you")}: {myConfirmed ? t("offer.youConfirmed") : t("offer.pending")} · {other.name}: {otherConfirmed ? t("offer.theyConfirmed") : t("offer.pending")}</Text>
-              {!myConfirmed && <Button title={t("offer.done")} onPress={() => ask(t("offer.doneConfirm"), "confirm")} loading={busy} />}
+              {!myConfirmed ? (
+                <View style={{ backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: colors.brand, borderRadius: 14, padding: 14, gap: 10 }}>
+                  <Text style={{ fontSize: 17, fontWeight: "800", color: colors.text }}>{t("offer.doneTitle")}</Text>
+                  <Text style={{ color: colors.text, lineHeight: 20 }}>{t("offer.doneHint")}</Text>
+                  <Button title={t("offer.done")} onPress={confirmDone} loading={busy} />
+                </View>
+              ) : (
+                !otherConfirmed && <Text style={{ color: colors.text }}>{t("offer.waitOther", { name: other.name })}</Text>
+              )}
               <Button title={t("offer.cancel")} variant="danger" onPress={() => ask(t("offer.cancelConfirm"), "cancel")} disabled={busy} />
             </>
           )}
