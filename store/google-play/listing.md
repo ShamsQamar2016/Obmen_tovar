@@ -10,9 +10,9 @@ Play Console → **Grow users → Store presence → Main store listing** бўл
 
 ## Ҳаволалар
 
-- Privacy policy: `https://obmen-tovar-web.onrender.com/privacy` (домен ёқилгач — `https://almashaman.uz/privacy`)
-- Account deletion (Data safety → Data deletion): `https://obmen-tovar-web.onrender.com/delete-account`
-- Website: `https://obmen-tovar-web.onrender.com`
+- Privacy policy: `https://almashaman.uz/privacy`
+- Account deletion (Data safety → Data deletion): `https://almashaman.uz/delete-account`
+- Website: `https://almashaman.uz`
 - Category: **Shopping** · Tags: barter, exchange, marketplace
 - Contact email: ўзингизнинг почтангиз (Play Console талаб қилади, ҳамма кўради)
 

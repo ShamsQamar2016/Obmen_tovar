@@ -11,7 +11,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com",
-        "EXPO_PUBLIC_WEB_URL": "https://obmen-tovar-web.onrender.com"
+        "EXPO_PUBLIC_WEB_URL": "https://almashaman.uz"
       }
     },
     "production": {
@@ -21,7 +21,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com",
-        "EXPO_PUBLIC_WEB_URL": "https://obmen-tovar-web.onrender.com"
+        "EXPO_PUBLIC_WEB_URL": "https://almashaman.uz"
       }
     }
   }

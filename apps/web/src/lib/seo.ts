@@ -7,7 +7,7 @@ const rawApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim
 const API_URL = /^https?:\/\//.test(rawApi) ? rawApi : `https://${rawApi}`;
 
 /** Сайтнинг асосий (канон) манзили. Домен ўзгарса — Render'да SITE_URL ни алмаштириш кифоя. */
-export const SITE_URL = (process.env.SITE_URL || "https://obmen-tovar-web.onrender.com").trim().replace(/\/$/, "");
+export const SITE_URL = (process.env.SITE_URL || "https://almashaman.uz").trim().replace(/\/$/, "");
 
 /** Тил: URL'даги ?lang= (middleware ўтказади) → cookie → ўзбекча (кирилл). */
 export async function currentLang(): Promise<Lang> {

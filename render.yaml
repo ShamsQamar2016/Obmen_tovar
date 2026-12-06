@@ -39,7 +39,7 @@ services:
       - key: TELEGRAM_BOT_USERNAME
         sync: false
       - key: PUBLIC_WEB_URL
-        value: https://obmen-tovar-web.onrender.com
+        value: https://almashaman.uz
       - key: DEV_LOGIN
         value: "false"
       # Google орқали кириш: Google Cloud → Google Auth Platform → Clients (Web application).
@@ -78,6 +78,13 @@ services:
       - key: NEXT_PUBLIC_API_URL
         value: https://obmen-tovar-api.onrender.com
       # Сайтнинг асосий манзили (Google, sitemap, Telegram ҳавола кўриниши учун).
-      # almashaman.uz Render'да тасдиқлангач: https://almashaman.uz
+      # obmen-tovar-web.onrender.com ҳам ишлайверади (эски илова версиялари учун), лекин асосийси шу.
       - key: SITE_URL
-        value: https://obmen-tovar-web.onrender.com
+        value: https://almashaman.uz
+      # Google Search Console / Яндекс Вебмастер / Bing берган тасдиқлаш коди (meta тег усули). Ихтиёрий.
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
+      - key: YANDEX_VERIFICATION
+        sync: false
+      - key: BING_VERIFICATION
+        sync: false

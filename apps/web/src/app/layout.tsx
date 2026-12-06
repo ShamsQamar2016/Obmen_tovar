@@ -16,6 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: "Obmen Tovar",
     openGraph: { siteName: "Obmen Tovar", type: "website", locale: HTML_LANG[lang].replace("-", "_"), images: DEFAULT_OG_IMAGES },
     twitter: { card: "summary_large_image" },
+    // Қидирув тизимларида сайтни тасдиқлаш: Render → obmen-tovar-web → Environment'га берилган код қўйилади.
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      yandex: process.env.YANDEX_VERIFICATION || undefined,
+      other: process.env.BING_VERIFICATION ? { "msvalidate.01": process.env.BING_VERIFICATION } : undefined,
+    },
   };
 }
 

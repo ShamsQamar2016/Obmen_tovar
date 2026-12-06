@@ -156,7 +156,7 @@ npm run dev:mobile
 3. **Deploy Blueprint** ни босинг. Биринчи сборка бир неча дақиқа давом этади.
 
 Манзиллар:
-- Сайт: `https://obmen-tovar-web.onrender.com`
+- Сайт: `https://almashaman.uz` (эски манзил `https://obmen-tovar-web.onrender.com` ҳам ишлайди)
 - API: `https://obmen-tovar-api.onrender.com`
 
 Агар Render хизматларга бошқа манзил берса, `render.yaml` даги `PUBLIC_WEB_URL` ва `NEXT_PUBLIC_API_URL` ни ўша манзилларга алмаштиринг.
@@ -174,7 +174,7 @@ Render'да доимий диск йўқ, шунинг учун расмлар �
 1. https://console.cloud.google.com да лойиҳа очинг (масалан, «Obmen Tovar»).
 2. **Google Auth Platform** → **Branding**: илова номи, қўллаб-қувватлаш почтаси; **Audience**: External → **Publish app**.
 3. **Clients** → **Create client** → тури **Web application**.
-   **Authorized JavaScript origins** га қўшинг: `https://obmen-tovar-web.onrender.com` ва `http://localhost:3000`.
+   **Authorized JavaScript origins** га қўшинг: `https://almashaman.uz`, `https://www.almashaman.uz`, `https://obmen-tovar-web.onrender.com` ва `http://localhost:3000`.
    (Redirect URI керак эмас.)
 4. Берилган **Client ID** ни (`....apps.googleusercontent.com`) API'нинг `GOOGLE_CLIENT_ID` ўзгарувчисига қўйинг.
    Client ID махфий эмас, Client secret эса умуман керак эмас.
