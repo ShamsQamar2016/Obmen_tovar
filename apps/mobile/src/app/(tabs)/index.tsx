@@ -1,19 +1,24 @@
-import { type Item } from "@obmen/shared";
+import { REGIONS, type Item } from "@obmen/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, Text, View } from "react-native";
 import { CategoryTiles } from "../../components/CategoryTiles";
+import { RegionPicker } from "../../components/RegionPicker";
 import { SearchSuggest } from "../../components/SearchSuggest";
 import { ItemCard } from "../../components/ItemCard";
 import { Empty, ErrorView } from "../../components/ui";
-import { api } from "../../lib/api";
+import { api, kv } from "../../lib/api";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
+
+const REGIONS_KEY = "obmen_regions";
 
 export default function FeedScreen() {
   const { t } = useI18n();
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [cities, setCities] = useState<string[]>([]);
+  const citiesKey = cities.join(",");
   const [items, setItems] = useState<Item[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -23,7 +28,7 @@ export default function FeedScreen() {
   const load = useCallback(
     async (reset: boolean, from: string | null = null) => {
       try {
-        const page = await api.items({ q: query, category, cursor: reset ? undefined : (from ?? undefined) });
+        const page = await api.items({ q: query, category, city: citiesKey || undefined, cursor: reset ? undefined : (from ?? undefined) });
         setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
         setCursor(page.nextCursor);
         setError(null);
@@ -34,8 +39,20 @@ export default function FeedScreen() {
         setRefreshing(false);
       }
     },
-    [query, category],
+    [query, category, citiesKey],
   );
+
+  // Танланган ҳудудлар эслаб қолинади.
+  useEffect(() => {
+    void kv.get(REGIONS_KEY).then((v) => {
+      const saved = (v ?? "").split(",").filter((r) => (REGIONS as readonly string[]).includes(r));
+      if (saved.length) setCities(saved);
+    });
+  }, []);
+  const pickCities = (next: string[]) => {
+    setCities(next);
+    void kv.set(REGIONS_KEY, next.join(","));
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -49,6 +66,7 @@ export default function FeedScreen() {
         <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("home.heroShortText")}</Text>
       </View>
       <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={setCategory} />
+      <RegionPicker value={cities} onChange={pickCities} />
       <CategoryTiles value={category} onChange={setCategory} />
     </View>
   );

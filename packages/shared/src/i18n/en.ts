@@ -613,6 +613,8 @@ export const en: Dict = {
   "mail.feedbackSubject": "Obmen Tovar: reply to your message",
   "mail.feedbackBody": "Hello{name}!\n\nYour message:\n“{question}”\n\nReply from the admin:\n{reply}\n\nThe Obmen Tovar team",
   // Қидирувда таклифлар
+  "home.regionsHint": "You can pick several, e.g. Tashkent city and Tashkent region",
+  "home.regionsDone": "Done",
   "search.all": "All listings for “{q}”",
   "search.category": "category",
   "search.clear": "Clear",

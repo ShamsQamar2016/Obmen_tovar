@@ -609,6 +609,8 @@ export const zh: Dict = {
   "mail.feedbackSubject": "Obmen Tovar：对您留言的回复",
   "mail.feedbackBody": "您好{name}！\n\n您的留言：\n“{question}”\n\n管理员回复：\n{reply}\n\nObmen Tovar 团队",
   // Қидирувда таклифлар
+  "home.regionsHint": "可多选，例如：塔什干市和塔什干州",
+  "home.regionsDone": "完成",
   "search.all": "查看“{q}”的全部结果",
   "search.category": "类别",
   "search.clear": "清除",

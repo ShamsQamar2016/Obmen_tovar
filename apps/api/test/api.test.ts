@@ -155,6 +155,15 @@ describe("буюмлар", () => {
     r = await t.app.inject({ method: "GET", url: "/items?category=phones" });
     expect(r.json().items).toHaveLength(1);
 
+    // Бир нечта ҳудуд: Тошкент шаҳри + Самарқанд (createItem'да асосий ҳудуд tashkent_city).
+    await t.createItem(a.auth, "Чайнак", { city: "tashkent" });
+    r = await t.app.inject({ method: "GET", url: "/items?city=tashkent_city,samarkand" });
+    expect(r.json().items).toHaveLength(3);
+    r = await t.app.inject({ method: "GET", url: "/items?city=tashkent_city,tashkent" });
+    expect(r.json().items.map((i: { title: string }) => i.title).sort()).toEqual(["iPhone 12", "Қизил скрепка", "Чайнак"].sort());
+    expect((await t.app.inject({ method: "GET", url: "/items?city=tashkent,mars" })).statusCode).toBe(400);
+    await t.db.item.deleteMany({ where: { title: "Чайнак" } });
+
     const p1 = (await t.app.inject({ method: "GET", url: "/items?limit=2" })).json();
     expect(p1.items).toHaveLength(2);
     expect(p1.nextCursor).toBeTruthy();

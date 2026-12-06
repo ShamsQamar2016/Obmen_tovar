@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ItemCard } from "@/components/ItemCard";
+import { RegionPicker } from "@/components/RegionPicker";
 import { SearchSuggest } from "@/components/SearchSuggest";
 import { Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -12,6 +13,8 @@ import { useI18n } from "@/lib/i18n";
 import { landingHref } from "@/lib/links";
 
 /** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
+const REGIONS_KEY = "obmen_regions";
+
 function FeedSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
@@ -53,7 +56,10 @@ export function Feed({
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(fixedCategory);
-  const [city, setCity] = useState(fixedCity);
+  const [cities, setCities] = useState<string[]>(fixedCity ? [fixedCity] : []);
+  /** Битта ҳудуд танланган бўлса — ўша (тоифа саҳифаси ҳаволалари учун). */
+  const city = cities.length === 1 ? cities[0] : "";
+  const citiesKey = cities.join(",");
   const [items, setItems] = useState<Item[]>(initial?.items ?? []);
   const [cursor, setCursor] = useState<string | null>(initial?.nextCursor ?? null);
   const [loading, setLoading] = useState(!initial);
@@ -70,7 +76,7 @@ export function Feed({
     setLoading(true);
     setError(null);
     try {
-      const page = await api.items({ q: query, category, city, cursor: reset ? undefined : (cursor ?? undefined) });
+      const page = await api.items({ q: query, category, city: citiesKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
       setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
       setCursor(page.nextCursor);
     } catch (e) {
@@ -89,10 +95,23 @@ export function Feed({
     }
     void load(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, city]);
+  }, [query, category, citiesKey]);
 
-  const pickCategory = (c: string) => (landing ? router.push(landingHref(c, city)) : setCategory(c));
-  const pickCity = (r: string) => (landing ? router.push(landingHref(category, r)) : setCity(r));
+  // Бош саҳифада танланган ҳудудлар эслаб қолинади (кейинги киришда ҳам шулар чиқади).
+  const saveRegions = !landing && !fixedCity;
+  useEffect(() => {
+    if (!saveRegions) return;
+    const saved = (localStorage.getItem(REGIONS_KEY) ?? "").split(",").filter((r) => (REGIONS as readonly string[]).includes(r));
+    if (saved.length) setCities(saved);
+  }, [saveRegions]);
+
+  // Тоифа/вилоят саҳифасида: битта ҳудуд ёки тоифа танланса — ўша саҳифага ўтилади; бир нечта ҳудуд — шу ернинг ўзида филтрланади.
+  const pickCategory = (c: string) => (landing && cities.length <= 1 ? router.push(landingHref(c, city)) : setCategory(c));
+  const pickCities = (next: string[]) => {
+    if (landing && next.length <= 1) return router.push(landingHref(category, next[0] ?? ""));
+    setCities(next);
+    if (saveRegions) localStorage.setItem(REGIONS_KEY, next.join(","));
+  };
 
   return (
     <>
@@ -104,17 +123,7 @@ export function Feed({
         className="mb-4 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-stone-200 sm:flex-row"
       >
         <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
-        <select
-          className="rounded-xl bg-stone-100 px-3 py-2.5 text-sm font-medium text-stone-700 outline-none hover:bg-stone-200/70 sm:w-56"
-          value={city}
-          onChange={(e) => pickCity(e.target.value)}
-          aria-label={t("profile.region")}
-        >
-          <option value="">{t("home.allRegions")}</option>
-          {REGIONS.map((r) => (
-            <option key={r} value={r}>{regionLabel(r, lang)}</option>
-          ))}
-        </select>
+        <RegionPicker value={cities} onChange={pickCities} className="sm:w-60" />
         <button className="btn-primary shrink-0 !px-6">{t("home.search")}</button>
       </form>
 
@@ -132,9 +141,9 @@ export function Feed({
         <Empty
           title={t("home.nothingFound")}
           text={
-            city && !query && !category
-              ? t("home.emptyRegion", { region: regionLabel(city, lang) })
-              : query || category || city
+            cities.length && !query && !category
+              ? t("home.emptyRegion", { region: cities.map((r) => regionLabel(r, lang)).join(", ") })
+              : query || category || cities.length
                 ? t("home.tryFilters")
                 : t("home.beFirst")
           }

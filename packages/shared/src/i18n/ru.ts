@@ -616,6 +616,8 @@ export const ru: Dict = {
   "mail.feedbackSubject": "Obmen Tovar: ответ на ваше обращение",
   "mail.feedbackBody": "Здравствуйте{name}!\n\nВаше обращение:\n«{question}»\n\nОтвет администратора:\n{reply}\n\nКоманда Obmen Tovar",
   // Қидирувда таклифлар
+  "home.regionsHint": "Можно выбрать несколько, например: Ташкент и Ташкентская область",
+  "home.regionsDone": "Готово",
   "search.all": "Все объявления по запросу «{q}»",
   "search.category": "категория",
   "search.clear": "Очистить",

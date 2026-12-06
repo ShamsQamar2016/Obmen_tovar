@@ -15,7 +15,13 @@ import type { Storage } from "../lib/storage";
 const listQuery = z.object({
   q: z.string().trim().max(100).optional(),
   category: z.enum(CATEGORY_IDS).optional(),
-  city: z.enum(REGIONS).optional(),
+  // Бир ёки бир нечта ҳудуд вергул билан: city=tashkent_city,tashkent
+  city: z
+    .string()
+    .max(400)
+    .optional()
+    .transform((s) => [...new Set((s ?? "").split(",").map((x) => x.trim()).filter(Boolean))])
+    .pipe(z.array(z.enum(REGIONS))),
   owner: z.string().optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(24),
@@ -47,7 +53,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const q = parse(listQuery, req.query);
     const where: Prisma.ItemWhereInput = { status: "ACTIVE", owner: { isBlocked: false } };
     if (q.category) where.category = q.category;
-    if (q.city) where.city = q.city;
+    if (q.city.length) where.city = q.city.length === 1 ? q.city[0] : { in: q.city };
     if (q.owner) where.ownerId = q.owner;
     if (q.q) {
       // Кирилл/лотин фарқсиз: «telefon» ҳам «телефон»ни топади.

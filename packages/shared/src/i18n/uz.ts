@@ -633,6 +633,8 @@ export const uz = {
   "mail.feedbackSubject": "Obmen Tovar: мурожаатингизга жавоб",
   "mail.feedbackBody": "Ассалому алайкум{name}!\n\nСиз ёзган мурожаат:\n«{question}»\n\nАдмин жавоби:\n{reply}\n\nObmen Tovar жамоаси",
   // Қидирувда таклифлар
+  "home.regionsHint": "Бир нечтасини танлаш мумкин, масалан: Тошкент шаҳри ва Тошкент вилояти",
+  "home.regionsDone": "Тайёр",
   "search.all": "«{q}» бўйича барча эълонлар",
   "search.category": "тоифа",
   "search.clear": "Тозалаш",

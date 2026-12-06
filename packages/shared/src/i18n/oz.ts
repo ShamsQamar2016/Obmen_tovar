@@ -620,6 +620,8 @@ export const oz: Dict = {
   "mail.feedbackSubject": "Obmen Tovar: murojaatingizga javob",
   "mail.feedbackBody": "Assalomu alaykum{name}!\n\nSiz yozgan murojaat:\n«{question}»\n\nAdmin javobi:\n{reply}\n\nObmen Tovar jamoasi",
   // Қидирувда таклифлар
+  "home.regionsHint": "Bir nechtasini tanlash mumkin, masalan: Toshkent shahri va Toshkent viloyati",
+  "home.regionsDone": "Tayyor",
   "search.all": "«{q}» boʻyicha barcha eʼlonlar",
   "search.category": "toifa",
   "search.clear": "Tozalash",
