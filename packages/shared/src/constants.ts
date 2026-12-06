@@ -23,6 +23,7 @@ export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [CategoryId, ...Categ
 /** Ҳудудлар базада шу калитлар билан сақланади, номи эса таржимадан олинади (region.<id>). */
 export const REGIONS = [
   "tashkent_city",
+  "tashkent_district",
   "tashkent",
   "andijan",
   "bukhara",

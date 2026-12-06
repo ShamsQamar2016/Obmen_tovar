@@ -59,6 +59,7 @@ export const oz: Dict = {
   "cat.other": "Boshqa",
 
   "region.tashkent_city": "Toshkent shahri",
+  "region.tashkent_district": "Toshkent tumani",
   "region.tashkent": "Toshkent viloyati",
   "region.andijan": "Andijon",
   "region.bukhara": "Buxoro",

@@ -58,6 +58,7 @@ export const en: Dict = {
   "cat.other": "Other",
 
   "region.tashkent_city": "Tashkent city",
+  "region.tashkent_district": "Tashkent District",
   "region.tashkent": "Tashkent region",
   "region.andijan": "Andijan",
   "region.bukhara": "Bukhara",

@@ -58,6 +58,7 @@ export const zh: Dict = {
   "cat.other": "其他",
 
   "region.tashkent_city": "塔什干市",
+  "region.tashkent_district": "塔什干区",
   "region.tashkent": "塔什干州",
   "region.andijan": "安集延",
   "region.bukhara": "布哈拉",

@@ -58,6 +58,7 @@ export const ru: Dict = {
   "cat.other": "Другое",
 
   "region.tashkent_city": "г. Ташкент",
+  "region.tashkent_district": "Ташкентский район",
   "region.tashkent": "Ташкентская обл.",
   "region.andijan": "Андижан",
   "region.bukhara": "Бухара",

@@ -62,6 +62,7 @@ export const uz = {
 
   // Ҳудудлар
   "region.tashkent_city": "Тошкент шаҳри",
+  "region.tashkent_district": "Тошкент тумани",
   "region.tashkent": "Тошкент вилояти",
   "region.andijan": "Андижон",
   "region.bukhara": "Бухоро",
