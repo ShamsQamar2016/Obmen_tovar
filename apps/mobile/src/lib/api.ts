@@ -6,9 +6,15 @@ import { Platform } from "react-native";
  * API манзили. Телефонда синаётганда localhost ишламайди —
  * компьютерингизнинг локал IP манзилини қўйинг: EXPO_PUBLIC_API_URL=http://192.168.1.10:4000
  */
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
-/** Сайт манзили: Google ва почта орқали кириш сайтда бўлади. */
-export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3000").replace(/\/$/, "");
+export const API_URL = (
+  process.env.EXPO_PUBLIC_API_URL ?? (__DEV__ ? "http://localhost:4000" : "https://obmen-tovar-api.onrender.com")
+).replace(/\/$/, "");
+/**
+ * Сайт манзили: Google ва почта орқали кириш сайтда бўлади.
+ * Иккала манзил ҳам ишчи (release) йиғмада ўзгарувчи берилмаса ишчи серверга қарайди:
+ * «ҳавода янгилаш» (EAS Update) ўзгарувчисиз йиғилса ҳам илова localhost'га уланиб қолмайди.
+ */
+export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? (__DEV__ ? "http://localhost:3000" : "https://almashaman.uz")).replace(/\/$/, "");
 const TOKEN_KEY = "obmen_token";
 
 let token: string | null = null;

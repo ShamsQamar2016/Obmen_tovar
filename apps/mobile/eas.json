@@ -12,7 +12,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com",
         "EXPO_PUBLIC_WEB_URL": "https://almashaman.uz"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
       "autoIncrement": true,
@@ -22,7 +23,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com",
         "EXPO_PUBLIC_WEB_URL": "https://almashaman.uz"
-      }
+      },
+      "channel": "production"
     }
   }
 }

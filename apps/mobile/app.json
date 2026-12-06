@@ -4,6 +4,9 @@
     "slug": "obmen-tovar",
     "scheme": "obmentovar",
     "version": "0.3.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -44,6 +47,9 @@
       "eas": {
         "projectId": "30eb056c-50c3-442e-8d59-5300e6df33f1"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/30eb056c-50c3-442e-8d59-5300e6df33f1"
     }
   }
 }
