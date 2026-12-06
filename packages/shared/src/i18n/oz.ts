@@ -716,4 +716,5 @@ export const oz: Dict = {
   "profile.appVersion": "Ilova versiyasi",
   "profile.appUpdate": "Oxirgi yangilanish",
   "profile.appUpdateNone": "yoʻq (APK'ning oʻzi)",
+  "app.updating": "🔄 Yangi versiya yuklandi, ilova yangilanmoqda…",
 };

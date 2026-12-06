@@ -1,10 +1,26 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { Text, View } from "react-native";
 import { AgeGate } from "../components/AgeGate";
 import { AuthProvider } from "../lib/auth";
 import { FavoritesProvider } from "../lib/favorites";
 import { I18nProvider, useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
+import { useAutoUpdate } from "../lib/updates";
+
+/** Янгиланиш юклангач, қайта юкланиш олдидан кўринадиган ёзув. */
+function UpdatingBanner() {
+  const applying = useAutoUpdate();
+  const { t } = useI18n();
+  if (!applying) return null;
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", top: 48, left: 16, right: 16, alignItems: "center" }}>
+      <Text style={{ backgroundColor: colors.brand, color: "#fff", fontWeight: "700", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, overflow: "hidden" }}>
+        {t("app.updating")}
+      </Text>
+    </View>
+  );
+}
 
 function AppStack() {
   const { t } = useI18n();
@@ -39,6 +55,7 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           <AppStack />
           <AgeGate />
+          <UpdatingBanner />
         </FavoritesProvider>
       </AuthProvider>
     </I18nProvider>

@@ -705,4 +705,5 @@ export const zh: Dict = {
   "profile.appVersion": "应用版本",
   "profile.appUpdate": "最近更新",
   "profile.appUpdateNone": "无（APK 原始版本）",
+  "app.updating": "🔄 已下载新版本，应用正在更新…",
 };

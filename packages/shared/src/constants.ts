@@ -49,3 +49,9 @@ export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 
 export const categoryKey = (id: string) => `cat.${id}` as TKey;
 export const regionKey = (id: string) => `region.${id}` as TKey;
+
+/**
+ * IndexNow калити (махфий эмас): сайтда /<калит>.txt файлида туради (apps/web/public).
+ * Янги ёки ўзгарган эълонлар ҳақида Bing ва Яндексга дарҳол хабар бериш учун.
+ */
+export const INDEXNOW_KEY = "55ecfeb612054a746874ca4dbe0f2ea5";

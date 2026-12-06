@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "uz.obmentovar.app",
+      "sha256_cert_fingerprints": [
+        "16:35:42:CB:2E:29:48:5E:70:4E:D2:74:BB:6C:91:AF:A3:4A:95:DA:52:89:FB:6F:5D:6B:DB:F6:A4:F6:A6:54"
+      ]
+    }
+  }
+]

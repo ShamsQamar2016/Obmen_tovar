@@ -709,4 +709,5 @@ export const en: Dict = {
   "profile.appVersion": "App version",
   "profile.appUpdate": "Last update",
   "profile.appUpdateNone": "none (original APK)",
+  "app.updating": "🔄 New version downloaded, updating the app…",
 };

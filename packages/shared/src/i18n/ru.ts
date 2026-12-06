@@ -712,4 +712,5 @@ export const ru: Dict = {
   "profile.appVersion": "Версия приложения",
   "profile.appUpdate": "Последнее обновление",
   "profile.appUpdateNone": "нет (исходная версия APK)",
+  "app.updating": "🔄 Загружена новая версия, приложение обновляется…",
 };

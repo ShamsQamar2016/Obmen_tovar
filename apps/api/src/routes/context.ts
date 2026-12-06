@@ -1,5 +1,6 @@
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
+import type { IndexNow } from "../lib/indexnow";
 import type { Mailer } from "../lib/mail";
 import type { Serializer } from "../lib/serialize";
 import type { Storage } from "../lib/storage";
@@ -23,4 +24,6 @@ export interface Ctx {
   ai: AiClient | null;
   /** Янги эълонларни фонда AI билан текшириш. */
   aiModeration: AiModeration;
+  /** Bing ва Яндексга янги/ўзгарган эълонлар ҳақида хабар (ўчиқ бўлса — ҳеч нарса қилмайди). */
+  indexNow: IndexNow;
 }

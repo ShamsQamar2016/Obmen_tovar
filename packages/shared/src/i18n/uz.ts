@@ -729,6 +729,7 @@ export const uz = {
   "profile.appVersion": "Илова версияси",
   "profile.appUpdate": "Охирги янгиланиш",
   "profile.appUpdateNone": "йўқ (APK'нинг ўзи)",
+  "app.updating": "🔄 Янги версия юкланди, илова янгиланмоқда…",
 } as const;
 
 export type TKey = keyof typeof uz;

@@ -9,6 +9,7 @@ import { MAX_PHOTO_BYTES, translate } from "@obmen/shared";
 import type { Config } from "./config";
 import type { Db } from "./lib/db";
 import { HttpError } from "./lib/errors";
+import { indexNow, indexNowEnabled, noIndexNow, type IndexNow } from "./lib/indexnow";
 import { feedbackRoutes } from "./routes/feedback";
 import { reqLang } from "./lib/lang";
 import { Serializer } from "./lib/serialize";
@@ -40,9 +41,10 @@ export interface AppDeps {
   mailer?: Mailer;
   /** Тестлар учун: AI мижозини алмаштириш (null — ўчиқ). */
   ai?: AiClient | null;
+  indexNow?: IndexNow;
 }
 
-export async function buildApp({ db, cfg, notifier, logger = false, googleVerify, mailer, ai }: AppDeps) {
+export async function buildApp({ db, cfg, notifier, logger = false, googleVerify, mailer, ai, indexNow: indexNowDep }: AppDeps) {
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 1024 * 1024 });
 
   await app.register(cors, {
@@ -90,6 +92,8 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
     mailer: mailer ?? (cfg.mail ? resendMailer(cfg.mail.resendApiKey, cfg.mail.from) : noMailer),
     emit,
     ai: aiClient,
+    indexNow:
+      indexNowDep ?? (indexNowEnabled(cfg.publicWebUrl) ? indexNow(cfg.publicWebUrl, (e) => app.log.warn(e, "indexnow failed")) : noIndexNow),
     aiModeration: new AiModeration({ db, cfg, ai: aiClient, storage, emit, onError: (e) => app.log.error(e, "ai moderation failed") }),
   };
 

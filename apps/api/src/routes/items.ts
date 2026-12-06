@@ -39,7 +39,7 @@ export function photoList(publicApiUrl: string, storage: Storage) {
     .refine((arr) => arr.every((u) => storage.owns(u)));
 }
 
-export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, storage, aiModeration }: Ctx) {
+export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, storage, aiModeration, indexNow }: Ctx) {
   const itemBody = z.object({
     title: z.string().trim().min(3).max(100),
     description: z.string().trim().max(3000).default(""),
@@ -178,6 +178,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       out = await db.item.findUniqueOrThrow({ where: { id: item.id }, include: { owner: true } });
     }
     aiModeration.check(item.id);
+    if (out.status === "ACTIVE") indexNow.item(item.id);
     reply.code(201);
     return ser.item(out);
   });
@@ -213,6 +214,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       updated = await db.item.findUniqueOrThrow({ where: { id }, include: { owner: true } });
     }
     if (changed) aiModeration.check(id);
+    if (changed || status) indexNow.item(id);
     return ser.item(updated);
   });
 
@@ -220,6 +222,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const { id } = parse(z.object({ id: z.string() }), req.params);
     const r = await closeOffersForWithdrawnItem(db, userId(req), id, true);
     emit(r.events);
+    indexNow.item(id);
     reply.code(204);
     return null;
   });

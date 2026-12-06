@@ -24,7 +24,7 @@ import type { Ctx } from "./context";
 const REASONS = ["SPAM", "PROHIBITED", "FRAUD", "OFFENSIVE", "OTHER"] as const;
 const idParam = z.object({ id: z.string().min(1).max(64) });
 
-export async function adminRoutes(app: FastifyInstance, { db, cfg, ser, emit }: Ctx) {
+export async function adminRoutes(app: FastifyInstance, { db, cfg, ser, emit, indexNow }: Ctx) {
   const reports = new RateLimiter(20, 24 * 60 * 60 * 1000);
 
   /** Шикоят қилиш: эълон, фойдаланувчи ёки шарҳ устидан (биттаси). */
@@ -124,18 +124,21 @@ export async function adminRoutes(app: FastifyInstance, { db, cfg, ser, emit }: 
     a.post("/admin/items/:id/remove", async (req) => {
       const { id } = parse(idParam, req.params);
       emit(await removeItem(db, adminId(req), id));
+      indexNow.item(id);
       return { ok: true };
     });
 
     a.post("/admin/items/:id/approve", async (req) => {
       const { id } = parse(idParam, req.params);
       emit(await approveItem(db, id));
+      indexNow.item(id);
       return { ok: true };
     });
 
     a.post("/admin/items/:id/restore", async (req) => {
       const { id } = parse(idParam, req.params);
       await restoreItem(db, id);
+      indexNow.item(id);
       return { ok: true };
     });
 
