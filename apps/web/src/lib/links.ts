@@ -6,6 +6,6 @@ export function landingHref(category: string, city: string): string {
 
 /** Android иловасининг охирги версияси: APK GitHub Releases'да, ҳавола ҳар доим энг янгисига олиб боради. */
 export const APP_RELEASE = {
-  version: "0.3.0",
+  version: "0.4.0",
   apkUrl: "https://github.com/ShamsQamar2016/Obmen_tovar/releases/latest/download/obmen-tovar.apk",
 };
