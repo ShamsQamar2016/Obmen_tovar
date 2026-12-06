@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { AgeGate } from "../components/AgeGate";
 import { AuthProvider } from "../lib/auth";
 import { FavoritesProvider } from "../lib/favorites";
 import { I18nProvider, useI18n } from "../lib/i18n";
@@ -37,6 +38,7 @@ export default function RootLayout() {
         <FavoritesProvider>
           <StatusBar style="dark" />
           <AppStack />
+          <AgeGate />
         </FavoritesProvider>
       </AuthProvider>
     </I18nProvider>

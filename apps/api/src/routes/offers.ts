@@ -4,6 +4,7 @@ import { requireAuth, userId } from "../lib/auth";
 import { MAX_REVIEW_TEXT } from "@obmen/shared";
 import { forbidden, notFound } from "../lib/errors";
 import { offerInclude } from "../lib/serialize";
+import { requireAgeConfirmed } from "../lib/age";
 import { parse } from "../lib/validate";
 import {
   MAX_CASH,
@@ -91,6 +92,7 @@ export async function offerRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) 
       }),
       req.body,
     );
+    await requireAgeConfirmed(db, userId(req));
     const r = await createOffer(db, userId(req), body);
     emit(r.events);
     reply.code(201);

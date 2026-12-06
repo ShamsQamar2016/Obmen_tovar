@@ -30,6 +30,9 @@ model User {
   notifyTelegram   Boolean   @default(true)
   /// Интерфейс ва Telegram хабарлари тили: uz, ru, en, zh
   lang             String    @default("uz")
+  /// Фойдаланувчи «16 ёшдан каттаман ва шартларга розиман» деб тасдиқлаган вақт.
+  /// Тасдиқламагунча эълон қўя олмайди ва таклиф юбора олмайди.
+  ageConfirmedAt   DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 

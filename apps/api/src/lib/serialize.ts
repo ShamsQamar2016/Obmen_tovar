@@ -39,6 +39,7 @@ export class Serializer {
       emailVerified: u.emailVerified,
       hasPassword: u.passwordHash !== null,
       isAdmin: this.adminCheck(u),
+      ageConfirmed: u.ageConfirmedAt !== null,
     };
   }
 

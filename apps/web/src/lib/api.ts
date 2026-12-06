@@ -191,7 +191,7 @@ export const api = {
 
   me: () => request<Me>("/me"),
   deleteAccount: () => request<void>("/me", { method: "DELETE", body: JSON.stringify({ confirm: true }) }),
-  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram" | "lang">>) => patch<Me>("/me", data),
+  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram" | "lang">> & { ageConfirmed?: true }) => patch<Me>("/me", data),
   summary: () => request<{ incomingPending: number; activeTrades: number }>("/me/summary"),
   myItems: () => request<Item[]>("/me/items"),
   favorites: () => request<Item[]>("/me/favorites"),

@@ -10,6 +10,7 @@ import { escapeLike, scriptVariants } from "../lib/translit";
 import { closeOffersForWithdrawnItem } from "../services/offers";
 import { findAdmins, isAdmin } from "../lib/admin";
 import { looksReligious } from "../lib/religious";
+import { requireAgeConfirmed } from "../lib/age";
 import { holdForApproval } from "../services/moderation";
 import type { Ctx } from "./context";
 import type { Storage } from "../lib/storage";
@@ -165,6 +166,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
 
   app.post("/items", { preHandler: requireAuth }, async (req, reply) => {
     const body = parse(itemBody, req.body);
+    await requireAgeConfirmed(db, userId(req));
     const item = await db.item.create({
       data: { ...body, wants: body.wants || null, ownerId: userId(req) },
       include: { owner: true },

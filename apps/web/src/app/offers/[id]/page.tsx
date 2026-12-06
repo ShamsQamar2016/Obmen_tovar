@@ -188,6 +188,7 @@ export default function OfferPage() {
                 </>
               )}
             </p>
+            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">{t("safety.meet")}</p>
             <div className="flex flex-wrap gap-2 text-sm">
               <span className={`rounded-full px-3 py-1 ${myConfirmed ? "bg-emerald-100 text-emerald-800" : "bg-stone-100"}`}>{t("offer.you")}: {myConfirmed ? t("offer.youConfirmed") : t("offer.pending")}</span>
               <span className={`rounded-full px-3 py-1 ${otherConfirmed ? "bg-emerald-100 text-emerald-800" : "bg-stone-100"}`}>{other.name}: {otherConfirmed ? t("offer.theyConfirmed") : t("offer.pending")}</span>

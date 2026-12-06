@@ -197,7 +197,9 @@ export class TelegramNotifier implements Notifier {
               cashLine(o, lang) +
               "\n\n" +
               t("bot.acceptedTail") +
-              contact,
+              contact +
+              "\n\n" +
+              t("safety.meet"),
           },
         ];
       }

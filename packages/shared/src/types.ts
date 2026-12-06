@@ -28,6 +28,8 @@ export interface Me extends UserPublic {
   hasPassword: boolean;
   /** Админ панелга кира оладими. */
   isAdmin: boolean;
+  /** «16 ёшдан каттаман ва шартларга розиман» деб тасдиқлаганми. */
+  ageConfirmed: boolean;
 }
 
 export interface Item {

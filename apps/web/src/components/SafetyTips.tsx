@@ -9,6 +9,7 @@ export function SafetyTips({ compact = false }: { compact?: boolean }) {
     { icon: "📷", text: t("safety.1") },
     { icon: "🤝", text: t("safety.2") },
     { icon: "🛑", text: t("safety.3") },
+    { icon: "👨‍👩‍👦", text: t("safety.4") },
   ];
   if (compact) {
     return (

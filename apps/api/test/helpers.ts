@@ -37,6 +37,8 @@ export async function setupTestApp(
   async function login(name: string) {
     const r = await app.inject({ method: "POST", url: "/auth/dev", payload: { name } });
     const body = r.json();
+    // Тестдаги фойдаланувчилар 16 ёшдан катта деб тасдиқлаган.
+    await app.inject({ method: "PATCH", url: "/me", headers: { authorization: `Bearer ${body.token}` }, payload: { ageConfirmed: true } });
     return { token: body.token as string, id: body.user.id as string, auth: { authorization: `Bearer ${body.token}` } };
   }
 

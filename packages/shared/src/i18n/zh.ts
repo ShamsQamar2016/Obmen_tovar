@@ -686,4 +686,13 @@ export const zh: Dict = {
   "dl.step4": "点击“安装”。旧版本将直接更新。",
   "dl.play": "即将上架 Google Play。",
   "dl.ios": "iPhone 用户请直接使用网站，手机上同样好用。",
+  "safety.4": "如果您未满18岁，请由父母或成年亲属陪同见面。",
+  "safety.meet": "🛡 请在白天、人多的公共场所见面。未满18岁请由父母或成年亲属陪同。切勿提前转账。",
+  "age.title": "确认您的年龄",
+  "age.text": "Obmen Tovar 仅供16岁及以上用户使用。确认一次即可发布物品和交换。",
+  "age.check": "我已年满16岁，并同意使用条款",
+  "age.terms": "阅读使用条款",
+  "age.continue": "继续",
+  "age.under": "如果您未满16岁，请点击“退出登录”。",
+  "err.ageRequired": "请先确认您已年满16岁。",
 };

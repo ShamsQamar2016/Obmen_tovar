@@ -21,6 +21,8 @@ const updateMe = z.object({
   bio: z.string().trim().max(500).nullable().optional(),
   notifyTelegram: z.boolean().optional(),
   lang: z.enum(LANGS).optional(),
+  /** «16 ёшдан каттаман ва шартларга розиман». Фақат true юборилади, қайтариб бўлмайди. */
+  ageConfirmed: z.literal(true).optional(),
 });
 
 export async function userRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) {
@@ -31,8 +33,13 @@ export async function userRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) {
   });
 
   app.patch("/me", { preHandler: requireAuth }, async (req) => {
-    const data = parse(updateMe, req.body);
-    const u = await db.user.update({ where: { id: userId(req) }, data });
+    const { ageConfirmed, ...data } = parse(updateMe, req.body);
+    const me = await db.user.findUnique({ where: { id: userId(req) } });
+    if (!me) throw notFound("err.userNotFound");
+    const u = await db.user.update({
+      where: { id: me.id },
+      data: { ...data, ...(ageConfirmed && !me.ageConfirmedAt ? { ageConfirmedAt: new Date() } : {}) },
+    });
     return ser.me(u);
   });
 

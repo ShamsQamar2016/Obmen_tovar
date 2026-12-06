@@ -690,4 +690,13 @@ export const en: Dict = {
   "dl.step4": "Tap “Install”. An older version is updated in place.",
   "dl.play": "Coming soon to Google Play.",
   "dl.ios": "On iPhone, just use the website — it works great on mobile.",
+  "safety.4": "If you are under 18, bring a parent or an adult relative to the meeting.",
+  "safety.meet": "🛡 Meet in daylight in a busy public place. If you are under 18, bring a parent or an adult relative. Never send money in advance.",
+  "age.title": "Confirm your age",
+  "age.text": "Obmen Tovar is for people aged 16 and over. Confirm once to post items and swap.",
+  "age.check": "I am 16 or older and I agree to the Terms of Use",
+  "age.terms": "Read the Terms of Use",
+  "age.continue": "Continue",
+  "age.under": "If you are under 16, tap “Log out”.",
+  "err.ageRequired": "Please confirm that you are 16 or older first.",
 };

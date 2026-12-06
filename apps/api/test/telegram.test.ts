@@ -22,6 +22,7 @@ const user = (id: string, name: string, tg: number | null, username: string | nu
   passwordHash: null,
   isBlocked: false,
   blockedAt: null,
+  ageConfirmedAt: null,
   phone: null,
   city: null,
   bio: null,

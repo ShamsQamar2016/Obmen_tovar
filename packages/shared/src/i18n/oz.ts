@@ -697,4 +697,13 @@ export const oz: Dict = {
   "dl.step4": "«Oʻrnatish»ni bosing. Eski versiya boʻlsa, ustidan yangilanadi.",
   "dl.play": "Tez orada Google Playʼda ham boʻladi.",
   "dl.ios": "iPhoneʼda saytning oʻzidan foydalaning — u telefonda ham qulay ishlaydi.",
+  "safety.4": "18 yoshga toʻlmagan boʻlsangiz, uchrashuvga ota-onangiz yoki katta yoshli yaqiningiz bilan boring.",
+  "safety.meet": "🛡 Uchrashuvni kunduzi, odam koʻp joyda oʻtkazing. 18 yoshga toʻlmagan boʻlsangiz, ota-onangiz yoki katta yoshli yaqiningiz bilan boring. Oldindan pul oʻtkazmang.",
+  "age.title": "Yoshingizni tasdiqlang",
+  "age.text": "Obmen Tovar'dan 16 yoshdan kattalar foydalanadi. Eʼlon qoʻyish va almashish uchun bir marta tasdiqlang.",
+  "age.check": "Men 16 yoshdan kattaman va Foydalanish shartlariga roziman",
+  "age.terms": "Foydalanish shartlarini oʻqish",
+  "age.continue": "Davom etish",
+  "age.under": "16 yoshga toʻlmagan boʻlsangiz, «Chiqish» tugmasini bosing.",
+  "err.ageRequired": "Avval 16 yoshdan katta ekaningizni tasdiqlang.",
 };

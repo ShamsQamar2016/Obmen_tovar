@@ -188,6 +188,7 @@ export default function OfferScreen() {
               {other.telegramUsername && (
                 <Button title={t("offer.writeTelegram", { username: other.telegramUsername })} variant="telegram" onPress={() => Linking.openURL(`https://t.me/${other.telegramUsername}`)} />
               )}
+              <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10, lineHeight: 19 }}>{t("safety.meet")}</Text>
               <Text style={s.muted}>{t("offer.you")}: {myConfirmed ? t("offer.youConfirmed") : t("offer.pending")} · {other.name}: {otherConfirmed ? t("offer.theyConfirmed") : t("offer.pending")}</Text>
               {!myConfirmed ? (
                 <View style={{ backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: colors.brand, borderRadius: 14, padding: 14, gap: 10 }}>

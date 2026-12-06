@@ -2,7 +2,7 @@ import type { Lang } from "@obmen/shared";
 
 /* Махфийлик сиёсати ва фойдаланиш шартлари (5 тилда). Сана ўзгарса, UPDATED ни янгиланг. */
 
-export const LEGAL_UPDATED = "2026-12-04";
+export const LEGAL_UPDATED = "2026-12-06";
 const BOT = "@obmen_tovar_bot";
 
 export interface LegalDoc {
@@ -40,6 +40,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Маълумотларингизни сотмаймиз ва реклама учун бермаймиз. Улар Render (Германия, Франкфурт) серверларида сақланади.",
       ]},
       { h: "Сизнинг ҳуқуқларингиз", items: [
+        "Платформа 16 ёшдан катталар учун. Биз туғилган санани сўрамаймиз ва сақламаймиз — фақат «16 ёшдан каттаман» деган тасдиқ вақти сақланади.",
         "Профилингизни истаган пайт ўзгартиришингиз ва буюмларингизни ўчиришингиз мумкин.",
         `Ҳисобингизни профилдаги «Ҳисобни ўчириш» тугмаси орқали (сайтда ва иловада) истаган пайт бутунлай ўчиришингиз мумкин: эълонлар, расмлар, таклифлар, ёзишмалар, шарҳлар ва сараланганлар дарҳол ўчади. Саҳифа: /delete-account. Кира олмасангиз, ${BOT} ботига ёзинг — 30 кун ичида ўчирамиз.`,
       ]},
@@ -73,6 +74,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Maʼlumotlaringizni sotmaymiz va reklama uchun bermaymiz. Ular Render (Germaniya, Frankfurt) serverlarida saqlanadi.",
       ]},
       { h: "Sizning huquqlaringiz", items: [
+        "Platforma 16 yoshdan kattalar uchun. Biz tugʻilgan sanani soʻramaymiz va saqlamaymiz — faqat «16 yoshdan kattaman» degan tasdiq vaqti saqlanadi.",
         "Profilingizni istagan payt oʻzgartirishingiz va buyumlaringizni oʻchirishingiz mumkin.",
         `Hisobingizni profildagi «Hisobni oʻchirish» tugmasi orqali (saytda va ilovada) istalgan payt butunlay oʻchirishingiz mumkin: eʼlonlar, rasmlar, takliflar, yozishmalar, sharhlar va saralanganlar darhol oʻchadi. Sahifa: /delete-account. Kira olmasangiz, ${BOT} botiga yozing — 30 kun ichida oʻchiramiz.`,
       ]},
@@ -106,6 +108,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Мы не продаём ваши данные и не передаём их для рекламы. Данные хранятся на серверах Render (Германия, Франкфурт).",
       ]},
       { h: "Ваши права", items: [
+        "Платформа — для пользователей старше 16 лет. Мы не спрашиваем и не храним дату рождения — сохраняется только время подтверждения «мне больше 16 лет».",
         "Вы можете в любой момент изменить профиль и удалить свои вещи.",
         `Вы можете в любой момент полностью удалить аккаунт кнопкой «Удалить аккаунт» в профиле (на сайте и в приложении): объявления, фото, предложения, переписка, отзывы и избранное удаляются сразу. Страница: /delete-account. Если не можете войти, напишите боту ${BOT} — мы удалим аккаунт в течение 30 дней.`,
       ]},
@@ -139,6 +142,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "We do not sell your data or share it for advertising. It is stored on Render servers (Frankfurt, Germany).",
       ]},
       { h: "Your rights", items: [
+        "The platform is for people aged 16 and over. We do not ask for or store your date of birth — only the time you confirmed “I am 16 or older”.",
         "You can edit your profile and delete your items at any time.",
         `You can delete your account at any time with the “Delete account” button in your profile (on the website and in the app): listings, photos, offers, chats, reviews and favorites are deleted immediately. Page: /delete-account. If you cannot sign in, message ${BOT} — we will delete it within 30 days.`,
       ]},
@@ -172,6 +176,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "我们不出售您的数据，也不将其用于广告。数据存储在 Render 服务器（德国法兰克福）。",
       ]},
       { h: "您的权利", items: [
+        "本平台仅供16岁及以上用户使用。我们不询问也不保存您的出生日期，只保存您确认“已年满16岁”的时间。",
         "您可以随时修改个人资料并删除物品。",
         `您可随时通过个人资料中的“删除账户”按钮（网站和应用均可）彻底删除账号：物品、照片、交换请求、聊天、评价和收藏将立即删除。页面：/delete-account。如无法登录，请联系 ${BOT}，我们将在 30 天内删除。`,
       ]},
@@ -190,17 +195,24 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Obmen Tovar одамларга буюмларини бир-бирига алмашишда ёрдам беради. Биз алмашувнинг томони эмасмиз ва буюмлар сифати учун жавоб бермаймиз.",
         "Алмашув шартларини, учрашув жойи ва вақтини томонлар ўзаро келишади.",
       ]},
+      { h: "Ёш чегараси", items: [
+        "Obmen Tovar'дан 16 ёшдан катталар фойдаланади. Биринчи киришда «Мен 16 ёшдан каттаман ва шартларга розиман» деб тасдиқлайсиз.",
+        "16 ёшга тўлмаган фойдаланувчининг ҳисоби аниқланса, у ўчирилади.",
+      ]},
       { h: "Тақиқланади", items: [
         "Қонунга зид, ўғирланган, қалбаки ёки хавфли буюмлар (қурол, дори-дармон, гиёҳванд моддалар ва ҳ.к.) жойлаш.",
         "Бировни алдаш, ҳақорат қилиш ёки спам юбориш.",
         "Бировнинг расми ёки маълумотидан рухсатсиз фойдаланиш.",
+        "Алкоголь, тамаки ва никотин маҳсулотлари (сигарет, носвой, кальян тамакиси, вейп ва электрон сигарет, уларнинг суюқлиги ва картриджлари).",
       ]},
       { h: "Хавфсизлик", items: [
         "Учрашувни гавжум жойда ўтказинг ва буюмни олишдан олдин текширинг.",
         "Олдиндан пул ўтказманг.",
+        "18 ёшга тўлмаган бўлсангиз, учрашувга ота-онангиз ёки катта ёшли яқинингиз билан боринг.",
       ]},
       { h: "Ҳисоб ва эълонлар", items: [
         "Қоидабузарлик аниқланса, эълонни ёки ҳисобни огоҳлантиришсиз ўчиришимиз мумкин.",
+        "Диний адабиёт эълонлари админ текширувидан кейин чиқади.",
         "Шартлар ўзгариши мумкин; янги шартлар шу саҳифада эълон қилинади.",
       ]},
       { h: "Алоқа", items: [`Саволлар ва шикоятлар: Telegram бот ${BOT}.`] },
@@ -215,17 +227,24 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Obmen Tovar odamlarga buyumlarini bir-biriga almashishda yordam beradi. Biz almashuvning tomoni emasmiz va buyumlar sifati uchun javob bermaymiz.",
         "Almashuv shartlarini, uchrashuv joyi va vaqtini tomonlar oʻzaro kelishadi.",
       ]},
+      { h: "Yosh chegarasi", items: [
+        "Obmen Tovar'dan 16 yoshdan kattalar foydalanadi. Birinchi kirishda «Men 16 yoshdan kattaman va shartlarga roziman» deb tasdiqlaysiz.",
+        "16 yoshga toʻlmagan foydalanuvchining hisobi aniqlansa, u oʻchiriladi.",
+      ]},
       { h: "Taqiqlanadi", items: [
         "Qonunga zid, oʻgʻirlangan, qalbaki yoki xavfli buyumlar (qurol, dori-darmon, giyohvand moddalar va h.k.) joylash.",
         "Birovni aldash, haqorat qilish yoki spam yuborish.",
         "Birovning rasmi yoki maʼlumotidan ruxsatsiz foydalanish.",
+        "Alkogol, tamaki va nikotin mahsulotlari (sigaret, nosvoy, kalyan tamakisi, veyp va elektron sigaret, ularning suyuqligi va kartrijlari).",
       ]},
       { h: "Xavfsizlik", items: [
         "Uchrashuvni gavjum joyda oʻtkazing va buyumni olishdan oldin tekshiring.",
         "Oldindan pul oʻtkazmang.",
+        "18 yoshga toʻlmagan boʻlsangiz, uchrashuvga ota-onangiz yoki katta yoshli yaqiningiz bilan boring.",
       ]},
       { h: "Hisob va eʼlonlar", items: [
         "Qoidabuzarlik aniqlansa, eʼlonni yoki hisobni ogohlantirishsiz oʻchirishimiz mumkin.",
+        "Diniy adabiyot eʼlonlari admin tekshiruvidan keyin chiqadi.",
         "Shartlar oʻzgarishi mumkin; yangi shartlar shu sahifada eʼlon qilinadi.",
       ]},
       { h: "Aloqa", items: [`Savollar va shikoyatlar: Telegram bot ${BOT}.`] },
@@ -240,17 +259,24 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Obmen Tovar помогает людям обмениваться вещами. Мы не являемся стороной обмена и не отвечаем за качество вещей.",
         "Условия обмена, место и время встречи стороны согласуют между собой.",
       ]},
+      { h: "Возрастное ограничение", items: [
+        "Obmen Tovar — для пользователей старше 16 лет. При первом входе вы подтверждаете: «Мне больше 16 лет, и я согласен(на) с условиями».",
+        "Если выяснится, что пользователю нет 16 лет, аккаунт будет удалён.",
+      ]},
       { h: "Запрещено", items: [
         "Размещать незаконные, краденые, поддельные или опасные вещи (оружие, лекарства, наркотики и т. п.).",
         "Обманывать, оскорблять других пользователей или рассылать спам.",
         "Использовать чужие фото или данные без разрешения.",
+        "Алкоголь, табачные и никотиновые изделия (сигареты, насвай, табак для кальяна, вейпы и электронные сигареты, жидкости и картриджи к ним).",
       ]},
       { h: "Безопасность", items: [
         "Встречайтесь в людных местах и проверяйте вещь до обмена.",
         "Не переводите деньги заранее.",
+        "Если вам нет 18 лет, приходите на встречу с родителями или взрослым родственником.",
       ]},
       { h: "Аккаунт и объявления", items: [
         "При нарушении правил мы можем удалить объявление или аккаунт без предупреждения.",
+        "Объявления о религиозной литературе публикуются после проверки администратором.",
         "Условия могут меняться; новая редакция публикуется на этой странице.",
       ]},
       { h: "Контакты", items: [`Вопросы и жалобы: Telegram-бот ${BOT}.`] },
@@ -265,17 +291,24 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Obmen Tovar helps people swap items with each other. We are not a party to any swap and are not responsible for the quality of items.",
         "The parties agree on the swap terms, meeting place and time between themselves.",
       ]},
+      { h: "Age limit", items: [
+        "Obmen Tovar is for people aged 16 and over. On first sign-in you confirm: “I am 16 or older and I agree to the Terms of Use”.",
+        "If we find that a user is under 16, the account will be deleted.",
+      ]},
       { h: "Not allowed", items: [
         "Posting illegal, stolen, counterfeit or dangerous items (weapons, medicines, drugs, etc.).",
         "Deceiving or insulting other users, or sending spam.",
         "Using other people's photos or data without permission.",
+        "Alcohol, tobacco and nicotine products (cigarettes, nasvay, hookah tobacco, vapes and e-cigarettes, their liquids and cartridges).",
       ]},
       { h: "Safety", items: [
         "Meet in busy public places and check the item before swapping.",
         "Never send money in advance.",
+        "If you are under 18, bring a parent or an adult relative to the meeting.",
       ]},
       { h: "Accounts and listings", items: [
         "We may remove listings or accounts that break these rules without notice.",
+        "Listings of religious literature are published after an admin review.",
         "These terms may change; the new version will be published on this page.",
       ]},
       { h: "Contact", items: [`Questions and complaints: Telegram bot ${BOT}.`] },
@@ -290,17 +323,24 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Obmen Tovar 帮助人们互相交换物品。我们不是交换的任何一方，也不对物品质量负责。",
         "交换条件、见面地点和时间由双方自行商定。",
       ]},
+      { h: "年龄限制", items: [
+        "Obmen Tovar 仅供16岁及以上用户使用。首次登录时，您需要确认“我已年满16岁，并同意使用条款”。",
+        "如发现用户未满16岁，其账号将被删除。",
+      ]},
       { h: "禁止行为", items: [
         "发布违法、被盗、假冒或危险物品（武器、药品、毒品等）。",
         "欺骗、辱骂其他用户或发送垃圾信息。",
         "未经许可使用他人的照片或信息。",
+        "酒类、烟草及尼古丁制品（香烟、纳斯瓦伊、水烟烟草、电子烟及其烟油和烟弹）。",
       ]},
       { h: "安全", items: [
         "请在人多的公共场所见面，并在交换前检查物品。",
         "切勿提前转账。",
+        "如果您未满18岁，请由父母或成年亲属陪同见面。",
       ]},
       { h: "账号与发布", items: [
         "如违反规则，我们可能不经通知删除发布内容或账号。",
+        "宗教书籍类发布需经管理员审核后才会显示。",
         "条款可能会更新，新版本将在本页公布。",
       ]},
       { h: "联系方式", items: [`问题和投诉请联系 Telegram 机器人 ${BOT}。`] },
