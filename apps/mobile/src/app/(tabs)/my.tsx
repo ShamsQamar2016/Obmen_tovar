@@ -59,6 +59,53 @@ function HiddenItem({ item, onActivated }: { item: Item; onActivated: (i: Item) 
   );
 }
 
+/** Карточка тагидаги ўчириш тугмаси: «Ўчирасизми?» деб сўраб, кейин ўчиради. */
+function DeleteButton({ item, onDeleted }: { item: Item; onDeleted: (id: string) => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const ask = () =>
+    Alert.alert(t("owner.deleteConfirm"), item.title, [
+      { text: t("common.no"), style: "cancel" },
+      {
+        text: t("owner.delete"),
+        style: "destructive",
+        onPress: async () => {
+          setBusy(true);
+          try {
+            await api.deleteItem(item.id);
+            onDeleted(item.id);
+          } catch (e) {
+            Alert.alert(e instanceof Error ? e.message : t("common.error"));
+            setBusy(false);
+          }
+        },
+      },
+    ]);
+  return (
+    <Pressable
+      onPress={ask}
+      disabled={busy}
+      accessibilityRole="button"
+      accessibilityLabel={`${t("owner.delete")}: ${item.title}`}
+      style={({ pressed }) => ({
+        marginTop: 6,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 6,
+        paddingVertical: 9,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: "#fecaca",
+        backgroundColor: pressed ? "#fee2e2" : "#fff5f5",
+        opacity: busy ? 0.5 : 1,
+      })}
+    >
+      <Text style={{ color: "#b91c1c", fontWeight: "700", fontSize: 14 }}>{t("owner.delete")}</Text>
+    </Pressable>
+  );
+}
+
 function MyItems() {
   const { user } = useAuth();
   const { t } = useI18n();
@@ -129,6 +176,9 @@ function MyItems() {
             />
           ) : (
             <ItemCard item={item} showStatus />
+          )}
+          {item.status !== "RESERVED" && (
+            <DeleteButton item={item} onDeleted={(id) => setData((d) => (d ?? []).filter((x) => x.id !== id))} />
           )}
         </View>
       )}

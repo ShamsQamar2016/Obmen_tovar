@@ -11,6 +11,33 @@ import { useI18n } from "@/lib/i18n";
 
 const TABS = ["all", "ACTIVE", "RESERVED", "HIDDEN"] as const;
 
+/** Карточка тагидаги ўчириш тугмаси: «Ўчирасизми?» деб сўраб, кейин ўчиради. */
+function DeleteButton({ item, onDeleted }: { item: Item; onDeleted: (id: string) => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  async function remove() {
+    if (!confirm(`${t("owner.deleteConfirm")}\n\n${item.title}`)) return;
+    setBusy(true);
+    try {
+      await api.deleteItem(item.id);
+      onDeleted(item.id);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : t("common.error"));
+      setBusy(false);
+    }
+  }
+  return (
+    <button
+      onClick={remove}
+      disabled={busy}
+      aria-label={`${t("owner.delete")}: ${item.title}`}
+      className="mt-1.5 w-full rounded-xl bg-red-50 py-2 text-sm font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100 active:scale-[0.98] disabled:opacity-50"
+    >
+      {t("owner.delete")}
+    </button>
+  );
+}
+
 /**
  * Яширин буюм: кулранг ва хира. Босилса «Яна алмашувга қўйилсинми?» деб сўралади;
  * «Ҳа»дан кейин оддий карточкага айланади ва кейинги босишда буюм ичига киради.
@@ -106,16 +133,24 @@ export default function MyItemsPage() {
         <Empty title={t("my.emptyTitle")} text={t("my.emptyText")} action={<Link href="/items/new" className="btn-primary">{t("nav.addItem")}</Link>} />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {items.map((i) =>
-            i.status === "HIDDEN" ? (
-              <HiddenItem key={i.id} item={i} onActivated={(u) => {
-                  setRevived((r) => [...r, u.id]);
-                  setData((d) => (d ?? []).map((x) => (x.id === u.id ? u : x)));
-                }} />
-            ) : (
-              <ItemCard key={i.id} item={i} showStatus />
-            ),
-          )}
+          {items.map((i) => (
+            <div key={i.id} className="flex flex-col">
+              {/* Карточка қаторнинг баландлигига чўзилади: ўчириш тугмалари бир чизиқда туради. */}
+              <div className="flex-1 [&>*]:h-full">
+                {i.status === "HIDDEN" ? (
+                  <HiddenItem item={i} onActivated={(u) => {
+                      setRevived((r) => [...r, u.id]);
+                      setData((d) => (d ?? []).map((x) => (x.id === u.id ? u : x)));
+                    }} />
+                ) : (
+                  <ItemCard item={i} showStatus />
+                )}
+              </div>
+              {i.status !== "RESERVED" && (
+                <DeleteButton item={i} onDeleted={(id) => setData((d) => (d ?? []).filter((x) => x.id !== id))} />
+              )}
+            </div>
+          ))}
         </div>
       )}
     </>
