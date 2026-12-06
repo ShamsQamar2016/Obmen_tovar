@@ -213,6 +213,10 @@ export const zh: Dict = {
 
   "my.title": "我的物品",
   "my.tabAll": "全部",
+  "my.hiddenTap": "👆 点击以重新上架",
+  "my.activateAsk": "此物品已隐藏。要重新上架交换吗？",
+  "my.activateYes": "是的，上架",
+  "my.activateNo": "不",
   "my.hiddenNote": "你有 {n} 件隐藏物品。把换来的物品重新上架，继续你的交换链！📎➡️🏠",
   "my.emptyTitle": "暂无物品",
   "my.emptyText": "发布你的闲置物品——也许正有人需要它。",

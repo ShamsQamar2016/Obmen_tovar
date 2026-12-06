@@ -215,6 +215,10 @@ export const oz: Dict = {
 
   "my.title": "Mening buyumlarim",
   "my.tabAll": "Hammasi",
+  "my.hiddenTap": "👆 Faollashtirish uchun bosing",
+  "my.activateAsk": "Bu buyum yashirin. Yana almashuvga qoʻyilsinmi?",
+  "my.activateYes": "Ha, qoʻyilsin",
+  "my.activateNo": "Yoʻq",
   "my.hiddenNote":
     "Sizda {n} ta yashirin buyum bor. Almashuvda olgan buyumlaringizni qayta almashuvga qoʻyib, zanjirni davom ettiring! 📎➡️🏠",
   "my.emptyTitle": "Buyum yoʻq",

@@ -214,6 +214,10 @@ export const en: Dict = {
 
   "my.title": "My items",
   "my.tabAll": "All",
+  "my.hiddenTap": "👆 Tap to activate",
+  "my.activateAsk": "This item is hidden. Put it up for swap again?",
+  "my.activateYes": "Yes, put it up",
+  "my.activateNo": "No",
   "my.hiddenNote": "You have {n} hidden item(s). List the items you got in swaps again and keep your chain going! 📎➡️🏠",
   "my.emptyTitle": "No items",
   "my.emptyText": "List something you don't need — maybe someone needs exactly that.",
