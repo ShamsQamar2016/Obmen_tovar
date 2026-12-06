@@ -178,7 +178,11 @@ describe("Telegram хабарлари", () => {
     const markup = (sent[0][2] as { reply_markup: { inline_keyboard: { text: string; url?: string }[][] } }).reply_markup;
     const rows = markup.inline_keyboard;
     expect(rows.every((r) => r.length > 0)).toBe(true);
-    expect(rows.at(-1)).toEqual([{ text: "🌐 Сайтга кириш", url: "https://obmen.uz/" }]);
+    // Охирги қатор: «Сайтга кириш | Иловада очиш»; илова шу таклиф саҳифасида очилади.
+    expect(rows.at(-1)).toEqual([
+      { text: "🌐 Сайтга кириш", url: "https://obmen.uz/" },
+      { text: "📱 Иловада очиш", url: `https://obmen.uz/open?to=${encodeURIComponent(`/offers/${o.id}`)}` },
+    ]);
     expect(rows.length).toBeGreaterThan(1);
 
     const ru = { ...user("r", "Рустам", 7, null, "ru") };
@@ -225,6 +229,11 @@ describe("бот жавоблари остида «Сайтга кириш»", (
     expect(addSiteRow(once, base, "S")).toBe(once);
     const home = { inline_keyboard: [[{ text: "Сайт", url: "https://obmen.uz/" }]] };
     expect(addSiteRow(home, base, "S")).toBe(home);
+    // «Иловада очиш»: хабардаги сайт саҳифаси бўлса — ўша саҳифа, бўлмаса бош саҳифа; админ ҳаволаси ҳисобга олинмайди.
+    const app = (m: unknown) => (addSiteRow(m, base, "S", "A") as { inline_keyboard: { url?: string }[][] }).inline_keyboard.at(-1)?.[1]?.url;
+    expect(app(undefined)).toBe("https://obmen.uz/open?to=%2F");
+    expect(app({ inline_keyboard: [[{ text: "x", url: "https://obmen.uz/items/abc" }]] })).toBe("https://obmen.uz/open?to=%2Fitems%2Fabc");
+    expect(app({ inline_keyboard: [[{ text: "x", url: "https://obmen.uz/admin?tab=reports" }]] })).toBe("https://obmen.uz/open?to=%2F");
     // Оддий клавиатура ва локал манзилга тегилмайди.
     const reply = { force_reply: true };
     expect(addSiteRow(reply, base, "S")).toBe(reply);
@@ -247,7 +256,10 @@ describe("бот жавоблари остида «Сайтга кириш»", (
     } as never);
     const sent = calls.find((c) => c.method === "sendMessage");
     const rows = (sent?.payload.reply_markup as { inline_keyboard: { text: string; url: string }[][] }).inline_keyboard;
-    expect(rows.at(-1)).toEqual([{ text: "🌐 Войти на сайт", url: "https://obmen.uz/" }]);
+    expect(rows.at(-1)).toEqual([
+      { text: "🌐 Войти на сайт", url: "https://obmen.uz/" },
+      { text: "📱 Открыть в приложении", url: "https://obmen.uz/open?to=%2F" },
+    ]);
   });
 });
 

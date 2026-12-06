@@ -16,11 +16,13 @@ export function publicUrl(base: string, path: string): string | null {
 type Markup = { inline_keyboard?: { url?: string }[][] } & Record<string, unknown>;
 
 /**
- * Хабар тугмалари остига «🌐 Сайтга кириш» қаторини қўшади.
+ * Хабар тугмалари остига «🌐 Сайтга кириш | 📱 Иловада очиш» қаторини қўшади.
+ * «Иловада очиш» сайтдаги /open саҳифасига олиб боради: Android'да илова хабардаги саҳифада
+ * (таклиф, буюм...) очилади, илова бўлмаса — юклаб олиш саҳифаси.
  * Қўшилмайди: сайт манзили маҳаллий бўлса, хабарда оддий клавиатура бўлса (keyboard, force_reply)
  * ёки сайтга кириш тугмаси аллақачон бор бўлса (бош саҳифа ёки бир марталик /auth/tg ҳаволаси).
  */
-export function addSiteRow<M>(markup: M | undefined, base: string, label: string): M | InlineKeyboard | undefined {
+export function addSiteRow<M>(markup: M | undefined, base: string, label: string, appLabel?: string): M | InlineKeyboard | undefined {
   const home = publicUrl(base, "/");
   if (!home) return markup;
   const m = markup as Markup | undefined;
@@ -28,7 +30,14 @@ export function addSiteRow<M>(markup: M | undefined, base: string, label: string
   const rows = (m?.inline_keyboard ?? []).filter((r) => r.length > 0);
   const hasSite = rows.some((r) => r.some((b) => b.url === home || b.url?.startsWith(`${base}/auth/tg`)));
   if (hasSite) return markup;
-  return new InlineKeyboard([...(rows as InlineKeyboard["inline_keyboard"]), [InlineKeyboard.url(label, home)]]);
+  const row = [InlineKeyboard.url(label, home)];
+  if (appLabel) {
+    // Хабардаги биринчи сайт ҳаволаси (масалан, /offers/…) иловада ҳам шу саҳифани очади.
+    const page = rows.flat().find((b) => b.url?.startsWith(`${base}/`) && !b.url.startsWith(`${base}/admin`))?.url;
+    const to = page ? page.slice(base.length) : "/";
+    row.push(InlineKeyboard.url(appLabel, `${base}/open?to=${encodeURIComponent(to)}`));
+  }
+  return new InlineKeyboard([...(rows as InlineKeyboard["inline_keyboard"]), row]);
 }
 
 interface Outgoing {
@@ -60,7 +69,8 @@ export class TelegramNotifier implements Notifier {
 
   /** Ҳар бир хабар остида — «🌐 Сайтга кириш» (сайт бош саҳифаси). */
   withSiteButton(out: Outgoing): KB | undefined {
-    return addSiteRow(out.keyboard, this.cfg.publicWebUrl, tFor(out.to).t("bot.btnSite"));
+    const { t } = tFor(out.to);
+    return addSiteRow(out.keyboard, this.cfg.publicWebUrl, t("bot.btnSite"), t("bot.btnApp"));
   }
 
   /** Ҳар бир хабар қабул қилувчининг ўз тилида ясалади. */

@@ -261,6 +261,12 @@ export function Hero() {
             >
               {t("home.ctaBrowse")} ↓
             </a>
+            <Link
+              href="/download"
+              className="col-span-2 inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#facc15] px-3 py-3.5 text-center text-sm font-bold text-stone-900 shadow-[0_6px_0_#b48c07] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#b48c07] sm:px-6 sm:text-base"
+            >
+              <span className="text-2xl leading-none" aria-hidden>📱</span> {t("home.ctaApp")}
+            </Link>
           </div>
           <p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-xl bg-white/[.06] px-3.5 py-2 text-sm text-white/80 ring-1 ring-white/10">
             {t("home.example")}

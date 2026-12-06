@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 /** Шахсий саҳифалар (профил, таклифлар, админ...) ёпиқ; эълонлар ва тоифалар — ҳамма учун, AI ботлари ҳам. */
-const PRIVATE = ["/admin", "/my", "/profile", "/offers", "/favorites", "/auth/", "/login", "/reset-password", "/verify-email", "/items/new", "/items/*/edit", "/users/*/chain"];
+const PRIVATE = ["/admin", "/my", "/profile", "/offers", "/favorites", "/auth/", "/login", "/reset-password", "/verify-email", "/items/new", "/items/*/edit", "/users/*/chain", "/open"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

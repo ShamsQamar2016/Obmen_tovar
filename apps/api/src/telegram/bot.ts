@@ -80,14 +80,14 @@ export function createBot(deps: BotDeps): Bot {
     return (base ? base.row() : new InlineKeyboard()).url(translate(lang, "bot.btnAdmin"), url);
   }
 
-  // Бот юборадиган ҳар бир хабар остида — «🌐 Сайтга кириш» тугмаси (фойдаланувчи тилида).
+  // Бот юборадиган ҳар бир хабар остида — «🌐 Сайтга кириш | 📱 Иловада очиш» (фойдаланувчи тилида).
   bot.use(async (ctx, next) => {
     let lang: Lang | null = null;
     ctx.api.config.use(async (prev, method, payload, signal) => {
       if (method === "sendMessage" || method === "sendPhoto") {
         const p = payload as { reply_markup?: unknown };
         lang ??= langOf(ctx, await currentUser(ctx));
-        p.reply_markup = addSiteRow(p.reply_markup, cfg.publicWebUrl, translate(lang, "bot.btnSite"));
+        p.reply_markup = addSiteRow(p.reply_markup, cfg.publicWebUrl, translate(lang, "bot.btnSite"), translate(lang, "bot.btnApp"));
       }
       return prev(method, payload, signal);
     });
