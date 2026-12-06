@@ -9,14 +9,17 @@ import { api } from "@/lib/api";
 import { useLoad, useRequireAuth } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
-function OfferRow({ o, incoming }: { o: Offer; incoming: boolean }) {
+function OfferRow({ o, incoming, select }: { o: Offer; incoming: boolean; select?: { checked: boolean; toggle: () => void } }) {
   const { t, lang } = useI18n();
   const mine = incoming ? o.targetItem : o.offeredItem;
   const theirs = incoming ? o.offeredItem : o.targetItem;
   const other = incoming ? o.fromUser : o.toUser;
   const cash = describeCash(o.cashTopUp, o.fromUser.name, o.toUser.name, lang);
-  return (
-    <Link href={`/offers/${o.id}`} className="card flex items-center gap-3 p-3 transition hover:shadow-md sm:gap-4 sm:p-4">
+  const body = (
+    <>
+      {select && (
+        <input type="checkbox" checked={select.checked} onChange={select.toggle} onClick={(e) => e.stopPropagation()} className="h-5 w-5 shrink-0 accent-brand" aria-label={`${mine.title} ⇄ ${theirs.title}`} />
+      )}
       <div className="flex shrink-0 items-center">
         <ItemPhoto item={mine} className="h-14 w-14 rounded-xl ring-2 ring-white sm:h-16 sm:w-16" />
         <span className="-mx-2 z-10 rounded-full bg-white px-1 text-brand shadow">⇄</span>
@@ -38,7 +41,17 @@ function OfferRow({ o, incoming }: { o: Offer; incoming: boolean }) {
       <div className="hidden shrink-0 sm:block">
         <OfferBadge status={o.status} />
       </div>
-    </Link>
+    </>
+  );
+  const cls = "card flex items-center gap-3 p-3 transition hover:shadow-md sm:gap-4 sm:p-4";
+  // Белгилаш режимида қатор босилса — белги қўйилади/олинади, таклиф очилмайди.
+  return select ? (
+    <div role="button" tabIndex={0} onClick={select.toggle} onKeyDown={(e) => e.key === " " && (e.preventDefault(), select.toggle())}
+      className={`${cls} w-full cursor-pointer text-left ${select.checked ? "ring-2 ring-red-300" : ""}`}>
+      {body}
+    </div>
+  ) : (
+    <Link href={`/offers/${o.id}`} className={cls}>{body}</Link>
   );
 }
 
@@ -46,6 +59,10 @@ export default function OffersPage() {
   const { user } = useRequireAuth();
   const [box, setBox] = useState<"incoming" | "outgoing">("incoming");
   const [shelf, setShelf] = useState<OfferShelf>("active");
+  // Архивни тозалаш: белгилаш режими ва белгиланган таклифлар.
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
   const { t } = useI18n();
   // Иккала қути битта сўров билан: тепадаги тугмаларда фаол таклифлар сони кўринади.
   const { data, error, loading, reload } = useLoad(() => (user ? api.offers("all") : Promise.resolve([])), [user?.id]);
@@ -56,6 +73,25 @@ export default function OffersPage() {
   const list = inBox(box);
   const count = (b: "incoming" | "outgoing", sh: OfferShelf) => inBox(b).filter((o) => offerShelf(o) === sh).length;
   const groups = groupOffers(list, shelf);
+  const archived = shelf === "archive" ? groups.flatMap((g) => g.offers.map((o) => o.id)) : [];
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked([]);
+  };
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  async function removePicked() {
+    if (!picked.length || !confirm(t("offers.deleteSelectedConfirm", { n: picked.length }))) return;
+    setBusy(true);
+    try {
+      await api.hideOffers(picked);
+      stopSelecting();
+      reload();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
   const tab = (on: boolean) => `rounded-lg px-4 py-2 text-sm font-medium ${on ? "bg-white shadow" : "text-stone-600"}`;
 
   return (
@@ -65,7 +101,7 @@ export default function OffersPage() {
         {(["incoming", "outgoing"] as const).map((b) => {
           const n = count(b, "active");
           return (
-            <button key={b} onClick={() => setBox(b)} className={tab(box === b)}>
+            <button key={b} onClick={() => { setBox(b); stopSelecting(); }} className={tab(box === b)}>
               {b === "incoming" ? t("offers.incoming") : t("offers.outgoing")}
               {n > 0 && <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{n}</span>}
             </button>
@@ -88,13 +124,34 @@ export default function OffersPage() {
             {(["active", "archive"] as const).map((sh) => (
               <button
                 key={sh}
-                onClick={() => setShelf(sh)}
+                onClick={() => { setShelf(sh); stopSelecting(); }}
                 className={`-mb-px border-b-2 px-3 pb-2 text-sm font-semibold ${shelf === sh ? "border-brand text-stone-900" : "border-transparent text-stone-500 hover:text-stone-700"}`}
               >
                 {sh === "active" ? t("offers.active") : t("offers.archive")} ({count(box, sh)})
               </button>
             ))}
           </div>
+          {archived.length > 0 &&
+            (!selecting ? (
+              <div className="mb-4 flex justify-end">
+                <button className="btn-ghost !py-1.5 text-sm" onClick={() => setSelecting(true)}>{t("offers.select")}</button>
+              </div>
+            ) : (
+              <div className="sticky top-2 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-md ring-1 ring-stone-200">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                  <input type="checkbox" className="h-5 w-5 accent-brand" checked={picked.length === archived.length}
+                    onChange={() => setPicked(picked.length === archived.length ? [] : archived)} />
+                  {picked.length === archived.length ? t("offers.unselectAll") : t("offers.selectAll")}
+                </label>
+                <span className="text-sm text-stone-500">{t("offers.selected", { n: picked.length })}</span>
+                <div className="ml-auto flex gap-2">
+                  <button className="btn-danger !py-1.5 text-sm" disabled={!picked.length || busy} onClick={removePicked}>
+                    {t("offers.deleteSelected", { n: picked.length })}
+                  </button>
+                  <button className="btn-ghost !py-1.5 text-sm" onClick={stopSelecting}>{t("offers.selectCancel")}</button>
+                </div>
+              </div>
+            ))}
           {groups.length === 0 ? (
             <p className="py-10 text-center text-stone-500">{shelf === "active" ? t("offers.emptyActive") : t("offers.emptyArchive")}</p>
           ) : (
@@ -104,7 +161,10 @@ export default function OffersPage() {
                   <h2 className="text-sm font-semibold text-stone-500">
                     {t(g.key)} · {g.offers.length}
                   </h2>
-                  {g.offers.map((o) => <OfferRow key={o.id} o={o} incoming={box === "incoming"} />)}
+                  {g.offers.map((o) => (
+                    <OfferRow key={o.id} o={o} incoming={box === "incoming"}
+                      select={selecting ? { checked: picked.includes(o.id), toggle: () => toggle(o.id) } : undefined} />
+                  ))}
                 </section>
               ))}
             </div>

@@ -719,6 +719,13 @@ export const uz = {
   "age.continue": "Давом этиш",
   "age.under": "16 ёшга тўлмаган бўлсангиз, «Чиқиш» тугмасини босинг.",
   "err.ageRequired": "Аввал 16 ёшдан катта эканингизни тасдиқланг.",
+  "offers.select": "☑️ Белгилаб ўчириш",
+  "offers.selectAll": "Ҳаммасини белгилаш",
+  "offers.unselectAll": "Белгиларни олиш",
+  "offers.selected": "{n} та белгиланди",
+  "offers.deleteSelected": "🗑 Ўчириш ({n})",
+  "offers.deleteSelectedConfirm": "Белгиланган {n} та таклиф архивдан ўчирилсинми? Улар фақат сизнинг рўйхатингиздан ўчади. Алмашув занжирингиз ва баҳолар сақланади.",
+  "offers.selectCancel": "Бекор қилиш",
 } as const;
 
 export type TKey = keyof typeof uz;

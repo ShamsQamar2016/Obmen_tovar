@@ -699,4 +699,11 @@ export const en: Dict = {
   "age.continue": "Continue",
   "age.under": "If you are under 16, tap “Log out”.",
   "err.ageRequired": "Please confirm that you are 16 or older first.",
+  "offers.select": "☑️ Select to delete",
+  "offers.selectAll": "Select all",
+  "offers.unselectAll": "Clear selection",
+  "offers.selected": "{n} selected",
+  "offers.deleteSelected": "🗑 Delete ({n})",
+  "offers.deleteSelectedConfirm": "Delete {n} selected offers from the archive? They are removed only from your list. Your swap chain and reviews are kept.",
+  "offers.selectCancel": "Cancel",
 };

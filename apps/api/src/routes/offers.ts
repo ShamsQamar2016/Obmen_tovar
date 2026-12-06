@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import type { OfferStatus } from "@prisma/client";
 import { z } from "zod";
 import { requireAuth, userId } from "../lib/auth";
 import { MAX_REVIEW_TEXT } from "@obmen/shared";
@@ -33,8 +34,10 @@ export async function offerRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) 
       req.query,
     );
     const me = userId(req);
-    const who =
-      q.box === "incoming" ? { toUserId: me } : q.box === "outgoing" ? { fromUserId: me } : { OR: [{ toUserId: me }, { fromUserId: me }] };
+    // Архивдан ўчирганлари (…Hidden) кўрсатилмайди.
+    const asTo = { toUserId: me, toHidden: false };
+    const asFrom = { fromUserId: me, fromHidden: false };
+    const who = q.box === "incoming" ? asTo : q.box === "outgoing" ? asFrom : { OR: [asTo, asFrom] };
     const rows = await db.offer.findMany({
       where: {
         ...who,
@@ -46,6 +49,18 @@ export async function offerRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) 
       take: 200,
     });
     return rows.map((o) => ser.offer(o));
+  });
+
+  /** Архивни тозалаш: танланган ёпилган таклифлар фақат шу фойдаланувчининг рўйхатидан ўчади. */
+  app.post("/offers/hide", async (req) => {
+    const { ids } = parse(z.object({ ids: z.array(z.string()).min(1).max(500) }), req.body);
+    const me = userId(req);
+    const closed = { id: { in: ids }, status: { in: ["REJECTED", "CANCELLED", "COMPLETED"] as OfferStatus[] } };
+    const [a, b] = await db.$transaction([
+      db.offer.updateMany({ where: { ...closed, fromUserId: me }, data: { fromHidden: true } }),
+      db.offer.updateMany({ where: { ...closed, toUserId: me }, data: { toHidden: true } }),
+    ]);
+    return { hidden: a.count + b.count };
   });
 
   app.get("/offers/:id", async (req) => {

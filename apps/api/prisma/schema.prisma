@@ -135,6 +135,9 @@ model Offer {
   status        OfferStatus @default(PENDING)
   fromConfirmed Boolean     @default(false)
   toConfirmed   Boolean     @default(false)
+  /// Архивдаги таклифни томонлардан бири ўз рўйхатидан ўчирган (иккинчи томонда қолади).
+  fromHidden    Boolean     @default(false)
+  toHidden      Boolean     @default(false)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 

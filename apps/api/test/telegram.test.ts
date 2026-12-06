@@ -64,6 +64,8 @@ function offer(langA = "uz", langB = "uz"): FullOffer {
     status: "PENDING",
     fromConfirmed: false,
     toConfirmed: false,
+    fromHidden: false,
+    toHidden: false,
     createdAt: new Date(),
     updatedAt: new Date(),
     fromUser: b,

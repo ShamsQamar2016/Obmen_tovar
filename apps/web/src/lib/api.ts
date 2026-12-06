@@ -218,6 +218,8 @@ export const api = {
   offers: (box: "incoming" | "outgoing" | "all", item?: string) =>
     request<Offer[]>(`/offers?box=${box}${item ? `&item=${item}` : ""}`),
   offer: (id: string) => request<Offer>(`/offers/${id}`),
+  /** Архивни тозалаш: танланган ёпилган таклифлар фақат ўзининг рўйхатидан ўчади. */
+  hideOffers: (ids: string[]) => post<{ hidden: number }>("/offers/hide", { ids }),
   createOffer: (data: { targetItemId: string; offeredItemId: string; cashTopUp: number; message: string | null }) =>
     post<Offer>("/offers", data),
   offerAction: (id: string, action: "accept" | "reject" | "cancel" | "confirm") => post<Offer>(`/offers/${id}/${action}`),

@@ -706,4 +706,11 @@ export const oz: Dict = {
   "age.continue": "Davom etish",
   "age.under": "16 yoshga toʻlmagan boʻlsangiz, «Chiqish» tugmasini bosing.",
   "err.ageRequired": "Avval 16 yoshdan katta ekaningizni tasdiqlang.",
+  "offers.select": "☑️ Belgilab oʻchirish",
+  "offers.selectAll": "Hammasini belgilash",
+  "offers.unselectAll": "Belgilarni olish",
+  "offers.selected": "{n} ta belgilandi",
+  "offers.deleteSelected": "🗑 Oʻchirish ({n})",
+  "offers.deleteSelectedConfirm": "Belgilangan {n} ta taklif arxivdan oʻchirilsinmi? Ular faqat sizning roʻyxatingizdan oʻchadi. Almashuv zanjiringiz va baholar saqlanadi.",
+  "offers.selectCancel": "Bekor qilish",
 };

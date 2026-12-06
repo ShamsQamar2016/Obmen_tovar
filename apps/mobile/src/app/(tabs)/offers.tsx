@@ -1,23 +1,38 @@
 import { describeCash, groupOffers, offerShelf, timeAgo, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { Alert, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { RequireAuth } from "../../components/RequireAuth";
-import { Empty, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
+import { Button, Empty, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 
-function Row({ o, incoming }: { o: Offer; incoming: boolean }) {
+function Check({ on }: { on: boolean }) {
+  return (
+    <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: on ? "#dc2626" : colors.muted, backgroundColor: on ? "#dc2626" : colors.card, alignItems: "center", justifyContent: "center" }}>
+      {on && <Text style={{ color: "#fff", fontWeight: "900" }}>✓</Text>}
+    </View>
+  );
+}
+
+function Row({ o, incoming, select }: { o: Offer; incoming: boolean; select?: { checked: boolean; toggle: () => void } }) {
   const { t, lang } = useI18n();
   const mine = incoming ? o.targetItem : o.offeredItem;
   const theirs = incoming ? o.offeredItem : o.targetItem;
   const other = incoming ? o.fromUser : o.toUser;
   const cash = describeCash(o.cashTopUp, o.fromUser.name, o.toUser.name, lang);
   return (
-    <Pressable onPress={() => router.push(`/offers/${o.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 10 }]}>
+    <Pressable
+      // Белгилаш режимида босилса — белги қўйилади/олинади, таклиф очилмайди.
+      onPress={select ? select.toggle : () => router.push(`/offers/${o.id}`)}
+      accessibilityRole={select ? "checkbox" : "button"}
+      accessibilityState={select ? { checked: select.checked } : undefined}
+      style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 10 }, select?.checked && { borderColor: "#fca5a5", borderWidth: 2 }]}
+    >
+      {select && <Check on={select.checked} />}
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <ItemPhoto item={mine} style={{ width: 52, height: 52, borderRadius: 10 }} />
         <Text style={{ color: colors.brand, marginHorizontal: 2 }}>⇄</Text>
@@ -42,6 +57,10 @@ function Offers() {
   const { t } = useI18n();
   const [box, setBox] = useState<"incoming" | "outgoing">("incoming");
   const [shelf, setShelf] = useState<OfferShelf>("active");
+  // Архивни тозалаш: белгилаш режими ва белгиланган таклифлар.
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
   // Иккала қути битта сўров билан: тепадаги тугмаларда фаол таклифлар сони кўринади.
   const { data, error, loading, refreshing, reload } = useFocusLoad(() => api.offers("all"), [user?.id]);
 
@@ -53,13 +72,41 @@ function Offers() {
     ...g.offers.map((offer) => ({ kind: "offer" as const, offer })),
   ]);
 
+  const archived = shelf === "archive" ? entries.flatMap((e) => (e.kind === "offer" ? [e.offer.id] : [])) : [];
+  const allPicked = archived.length > 0 && picked.length === archived.length;
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked([]);
+  };
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const removePicked = () =>
+    Alert.alert(t("offers.deleteSelected", { n: picked.length }), t("offers.deleteSelectedConfirm", { n: picked.length }), [
+      { text: t("common.no"), style: "cancel" },
+      {
+        text: t("offers.deleteSelected", { n: picked.length }),
+        style: "destructive",
+        onPress: async () => {
+          setBusy(true);
+          try {
+            await api.hideOffers(picked);
+            stopSelecting();
+            reload();
+          } catch (e) {
+            Alert.alert(e instanceof Error ? e.message : t("common.error"));
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+    ]);
+
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: "row", margin: 12, marginBottom: 8, backgroundColor: "#e7e5e4", borderRadius: 12, padding: 4 }}>
         {(["incoming", "outgoing"] as const).map((b) => {
           const n = count(b, "active");
           return (
-            <Pressable key={b} onPress={() => setBox(b)} style={{ flex: 1, flexDirection: "row", justifyContent: "center", gap: 6, paddingVertical: 9, borderRadius: 9, backgroundColor: box === b ? "#fff" : "transparent", alignItems: "center" }}>
+            <Pressable key={b} onPress={() => { setBox(b); stopSelecting(); }} style={{ flex: 1, flexDirection: "row", justifyContent: "center", gap: 6, paddingVertical: 9, borderRadius: 9, backgroundColor: box === b ? "#fff" : "transparent", alignItems: "center" }}>
               <Text style={{ fontWeight: "600", color: box === b ? colors.text : colors.muted }}>{b === "incoming" ? t("offers.incoming") : t("offers.outgoing")}</Text>
               {n > 0 && (
                 <View style={{ backgroundColor: colors.brand, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 1 }}>
@@ -73,7 +120,7 @@ function Offers() {
       {list.length > 0 && (
         <View style={{ flexDirection: "row", marginHorizontal: 12, marginBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
           {(["active", "archive"] as const).map((sh) => (
-            <Pressable key={sh} onPress={() => setShelf(sh)} style={{ flex: 1, alignItems: "center", paddingVertical: 10, marginBottom: -1, borderBottomWidth: 2, borderBottomColor: shelf === sh ? colors.brand : "transparent" }}>
+            <Pressable key={sh} onPress={() => { setShelf(sh); stopSelecting(); }} style={{ flex: 1, alignItems: "center", paddingVertical: 10, marginBottom: -1, borderBottomWidth: 2, borderBottomColor: shelf === sh ? colors.brand : "transparent" }}>
               <Text style={{ fontWeight: "700", color: shelf === sh ? colors.text : colors.muted }}>
                 {sh === "active" ? t("offers.active") : t("offers.archive")} ({count(box, sh)})
               </Text>
@@ -81,6 +128,24 @@ function Offers() {
           ))}
         </View>
       )}
+      {archived.length > 0 &&
+        (!selecting ? (
+          <View style={{ flexDirection: "row", justifyContent: "flex-end", marginHorizontal: 12, marginBottom: 8 }}>
+            <Button title={t("offers.select")} variant="ghost" onPress={() => setSelecting(true)} />
+          </View>
+        ) : (
+          <View style={[s.card, { marginHorizontal: 12, marginBottom: 10, padding: 10, gap: 10 }]}>
+            <Pressable onPress={() => setPicked(allPicked ? [] : archived)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <Check on={allPicked} />
+              <Text style={{ fontWeight: "600", color: colors.text, flex: 1 }}>{allPicked ? t("offers.unselectAll") : t("offers.selectAll")}</Text>
+              <Text style={s.muted}>{t("offers.selected", { n: picked.length })}</Text>
+            </Pressable>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Button title={t("offers.deleteSelected", { n: picked.length })} variant="danger" onPress={removePicked} disabled={!picked.length} loading={busy} style={{ flex: 1 }} />
+              <Button title={t("offers.selectCancel")} variant="ghost" onPress={stopSelecting} style={{ flex: 1 }} />
+            </View>
+          </View>
+        ))}
       {loading ? (
         <Loading />
       ) : error ? (
@@ -94,7 +159,7 @@ function Offers() {
             e.kind === "head" ? (
               <Text style={[s.muted, { fontWeight: "700", marginTop: 4 }]}>{t(e.key)} · {e.n}</Text>
             ) : (
-              <Row o={e.offer} incoming={box === "incoming"} />
+              <Row o={e.offer} incoming={box === "incoming"} select={selecting ? { checked: picked.includes(e.offer.id), toggle: () => toggle(e.offer.id) } : undefined} />
             )
           }
           ListEmptyComponent={

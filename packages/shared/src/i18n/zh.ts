@@ -695,4 +695,11 @@ export const zh: Dict = {
   "age.continue": "继续",
   "age.under": "如果您未满16岁，请点击“退出登录”。",
   "err.ageRequired": "请先确认您已年满16岁。",
+  "offers.select": "☑️ 选择并删除",
+  "offers.selectAll": "全选",
+  "offers.unselectAll": "取消选择",
+  "offers.selected": "已选 {n} 个",
+  "offers.deleteSelected": "🗑 删除（{n}）",
+  "offers.deleteSelectedConfirm": "从归档中删除所选的 {n} 个报价？只会从您的列表中删除，交换链和评价会保留。",
+  "offers.selectCancel": "取消",
 };

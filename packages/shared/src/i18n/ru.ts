@@ -702,4 +702,11 @@ export const ru: Dict = {
   "age.continue": "Продолжить",
   "age.under": "Если вам нет 16 лет, нажмите «Выйти».",
   "err.ageRequired": "Сначала подтвердите, что вам больше 16 лет.",
+  "offers.select": "☑️ Выбрать и удалить",
+  "offers.selectAll": "Выбрать все",
+  "offers.unselectAll": "Снять выбор",
+  "offers.selected": "Выбрано: {n}",
+  "offers.deleteSelected": "🗑 Удалить ({n})",
+  "offers.deleteSelectedConfirm": "Удалить из архива выбранные предложения ({n})? Они исчезнут только из вашего списка. Цепочка обменов и отзывы сохранятся.",
+  "offers.selectCancel": "Отмена",
 };
