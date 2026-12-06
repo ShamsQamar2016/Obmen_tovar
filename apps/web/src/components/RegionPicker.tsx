@@ -48,7 +48,8 @@ export function RegionPicker({ value, onChange, className = "" }: { value: strin
           value.length ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-stone-100 text-stone-700 hover:bg-stone-200/70"
         }`}
       >
-        <span>📍</span>
+        {/* «Барча ҳудудлар» матнида 📍 белгиси бор, шунинг учун белги фақат танланганда қўшилади. */}
+        {value.length > 0 && <span>📍</span>}
         <span className="min-w-0 flex-1 truncate">{regionsSummary(value, lang, t("home.allRegions"))}</span>
         <span className={`text-xs text-stone-500 transition ${open ? "rotate-180" : ""}`}>▼</span>
       </button>

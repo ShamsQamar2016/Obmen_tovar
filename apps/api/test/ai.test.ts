@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { AiClient, AiDescription, AiVerdict, ModerationInput } from "../src/services/ai";
+import type { AiClient, AiDescription, AiSwaps, AiVerdict, ModerationInput, SwapListing } from "../src/services/ai";
 import { cleanTerms } from "../src/services/ai";
 import { setupTestApp } from "./helpers";
 
@@ -17,6 +17,14 @@ class FakeAi implements AiClient {
   async moderate(input: ModerationInput) {
     this.moderated.push(input);
     return this.verdict;
+  }
+  swapCalls: { item: SwapListing; candidates: SwapListing[] }[] = [];
+  /** Номзодлар рўйхатидан номи бўйича танлайди (тартиб рақамини ўзи топади). */
+  swapPick: string[] = [];
+  async suggestSwaps({ item, candidates }: { item: SwapListing; candidates: SwapListing[] }): Promise<AiSwaps> {
+    this.swapCalls.push({ item, candidates });
+    const picks = this.swapPick.map((title) => ({ n: candidates.findIndex((c) => c.title === title) + 1, reason: `${title} сизга мос` }));
+    return { picks: [...picks, { n: 99, reason: "йўқ" }, ...picks.slice(0, 1)], ideas: [{ label: "Самокат", searchTerms: ["samokat"] }] };
   }
 }
 
@@ -38,6 +46,8 @@ beforeEach(async () => {
   ai.verdict = { decision: "ok", reason: "OTHER", note: "" };
   ai.described = [];
   ai.moderated = [];
+  ai.swapCalls = [];
+  ai.swapPick = [];
 });
 
 async function upload(auth: Record<string, string>) {
@@ -191,5 +201,44 @@ describe("AI: эълонларни текшириш", () => {
     await t.createItem(a.auth, "Админ буюми");
     await t.ctx.aiModeration.idle();
     expect(ai.moderated).toHaveLength(1);
+  });
+});
+
+describe("AI: «Алмаштириш» — буюмга мос вариантлар", () => {
+  it("номзодлар: ўзиники ва аллақачон таклиф қилинганлар йўқ, ҳудуд филтри, нотўғри рақамлар ташланади, кеш", async () => {
+    const me = await t.login("Эга");
+    const b = await t.login("Бобур");
+    const bike = await t.createItem(me.auth, "Велосипед болалар", { wants: "Самокат" });
+    await t.createItem(me.auth, "Менинг китобим");
+    const scooter = await t.createItem(b.auth, "Самокат электр");
+    const laptop = await t.createItem(b.auth, "Ноутбук эски", { wants: "велосипед" });
+    await t.createItem(b.auth, "Чайнак", { city: "samarkand" });
+    const offeredAlready = await t.createItem(b.auth, "Гитара");
+    await t.app.inject({ method: "POST", url: "/offers", headers: me.auth, payload: { targetItemId: offeredAlready.id, offeredItemId: bike.id } });
+    ai.swapPick = ["Ноутбук эски", "Самокат электр"];
+
+    const r = await t.app.inject({ method: "POST", url: "/ai/swap", headers: me.auth, payload: { itemId: bike.id } });
+    expect(r.statusCode).toBe(200);
+    const titles = ai.swapCalls[0].candidates.map((c) => c.title);
+    expect(titles).toEqual(expect.arrayContaining(["Самокат электр", "Ноутбук эски", "Чайнак"]));
+    expect(titles).not.toContain("Менинг китобим");
+    expect(titles).not.toContain("Гитара");
+    expect(ai.swapCalls[0].item.title).toBe("Велосипед болалар");
+    const body = r.json();
+    expect(body.picks.map((p: { item: { id: string } }) => p.item.id)).toEqual([laptop.id, scooter.id]);
+    expect(body.picks[0].reason).toBe("Ноутбук эски сизга мос");
+    expect(body.ideas).toEqual(["Самокат"]);
+
+    // Қайта очилса — кешдан, AI қайта чақирилмайди.
+    await t.app.inject({ method: "POST", url: "/ai/swap", headers: me.auth, payload: { itemId: bike.id } });
+    expect(ai.swapCalls).toHaveLength(1);
+
+    // Ҳудуд филтри.
+    await t.app.inject({ method: "POST", url: "/ai/swap", headers: me.auth, payload: { itemId: bike.id, cities: ["tashkent_city"] } });
+    expect(ai.swapCalls[1].candidates.map((c) => c.title)).not.toContain("Чайнак");
+
+    // Бошқанинг буюми учун сўраб бўлмайди.
+    expect((await t.app.inject({ method: "POST", url: "/ai/swap", headers: b.auth, payload: { itemId: bike.id } })).statusCode).toBe(404);
+    expect((await t.app.inject({ method: "POST", url: "/ai/swap", payload: { itemId: bike.id } })).statusCode).toBe(401);
   });
 });

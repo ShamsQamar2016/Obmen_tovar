@@ -21,6 +21,7 @@ function AppStack() {
       <Stack.Screen name="language" options={{ title: `🌐 ${t("common.language")}`, presentation: "modal" }} />
       <Stack.Screen name="items/[id]" options={{ title: t("nav.item") }} />
       <Stack.Screen name="items/edit/[id]" options={{ title: t("nav.edit") }} />
+      <Stack.Screen name="items/swap/[id]" options={{ title: t("owner.swap") }} />
       <Stack.Screen name="offers/[id]" options={{ title: t("nav.offer") }} />
       <Stack.Screen name="users/[id]" options={{ title: t("nav.profile") }} />
       <Stack.Screen name="favorites" options={{ title: t("fav.title") }} />

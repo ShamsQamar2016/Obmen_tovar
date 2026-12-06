@@ -117,6 +117,11 @@ export interface AiDescribeResult {
   matches: { wantedBy: Item[]; forYou: Item[] };
 }
 
+export interface AiSwapResult {
+  picks: { item: Item; reason: string }[];
+  ideas: string[];
+}
+
 export interface ItemDetail extends Item {
   offersCount: number;
   tradesCount: number;
@@ -221,6 +226,7 @@ export const api = {
   review: (offerId: string, rating: number, text: string | null) => post<Review>(`/offers/${offerId}/review`, { rating, text }),
 
   aiDescribe: (photos: string[]) => post<AiDescribeResult>("/ai/describe", { photos }),
+  aiSwap: (itemId: string, cities: string[]) => post<AiSwapResult>("/ai/swap", { itemId, cities }),
 
   upload: async (file: File) => {
     const fd = new FormData();

@@ -153,6 +153,7 @@ export const api = {
 
   /** AI расмга қараб эълонни тўлдиради. */
   aiDescribe: (photos: string[]) => post<AiDescribeResult>("/ai/describe", { photos }),
+  aiSwap: (itemId: string, cities: string[]) => post<{ picks: { item: Item; reason: string }[]; ideas: string[] }>("/ai/swap", { itemId, cities }),
 
   /** Телефондаги расмни серверга юклайди. */
   upload: async (file: { uri: string; name: string; type: string }) => {
