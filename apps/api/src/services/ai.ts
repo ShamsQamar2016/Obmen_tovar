@@ -81,8 +81,13 @@ export interface AiClient {
 }
 
 const LANG_NAME: Record<Lang, string> = {
-  uz: "Uzbek written in Cyrillic script",
-  oz: "Uzbek written in Latin script",
+  uz:
+    "Uzbek written in Cyrillic script, with correct standard spelling and the letters ў, қ, ғ, ҳ " +
+    "(for example музлатгич, кир ювиш машинаси, чангютгич). Never put Latin letters inside a Cyrillic word; " +
+    "brand names such as iPhone or Samsung stay as they are",
+  oz:
+    "Uzbek written in Latin script, with correct standard spelling and the letters oʻ, gʻ, sh, ch " +
+    "(for example muzlatgich, kir yuvish mashinasi, changyutgich). Never put Cyrillic letters inside a Latin word",
   ru: "Russian",
   en: "English",
   zh: "Simplified Chinese",

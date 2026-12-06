@@ -8,7 +8,7 @@ import { reqLang } from "../lib/lang";
 import { RateLimiter } from "../lib/rate-limit";
 import { readPhoto } from "../lib/storage";
 import { parse } from "../lib/validate";
-import { escapeLike, scriptVariants } from "../lib/translit";
+import { escapeLike, fixMixedScript, scriptVariants } from "../lib/translit";
 import { cleanTerms } from "../services/ai";
 import type { Ctx } from "./context";
 import { photoList } from "./items";
@@ -87,10 +87,10 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     const picks = (res?.picks ?? [])
       .filter((p) => p.n >= 1 && p.n <= pool.length && !used.has(p.n) && used.add(p.n))
       .slice(0, 8)
-      .map((p) => ({ item: ser.item(pool[p.n - 1]), reason: p.reason.trim().slice(0, 300) }));
+      .map((p) => ({ item: ser.item(pool[p.n - 1]), reason: fixMixedScript(p.reason.trim()).slice(0, 300) }));
     const value = {
       picks,
-      ideas: (res?.ideas ?? []).map((i) => i.label.trim()).filter(Boolean).slice(0, 5),
+      ideas: (res?.ideas ?? []).map((i) => fixMixedScript(i.label.trim())).filter(Boolean).slice(0, 5),
     };
     swapCache.set(key, { at: Date.now(), value });
     if (swapCache.size > 500) swapCache.delete(swapCache.keys().next().value!);
@@ -147,11 +147,11 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     const seen = new Set(wantedBy.map((i) => i.id));
 
     return {
-      title: d.title.trim().slice(0, 100),
+      title: fixMixedScript(d.title.trim()).slice(0, 100),
       category: d.category,
-      description: d.description.trim().slice(0, 3000),
-      wants: d.wants.trim().slice(0, 300),
-      swapIdeas: d.swapIdeas.map((s) => s.label.trim()).filter(Boolean).slice(0, 5),
+      description: fixMixedScript(d.description.trim()).slice(0, 3000),
+      wants: fixMixedScript(d.wants.trim()).slice(0, 300),
+      swapIdeas: d.swapIdeas.map((s) => fixMixedScript(s.label.trim())).filter(Boolean).slice(0, 5),
       matches: {
         wantedBy: wantedBy.map((i) => ser.item(i)),
         forYou: forYou.filter((i) => !seen.has(i.id)).slice(0, MATCHES).map((i) => ser.item(i)),

@@ -28,17 +28,17 @@ Buyumni buyumga almashtiring: pulsiz, oson va yaqin atrofingizda.
 **Тўлиқ тавсиф:**
 Obmen Tovar — keraksiz buyumingizni sizga kerakli buyumga pulsiz almashtiradigan platforma.
 
-Bir kanadalik yigit bitta qizil skrepkani 14 marta almashtirib, oxirida uyga ega bo‘lgan. Siz ham o‘z zanjiringizni boshlang! 📎➡️🏠
+Bir kanadalik yigit bitta qizil skrepkani 14 marta almashtirib, oxirida uyga ega boʻlgan. Siz ham oʻz zanjiringizni boshlang! 📎➡️🏠
 
-✨ AI yordamchi — buyumni rasmga oling, e’lonni AI yozib beradi va nimaga almashish mumkinligini maslahat beradi.
-🔁 Takliflar — boshqalarning buyumiga o‘z buyumingizni taklif qiling, kelgan takliflarni bir tugma bilan qabul yoki rad eting.
-💬 Yozishma — almashuv tafsilotlarini ilovaning o‘zida kelishib oling.
-📍 Viloyat va toifa bo‘yicha qidiruv — yaqin atrofdagi buyumlarni toping.
-♡ Saralanganlar — yoqqan e’lonlarni saqlab qo‘ying.
+✨ AI yordamchi — buyumni rasmga oling, eʼlonni AI yozib beradi va nimaga almashish mumkinligini maslahat beradi.
+🔁 Takliflar — boshqalarning buyumiga oʻz buyumingizni taklif qiling, kelgan takliflarni bir tugma bilan qabul yoki rad eting.
+💬 Yozishma — almashuv tafsilotlarini ilovaning oʻzida kelishib oling.
+📍 Viloyat va toifa boʻyicha qidiruv — yaqin atrofdagi buyumlarni toping.
+♡ Saralanganlar — yoqqan eʼlonlarni saqlab qoʻying.
 ⭐ Reyting va sharhlar — ishonchli almashuvchilarni biling.
 🔔 Telegram xabarnomalari — yangi taklif kelsa darhol bilasiz.
 
-Ilova o‘zbek (lotin va kirill), rus, ingliz va xitoy tillarida ishlaydi.
+Ilova oʻzbek (lotin va kirill), rus, ingliz va xitoy tillarida ishlaydi.
 
 ---
 

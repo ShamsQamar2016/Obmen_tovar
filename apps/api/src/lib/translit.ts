@@ -53,3 +53,27 @@ export function scriptVariants(q: string): string[] {
 export function escapeLike(s: string): string {
   return s.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
+
+// Кўриниши бир хил ҳарфлар (лотин ⇄ кирилл).
+const LAT_LOOKALIKE: Record<string, string> = {
+  A: "А", a: "а", B: "В", C: "С", c: "с", E: "Е", e: "е", H: "Н", K: "К", M: "М", O: "О", o: "о",
+  P: "Р", p: "р", T: "Т", X: "Х", x: "х", y: "у", Y: "У",
+};
+const CYR_LOOKALIKE: Record<string, string> = Object.fromEntries(Object.entries(LAT_LOOKALIKE).map(([l, c]) => [c, l]));
+const HAS_CYR = /[Ѐ-ӿ]/;
+const HAS_LAT = /[A-Za-z]/;
+
+/**
+ * Сўз ичида аралашиб қолган ҳарфларни тузатади: «Mуздатгич» (лотин M) → «Муздатгич».
+ * Фақат шу ўзгариш билан сўз бир ёзувли бўлиб қолса алмаштирилади: «iPhone», «Galaxyда» каби сўзларга тегмайди.
+ */
+export function fixMixedScript(text: string): string {
+  return text.replace(/[A-Za-zЀ-ӿ]+/g, (w) => {
+    if (!HAS_CYR.test(w) || !HAS_LAT.test(w)) return w;
+    const toCyr = [...w].map((ch) => LAT_LOOKALIKE[ch] ?? ch).join("");
+    if (!HAS_LAT.test(toCyr)) return toCyr;
+    const toLat = [...w].map((ch) => CYR_LOOKALIKE[ch] ?? ch).join("");
+    if (!HAS_CYR.test(toLat)) return toLat;
+    return w;
+  });
+}
