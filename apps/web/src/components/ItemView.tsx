@@ -162,6 +162,7 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
         </p>
       )}
       {item.status === "REMOVED" && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{t("item.removedBanner")}</p>}
+      {item.status === "PENDING" && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("owner.pendingNote")}</p>}
       {(item.status === "ACTIVE" || item.status === "HIDDEN") && (
         <Link href={`/items/${item.id}/swap`} className="btn-primary w-full justify-center py-3 text-base">
           🔁 {t("owner.swap")}

@@ -62,6 +62,7 @@ const itemColors: Record<ItemStatus, string> = {
   HIDDEN: "bg-stone-200 text-stone-600",
   DELETED: "bg-stone-200 text-stone-600",
   REMOVED: "bg-red-100 text-red-700",
+  PENDING: "bg-amber-100 text-amber-800",
 };
 
 export function ItemBadge({ status }: { status: ItemStatus }) {

@@ -14,6 +14,7 @@ import {
   removeItem,
   reportInclude,
   restoreItem,
+  approveItem,
   setBlocked,
   stats,
 } from "../services/moderation";
@@ -110,7 +111,7 @@ export async function adminRoutes(app: FastifyInstance, { db, cfg, ser, emit }: 
 
     a.get("/admin/items", async (req) => {
       const q = parse(
-        z.object({ q: z.string().trim().max(100).optional(), status: z.enum(["ACTIVE", "REMOVED", "ALL"]).default("ALL") }),
+        z.object({ q: z.string().trim().max(100).optional(), status: z.enum(["ACTIVE", "REMOVED", "PENDING", "ALL"]).default("ALL") }),
         req.query,
       );
       const where: Prisma.ItemWhereInput =
@@ -123,6 +124,12 @@ export async function adminRoutes(app: FastifyInstance, { db, cfg, ser, emit }: 
     a.post("/admin/items/:id/remove", async (req) => {
       const { id } = parse(idParam, req.params);
       emit(await removeItem(db, adminId(req), id));
+      return { ok: true };
+    });
+
+    a.post("/admin/items/:id/approve", async (req) => {
+      const { id } = parse(idParam, req.params);
+      emit(await approveItem(db, id));
       return { ok: true };
     });
 

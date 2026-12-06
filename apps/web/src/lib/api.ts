@@ -173,7 +173,8 @@ export const api = {
     users: (q: string, blocked: boolean) =>
       request<AdminUser[]>(`/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), ...(blocked ? { blocked: "1" } : {}) })}`),
     block: (id: string, blocked: boolean) => post<{ ok: true }>(`/admin/users/${id}/block`, { blocked }),
-    items: (q: string, status: "ALL" | "REMOVED") => request<Item[]>(`/admin/items?${new URLSearchParams({ ...(q ? { q } : {}), status })}`),
+    items: (q: string, status: "ALL" | "REMOVED" | "PENDING") => request<Item[]>(`/admin/items?${new URLSearchParams({ ...(q ? { q } : {}), status })}`),
+    approveItem: (id: string) => post<{ ok: true }>(`/admin/items/${id}/approve`),
     removeItem: (id: string) => post<{ ok: true }>(`/admin/items/${id}/remove`),
     restoreItem: (id: string) => post<{ ok: true }>(`/admin/items/${id}/restore`),
     deleteReview: (id: string) => request<void>(`/admin/reviews/${id}`, { method: "DELETE" }),

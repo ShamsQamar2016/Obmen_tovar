@@ -8,7 +8,9 @@ import { parse } from "../lib/validate";
 import { absUrl } from "../lib/serialize";
 import { escapeLike, scriptVariants } from "../lib/translit";
 import { closeOffersForWithdrawnItem } from "../services/offers";
-import { isAdmin } from "../lib/admin";
+import { findAdmins, isAdmin } from "../lib/admin";
+import { looksReligious } from "../lib/religious";
+import { holdForApproval } from "../services/moderation";
 import type { Ctx } from "./context";
 import type { Storage } from "../lib/storage";
 
@@ -124,7 +126,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const item = await db.item.findUnique({ where: { id }, include: { owner: true } });
     if (!item || item.status === "DELETED") throw notFound("err.itemNotFound");
     const viewer = req.user?.sub;
-    if (item.status === "HIDDEN" || item.status === "REMOVED" || item.owner.isBlocked) {
+    if (item.status === "HIDDEN" || item.status === "REMOVED" || item.status === "PENDING" || item.owner.isBlocked) {
       // Эгаси ўзиникини кўради; админ ҳаммасини (шикоятни кўриб чиқиш учун).
       const me = viewer && viewer !== item.ownerId ? await db.user.findUnique({ where: { id: viewer } }) : null;
       if (item.ownerId !== viewer && !(me && isAdmin(cfg, me))) throw notFound("err.itemNotFound");
@@ -167,9 +169,15 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       data: { ...body, wants: body.wants || null, ownerId: userId(req) },
       include: { owner: true },
     });
+    let out = item;
+    if (looksReligious(item.title, item.description, item.wants) && !isAdmin(cfg, item.owner)) {
+      // Диний адабиёт: админ тасдиқлагунча фақат эгаси кўради.
+      emit(await holdForApproval(db, await findAdmins(db, cfg), item.id, translate("uz", "admin.pendingReligious")));
+      out = await db.item.findUniqueOrThrow({ where: { id: item.id }, include: { owner: true } });
+    }
     aiModeration.check(item.id);
     reply.code(201);
-    return ser.item(item);
+    return ser.item(out);
   });
 
   app.patch("/items/:id", { preHandler: requireAuth }, async (req) => {
@@ -184,19 +192,24 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     }
 
     const { status, ...fields } = body;
+    if (status && item.status === "PENDING") throw conflict("err.itemPending", "item_pending");
     if (status === "HIDDEN" && item.status === "ACTIVE") {
       const r = await closeOffersForWithdrawnItem(db, userId(req), id, false);
       emit(r.events);
     }
-    const updated = await db.item.update({
-      where: { id },
-      data: { ...fields, ...(status ? { status } : {}) },
-      include: { owner: true },
-    });
-    // Матн ёки расмлар ўзгарган бўлса — AI қайта текширади.
+    // Матн ёки расмлар ўзгарган бўлса — AI қайта текширади, аввалги админ тасдиғи ҳам бекор бўлади.
     const changed = (["title", "description", "wants", "photos"] as const).some(
       (k) => fields[k] !== undefined && JSON.stringify(fields[k] || null) !== JSON.stringify(item[k] || null),
     );
+    let updated = await db.item.update({
+      where: { id },
+      data: { ...fields, ...(status ? { status } : {}), ...(changed ? { approvedAt: null } : {}) },
+      include: { owner: true },
+    });
+    if (changed && looksReligious(updated.title, updated.description, updated.wants) && !isAdmin(cfg, updated.owner)) {
+      emit(await holdForApproval(db, await findAdmins(db, cfg), id, translate("uz", "admin.pendingReligious")));
+      updated = await db.item.findUniqueOrThrow({ where: { id }, include: { owner: true } });
+    }
     if (changed) aiModeration.check(id);
     return ser.item(updated);
   });

@@ -42,6 +42,7 @@ const item = (id: string, title: string, owner: ReturnType<typeof user>) => ({
   photos: ["/uploads/p.jpg"],
   status: "ACTIVE" as const,
   views: 0,
+  approvedAt: null,
   ownerId: owner.id,
   owner,
   createdAt: new Date(),

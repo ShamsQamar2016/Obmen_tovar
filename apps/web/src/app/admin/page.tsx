@@ -279,6 +279,11 @@ function ReportCard({ r, reload }: { r: AdminReport; reload: () => void }) {
 
       {r.status === "OPEN" && (
         <div className="mt-3 flex flex-wrap gap-2">
+          {r.item?.status === "PENDING" && (
+            <button className="btn-primary !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.approveItem(r.item!.id))}>
+              {t("admin.approveItem")}
+            </button>
+          )}
           {r.item && r.item.status !== "REMOVED" && (
             <button className="btn-danger !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.removeItem(r.item!.id), t("admin.confirmRemove", { title: r.item!.title }))}>
               {t("admin.removeItem")}
@@ -377,7 +382,7 @@ function UserRow({ u, reload }: { u: AdminUser; reload: () => void }) {
 function ItemsTab() {
   const { t } = useI18n();
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState<"ALL" | "REMOVED">("ALL");
+  const [status, setStatus] = useState<"ALL" | "PENDING" | "REMOVED">("ALL");
   const dq = useDebounced(q.trim());
   const { data, error, loading, reload } = useLoad(() => api.admin.items(dq, status), [dq, status]);
   const { busy, run } = useAction(reload);
@@ -386,9 +391,9 @@ function ItemsTab() {
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
         <input className="input sm:flex-1" type="search" placeholder={t("admin.searchItems")} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="flex gap-2">
-          {(["ALL", "REMOVED"] as const).map((s) => (
+          {(["ALL", "PENDING", "REMOVED"] as const).map((s) => (
             <button key={s} onClick={() => setStatus(s)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${status === s ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}>
-              {t(s === "ALL" ? "admin.filterAll" : "admin.filterRemoved")}
+              {t(s === "ALL" ? "admin.filterAll" : s === "PENDING" ? "admin.filterPending" : "admin.filterRemoved")}
             </button>
           ))}
         </div>
@@ -411,6 +416,11 @@ function ItemsTab() {
                 <Link href={`/users/${i.owner.id}`} className="text-xs text-stone-500 hover:underline">{i.owner.name}</Link>
               </div>
               <ItemBadge status={i.status} />
+              {i.status === "PENDING" && (
+                <button className="btn-primary shrink-0 !px-3 !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.approveItem(i.id))}>
+                  {t("admin.approveItem")}
+                </button>
+              )}
               {i.status === "REMOVED" ? (
                 <button className="btn-ghost shrink-0 !px-3 !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.restoreItem(i.id))}>
                   {t("admin.restoreItem")}

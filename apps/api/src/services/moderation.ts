@@ -19,7 +19,7 @@ type Tx = Prisma.TransactionClient;
 export async function withdrawItems(
   tx: Tx,
   itemIds: string[],
-  status: "HIDDEN" | "REMOVED",
+  status: "HIDDEN" | "REMOVED" | "PENDING",
   actorId: string,
   /** Эгаси ҳисобини ўчиряпти: шерикка бошқача хабар боради. */
   leftUserId?: string,
@@ -52,6 +52,56 @@ export async function removeItem(db: Db, adminId: string, itemId: string): Promi
     const updated = await tx.item.findUniqueOrThrow({ where: { id: itemId }, include: { owner: true } });
     events.push({ type: "item_removed", item: updated });
     return events;
+  });
+}
+
+/**
+ * Эълонни админ рухсатига қўяди (масалан, диний адабиёт): бошқалар кўрмайди, очиқ таклифлар ёпилади.
+ * Админларга шикоят (тизимдан) кетади, эгасига — «текширувга юборилди» хабари.
+ * Админ ўзи тасдиқлаган ва матни ўзгармаган эълонга тегилмайди.
+ */
+export async function holdForApproval(db: Db, admins: User[], itemId: string, note: string): Promise<NotifyEvent[]> {
+  const events = await db.$transaction(async (tx) => {
+    const item = await tx.item.findUnique({ where: { id: itemId } });
+    if (!item || !["ACTIVE", "HIDDEN"].includes(item.status) || item.approvedAt) return null;
+    const out = await withdrawItems(tx, [itemId], "PENDING", item.ownerId);
+    const updated = await tx.item.findUniqueOrThrow({ where: { id: itemId }, include: { owner: true } });
+    out.push({ type: "item_pending", item: updated });
+    return out;
+  });
+  if (!events) return [];
+  const report = await upsertSystemReport(db, itemId, "OTHER", note);
+  if (report && admins.length) events.push({ type: "report_new", admins, report });
+  return events;
+}
+
+/** Админ «Текширувда» эълонни тасдиқлайди: ҳаммага кўринади, эгасига хабар боради. */
+export async function approveItem(db: Db, itemId: string): Promise<NotifyEvent[]> {
+  const item = await db.item.findUnique({ where: { id: itemId } });
+  if (!item || item.status !== "PENDING") throw notFound("err.itemNotFound");
+  const updated = await db.item.update({
+    where: { id: itemId },
+    data: { status: "ACTIVE", approvedAt: new Date() },
+    include: { owner: true },
+  });
+  await db.report.updateMany({ where: { itemId, status: "OPEN" }, data: { status: "RESOLVED", resolvedAt: new Date() } });
+  return [{ type: "item_approved", item: updated }];
+}
+
+/**
+ * Тизим (AI ёки автоматик текширув) шикояти: шу эълонга очиғи бўлса — янгиланади (null қайтади),
+ * бўлмаса — янгиси яратилади.
+ */
+export async function upsertSystemReport(db: Db, itemId: string, reason: ReportReason, text: string): Promise<ReportFull | null> {
+  const item = await db.item.findUniqueOrThrow({ where: { id: itemId } });
+  const existing = await db.report.findFirst({ where: { reporterId: null, itemId, status: "OPEN" } });
+  if (existing) {
+    await db.report.update({ where: { id: existing.id }, data: { reason, text: text.slice(0, 500) } });
+    return null;
+  }
+  return db.report.create({
+    data: { reporterId: null, targetId: item.ownerId, itemId, reason, text: text.slice(0, 500) },
+    include: reportInclude,
   });
 }
 

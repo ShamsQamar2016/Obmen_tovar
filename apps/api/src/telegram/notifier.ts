@@ -24,6 +24,10 @@ export type NotifyEvent =
   | { type: "offer_moderated"; offer: FullOffer; leftUserId?: string }
   /** Модератор эълонни олиб ташлади — эгасига. */
   | { type: "item_removed"; item: Item & { owner: User } }
+  /** Эълон админ рухсатини кутяпти (диний адабиёт) — эгасига. */
+  | { type: "item_pending"; item: Item & { owner: User } }
+  /** Админ эълонни тасдиқлади — эгасига. */
+  | { type: "item_approved"; item: Item & { owner: User } }
   /** Янги шикоят — админларга. */
   | { type: "report_new"; admins: User[]; report: ReportFull }
   /** Админга янги мурожаат (сайт/илова шаклидан). */

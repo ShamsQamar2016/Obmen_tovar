@@ -74,6 +74,8 @@ enum ItemStatus {
   DELETED
   /// Модератор олиб ташлаган: эгаси кўради, лекин қайта ёқа олмайди.
   REMOVED
+  /// Админ рухсатини кутяпти (масалан, диний адабиёт): эгаси ва админ кўради, бошқалар — йўқ.
+  PENDING
 }
 
 model Item {
@@ -88,13 +90,15 @@ model Item {
   photos      String[]
   status      ItemStatus @default(ACTIVE)
   views       Int        @default(0)
+  /// Админ тасдиқлаган вақт (PENDING'дан чиқарилганда). Матн ўзгарса — қайта текширилади.
+  approvedAt  DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  offersAsTarget  Offer[]  @relation("OfferTarget")
-  offersAsOffered Offer[]  @relation("OfferOffered")
-  tradesAsA       Trade[]  @relation("TradeItemA")
-  tradesAsB       Trade[]  @relation("TradeItemB")
+  offersAsTarget  Offer[]    @relation("OfferTarget")
+  offersAsOffered Offer[]    @relation("OfferOffered")
+  tradesAsA       Trade[]    @relation("TradeItemA")
+  tradesAsB       Trade[]    @relation("TradeItemB")
   reports         Report[]
   favoredBy       Favorite[]
 

@@ -133,6 +133,9 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
       {item.status === "HIDDEN" && (
         <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10 }}>{t("owner.hiddenNote")}</Text>
       )}
+      {item.status === "PENDING" && (
+        <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10 }}>{t("owner.pendingNote")}</Text>
+      )}
       {item.status === "HIDDEN" && <Button title={t("owner.relist")} onPress={() => setStatus("ACTIVE")} />}
       {(item.status === "ACTIVE" || item.status === "HIDDEN") && <Button title={`🔁 ${t("owner.swap")}`} onPress={() => router.push(`/items/swap/${item.id}`)} />}
       {item.status !== "RESERVED" && <Button title={t("owner.edit")} variant="ghost" onPress={() => router.push(`/items/edit/${item.id}`)} />}

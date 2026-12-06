@@ -4,14 +4,15 @@ import { findAdmins, isAdmin } from "../lib/admin";
 import { readPhoto, type Storage } from "../lib/storage";
 import type { NotifyEvent } from "../telegram/notifier";
 import type { AiClient } from "./ai";
-import { removeItem, reportInclude } from "./moderation";
+import { holdForApproval, removeItem, upsertSystemReport } from "./moderation";
 
 /** AI текширувига юбориладиган расмлар сони (биринчилари). */
 const MAX_IMAGES = 3;
 
 /**
  * Янги ёки ўзгарган эълонни AI орқали фонда текширади. Шубҳали бўлса — админларга шикоят,
- * аниқ тақиқланган бўлса — эълон олиб ташланади ва админ кўриб чиқиши учун шикоят қолади.
+ * аниқ тақиқланган бўлса — эълон олиб ташланади ва админ кўриб чиқиши учун шикоят қолади,
+ * диний адабиёт бўлса — админ тасдиқлагунча яширилади («Текширувда»).
  * Фойдаланувчи кутиб қолмайди: текширув жавоб қайтгандан кейин ишлайди.
  */
 export class AiModeration {
@@ -49,7 +50,7 @@ export class AiModeration {
     const { db, cfg, ai, storage, emit } = this.deps;
     if (!ai) return;
     const item = await db.item.findUnique({ where: { id: itemId }, include: { owner: true } });
-    if (!item || !["ACTIVE", "HIDDEN"].includes(item.status) || isAdmin(cfg, item.owner)) return;
+    if (!item || !["ACTIVE", "HIDDEN", "PENDING"].includes(item.status) || isAdmin(cfg, item.owner)) return;
 
     const images: Buffer[] = [];
     for (const url of item.photos.slice(0, MAX_IMAGES)) {
@@ -57,20 +58,19 @@ export class AiModeration {
       if (buf) images.push(buf);
     }
     const verdict = await ai.moderate({ title: item.title, description: item.description, wants: item.wants, images });
-    if (verdict.decision === "ok") return;
-
     const events: NotifyEvent[] = [];
-    if (verdict.decision === "remove") events.push(...(await removeItem(db, item.ownerId, item.id)));
 
-    const text = `🤖 AI${verdict.decision === "remove" ? " (эълон олиб ташланди)" : ""}: ${verdict.note}`.slice(0, 500);
-    const existing = await db.report.findFirst({ where: { reporterId: null, itemId: item.id, status: "OPEN" } });
-    if (existing) {
-      await db.report.update({ where: { id: existing.id }, data: { reason: verdict.reason, text } });
-    } else {
-      const report = await db.report.create({
-        data: { reporterId: null, targetId: item.ownerId, itemId: item.id, reason: verdict.reason, text },
-        include: reportInclude,
-      });
+    if (verdict.decision === "remove") {
+      events.push(...(await removeItem(db, item.ownerId, item.id)));
+    } else if (verdict.religious && item.status !== "PENDING" && !item.approvedAt) {
+      const admins = await findAdmins(db, cfg);
+      events.push(...(await holdForApproval(db, admins, item.id, `🕌 AI: ${verdict.note}`)));
+    }
+    if (verdict.decision === "ok") return emit(events);
+
+    const text = `🤖 AI${verdict.decision === "remove" ? " (эълон олиб ташланди)" : ""}: ${verdict.note}`;
+    const report = await upsertSystemReport(db, item.id, verdict.reason, text);
+    if (report) {
       const admins = await findAdmins(db, cfg);
       if (admins.length) events.push({ type: "report_new", admins, report });
     }

@@ -72,6 +72,9 @@ export async function createOffer(db: Db, userId: string, input: CreateOfferInpu
   if (offered.ownerId !== userId) throw forbidden("err.notYourItem");
   if (target.status !== "ACTIVE") throw conflict("err.itemUnavailable", "item_unavailable");
   if (offered.status === "RESERVED") throw conflict("err.yourItemReserved", "item_reserved");
+  // Олиб ташланган ёки админ текширувидаги буюм таклиф қилинмайди.
+  if (offered.status === "PENDING") throw conflict("err.itemPending", "item_pending");
+  if (offered.status !== "ACTIVE" && offered.status !== "HIDDEN") throw conflict("err.itemUnavailable", "item_unavailable");
 
   const dup = await db.offer.findFirst({
     where: {

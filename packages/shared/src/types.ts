@@ -1,7 +1,7 @@
 import type { CategoryId } from "./constants";
 
 /** REMOVED — модератор олиб ташлаган. */
-export type ItemStatus = "ACTIVE" | "RESERVED" | "HIDDEN" | "DELETED" | "REMOVED";
+export type ItemStatus = "ACTIVE" | "RESERVED" | "HIDDEN" | "DELETED" | "REMOVED" | "PENDING";
 export type OfferStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELLED" | "COMPLETED";
 
 export interface UserPublic {

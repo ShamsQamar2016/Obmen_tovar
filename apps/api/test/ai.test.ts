@@ -7,7 +7,7 @@ import { setupTestApp } from "./helpers";
 /** Claude ўрнига: жавобларни тест ўзи беради, чақирувларни ёзиб боради. */
 class FakeAi implements AiClient {
   description: AiDescription | null = null;
-  verdict: AiVerdict = { decision: "ok", reason: "OTHER", note: "" };
+  verdict: AiVerdict = { decision: "ok", reason: "OTHER", note: "", religious: false };
   described: { images: number; lang: string }[] = [];
   moderated: ModerationInput[] = [];
   async describe(images: Buffer[], lang: string) {
@@ -43,7 +43,7 @@ beforeEach(async () => {
   await t.db.$executeRawUnsafe('TRUNCATE "Report", "Review", "Photo" CASCADE');
   await t.reset();
   ai.description = null;
-  ai.verdict = { decision: "ok", reason: "OTHER", note: "" };
+  ai.verdict = { decision: "ok", reason: "OTHER", note: "", religious: false };
   ai.described = [];
   ai.moderated = [];
   ai.swapCalls = [];
@@ -156,7 +156,7 @@ describe("AI: эълонларни текшириш", () => {
   it("шубҳали эълон: админга AI шикояти, эълон қолади", async () => {
     const a = await admin();
     const u = await t.login("Сотувчи");
-    ai.verdict = { decision: "review", reason: "FRAUD", note: "Олдиндан пул сўраяпти" };
+    ai.verdict = { decision: "review", reason: "FRAUD", note: "Олдиндан пул сўраяпти", religious: false };
     const item = await t.createItem(u.auth, "Арзон iPhone, олдиндан тўлов");
     await t.ctx.aiModeration.idle();
     await new Promise((r) => setTimeout(r, 30));
@@ -169,7 +169,7 @@ describe("AI: эълонларни текшириш", () => {
     expect(ev && ev.type === "report_new" && ev.admins.map((x) => x.id)).toEqual([a.id]);
 
     // Қайта таҳрирланса — шикоят такрорланмайди, янгиланади.
-    ai.verdict = { decision: "review", reason: "SPAM", note: "Реклама" };
+    ai.verdict = { decision: "review", reason: "SPAM", note: "Реклама", religious: false };
     await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { description: "Янги матн" } });
     await t.ctx.aiModeration.idle();
     expect(await t.db.report.count()).toBe(1);
@@ -179,7 +179,7 @@ describe("AI: эълонларни текшириш", () => {
   it("тақиқланган эълон олиб ташланади, эгаси огоҳлантирилади", async () => {
     await admin();
     const u = await t.login("Сотувчи");
-    ai.verdict = { decision: "remove", reason: "PROHIBITED", note: "Қурол" };
+    ai.verdict = { decision: "remove", reason: "PROHIBITED", note: "Қурол", religious: false };
     const item = await t.createItem(u.auth, "Ов милтиғи");
     await t.ctx.aiModeration.idle();
     await new Promise((r) => setTimeout(r, 30));
@@ -240,5 +240,78 @@ describe("AI: «Алмаштириш» — буюмга мос вариантл�
     // Бошқанинг буюми учун сўраб бўлмайди.
     expect((await t.app.inject({ method: "POST", url: "/ai/swap", headers: b.auth, payload: { itemId: bike.id } })).statusCode).toBe(404);
     expect((await t.app.inject({ method: "POST", url: "/ai/swap", payload: { itemId: bike.id } })).statusCode).toBe(401);
+  });
+});
+
+describe("диний адабиёт админ рухсати билан чиқади", () => {
+  async function admin() {
+    const a = await t.login("Админ");
+    await t.db.user.update({ where: { id: a.id }, data: { telegramId: ADMIN_TG } });
+    return a;
+  }
+  const visible = async (id: string) => (await t.app.inject({ method: "GET", url: `/items/${id}` })).statusCode;
+  const inFeed = async (id: string) => ((await t.app.inject({ method: "GET", url: "/items" })).json().items as { id: string }[]).some((i) => i.id === id);
+
+  it("номида «Қуръон» бўлса — дарҳол «Текширувда», админ тасдиқлагач ҳамма кўради", async () => {
+    const a = await admin();
+    const u = await t.login("Сотувчи");
+    const item = await t.createItem(u.auth, "Қуръони карим, янги");
+    expect(item.status).toBe("PENDING");
+    await t.ctx.aiModeration.idle();
+    expect(await visible(item.id)).toBe(404);
+    expect(await inFeed(item.id)).toBe(false);
+    // Эгаси ўзи кўради, лекин алмашувга қўя олмайди ва таклиф қила олмайди.
+    expect((await t.app.inject({ method: "GET", url: `/items/${item.id}`, headers: u.auth })).statusCode).toBe(200);
+    const relist = await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { status: "ACTIVE" } });
+    expect(relist.statusCode).toBe(409);
+    const other = await t.login("Харидор");
+    const target = await t.createItem(other.auth, "Велосипед");
+    const offer = await t.app.inject({ method: "POST", url: "/offers", headers: u.auth, payload: { targetItemId: target.id, offeredItemId: item.id } });
+    expect(offer.statusCode).toBe(409);
+    // Эгасига хабар, админга шикоят.
+    expect(t.notifier.events.some((e) => e.type === "item_pending" && e.item.id === item.id)).toBe(true);
+    const reports = (await t.app.inject({ method: "GET", url: "/admin/reports", headers: a.auth })).json();
+    expect(reports).toHaveLength(1);
+    expect(reports[0].item).toMatchObject({ id: item.id, status: "PENDING" });
+    const pending = (await t.app.inject({ method: "GET", url: "/admin/items?status=PENDING", headers: a.auth })).json();
+    expect(pending.map((i: { id: string }) => i.id)).toEqual([item.id]);
+
+    // Оддий фойдаланувчи тасдиқлай олмайди; админ тасдиқлайди.
+    expect((await t.app.inject({ method: "POST", url: `/admin/items/${item.id}/approve`, headers: u.auth })).statusCode).toBe(403);
+    expect((await t.app.inject({ method: "POST", url: `/admin/items/${item.id}/approve`, headers: a.auth })).statusCode).toBe(200);
+    expect(await visible(item.id)).toBe(200);
+    expect(await inFeed(item.id)).toBe(true);
+    expect(t.notifier.events.some((e) => e.type === "item_approved" && e.item.id === item.id)).toBe(true);
+    expect(await t.db.report.count({ where: { status: "OPEN" } })).toBe(0);
+
+    // Тасдиқлангандан кейин яшириб, қайта қўйса — яна сўралмайди; матнни ўзгартирса — қайта текширувга.
+    await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { status: "HIDDEN" } });
+    const back = await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { status: "ACTIVE" } });
+    expect(back.json().status).toBe("ACTIVE");
+    const edited = await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { description: "Қуръон, тафсири билан" } });
+    expect(edited.json().status).toBe("PENDING");
+  });
+
+  it("AI расмдан диний китоб деб топса — «Текширувда»га ўтади, келган таклифлар ёпилади", async () => {
+    await admin();
+    const u = await t.login("Сотувчи");
+    const item = await t.createItem(u.auth, "Эски китоб");
+    const b = await t.login("Харидор");
+    const mine = await t.createItem(b.auth, "Соат");
+    await t.ctx.aiModeration.idle();
+    const offer = (await t.app.inject({ method: "POST", url: "/offers", headers: b.auth, payload: { targetItemId: item.id, offeredItemId: mine.id } })).json();
+
+    ai.verdict = { decision: "ok", reason: "OTHER", note: "Инжил китоби", religious: true };
+    await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { description: "Қалин муқовали" } });
+    await t.ctx.aiModeration.idle();
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: item.id } })).status).toBe("PENDING");
+    expect((await t.db.offer.findUniqueOrThrow({ where: { id: offer.id } })).status).not.toBe("PENDING");
+    expect((await t.db.report.findFirstOrThrow()).text).toContain("Инжил");
+  });
+
+  it("оддий китоб ва «Ислом» исми текширувга тушмайди", async () => {
+    const u = await t.login("Ислом");
+    const a = await t.createItem(u.auth, "Тарих китоби", { description: "Ислом акадан олинган, яхши ҳолатда" });
+    expect(a.status).toBe("ACTIVE");
   });
 });

@@ -93,6 +93,13 @@ export class TelegramNotifier implements Notifier {
       this.link(kb, t("bot.btnTerms"), "/terms");
       return [{ to: ev.item.owner, force: true, keyboard: kb, text: t("bot.itemRemoved", { title: q(ev.item.title, lang) }) }];
     }
+    if (ev.type === "item_pending" || ev.type === "item_approved") {
+      const { t, lang } = tFor(ev.item.owner);
+      const kb = new InlineKeyboard();
+      this.link(kb, t("bot.btnDetails"), `/items/${ev.item.id}`);
+      const key = ev.type === "item_pending" ? "bot.itemPending" : "bot.itemApproved";
+      return [{ to: ev.item.owner, force: true, keyboard: kb, text: t(key, { title: q(ev.item.title, lang) }) }];
+    }
     if (ev.type === "feedback_new") {
       const f = ev.feedback;
       return ev.admins.map((admin) => {
