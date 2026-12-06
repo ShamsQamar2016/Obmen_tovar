@@ -32,12 +32,24 @@ export default function MyItemsPage() {
           {t("my.hiddenNote", { n: hiddenCount })}
         </p>
       )}
-      <div className="mb-5 flex gap-2 overflow-x-auto">
-        {TABS.map((id) => (
-          <button key={id} onClick={() => setTab(id)} className={`shrink-0 rounded-full px-4 py-1.5 text-sm ${tab === id ? "bg-stone-900 text-white" : "bg-white ring-1 ring-stone-200"}`}>
-            {id === "all" ? t("my.tabAll") : t(`itemStatus.${id}`)}
-          </button>
-        ))}
+      <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+        {TABS.map((id) => {
+          const n = (data ?? []).filter((i) => id === "all" || i.status === id).length;
+          return (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              aria-pressed={tab === id}
+              className={`shrink-0 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-sm transition active:scale-95 ${
+                tab === id
+                  ? "bg-brand text-white shadow-md ring-1 ring-brand"
+                  : "bg-emerald-50 text-brand-dark ring-1 ring-emerald-200 hover:bg-emerald-100"
+              }`}
+            >
+              {id === "all" ? t("my.tabAll") : t(`itemStatus.${id}`)} ({n})
+            </button>
+          );
+        })}
       </div>
       {items.length === 0 ? (
         <Empty title={t("my.emptyTitle")} text={t("my.emptyText")} action={<Link href="/items/new" className="btn-primary">{t("nav.addItem")}</Link>} />
