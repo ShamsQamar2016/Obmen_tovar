@@ -713,4 +713,7 @@ export const oz: Dict = {
   "offers.deleteSelected": "🗑 Oʻchirish ({n})",
   "offers.deleteSelectedConfirm": "Belgilangan {n} ta taklif arxivdan oʻchirilsinmi? Ular faqat sizning roʻyxatingizdan oʻchadi. Almashuv zanjiringiz va baholar saqlanadi.",
   "offers.selectCancel": "Bekor qilish",
+  "profile.appVersion": "Ilova versiyasi",
+  "profile.appUpdate": "Oxirgi yangilanish",
+  "profile.appUpdateNone": "yoʻq (APK'ning oʻzi)",
 };

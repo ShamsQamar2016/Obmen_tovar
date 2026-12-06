@@ -1,5 +1,7 @@
 import { REGIONS, regionLabel } from "@obmen/shared";
+import Constants from "expo-constants";
 import { router } from "expo-router";
+import * as Updates from "expo-updates";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
@@ -9,6 +11,26 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const fmt = (d: Date) => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/** Профилнинг энг пастида: APK версияси ва ҳозир ишлаётган янгиланиш (OTA) санаси. */
+function AppVersion() {
+  const { t } = useI18n();
+  const version = Updates.runtimeVersion || Constants.expoConfig?.version || "—";
+  const ota = !Updates.isEmbeddedLaunch && Updates.createdAt ? Updates.createdAt : null;
+  return (
+    <View style={{ alignItems: "center", marginTop: 18, marginBottom: 8, gap: 2 }}>
+      <Text style={{ color: colors.muted, fontSize: 13 }}>
+        {t("profile.appVersion")}: <Text style={{ fontWeight: "700", color: colors.text }}>{version}</Text>
+      </Text>
+      <Text style={{ color: colors.muted, fontSize: 12 }}>
+        {t("profile.appUpdate")}: {ota ? `${fmt(ota)} · #${(Updates.updateId ?? "").slice(0, 8)}` : t("profile.appUpdateNone")}
+      </Text>
+    </View>
+  );
+}
 
 function Profile() {
   const { user, setUser, signOut } = useAuth();
@@ -108,6 +130,7 @@ function Profile() {
         <Pressable onPress={confirmDelete} hitSlop={8} style={{ alignSelf: "center", marginTop: 22, padding: 6 }}>
           <Text style={{ color: colors.muted, fontSize: 13 }}>{t("account.delete")}</Text>
         </Pressable>
+        <AppVersion />
       </ScrollView>
     </KeyboardSafe>
   );

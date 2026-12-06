@@ -706,4 +706,7 @@ export const en: Dict = {
   "offers.deleteSelected": "🗑 Delete ({n})",
   "offers.deleteSelectedConfirm": "Delete {n} selected offers from the archive? They are removed only from your list. Your swap chain and reviews are kept.",
   "offers.selectCancel": "Cancel",
+  "profile.appVersion": "App version",
+  "profile.appUpdate": "Last update",
+  "profile.appUpdateNone": "none (original APK)",
 };

@@ -702,4 +702,7 @@ export const zh: Dict = {
   "offers.deleteSelected": "🗑 删除（{n}）",
   "offers.deleteSelectedConfirm": "从归档中删除所选的 {n} 个报价？只会从您的列表中删除，交换链和评价会保留。",
   "offers.selectCancel": "取消",
+  "profile.appVersion": "应用版本",
+  "profile.appUpdate": "最近更新",
+  "profile.appUpdateNone": "无（APK 原始版本）",
 };

@@ -709,4 +709,7 @@ export const ru: Dict = {
   "offers.deleteSelected": "🗑 Удалить ({n})",
   "offers.deleteSelectedConfirm": "Удалить из архива выбранные предложения ({n})? Они исчезнут только из вашего списка. Цепочка обменов и отзывы сохранятся.",
   "offers.selectCancel": "Отмена",
+  "profile.appVersion": "Версия приложения",
+  "profile.appUpdate": "Последнее обновление",
+  "profile.appUpdateNone": "нет (исходная версия APK)",
 };
