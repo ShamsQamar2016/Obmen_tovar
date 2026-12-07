@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ItemCard } from "../../components/ItemCard";
 import { RatingBadge, ReviewCard } from "../../components/Reviews";
-import { Avatar, ErrorView, ItemPhoto, Loading, NotFoundView, s } from "../../components/ui";
+import { Avatar, Button, ErrorView, ItemPhoto, Loading, NotFoundView, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
@@ -70,7 +70,7 @@ export default function UserScreen() {
         )}
       </View>
 
-      <Text style={s.h2}>{t("user.activeItems")}</Text>
+      <Text style={s.h2}>{isMe ? t("user.myActiveItems") : t("user.activeItems")}</Text>
       {items.length ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {items.map((i) => (
@@ -78,6 +78,11 @@ export default function UserScreen() {
               <ItemCard item={i} />
             </View>
           ))}
+        </View>
+      ) : isMe ? (
+        <View style={[s.card, { padding: 14, gap: 12 }]}>
+          <Text style={s.muted}>{t("user.noItemsMine")}</Text>
+          <Button title={t("user.toMyItems")} onPress={() => router.push("/(tabs)/my")} />
         </View>
       ) : (
         <Text style={s.muted}>{t("user.noItems")}</Text>

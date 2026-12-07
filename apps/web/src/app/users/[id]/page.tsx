@@ -22,6 +22,7 @@ export default function UserPage() {
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return null;
   const { user, bio, items, tradesCount, rating, reviews } = data;
+  const isMe = me?.id === user.id;
 
   return (
     <>
@@ -46,7 +47,7 @@ export default function UserPage() {
           <div className="text-sm text-stone-600">{t("user.trades")}</div>
         </Link>
       </section>
-      <h2 className="mb-4 text-lg font-semibold">{t("user.activeItems")}</h2>
+      <h2 className="mb-4 text-lg font-semibold">{isMe ? t("user.myActiveItems") : t("user.activeItems")}</h2>
       {items.length ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {items.map((i) => (
@@ -54,7 +55,15 @@ export default function UserPage() {
           ))}
         </div>
       ) : (
-        <Empty title={t("user.noItems")} />
+        isMe ? (
+          <Empty
+            title={t("user.noItems")}
+            text={t("user.noItemsMine")}
+            action={<Link href="/my" className="btn-primary">{t("user.toMyItems")}</Link>}
+          />
+        ) : (
+          <Empty title={t("user.noItems")} />
+        )
       )}
       {reviews.length > 0 && (
         <>

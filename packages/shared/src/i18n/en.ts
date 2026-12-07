@@ -725,4 +725,7 @@ export const en: Dict = {
   "bot.idleReminder": "⏰ Did the {offered} ↔ {target} swap with {partner} happen?\n\nIf yes, tap \"Yes, the swap happened\". If not and it won't, open the swap and cancel it: your items will be visible to others again.",
   "bot.autoCompleted": "⏱ The swap was completed automatically: there were no objections within {days} days after your partner confirmed.",
   "offer.autoComplete": "⏱ If there's no answer by {date}, the swap will be completed automatically. If it didn't happen, tap \"Cancel\".",
+  "user.myActiveItems": "My items available for swap",
+  "user.noItemsMine": "You have no items up for swap right now. Items you receive in a swap are hidden: put them up for swap in My items.",
+  "user.toMyItems": "📦 Go to My items",
 };

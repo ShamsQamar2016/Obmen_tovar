@@ -721,4 +721,7 @@ export const zh: Dict = {
   "bot.idleReminder": "⏰ 你和 {partner} 的 {offered} ↔ {target} 交换完成了吗？\n\n如果完成了，请点击“是的，已完成交换”。如果没有且不会进行，请打开交换并取消：你的物品将重新对其他人可见。",
   "bot.autoCompleted": "⏱ 交换已自动完成：对方确认后 {days} 天内没有异议。",
   "offer.autoComplete": "⏱ 如果在 {date} 之前没有回应，交换将自动完成。如果交换没有发生，请点击“取消”。",
+  "user.myActiveItems": "我的可交换物品",
+  "user.noItemsMine": "你目前没有可交换的物品。交换得到的物品默认隐藏：请在“我的物品”中将其上架交换。",
+  "user.toMyItems": "📦 前往我的物品",
 };

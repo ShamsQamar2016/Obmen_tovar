@@ -732,4 +732,7 @@ export const oz: Dict = {
   "bot.idleReminder": "⏰ {partner} bilan {offered} ↔ {target} almashuvi boʻlib oʻtdimi?\n\nBoʻlgan boʻlsa, «Ha, almashuv boʻldi»ni bosing. Boʻlmagan va boʻlmaydigan boʻlsa, almashuvni ochib bekor qiling: buyumlaringiz yana boshqalarga koʻrinadi.",
   "bot.autoCompleted": "⏱ Sherigingiz tasdiqlagandan keyin {days} kun ichida eʼtiroz boʻlmagani uchun almashuv oʻzi yakunlandi.",
   "offer.autoComplete": "⏱ {date} gacha javob boʻlmasa, almashuv oʻzi yakunlanadi. Almashuv boʻlmagan boʻlsa, «Bekor qilish»ni bosing.",
+  "user.myActiveItems": "Almashuvdagi buyumlarim",
+  "user.noItemsMine": "Hozir almashuvda buyumingiz yoʻq. Almashuvda olgan buyumlar yashirin holatda turadi: «Buyumlarim»da uni almashuvga qoʻying.",
+  "user.toMyItems": "📦 Buyumlarimga oʻtish",
 };
