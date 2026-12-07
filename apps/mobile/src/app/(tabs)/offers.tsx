@@ -141,7 +141,7 @@ function Row({
         // Белгилаш режимида босилса — белги қўйилади/олинади, таклиф очилмайди.
         onPress={select ? select.toggle : () => router.push(`/offers/${o.id}`)}
         onLongPress={onLongPress}
-        delayLongPress={350}
+        delayLongPress={1350}
         accessibilityRole={select ? "checkbox" : "button"}
         accessibilityState={select ? { checked: select.checked } : undefined}
         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 }}
