@@ -718,4 +718,6 @@ export const en: Dict = {
   "notFound.itemTitle": "This listing is no longer available",
   "notFound.itemText": "The owner removed or hid it, or the item has already been swapped. There are plenty of other listings on the home page.",
   "notFound.userTitle": "User not found",
+  "offers.waitPartner": "⏳ You confirmed, waiting for {name} to confirm",
+  "offers.yourTurn": "👉 {name} confirmed, now it's your turn",
 };

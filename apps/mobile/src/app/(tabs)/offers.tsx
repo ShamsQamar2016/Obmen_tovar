@@ -20,6 +20,17 @@ function Check({ on }: { on: boolean }) {
 
 type Action = "accept" | "reject" | "cancel" | "confirm";
 
+/** Келишилган алмашувда ким тасдиқлагани: «шерикни кутяпмиз» ёки «навбат сизда». */
+function confirmProgress(o: Offer, incoming: boolean, t: ReturnType<typeof useI18n>["t"]): string | null {
+  if (o.status !== "ACCEPTED") return null;
+  const mine = incoming ? o.toConfirmed : o.fromConfirmed;
+  const theirs = incoming ? o.fromConfirmed : o.toConfirmed;
+  const name = (incoming ? o.fromUser : o.toUser).name;
+  if (mine && !theirs) return t("offers.waitPartner", { name });
+  if (theirs && !mine) return t("offers.yourTurn", { name });
+  return null;
+}
+
 function Round({ kind, label, onPress, disabled }: { kind: "yes" | "no"; label: string; onPress: () => void; disabled: boolean }) {
   const yes = kind === "yes";
   return (
@@ -110,6 +121,7 @@ function Row({ o, incoming, select, onChanged }: { o: Offer; incoming: boolean; 
   const theirs = incoming ? o.offeredItem : o.targetItem;
   const other = incoming ? o.fromUser : o.toUser;
   const cash = describeCash(o.cashTopUp, o.fromUser.name, o.toUser.name, lang);
+  const progress = confirmProgress(o, incoming, t);
   return (
     <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 10 }, select?.checked && { borderColor: "#fca5a5", borderWidth: 2 }]}>
       <Pressable
@@ -132,6 +144,7 @@ function Row({ o, incoming, select, onChanged }: { o: Offer; incoming: boolean; 
           <View style={{ marginTop: 4 }}>
             <OfferBadge status={o.status} />
           </View>
+          {progress && <Text style={{ marginTop: 4, fontSize: 12, fontWeight: "600", color: colors.brand }}>{progress}</Text>}
         </View>
       </Pressable>
       {/* Тугмалар қатор ичида эмас, ёнида: тугма ичида тугма бўлмасин. */}

@@ -11,6 +11,17 @@ import { useI18n } from "@/lib/i18n";
 
 type Action = "accept" | "reject" | "cancel" | "confirm";
 
+/** Келишилган алмашувда ким тасдиқлагани: «шерикни кутяпмиз» ёки «навбат сизда». */
+function confirmProgress(o: Offer, incoming: boolean, t: ReturnType<typeof useI18n>["t"]): string | null {
+  if (o.status !== "ACCEPTED") return null;
+  const mine = incoming ? o.toConfirmed : o.fromConfirmed;
+  const theirs = incoming ? o.fromConfirmed : o.toConfirmed;
+  const name = (incoming ? o.fromUser : o.toUser).name;
+  if (mine && !theirs) return t("offers.waitPartner", { name });
+  if (theirs && !mine) return t("offers.yourTurn", { name });
+  return null;
+}
+
 /**
  * Рўйхатнинг ўзидан тез жавоб: ✓ / ✕. Ҳар бири олдин тасдиқ сўрайди.
  * Келган таклиф: қабул / рад. Юборилган таклиф: қайтариб олиш.
@@ -89,6 +100,7 @@ function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: bool
           {incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}
         </div>
         {cash && <div className="truncate text-xs text-stone-500">💰 {cash}</div>}
+        {confirmProgress(o, incoming, t) && <div className="mt-0.5 text-xs font-semibold text-brand">{confirmProgress(o, incoming, t)}</div>}
         {/* Телефонда ҳолат ном остида: ном қисилиб қолмасин. */}
         <div className="mt-1 sm:hidden">
           <OfferBadge status={o.status} />

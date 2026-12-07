@@ -714,4 +714,6 @@ export const zh: Dict = {
   "notFound.itemTitle": "该物品已不存在",
   "notFound.itemText": "物主已删除或隐藏它，或者物品已经交换完成。首页还有很多其他物品。",
   "notFound.userTitle": "未找到用户",
+  "offers.waitPartner": "⏳ 你已确认，等待 {name} 确认",
+  "offers.yourTurn": "👉 {name} 已确认，请你确认",
 };

@@ -725,4 +725,6 @@ export const oz: Dict = {
   "notFound.itemTitle": "Bu eʼlon endi yoʻq",
   "notFound.itemText": "Egasi uni oʻchirgan yoki yashirgan, yoki buyum almashib boʻlingan. Bosh sahifada boshqa eʼlonlar koʻp.",
   "notFound.userTitle": "Foydalanuvchi topilmadi",
+  "offers.waitPartner": "⏳ Siz tasdiqladingiz, {name} tasdiqlashini kutyapmiz",
+  "offers.yourTurn": "👉 {name} tasdiqladi, endi siz tasdiqlang",
 };

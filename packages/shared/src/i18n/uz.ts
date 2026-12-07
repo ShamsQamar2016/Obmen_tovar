@@ -738,6 +738,8 @@ export const uz = {
   "notFound.itemTitle": "Бу эълон энди йўқ",
   "notFound.itemText": "Эгаси уни ўчирган ёки яширган, ёки буюм алмашиб бўлинган. Бош саҳифада бошқа эълонлар кўп.",
   "notFound.userTitle": "Фойдаланувчи топилмади",
+  "offers.waitPartner": "⏳ Сиз тасдиқладингиз, {name} тасдиқлашини кутяпмиз",
+  "offers.yourTurn": "👉 {name} тасдиқлади, энди сиз тасдиқланг",
 } as const;
 
 export type TKey = keyof typeof uz;
