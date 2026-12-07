@@ -79,7 +79,7 @@ export function Header() {
   return (
     <>
     <div aria-hidden="true" style={height != null ? { height } : undefined} className={height == null ? "h-[65px]" : undefined} />
-    <header ref={ref} className="fixed inset-x-0 top-0 z-20 border-b border-stone-200/70 bg-white">
+    <header ref={ref} className="fixed inset-x-0 top-0 z-20 border-b border-stone-200/70 bg-white pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-bold">
           <span className="text-2xl">📎</span>

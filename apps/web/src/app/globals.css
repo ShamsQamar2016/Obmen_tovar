@@ -10,6 +10,9 @@ html { color-scheme: only light; scroll-padding-top: var(--header-h, 0px); }
 
 body {
   @apply text-stone-900 antialiased;
+  /* viewport-fit=cover: ётиқ iPhone'да матн «чўққи» остида қолмасин. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   background:
     radial-gradient(1100px 520px at 0% -8%, #e9f7e6 0%, transparent 60%),
     radial-gradient(900px 480px at 100% 0%, #eef6ff 0%, transparent 55%),

@@ -27,7 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Телефон браузерларининг "тунги режими" сайт рангларини бузмаслиги учун: сайт фақат ёруғ.
-export const viewport: Viewport = { themeColor: "#0d9511", colorScheme: "only light" };
+// viewport-fit=cover: iPhone Safari (iOS 26) саҳифани соат остигача чизади; сарлавҳа ўша жойни ҳам
+// ўз оқ фони билан қоплайди (env(safe-area-inset-*) ичкарига суради). Бошқа қурилмаларда ҳеч нарса ўзгармайди.
+export const viewport: Viewport = { themeColor: "#0d9511", colorScheme: "only light", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await currentLang();

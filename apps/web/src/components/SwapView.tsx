@@ -262,7 +262,7 @@ export function SwapView({ id }: { id: string }) {
       )}
 
       {picked.size > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 p-3 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur">
           <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex -space-x-2">
               {[...picked.values()].slice(0, 5).map((i) => (
