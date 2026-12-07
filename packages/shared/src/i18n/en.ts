@@ -735,4 +735,5 @@ export const en: Dict = {
   "item.createdPending": "Your listing was received and sent to an admin for review. You can find it in My items.",
   "item.listedMark": "Up for swap",
   "err.liveAnimal": "Live animals can't be listed. You can list food, cages, toys and accessories for them.",
+  "err.medicine": "Medicines, vitamins and dietary supplements can't be listed. You can list medical devices and cosmetics.",
 };

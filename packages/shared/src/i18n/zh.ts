@@ -731,4 +731,5 @@ export const zh: Dict = {
   "item.createdPending": "您的物品已提交，正在等待管理员审核。可以在“我的物品”中查看。",
   "item.listedMark": "已上架交换",
   "err.liveAnimal": "禁止发布活体动物。可以发布它们的饲料、笼子、玩具和用品。",
+  "err.medicine": "禁止发布药品、维生素和保健品。可以发布医疗器械和化妆品。",
 };

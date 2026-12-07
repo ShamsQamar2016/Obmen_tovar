@@ -70,6 +70,7 @@ async function upload(auth: Record<string, string>) {
 
 const bike: AiDescription = {
   liveAnimal: false,
+  medicine: false,
   isItem: true,
   title: "Болалар велосипеди",
   category: "kids",
@@ -116,6 +117,11 @@ describe("AI: расмдан эълон", () => {
     const cat = await t.app.inject({ method: "POST", url: "/ai/describe", headers: me.auth, payload: { photos: [ph.url] } });
     expect(cat.statusCode).toBe(422);
     expect(cat.json().error.code).toBe("live_animal");
+
+    ai.description = { ...bike, medicine: true };
+    const pills = await t.app.inject({ method: "POST", url: "/ai/describe", headers: me.auth, payload: { photos: [ph.url] } });
+    expect(pills.statusCode).toBe(422);
+    expect(pills.json().error.code).toBe("medicine");
 
     const bad = await t.app.inject({
       method: "POST",

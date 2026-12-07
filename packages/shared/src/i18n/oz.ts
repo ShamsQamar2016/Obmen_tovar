@@ -742,4 +742,5 @@ export const oz: Dict = {
   "item.createdPending": "Eʼloningiz qabul qilindi va admin tekshiruviga yuborildi. Uni «Buyumlarim» boʻlimida koʻrishingiz mumkin.",
   "item.listedMark": "Almashuvga qoʻyilgan",
   "err.liveAnimal": "Tirik jonivorlarni joylash taqiqlangan. Ular uchun ozuqa, qafas, oʻyinchoq va jihozlarni joylashingiz mumkin.",
+  "err.medicine": "Dori-darmon, vitamin va biologik faol qoʻshimchalarni (BAD) joylash taqiqlangan. Tibbiy asboblar va kosmetikani joylashingiz mumkin.",
 };

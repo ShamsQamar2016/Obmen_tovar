@@ -9,7 +9,7 @@ import { absUrl } from "../lib/serialize";
 import { escapeLike, scriptVariants } from "../lib/translit";
 import { closeOffersForWithdrawnItem } from "../services/offers";
 import { findAdmins, isAdmin } from "../lib/admin";
-import { looksLikeLiveAnimal } from "../lib/animals";
+import { looksLikeLiveAnimal, looksLikeMedicine } from "../lib/banned";
 import { dealsOf } from "../services/deals";
 import { looksReligious } from "../lib/religious";
 import { requireAgeConfirmed } from "../lib/age";
@@ -31,6 +31,12 @@ const listQuery = z.object({
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(24),
 });
+
+/** Тез текширув: тақиқланган буюм бўлса, жойлашдан олдин аниқ сабаб билан рад этади. */
+function checkBanned(title: string, description: string | null | undefined) {
+  if (looksLikeLiveAnimal(title, description)) throw badRequest("err.liveAnimal", "live_animal");
+  if (looksLikeMedicine(title, description)) throw badRequest("err.medicine", "medicine");
+}
 
 export function photoList(publicApiUrl: string, storage: Storage) {
   // Фақат ўзимиз сақлаган расмларни қабул қиламиз (ўз сервер ёки Cloudinary'даги папкамиз).
@@ -171,8 +177,8 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
   app.post("/items", { preHandler: requireAuth }, async (req, reply) => {
     const body = parse(itemBody, req.body);
     await requireAgeConfirmed(db, userId(req));
-    // Тирик жониворлар тақиқланган (админлар учун ҳам).
-    if (looksLikeLiveAnimal(body.title, body.description)) throw badRequest("err.liveAnimal", "live_animal");
+    // Тирик жониворлар ва дорилар тақиқланган (админлар учун ҳам).
+    checkBanned(body.title, body.description);
     const item = await db.item.create({
       data: { ...body, wants: body.wants || null, ownerId: userId(req) },
       include: { owner: true },
@@ -201,9 +207,8 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     }
 
     const { status, ...fields } = body;
-    if ((fields.title !== undefined || fields.description !== undefined) &&
-      looksLikeLiveAnimal(fields.title ?? item.title, fields.description ?? item.description)) {
-      throw badRequest("err.liveAnimal", "live_animal");
+    if (fields.title !== undefined || fields.description !== undefined) {
+      checkBanned(fields.title ?? item.title, fields.description ?? item.description);
     }
     if (status && item.status === "PENDING") throw conflict("err.itemPending", "item_pending");
     if (status === "HIDDEN" && item.status === "ACTIVE") {

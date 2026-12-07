@@ -125,6 +125,7 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     }
     // Тирик жониворлар тақиқланган: «буюм топилмади» эмас, аниқ сабабини айтамиз.
     if (d?.liveAnimal) throw new HttpError(422, "err.liveAnimal", "live_animal");
+    if (d?.medicine) throw new HttpError(422, "err.medicine", "medicine");
     if (!d || !d.isItem) throw new HttpError(422, "err.aiNoItem", "ai_no_item");
 
     // Сайтдаги мос эълонлар: (1) айнан шундай буюмни излаётганлар, (2) сиз алмашиши мумкин бўлган буюмлар.

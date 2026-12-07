@@ -206,6 +206,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Бировнинг расми ёки маълумотидан рухсатсиз фойдаланиш.",
         "Алкоголь, тамаки ва никотин маҳсулотлари (сигарет, носвой, кальян тамакиси, вейп ва электрон сигарет, уларнинг суюқлиги ва картриджлари).",
         "Тирик жониворлар: уй ҳайвонлари, мол, парранда, қушлар, балиқлар ва бошқалар. Улар учун озуқа, қафас, аквариум ва жиҳозлар жойлаш мумкин.",
+        "Дори-дармон (рецептли ҳам, рецептсиз ҳам), витаминлар ва биологик фаол қўшимчалар (БАД). Тиббий асбоблар ва косметика жойлаш мумкин.",
       ]},
       { h: "Хавфсизлик", items: [
         "Учрашувни гавжум жойда ўтказинг ва буюмни олишдан олдин текширинг.",
@@ -240,6 +241,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Birovning rasmi yoki maʼlumotidan ruxsatsiz foydalanish.",
         "Alkogol, tamaki va nikotin mahsulotlari (sigaret, nosvoy, kalyan tamakisi, veyp va elektron sigaret, ularning suyuqligi va kartrijlari).",
         "Tirik jonivorlar: uy hayvonlari, mol, parranda, qushlar, baliqlar va boshqalar. Ular uchun ozuqa, qafas, akvarium va jihozlar joylash mumkin.",
+        "Dori-darmon (retseptli ham, retseptsiz ham), vitaminlar va biologik faol qoʻshimchalar (BAD). Tibbiy asboblar va kosmetika joylash mumkin.",
       ]},
       { h: "Xavfsizlik", items: [
         "Uchrashuvni gavjum joyda oʻtkazing va buyumni olishdan oldin tekshiring.",
@@ -274,6 +276,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Использовать чужие фото или данные без разрешения.",
         "Алкоголь, табачные и никотиновые изделия (сигареты, насвай, табак для кальяна, вейпы и электронные сигареты, жидкости и картриджи к ним).",
         "Живые животные: домашние питомцы, скот, птица, рыбы и другие. Корм, клетки, аквариумы и принадлежности для них размещать можно.",
+        "Лекарства (рецептурные и безрецептурные), витамины и БАДы. Медицинские приборы и косметику размещать можно.",
       ]},
       { h: "Безопасность", items: [
         "Встречайтесь в людных местах и проверяйте вещь до обмена.",
@@ -308,6 +311,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Using other people's photos or data without permission.",
         "Alcohol, tobacco and nicotine products (cigarettes, nasvay, hookah tobacco, vapes and e-cigarettes, their liquids and cartridges).",
         "Live animals: pets, livestock, poultry, birds, fish and others. Food, cages, aquariums and accessories for them are allowed.",
+        "Medicines (prescription or not), vitamins and dietary supplements. Medical devices and cosmetics are allowed.",
       ]},
       { h: "Safety", items: [
         "Meet in busy public places and check the item before swapping.",
@@ -342,6 +346,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "未经许可使用他人的照片或信息。",
         "酒类、烟草及尼古丁制品（香烟、纳斯瓦伊、水烟烟草、电子烟及其烟油和烟弹）。",
         "活体动物：宠物、牲畜、家禽、鸟类、鱼类等。可以发布它们的饲料、笼子、鱼缸和用品。",
+        "药品（处方药和非处方药）、维生素和保健品。可以发布医疗器械和化妆品。",
       ]},
       { h: "安全", items: [
         "请在人多的公共场所见面，并在交换前检查物品。",

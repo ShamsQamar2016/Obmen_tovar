@@ -21,6 +21,14 @@ const DescribeSchema = z.object({
       "true if the main subject is a live animal: a pet, livestock, poultry, bird, fish, insect and so on. " +
         "false for toys, figurines, pictures of animals, and food, cages or accessories for animals",
     ),
+  medicine: z
+    .boolean()
+    .describe(
+      "true if the item is a medicine or health product taken by people or animals: pills, tablets, capsules, " +
+        "syrups, injections, ointments, vitamins, dietary supplements (БАД), herbal extracts, sports nutrition such as " +
+        "protein powder, prescription or not. false for medical devices (blood pressure monitor, thermometer), " +
+        "cosmetics, coffee capsules and household cleaning tablets",
+    ),
   isItem: z.boolean().describe("false if the photo does not show a physical item that could be bartered"),
   title: z.string().describe("Short listing title, 3-60 characters, no emoji, no price"),
   category: z.enum(CATEGORY_IDS),
@@ -119,12 +127,15 @@ const DESCRIBE_SYSTEM =
   "(clothes, shoes, bags), home (household goods, kitchen, appliances, decor), furniture, transport (cars, bikes, " +
   "scooters and parts), kids (toys, baby goods), sport, books, tools, hobby (music instruments, crafts, " +
   "collections, games), other. " +
-  "swapIdeas are things of roughly similar value that a typical owner of this item might want instead. " +
+  "swapIdeas are things of roughly similar value that a typical owner of this item might want instead; " +
+  "never suggest things banned on the site: live animals, medicines, vitamins, dietary supplements, " +
+  "alcohol, tobacco or weapons. " +
   SEARCH_RULE;
 
 const MODERATE_SYSTEM =
   "You moderate new listings on a barter website in Uzbekistan where users swap items. Decide:\n" +
-  "- remove: clearly not allowed. Weapons, ammunition, explosives; drugs, medicines requiring prescription; " +
+  "- remove: clearly not allowed. Weapons, ammunition, explosives; drugs; any medicine or health product, prescription or not: pills, tablets, capsules, syrups, injections, ointments, vitamins, dietary supplements (БАД), herbal extracts, sports nutrition such as protein powder " +
+  "(medical devices, cosmetics, coffee capsules and cleaning tablets are ok); " +
   "alcohol of any kind; tobacco and nicotine products: cigarettes, cigars, hookah tobacco, nasvay, snus, " +
   "vapes and e-cigarettes with their liquids, pods and cartridges, nicotine pouches; sexual content; stolen goods offered openly; counterfeit money or " +
   "documents, passports, IDs, bank cards; any live animal (pets, cats, dogs, livestock, poultry, birds, fish, insects and so on; " +
