@@ -231,6 +231,15 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
   const { user, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
   const { data: item, error, notFound, loading, reload } = useLoad(() => api.item(id), [id, user?.id], initial);
+  // Эълон энди қўйилган бўлса (?created=1): бир марта табрик хабари; манзилдан параметрни олиб ташлаймиз.
+  const [justCreated, setJustCreated] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("created") !== "1") return;
+    setJustCreated(true);
+    url.searchParams.delete("created");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
 
   if (loading && !item) return <Spinner />;
   if (notFound && !item) return <NotFoundView title={t("notFound.itemTitle")} text={t("notFound.itemText")} />;
@@ -241,6 +250,16 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
 
   return (
     <>
+      {isOwner && justCreated && (
+        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-green-300 bg-green-100 p-4 text-green-800" role="status">
+          <span className="text-xl">{item.status === "PENDING" ? "⏳" : "✅"}</span>
+          <div className="flex-1">
+            <p className="font-semibold">{t(item.status === "PENDING" ? "item.createdPending" : "item.createdOk")}</p>
+            <Link href="/my" className="btn-primary mt-3 inline-flex px-4 py-2 text-sm">{t("user.toMyItems")}</Link>
+          </div>
+          <button type="button" onClick={() => setJustCreated(false)} className="px-1 text-lg leading-none text-green-800" aria-label="✕">✕</button>
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Gallery item={item} />
         <div className="space-y-5">
@@ -253,6 +272,9 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
             <div className="mt-1 flex items-start gap-3">
               <h1 className="min-w-0 flex-1 text-2xl font-bold sm:text-3xl">{item.title}</h1>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" className="shrink-0" />}
+              {isOwner && item.status === "ACTIVE" && (
+                <span title={t("item.listedMark")} aria-label={t("item.listedMark")} className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-lg font-extrabold text-white">✓</span>
+              )}
             </div>
             <div className="mt-1 text-sm text-stone-400">
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}

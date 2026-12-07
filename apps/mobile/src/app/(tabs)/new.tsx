@@ -21,7 +21,7 @@ export default function NewItemScreen() {
             onSubmit={async (data) => {
               const item = await api.createItem(data);
               setFormKey((k) => k + 1);
-              router.push(`/items/${item.id}`);
+              router.push(`/items/${item.id}?created=1`);
             }}
           />
         </ScrollView>

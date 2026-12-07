@@ -21,7 +21,7 @@ export default function NewItemPage() {
           submitLabel={t("form.publish")}
           onSubmit={async (data) => {
             const item = await api.createItem(data);
-            router.push(`/items/${item.id}`);
+            router.push(`/items/${item.id}?created=1`);
           }}
         />
       </div>

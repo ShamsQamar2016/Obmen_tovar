@@ -738,4 +738,7 @@ export const oz: Dict = {
   "deal.noneConfirmed": "Kelishilgan · hali tasdiqlanmagan",
   "deal.waitPartner": "Kelishilgan · sherik tasdiqlamagan",
   "deal.partnerConfirmed": "Sherik tasdiqladi · endi siz tasdiqlang",
+  "item.createdOk": "Buyumingiz muvaffaqiyatli qoʻyildi! Endi uni «Buyumlarim» boʻlimida koʻrishingiz mumkin.",
+  "item.createdPending": "Eʼloningiz qabul qilindi va admin tekshiruviga yuborildi. Uni «Buyumlarim» boʻlimida koʻrishingiz mumkin.",
+  "item.listedMark": "Almashuvga qoʻyilgan",
 };

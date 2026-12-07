@@ -727,4 +727,7 @@ export const zh: Dict = {
   "deal.noneConfirmed": "已约定 · 尚未确认",
   "deal.waitPartner": "已约定 · 对方尚未确认",
   "deal.partnerConfirmed": "对方已确认 · 请您确认",
+  "item.createdOk": "您的物品已成功发布！现在可以在“我的物品”中查看。",
+  "item.createdPending": "您的物品已提交，正在等待管理员审核。可以在“我的物品”中查看。",
+  "item.listedMark": "已上架交换",
 };

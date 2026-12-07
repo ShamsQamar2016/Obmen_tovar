@@ -13,6 +13,15 @@ import { colors } from "../../lib/theme";
 
 const W = Dimensions.get("window").width;
 
+/** Эгасига: буюм алмашувга қўйилган (яшил ✓). */
+function ListedMark({ label }: { label: string }) {
+  return (
+    <View accessible accessibilityLabel={label} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: "#16a34a", alignItems: "center", justifyContent: "center", marginTop: 2 }}>
+      <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800", lineHeight: 22 }}>✓</Text>
+    </View>
+  );
+}
+
 function Photos({ item }: { item: Item }) {
   const [page, setPage] = useState(0);
   if (!item.photos.length) return <ItemPhoto item={item} style={{ width: W, height: W * 0.75 }} />;
@@ -162,10 +171,11 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
 }
 
 export default function ItemScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, created } = useLocalSearchParams<{ id: string; created?: string }>();
   const { user } = useAuth();
   const { t, lang } = useI18n();
   const { data: item, error, notFound, loading, reload } = useFocusLoad(() => api.item(id), [id, user?.id]);
+  const [justCreated, setJustCreated] = useState(created === "1");
 
   if (loading && !item) return <Loading />;
   if (notFound) return <NotFoundView title={t("notFound.itemTitle")} text={t("notFound.itemText")} />;
@@ -176,6 +186,20 @@ export default function ItemScreen() {
   return (
     <KeyboardSafe>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
+        {isOwner && justCreated && (
+          <View style={{ margin: 12, marginBottom: 0, backgroundColor: "#dcfce7", borderColor: "#86efac", borderWidth: 1, borderRadius: 14, padding: 12, gap: 10 }}>
+            <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
+              <Text style={{ fontSize: 20 }}>{item.status === "PENDING" ? "⏳" : "✅"}</Text>
+              <Text style={{ flex: 1, color: "#166534", fontWeight: "600", fontSize: 15, lineHeight: 21 }}>
+                {t(item.status === "PENDING" ? "item.createdPending" : "item.createdOk")}
+              </Text>
+              <Pressable onPress={() => setJustCreated(false)} hitSlop={10} accessibilityLabel="✕">
+                <Text style={{ color: "#166534", fontSize: 18 }}>✕</Text>
+              </Pressable>
+            </View>
+            <Button title={t("user.toMyItems")} onPress={() => router.navigate("/(tabs)/my")} />
+          </View>
+        )}
         <Photos item={item} />
         <View style={{ padding: 16, gap: 14 }}>
           <View>
@@ -183,6 +207,7 @@ export default function ItemScreen() {
             <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 4 }}>
               <Text style={[s.h1, { flex: 1 }]}>{item.title}</Text>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" />}
+              {isOwner && item.status === "ACTIVE" && <ListedMark label={t("item.listedMark")} />}
             </View>
             <Text style={[s.muted, { marginTop: 2 }]}>
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}

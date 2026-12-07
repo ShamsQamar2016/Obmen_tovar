@@ -731,4 +731,7 @@ export const en: Dict = {
   "deal.noneConfirmed": "Agreed · not confirmed yet",
   "deal.waitPartner": "Agreed · partner hasn't confirmed",
   "deal.partnerConfirmed": "Partner confirmed · your turn",
+  "item.createdOk": "Your item has been posted! You can find it in My items.",
+  "item.createdPending": "Your listing was received and sent to an admin for review. You can find it in My items.",
+  "item.listedMark": "Up for swap",
 };
