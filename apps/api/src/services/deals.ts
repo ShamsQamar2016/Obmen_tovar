@@ -20,7 +20,9 @@ export async function dealsOf(db: PrismaClient, me: string, itemIds?: string[]):
   });
   for (const o of offers) {
     const iAmFrom = o.fromUserId === me;
-    byItem.set(iAmFrom ? o.offeredItemId : o.targetItemId, {
+    const itemId = iAmFrom ? o.offeredItemId : o.targetItemId;
+    if (!itemId) continue; // текин буюмни сўраган томонда буюм йўқ
+    byItem.set(itemId, {
       offerId: o.id,
       meConfirmed: iAmFrom ? o.fromConfirmed : o.toConfirmed,
       partnerConfirmed: iAmFrom ? o.toConfirmed : o.fromConfirmed,

@@ -14,6 +14,7 @@ import { useI18n } from "@/lib/i18n";
 function Side({ title, offer, which }: { title: string; offer: Offer; which: "offered" | "target" }) {
   const item = which === "offered" ? offer.offeredItem : offer.targetItem;
   const owner = which === "offered" ? offer.fromUser : offer.toUser;
+  if (!item) return <GiftSide offer={offer} />;
   return (
     <Link href={`/items/${item.id}`} className="card block overflow-hidden hover:shadow-md">
       <ItemPhoto item={item} className="aspect-[4/3] w-full" />
@@ -25,6 +26,23 @@ function Side({ title, offer, which }: { title: string; offer: Offer; which: "of
         </div>
       </div>
     </Link>
+  );
+}
+
+/** Текин буюмга сўровда сўровчи томонида буюм йўқ: «🎁 Эвазига ҳеч нарса». */
+function GiftSide({ offer }: { offer: Offer }) {
+  const { t } = useI18n();
+  return (
+    <div className="card overflow-hidden">
+      <div className="flex aspect-[4/3] w-full items-center justify-center bg-rose-50 text-6xl">🎁</div>
+      <div className="p-3">
+        <div className="text-xs text-stone-500">{t("free.tile")}</div>
+        <div className="font-semibold leading-tight">{t("free.nothing")}</div>
+        <div className="mt-1 flex items-center gap-1.5 text-sm text-stone-600">
+          <Avatar name={offer.fromUser.name} url={offer.fromUser.avatarUrl} size={20} /> {offer.fromUser.name}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -134,6 +152,8 @@ export default function OfferPage() {
   const myConfirmed = isTo ? offer.toConfirmed : offer.fromConfirmed;
   const otherConfirmed = isTo ? offer.fromConfirmed : offer.toConfirmed;
   const cash = describeCash(offer.cashTopUp, offer.fromUser.name, offer.toUser.name, lang);
+  /** Текин буюмга сўров: сўровчи эвазига ҳеч нарса бермайди. */
+  const free = !offer.offeredItem;
 
   async function act(action: "accept" | "reject" | "cancel" | "confirm", ask?: string) {
     if (ask && !confirm(ask)) return;
@@ -166,18 +186,20 @@ export default function OfferPage() {
       <section className="card space-y-3 p-5">
         {offer.status === "PENDING" && isTo && (
           <>
-            <p className="text-stone-700">{t("offer.incomingText", { name: offer.fromUser.name })}</p>
+            <p className="text-stone-700">{t(free ? "free.incomingText" : "offer.incomingText", { name: offer.fromUser.name })}</p>
             <div className="flex flex-wrap gap-2">
-              <button className="btn-primary" disabled={busy} onClick={() => act("accept")}>{t("offer.accept")}</button>
+              <button className="btn-primary" disabled={busy} onClick={() => act("accept")}>{t(free ? "free.give" : "offer.accept")}</button>
               <button className="btn-ghost" disabled={busy} onClick={() => act("reject", t("offer.rejectConfirm"))}>{t("offer.reject")}</button>
             </div>
-            <p className="text-xs text-stone-500">{t("offer.acceptNote")}</p>
+            <p className="text-xs text-stone-500">{t(free ? "free.acceptNote" : "offer.acceptNote")}</p>
           </>
         )}
         {offer.status === "PENDING" && isFrom && (
           <>
             <p className="text-stone-700">{t("offer.waiting", { name: offer.toUser.name })}</p>
-            <button className="btn-ghost" disabled={busy} onClick={() => act("cancel", t("offer.withdrawConfirm"))}>{t("offer.withdraw")}</button>
+            <button className="btn-ghost" disabled={busy} onClick={() => act("cancel", t(free ? "free.withdrawConfirm" : "offer.withdrawConfirm"))}>
+              {t(free ? "free.withdraw" : "offer.withdraw")}
+            </button>
           </>
         )}
         {offer.status === "ACCEPTED" && (
@@ -197,20 +219,22 @@ export default function OfferPage() {
             </div>
             {!myConfirmed ? (
               <div className="rounded-2xl border border-emerald-600 bg-emerald-50 p-4">
-                <p className="text-lg font-extrabold text-stone-900">{t("offer.doneTitle")}</p>
-                <p className="mt-1 text-stone-700">{t("offer.doneHint")}</p>
+                <p className="text-lg font-extrabold text-stone-900">{t(free ? "free.doneTitle" : "offer.doneTitle")}</p>
+                <p className="mt-1 text-stone-700">{t(free ? "free.doneHint" : "offer.doneHint")}</p>
                 {!asking ? (
-                  <button className="btn-primary mt-3" disabled={busy} onClick={() => setAsking(true)}>{t("offer.done")}</button>
+                  <button className="btn-primary mt-3" disabled={busy} onClick={() => setAsking(true)}>{t(free ? "free.done" : "offer.done")}</button>
                 ) : (
                   <div className="mt-3 rounded-xl bg-white p-3 shadow-sm">
                     <p className="font-semibold text-stone-900">
-                      {t("offer.doneConfirm", {
-                        give: isFrom ? offer.offeredItem.title : offer.targetItem.title,
-                        get: isFrom ? offer.targetItem.title : offer.offeredItem.title,
-                      })}
+                      {offer.offeredItem
+                        ? t("offer.doneConfirm", {
+                            give: isFrom ? offer.offeredItem.title : offer.targetItem.title,
+                            get: isFrom ? offer.targetItem.title : offer.offeredItem.title,
+                          })
+                        : t(isFrom ? "free.doneConfirmGot" : "free.doneConfirmGave", { title: offer.targetItem.title })}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button className="btn-primary" disabled={busy} onClick={() => { setAsking(false); void act("confirm"); }}>{t("offer.doneYes")}</button>
+                      <button className="btn-primary" disabled={busy} onClick={() => { setAsking(false); void act("confirm"); }}>{t(free ? "free.doneYes" : "offer.doneYes")}</button>
                       <button className="btn-ghost" disabled={busy} onClick={() => setAsking(false)}>{t("offer.doneNo")}</button>
                     </div>
                   </div>
@@ -231,13 +255,15 @@ export default function OfferPage() {
         )}
         {offer.status === "COMPLETED" && (
           <div className="text-center">
-            <div className="text-4xl">🏆</div>
-            <p className="mt-2 font-semibold">{t("offer.completed")}</p>
-            <p className="text-sm text-stone-600">{t("offer.completedText")}</p>
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
-              <Link href={`/items/${isFrom ? offer.targetItem.id : offer.offeredItem.id}`} className="btn-primary">{t("offer.tradeAgain")}</Link>
-              <Link href={`/users/${user.id}/chain`} className="btn-ghost">{t("offer.myChain")}</Link>
-            </div>
+            <div className="text-4xl">{free ? "🎁" : "🏆"}</div>
+            <p className="mt-2 font-semibold">{t(free ? "free.completed" : "offer.completed")}</p>
+            <p className="text-sm text-stone-600">{t(free ? "free.completedText" : "offer.completedText")}</p>
+            {offer.offeredItem && (
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                <Link href={`/items/${isFrom ? offer.targetItem.id : offer.offeredItem.id}`} className="btn-primary">{t("offer.tradeAgain")}</Link>
+                <Link href={`/users/${user.id}/chain`} className="btn-ghost">{t("offer.myChain")}</Link>
+              </div>
+            )}
           </div>
         )}
         {(offer.status === "REJECTED" || offer.status === "CANCELLED") && (

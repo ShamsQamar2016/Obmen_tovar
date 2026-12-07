@@ -40,6 +40,7 @@ const item = (id: string, title: string, owner: ReturnType<typeof user>) => ({
   category: "other",
   city: "Андижон",
   wants: null,
+  free: false,
   photos: ["/uploads/p.jpg"],
   status: "ACTIVE" as const,
   views: 0,

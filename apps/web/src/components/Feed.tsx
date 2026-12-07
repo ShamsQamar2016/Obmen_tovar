@@ -57,6 +57,8 @@ export function Feed({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(fixedCategory);
   const [cities, setCities] = useState<string[]>(fixedCity ? [fixedCity] : []);
+  /** «🎁 Текинга» плиткаси: фақат текин буюмлар. */
+  const [free, setFree] = useState(false);
   /** Битта ҳудуд танланган бўлса — ўша (тоифа саҳифаси ҳаволалари учун). */
   const city = cities.length === 1 ? cities[0] : "";
   const citiesKey = cities.join(",");
@@ -76,7 +78,7 @@ export function Feed({
     setLoading(true);
     setError(null);
     try {
-      const page = await api.items({ q: query, category, city: citiesKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
+      const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
       setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
       setCursor(page.nextCursor);
     } catch (e) {
@@ -95,7 +97,12 @@ export function Feed({
     }
     void load(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, citiesKey]);
+  }, [query, category, citiesKey, free]);
+
+  // Ҳавола орқали (?free=1) кирилса — дарров текин буюмлар.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("free") === "1") setFree(true);
+  }, []);
 
   // Бош саҳифада танланган ҳудудлар эслаб қолинади (кейинги киришда ҳам шулар чиқади).
   const saveRegions = !landing && !fixedCity;
@@ -106,7 +113,16 @@ export function Feed({
   }, [saveRegions]);
 
   // Тоифа/вилоят саҳифасида: битта ҳудуд ёки тоифа танланса — ўша саҳифага ўтилади; бир нечта ҳудуд — шу ернинг ўзида филтрланади.
-  const pickCategory = (c: string) => (landing && cities.length <= 1 ? router.push(landingHref(c, city)) : setCategory(c));
+  const pickCategory = (c: string) => {
+    setFree(false);
+    if (landing && cities.length <= 1) router.push(landingHref(c, city));
+    else setCategory(c);
+  };
+  const pickFree = () => {
+    const on = !free;
+    setFree(on);
+    if (on) setCategory("");
+  };
   const pickCities = (next: string[]) => {
     if (landing && next.length <= 1) return router.push(landingHref(category, next[0] ?? ""));
     setCities(next);
@@ -127,9 +143,16 @@ export function Feed({
         <button className="btn-primary shrink-0 !px-6">{t("home.search")}</button>
       </form>
 
-      <CategoryTiles value={category} city={city} onChange={pickCategory} />
+      <CategoryTiles value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
 
-      {title && <h2 className="mb-4 text-2xl font-bold tracking-tight">{title}</h2>}
+      {free ? (
+        <div className="mb-4">
+          <h2 className="text-2xl font-bold tracking-tight">{t("free.section")}</h2>
+          <p className="mt-1 text-sm text-stone-500">{t("free.sectionHint")}</p>
+        </div>
+      ) : (
+        title && <h2 className="mb-4 text-2xl font-bold tracking-tight">{title}</h2>
+      )}
 
       {error && <ErrorBox message={error} onRetry={() => load(true)} />}
       {loading && slow && (
@@ -141,7 +164,9 @@ export function Feed({
         <Empty
           title={t("home.nothingFound")}
           text={
-            cities.length && !query && !category
+            free
+              ? t("free.empty")
+              : cities.length && !query && !category
               ? t("home.emptyRegion", { region: cities.map((r) => regionLabel(r, lang)).join(", ") })
               : query || category || cities.length
                 ? t("home.tryFilters")
@@ -167,27 +192,41 @@ export function Feed({
 }
 
 /**
- * Тоифалар: катта квадрат плиткалар (белги + ном). Телефонда икки қатор (7 + 6) бўлиб ёнга сурилади,
+ * Тоифалар: катта квадрат плиткалар (белги + ном), «Барчаси» ва «🎁 Текинга» билан. Телефонда икки қатор (7 + 7) бўлиб ёнга сурилади,
  * катта экранда ҳаммаси бир кўринишда туради.
  */
-function CategoryTiles({ value, city, onChange }: { value: string; city: string; onChange: (v: string) => void }) {
+function CategoryTiles({
+  value,
+  city,
+  onChange,
+  free,
+  onFree,
+}: {
+  value: string;
+  city: string;
+  onChange: (v: string) => void;
+  free: boolean;
+  onFree: () => void;
+}) {
   const { t } = useI18n();
-  const tiles = [{ id: "", icon: "" }, ...CATEGORIES];
+  const tiles = [{ id: "", icon: "" }, { id: "free", icon: "🎁" }, ...CATEGORIES];
   return (
     <div className="-mx-4 mb-6 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-      <div className="grid w-max grid-cols-[repeat(7,78px)] gap-x-2 gap-y-3 sm:w-auto sm:grid-cols-7 lg:grid-cols-[repeat(13,minmax(0,1fr))]">
+      <div className="grid w-max grid-cols-[repeat(7,78px)] gap-x-2 gap-y-3 sm:w-auto sm:grid-cols-7 lg:grid-cols-[repeat(14,minmax(0,1fr))]">
         {tiles.map((c) => {
-          const active = c.id === value;
-          const label = c.id ? t(`cat.${c.id}` as TKey) : t("home.allCategories");
+          const isFree = c.id === "free";
+          const active = isFree ? free : !free && c.id === value;
+          const label = isFree ? t("free.tile") : c.id ? t(`cat.${c.id}` as TKey) : t("home.allCategories");
           return (
             // Ҳавола (қидирув тизимлари тоифа саҳифаларини топсин), лекин босилганда жойида фильтрлайди.
             <a
               key={c.id || "all"}
-              href={landingHref(active ? "" : c.id, city)}
+              href={isFree ? "/?free=1#feed" : landingHref(active ? "" : c.id, city)}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                 e.preventDefault();
-                onChange(active ? "" : c.id);
+                if (isFree) onFree();
+                else onChange(active ? "" : c.id);
               }}
               aria-current={active ? "true" : undefined}
               className="group flex flex-col items-center gap-1.5 text-center"

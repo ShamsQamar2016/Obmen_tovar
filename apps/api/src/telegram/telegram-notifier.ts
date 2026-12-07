@@ -5,7 +5,7 @@ import { AUTO_COMPLETE_DAYS, tashkentDay, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import { absUrl } from "../lib/serialize";
 import type { FullOffer, Notifier, NotifyEvent } from "./notifier";
-import { cashLine, esc, q, tFor, who } from "./texts";
+import { cashLine, esc, offeredQ, q, tFor, who } from "./texts";
 
 /** Telegram localhost/http манзилли тугмаларни қабул қилмайди. */
 export function publicUrl(base: string, path: string): string | null {
@@ -65,6 +65,7 @@ export class TelegramNotifier implements Notifier {
 
   private photo(o: FullOffer, which: "offered" | "target"): string | null {
     const item = which === "offered" ? o.offeredItem : o.targetItem;
+    if (!item) return null;
     const url = absUrl(this.cfg.publicApiUrl, item.photos[0] ?? null);
     return url && /^https:\/\//.test(url) && !/localhost/.test(url) ? url : null;
   }
@@ -165,7 +166,7 @@ export class TelegramNotifier implements Notifier {
         .map((u) => {
           const { t, lang } = tFor(u);
           const key = left ? "bot.tradePartnerLeft" : "bot.tradeModerated";
-          return { to: u, text: t(key, { offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }) };
+          return { to: u, text: t(key, { offered: offeredQ(o, lang), target: q(o.targetItem.title, lang) }) };
         });
     }
     switch (ev.type) {
@@ -181,10 +182,12 @@ export class TelegramNotifier implements Notifier {
         return [
           {
             to: o.toUser,
-            photo: this.photo(o, "offered"),
+            photo: this.photo(o, o.offeredItem ? "offered" : "target"),
             keyboard: kb,
             text:
-              t("bot.newOffer", { from: who(o.fromUser), target: q(o.targetItem.title, lang), offered: q(o.offeredItem.title, lang) }) +
+              (o.offeredItem
+                ? t("bot.newOffer", { from: who(o.fromUser), target: q(o.targetItem.title, lang), offered: offeredQ(o, lang) })
+                : t("bot.freeRequest", { from: who(o.fromUser), target: q(o.targetItem.title, lang) })) +
               cashLine(o, lang) +
               msg,
           },
@@ -201,7 +204,9 @@ export class TelegramNotifier implements Notifier {
             photo: this.photo(o, "target"),
             keyboard: kb,
             text:
-              t("bot.accepted", { to: who(o.toUser), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }) +
+              (o.offeredItem
+                ? t("bot.accepted", { to: who(o.toUser), offered: offeredQ(o, lang), target: q(o.targetItem.title, lang) })
+                : t("bot.freeAccepted", { to: who(o.toUser), target: q(o.targetItem.title, lang) })) +
               cashLine(o, lang) +
               "\n\n" +
               t("bot.acceptedTail") +
@@ -213,8 +218,9 @@ export class TelegramNotifier implements Notifier {
       }
       case "offer_rejected": {
         const { t, lang } = tFor(o.fromUser);
-        const params = { to: who(o.toUser), target: q(o.targetItem.title, lang), offered: q(o.offeredItem.title, lang) };
-        return [{ to: o.fromUser, text: t(ev.auto ? "bot.rejectedAuto" : "bot.rejected", params) }];
+        const params = { to: who(o.toUser), target: q(o.targetItem.title, lang), offered: offeredQ(o, lang) };
+        const key = o.offeredItem ? (ev.auto ? "bot.rejectedAuto" : "bot.rejected") : ev.auto ? "bot.freeRejectedAuto" : "bot.freeRejected";
+        return [{ to: o.fromUser, text: t(key, params) }];
       }
       case "offer_cancelled": {
         if (ev.auto) {
@@ -222,7 +228,7 @@ export class TelegramNotifier implements Notifier {
           return [
             {
               to: o.toUser,
-              text: t("bot.cancelledAuto", { offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }),
+              text: t("bot.cancelledAuto", { offered: offeredQ(o, lang), target: q(o.targetItem.title, lang) }),
             },
           ];
         }
@@ -232,7 +238,7 @@ export class TelegramNotifier implements Notifier {
         return [
           {
             to: other,
-            text: t("bot.cancelledByOther", { actor: who(actor), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }),
+            text: t("bot.cancelledByOther", { actor: who(actor), offered: offeredQ(o, lang), target: q(o.targetItem.title, lang) }),
           },
         ];
       }
@@ -243,14 +249,14 @@ export class TelegramNotifier implements Notifier {
         const kb = new InlineKeyboard().text(t("bot.btnYesDone"), `cnf:${o.id}`);
         this.link(kb, t("bot.btnOpenTrade"), offerPath);
         const deadline = o.firstConfirmedAt ? new Date(o.firstConfirmedAt.getTime() + AUTO_COMPLETE_DAYS * 86_400_000) : null;
-        const text = t("bot.confirmedByOne", { actor: who(actor), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) });
+        const text = t("bot.confirmedByOne", { actor: who(actor), offered: offeredQ(o, lang), target: q(o.targetItem.title, lang) });
         return [{ to: other, keyboard: kb, text: deadline ? `${text}\n\n${t("bot.autoCompleteNote", { date: tashkentDay(deadline) })}` : text }];
       }
       case "trade_reminder": {
         const { t, lang } = tFor(ev.to);
         const kb = new InlineKeyboard().text(t("bot.btnYesDone"), `cnf:${o.id}`);
         this.link(kb, t("bot.btnOpenTrade"), offerPath);
-        const offered = q(o.offeredItem.title, lang);
+        const offered = offeredQ(o, lang);
         const target = q(o.targetItem.title, lang);
         if (ev.mode === "idle") {
           const partner = ev.to.id === o.fromUserId ? o.toUser : o.fromUser;
@@ -261,17 +267,22 @@ export class TelegramNotifier implements Notifier {
         return [{ to: ev.to, keyboard: kb, text: ev.deadline ? `${text}\n\n${t("bot.autoCompleteNote", { date: tashkentDay(ev.deadline) })}` : text }];
       }
       case "trade_completed": {
-        const make = (me: User, gave: string, got: string): Outgoing => {
+        const make = (me: User, gave: string | null, got: string | null): Outgoing => {
           const { t, lang } = tFor(me);
           const kb = new InlineKeyboard();
           this.link(kb, t("bot.btnRate"), offerPath);
-          this.link(kb, t("bot.btnMyChain"), `/users/${me.id}/chain`);
-          const text = t("bot.completed", { gave: q(gave, lang), got: q(got, lang) });
+          let text: string;
+          if (gave === null) text = t("bot.freeGot", { got: q(got!, lang) });
+          else if (got === null) text = t("bot.freeGave", { gave: q(gave, lang) });
+          else {
+            this.link(kb, t("bot.btnMyChain"), `/users/${me.id}/chain`);
+            text = t("bot.completed", { gave: q(gave, lang), got: q(got, lang) });
+          }
           return { to: me, keyboard: kb, text: ev.auto ? `${t("bot.autoCompleted", { days: AUTO_COMPLETE_DAYS })}\n\n${text}` : text };
         };
         return [
-          make(o.fromUser, o.offeredItem.title, o.targetItem.title),
-          make(o.toUser, o.targetItem.title, o.offeredItem.title),
+          make(o.fromUser, o.offeredItem?.title ?? null, o.targetItem.title),
+          make(o.toUser, o.targetItem.title, o.offeredItem?.title ?? null),
         ];
       }
       case "review_new": {
@@ -295,7 +306,7 @@ export class TelegramNotifier implements Notifier {
             keyboard: kb,
             text: t("bot.message", {
               sender: esc(sender.name),
-              offered: q(o.offeredItem.title, lang),
+              offered: offeredQ(o, lang),
               target: q(o.targetItem.title, lang),
               text: esc(ev.message.text),
             }),

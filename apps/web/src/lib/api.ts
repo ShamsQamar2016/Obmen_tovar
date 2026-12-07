@@ -137,7 +137,8 @@ export interface ItemHistoryEntry {
   date: string;
   from: UserPublic;
   to: UserPublic;
-  exchangedFor: Item;
+  /** Текинга берилган бўлса — null. */
+  exchangedFor: Item | null;
 }
 
 export interface ItemInput {
@@ -146,6 +147,7 @@ export interface ItemInput {
   category: string;
   city: string;
   wants: string | null;
+  free: boolean;
   photos: string[];
 }
 
@@ -220,7 +222,7 @@ export const api = {
   offer: (id: string) => request<Offer>(`/offers/${id}`),
   /** Архивни тозалаш: танланган ёпилган таклифлар фақат ўзининг рўйхатидан ўчади. */
   hideOffers: (ids: string[]) => post<{ hidden: number }>("/offers/hide", { ids }),
-  createOffer: (data: { targetItemId: string; offeredItemId: string; cashTopUp: number; message: string | null }) =>
+  createOffer: (data: { targetItemId: string; offeredItemId: string | null; cashTopUp: number; message: string | null }) =>
     post<Offer>("/offers", data),
   offerAction: (id: string, action: "accept" | "reject" | "cancel" | "confirm") => post<Offer>(`/offers/${id}/${action}`),
   messages: (id: string, after?: string) =>

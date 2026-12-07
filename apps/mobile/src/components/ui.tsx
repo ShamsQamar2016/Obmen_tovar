@@ -9,6 +9,7 @@ import {
   Text,
   TextInput,
   View,
+  type StyleProp,
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
@@ -144,6 +145,15 @@ export function DealOverlay({ deal }: { deal: ItemDeal }) {
   );
 }
 
+/** «🎁 Текин» белгиси: текинга бериладиган буюм. */
+export function FreeBadge({ label, style }: { label: string; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ backgroundColor: "#f43f5e", borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }, style]}>
+      <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700" }}>{label}</Text>
+    </View>
+  );
+}
+
 export function Avatar({ name, url, size = 40 }: { name: string; url: string | null; size?: number }) {
   if (url) return <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
   return (
@@ -165,7 +175,7 @@ export function ItemPhoto({ item, style }: { item: Item; style: object }) {
 export function Field({ label, hint, ...props }: TextInputProps & { label: string; hint?: string }) {
   return (
     <View style={{ marginBottom: 14 }}>
-      <Text style={s.label}>{label}</Text>
+      {label ? <Text style={s.label}>{label}</Text> : null}
       <TextInput placeholderTextColor="#a8a29e" {...props} style={[s.input, props.multiline && { minHeight: 90, textAlignVertical: "top" }, props.style]} />
       {hint && <Text style={s.hint}>{hint}</Text>}
     </View>

@@ -5,15 +5,26 @@ import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 
 /*
- * Тоифалар: катта квадрат плиткалар (белги + ном), икки қатор бўлиб ёнга сурилади.
+ * Тоифалар: катта квадрат плиткалар (белги + ном), «Барчаси» ва «🎁 Текинга» билан; икки қатор бўлиб ёнга сурилади.
  * Сайтдаги бош саҳифа билан бир хил кўриниш.
  */
 
 type Tile = { id: string; icon: string };
 
-export function CategoryTiles({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function CategoryTiles({
+  value,
+  onChange,
+  free,
+  onFree,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  /** «🎁 Текинга» плиткаси танланганми. */
+  free: boolean;
+  onFree: () => void;
+}) {
   const { t } = useI18n();
-  const tiles: Tile[] = [{ id: "", icon: "" }, ...CATEGORIES];
+  const tiles: Tile[] = [{ id: "", icon: "" }, { id: "free", icon: "🎁" }, ...CATEGORIES];
   // Икки қатор: юқорида 7 та, пастда қолгани — чапдан ўнгга ўқилади.
   const half = Math.ceil(tiles.length / 2);
   const rows: Tile[][] = [tiles.slice(0, half), tiles.slice(half)];
@@ -24,12 +35,13 @@ export function CategoryTiles({ value, onChange }: { value: string; onChange: (v
         {rows.map((row, ri) => (
           <View key={ri} style={st.row}>
             {row.map((c) => {
-              const active = c.id === value;
-              const label = c.id ? t(`cat.${c.id}` as TKey) : t("home.allCategories");
+              const isFree = c.id === "free";
+              const active = isFree ? free : !free && c.id === value;
+              const label = isFree ? t("free.tile") : c.id ? t(`cat.${c.id}` as TKey) : t("home.allCategories");
               return (
                 <Pressable
                   key={c.id || "all"}
-                  onPress={() => onChange(active ? "" : c.id)}
+                  onPress={() => (isFree ? onFree() : onChange(active ? "" : c.id))}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                   accessibilityLabel={label}

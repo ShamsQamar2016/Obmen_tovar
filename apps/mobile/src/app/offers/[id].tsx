@@ -14,6 +14,7 @@ import { colors } from "../../lib/theme";
 
 function Side({ offer, which, caption }: { offer: Offer; which: "offered" | "target"; caption: string }) {
   const item = which === "offered" ? offer.offeredItem : offer.targetItem;
+  if (!item) return <GiftSide offer={offer} />;
   return (
     <Pressable onPress={() => router.push(`/items/${item.id}`)} style={[s.card, { flex: 1, overflow: "hidden" }]}>
       <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 1 }} />
@@ -22,6 +23,22 @@ function Side({ offer, which, caption }: { offer: Offer; which: "offered" | "tar
         <Text numberOfLines={2} style={{ fontWeight: "600", color: colors.text }}>{item.title}</Text>
       </View>
     </Pressable>
+  );
+}
+
+/** Текин буюмга сўровда сўровчи томонида буюм йўқ: «🎁 Эвазига ҳеч нарса». */
+function GiftSide({ offer }: { offer: Offer }) {
+  const { t } = useI18n();
+  return (
+    <View style={[s.card, { flex: 1, overflow: "hidden" }]}>
+      <View style={{ width: "100%", aspectRatio: 1, backgroundColor: "#fff1f2", alignItems: "center", justifyContent: "center" }}>
+        <Text style={{ fontSize: 56 }}>🎁</Text>
+      </View>
+      <View style={{ padding: 8 }}>
+        <Text style={[s.muted, { fontSize: 11 }]}>{offer.fromUser.name}</Text>
+        <Text numberOfLines={2} style={{ fontWeight: "600", color: colors.text }}>{t("free.nothing")}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -135,6 +152,8 @@ function OfferView() {
   const myConfirmed = isTo ? offer.toConfirmed : offer.fromConfirmed;
   const otherConfirmed = isTo ? offer.fromConfirmed : offer.toConfirmed;
   const cash = describeCash(offer.cashTopUp, offer.fromUser.name, offer.toUser.name, lang);
+  /** Текин буюмга сўров: сўровчи эвазига ҳеч нарса бермайди. */
+  const free = !offer.offeredItem;
 
   const run = async (action: "accept" | "reject" | "cancel" | "confirm") => {
     setBusy(true);
@@ -155,11 +174,13 @@ function OfferView() {
 
   // Ўзи берадиган ва оладиган буюм номлари билан аниқ савол: «Люстрани бердингизми ва Билетни олдингизми?»
   const confirmDone = () => {
-    const give = isFrom ? offer.offeredItem.title : offer.targetItem.title;
-    const get = isFrom ? offer.targetItem.title : offer.offeredItem.title;
-    Alert.alert(t("offer.doneTitle"), t("offer.doneConfirm", { give, get }), [
+    const o = offer.offeredItem;
+    const question = o
+      ? t("offer.doneConfirm", { give: isFrom ? o.title : offer.targetItem.title, get: isFrom ? offer.targetItem.title : o.title })
+      : t(isFrom ? "free.doneConfirmGot" : "free.doneConfirmGave", { title: offer.targetItem.title });
+    Alert.alert(t(free ? "free.doneTitle" : "offer.doneTitle"), question, [
       { text: t("offer.doneNo"), style: "cancel" },
-      { text: t("offer.doneYes"), onPress: () => void run("confirm") },
+      { text: t(free ? "free.doneYes" : "offer.doneYes"), onPress: () => void run("confirm") },
     ]);
   };
 
@@ -179,16 +200,21 @@ function OfferView() {
         <View style={[s.card, { padding: 14, gap: 10 }]}>
           {offer.status === "PENDING" && isTo && (
             <>
-              <Text style={{ color: colors.text }}>{t("offer.incomingText", { name: offer.fromUser.name })}</Text>
-              <Text style={s.muted}>{t("offer.acceptNote")}</Text>
-              <Button title={t("offer.accept")} onPress={() => run("accept")} loading={busy} />
+              <Text style={{ color: colors.text }}>{t(free ? "free.incomingText" : "offer.incomingText", { name: offer.fromUser.name })}</Text>
+              <Text style={s.muted}>{t(free ? "free.acceptNote" : "offer.acceptNote")}</Text>
+              <Button title={t(free ? "free.give" : "offer.accept")} onPress={() => run("accept")} loading={busy} />
               <Button title={t("offer.reject")} variant="ghost" onPress={() => ask(t("offer.rejectConfirm"), "reject")} disabled={busy} />
             </>
           )}
           {offer.status === "PENDING" && isFrom && (
             <>
               <Text style={{ color: colors.text }}>{t("offer.waiting", { name: offer.toUser.name })}</Text>
-              <Button title={t("offer.withdraw")} variant="ghost" onPress={() => ask(t("offer.withdrawConfirm"), "cancel")} disabled={busy} />
+              <Button
+                title={t(free ? "free.withdraw" : "offer.withdraw")}
+                variant="ghost"
+                onPress={() => ask(t(free ? "free.withdrawConfirm" : "offer.withdrawConfirm"), "cancel")}
+                disabled={busy}
+              />
             </>
           )}
           {offer.status === "ACCEPTED" && (
@@ -201,9 +227,9 @@ function OfferView() {
               <Text style={s.muted}>{t("offer.you")}: {myConfirmed ? t("offer.youConfirmed") : t("offer.pending")} · {other.name}: {otherConfirmed ? t("offer.theyConfirmed") : t("offer.pending")}</Text>
               {!myConfirmed ? (
                 <View style={{ backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: colors.brand, borderRadius: 14, padding: 14, gap: 10 }}>
-                  <Text style={{ fontSize: 17, fontWeight: "800", color: colors.text }}>{t("offer.doneTitle")}</Text>
-                  <Text style={{ color: colors.text, lineHeight: 20 }}>{t("offer.doneHint")}</Text>
-                  <Button title={t("offer.done")} onPress={confirmDone} loading={busy} />
+                  <Text style={{ fontSize: 17, fontWeight: "800", color: colors.text }}>{t(free ? "free.doneTitle" : "offer.doneTitle")}</Text>
+                  <Text style={{ color: colors.text, lineHeight: 20 }}>{t(free ? "free.doneHint" : "offer.doneHint")}</Text>
+                  <Button title={t(free ? "free.done" : "offer.done")} onPress={confirmDone} loading={busy} />
                 </View>
               ) : (
                 !otherConfirmed && <Text style={{ color: colors.text }}>{t("offer.waitOther", { name: other.name })}</Text>
@@ -218,11 +244,15 @@ function OfferView() {
           )}
           {offer.status === "COMPLETED" && (
             <View style={{ alignItems: "center", gap: 8 }}>
-              <Text style={{ fontSize: 40 }}>🏆</Text>
-              <Text style={s.h2}>{t("offer.completed")}</Text>
-              <Text style={[s.muted, { textAlign: "center" }]}>{t("offer.completedText")}</Text>
-              <Button title={t("offer.tradeAgain")} onPress={() => router.push(`/items/${isFrom ? offer.targetItem.id : offer.offeredItem.id}`)} style={{ alignSelf: "stretch" }} />
-              <Button title={t("offer.myChain")} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ alignSelf: "stretch" }} />
+              <Text style={{ fontSize: 40 }}>{free ? "🎁" : "🏆"}</Text>
+              <Text style={s.h2}>{t(free ? "free.completed" : "offer.completed")}</Text>
+              <Text style={[s.muted, { textAlign: "center" }]}>{t(free ? "free.completedText" : "offer.completedText")}</Text>
+              {offer.offeredItem && (
+                <>
+                  <Button title={t("offer.tradeAgain")} onPress={() => router.push(`/items/${isFrom ? offer.targetItem.id : offer.offeredItem!.id}`)} style={{ alignSelf: "stretch" }} />
+                  <Button title={t("offer.myChain")} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ alignSelf: "stretch" }} />
+                </>
+              )}
             </View>
           )}
           {(offer.status === "REJECTED" || offer.status === "CANCELLED") && <Text style={[s.muted, { textAlign: "center" }]}>{t("offer.closed")}</Text>}

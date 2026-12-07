@@ -24,6 +24,11 @@ export function tFor(u: Pick<User, "lang"> | null | undefined): { t: T; lang: La
   return { t: makeT(lang), lang };
 }
 
+/** Таклиф қилинган буюм номи; текин буюмга сўровда — «🎁 текинга». */
+export function offeredQ(o: Pick<FullOffer, "offeredItem">, lang: Lang): string {
+  return o.offeredItem ? q(o.offeredItem.title, lang) : makeT(lang)("bot.freeTag");
+}
+
 /** Пул қўшимчаси ҳақидаги қатор (агар бўлса); қабул қилувчи — toUser. */
 export function cashLine(o: FullOffer, lang: Lang): string {
   if (!o.cashTopUp) return "";

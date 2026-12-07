@@ -90,6 +90,8 @@ model Item {
   category    String
   city        String
   wants       String?
+  /// «Текинга бераман»: эгаси буюмни эвазига ҳеч нарса сўрамай беради.
+  free        Boolean    @default(false)
   photos      String[]
   status      ItemStatus @default(ACTIVE)
   views       Int        @default(0)
@@ -106,6 +108,7 @@ model Item {
   favoredBy       Favorite[]
 
   @@index([status, createdAt])
+  @@index([free, status, createdAt])
   @@index([ownerId])
   @@index([category])
 }
@@ -119,12 +122,13 @@ enum OfferStatus {
 }
 
 /// fromUser ўзининг offeredItem'ини toUser'нинг targetItem'ига алмашишни таклиф қилади.
+/// Текин буюмга сўровда offeredItem бўлмайди (null): fromUser буюмни эвазисиз олмоқчи.
 model Offer {
   id            String      @id @default(cuid())
   targetItemId  String
   targetItem    Item        @relation("OfferTarget", fields: [targetItemId], references: [id], onDelete: Cascade)
-  offeredItemId String
-  offeredItem   Item        @relation("OfferOffered", fields: [offeredItemId], references: [id], onDelete: Cascade)
+  offeredItemId String?
+  offeredItem   Item?       @relation("OfferOffered", fields: [offeredItemId], references: [id], onDelete: Cascade)
   fromUserId    String
   fromUser      User        @relation("OfferFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
   toUserId      String
@@ -173,6 +177,7 @@ model Message {
 }
 
 /// Якунланган алмашув. userA (таклиф берган) itemA'ни берди ва itemB'ни олди.
+/// Текин буюмда itemA бўлмайди: userB буюмни userA'га эвазисиз берди.
 model Trade {
   id        String   @id @default(cuid())
   offerId   String   @unique
@@ -181,8 +186,8 @@ model Trade {
   userA     User     @relation("TradeUserA", fields: [userAId], references: [id], onDelete: Cascade)
   userBId   String
   userB     User     @relation("TradeUserB", fields: [userBId], references: [id], onDelete: Cascade)
-  itemAId   String
-  itemA     Item     @relation("TradeItemA", fields: [itemAId], references: [id], onDelete: Cascade)
+  itemAId   String?
+  itemA     Item?    @relation("TradeItemA", fields: [itemAId], references: [id], onDelete: Cascade)
   itemBId   String
   itemB     Item     @relation("TradeItemB", fields: [itemBId], references: [id], onDelete: Cascade)
   cashTopUp Int      @default(0)

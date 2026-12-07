@@ -112,7 +112,8 @@ function Swap() {
     setSearching(true);
     try {
       const page = await api.items({ q: query, city: citiesKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
-      const others = page.items.filter((i) => i.owner.id !== user?.id);
+      // Текин буюмлар алмашувга эмас: уларга буюм таклиф қилинмайди.
+      const others = page.items.filter((i) => i.owner.id !== user?.id && !i.free);
       setFound((prev) => (reset ? others : [...prev, ...others]));
       setCursor(page.nextCursor);
     } catch {

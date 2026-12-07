@@ -1,6 +1,6 @@
 "use client";
 
-import { describeCash, groupOffers, offerShelf, timeAgo, type Offer, type OfferShelf } from "@obmen/shared";
+import { describeCash, groupOffers, offerShelf, timeAgo, type Item, type Offer, type OfferShelf } from "@obmen/shared";
 import Link from "next/link";
 import { useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
@@ -47,13 +47,20 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
 
   let yes: { label: string; go: () => void } | null = null;
   let no: { label: string; go: () => void } | null = null;
+  const free = !o.offeredItem;
   if (o.status === "PENDING" && incoming) {
-    yes = { label: t("offer.accept"), go: () => run(`${t("offer.accept")}?\n\n${t("offer.acceptNote")}`, "accept") };
+    const label = free ? t("free.give") : t("offer.accept");
+    yes = { label, go: () => run(`${label}?\n\n${t(free ? "free.acceptNote" : "offer.acceptNote")}`, "accept") };
     no = { label: t("offer.reject"), go: () => run(t("offer.rejectConfirm"), "reject") };
   } else if (o.status === "PENDING") {
-    no = { label: t("offer.withdraw"), go: () => run(t("offer.withdrawConfirm"), "cancel") };
+    no = free
+      ? { label: t("free.withdraw"), go: () => run(t("free.withdrawConfirm"), "cancel") }
+      : { label: t("offer.withdraw"), go: () => run(t("offer.withdrawConfirm"), "cancel") };
   } else if (o.status === "ACCEPTED") {
-    if (!myConfirmed) {
+    if (!myConfirmed && !o.offeredItem) {
+      const title = o.targetItem.title;
+      yes = { label: t("free.done"), go: () => run(t(incoming ? "free.doneConfirmGave" : "free.doneConfirmGot", { title }), "confirm") };
+    } else if (!myConfirmed && o.offeredItem) {
       const give = incoming ? o.targetItem.title : o.offeredItem.title;
       const get = incoming ? o.offeredItem.title : o.targetItem.title;
       yes = { label: t("offer.done"), go: () => run(t("offer.doneConfirm", { give, get }), "confirm") };
@@ -82,20 +89,26 @@ function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: bool
   const theirs = incoming ? o.offeredItem : o.targetItem;
   const other = incoming ? o.fromUser : o.toUser;
   const cash = describeCash(o.cashTopUp, o.fromUser.name, o.toUser.name, lang);
+  // Текин буюмга сўровда бир томонда буюм йўқ: ўрнида 🎁.
+  const label = mine && theirs ? `${mine.title} ⇄ ${theirs.title}` : `${o.targetItem.title} · ${t("free.request")}`;
+  const photo = (i: Item | null) =>
+    i ? (
+      <ItemPhoto item={i} className="h-14 w-14 rounded-xl ring-2 ring-white sm:h-16 sm:w-16" />
+    ) : (
+      <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-rose-100 text-2xl ring-2 ring-white sm:h-16 sm:w-16">🎁</span>
+    );
   const body = (
     <>
       {select && (
-        <input type="checkbox" checked={select.checked} onChange={select.toggle} onClick={(e) => e.stopPropagation()} className="h-5 w-5 shrink-0 accent-brand" aria-label={`${mine.title} ⇄ ${theirs.title}`} />
+        <input type="checkbox" checked={select.checked} onChange={select.toggle} onClick={(e) => e.stopPropagation()} className="h-5 w-5 shrink-0 accent-brand" aria-label={label} />
       )}
       <div className="flex shrink-0 items-center">
-        <ItemPhoto item={mine} className="h-14 w-14 rounded-xl ring-2 ring-white sm:h-16 sm:w-16" />
+        {photo(mine)}
         <span className="-mx-2 z-10 rounded-full bg-white px-1 text-brand shadow">⇄</span>
-        <ItemPhoto item={theirs} className="h-14 w-14 rounded-xl ring-2 ring-white sm:h-16 sm:w-16" />
+        {photo(theirs)}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate font-medium">
-          {mine.title} ⇄ {theirs.title}
-        </div>
+        <div className="truncate font-medium">{label}</div>
         <div className="truncate text-sm text-stone-500">
           {incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}
         </div>

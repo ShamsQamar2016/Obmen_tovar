@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Dimensions, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
-import { Avatar, Button, DealOverlay, ErrorView, Field, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
+import { Avatar, Button, DealOverlay, ErrorView, Field, FreeBadge, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
 import { api, type ItemDetail } from "../../lib/api";
 import { HeartButton } from "../../lib/favorites";
 import { useAuth } from "../../lib/auth";
@@ -102,6 +102,30 @@ function OfferForm({ target }: { target: ItemDetail }) {
   );
 }
 
+/** Текин буюмни сўраш: эвазига буюм танланмайди, фақат ихтиёрий хабар. */
+function FreeRequestForm({ target }: { target: ItemDetail }) {
+  const { t } = useI18n();
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  async function submit() {
+    setSending(true);
+    try {
+      const offer = await api.createOffer({ targetItemId: target.id, offeredItemId: null, cashTopUp: 0, message: message.trim() || null });
+      router.replace(`/offers/${offer.id}`);
+    } catch (e) {
+      Alert.alert(t("offerForm.sendFailed"), e instanceof Error ? e.message : "");
+      setSending(false);
+    }
+  }
+  return (
+    <View>
+      <Text style={[s.muted, { marginBottom: 12, lineHeight: 20 }]}>{t("free.note")}</Text>
+      <Field label="" value={message} onChangeText={setMessage} multiline maxLength={1000} placeholder={t("free.messagePlaceholder")} />
+      <Button title={t("free.want")} onPress={submit} loading={sending} style={{ backgroundColor: "#f43f5e" }} />
+    </View>
+  );
+}
+
 function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) {
   const { t, lang } = useI18n();
   const offers = useFocusLoad(() => api.offers("incoming", item.id), [item.id]);
@@ -146,19 +170,23 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
         <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10 }}>{t("owner.pendingNote")}</Text>
       )}
       {item.status === "HIDDEN" && <Button title={t("owner.relist")} onPress={() => setStatus("ACTIVE")} />}
-      {(item.status === "ACTIVE" || item.status === "HIDDEN") && <Button title={`🔁 ${t("owner.swap")}`} onPress={() => router.push(`/items/swap/${item.id}`)} />}
+      {!item.free && (item.status === "ACTIVE" || item.status === "HIDDEN") && <Button title={`🔁 ${t("owner.swap")}`} onPress={() => router.push(`/items/swap/${item.id}`)} />}
       {item.status !== "RESERVED" && <Button title={t("owner.edit")} variant="ghost" onPress={() => router.push(`/items/edit/${item.id}`)} />}
       {item.status === "ACTIVE" && <Button title={t("owner.hide")} variant="ghost" onPress={() => setStatus("HIDDEN")} />}
       {item.status !== "RESERVED" && <Button title={t("owner.delete")} variant="danger" onPress={remove} />}
 
-      <Text style={[s.h2, { marginTop: 10 }]}>{t("owner.incoming")}</Text>
+      <Text style={[s.h2, { marginTop: 10 }]}>{t(item.free ? "free.requests" : "owner.incoming")}</Text>
       {open.length ? (
         open.map((o) => (
           <Pressable key={o.id} onPress={() => router.push(`/offers/${o.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 }]}>
-            <ItemPhoto item={o.offeredItem} style={{ width: 44, height: 44, borderRadius: 8 }} />
+            {o.offeredItem ? (
+              <ItemPhoto item={o.offeredItem} style={{ width: 44, height: 44, borderRadius: 8 }} />
+            ) : (
+              <Avatar name={o.fromUser.name} url={o.fromUser.avatarUrl} size={44} />
+            )}
             <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{o.offeredItem.title}</Text>
-              <Text style={s.muted}>{o.fromUser.name} · {timeAgo(o.createdAt, lang)}</Text>
+              <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{o.offeredItem ? o.offeredItem.title : o.fromUser.name}</Text>
+              <Text numberOfLines={1} style={s.muted}>{o.offeredItem ? o.fromUser.name : t("free.request")} · {timeAgo(o.createdAt, lang)}</Text>
             </View>
             <OfferBadge status={o.status} />
           </Pressable>
@@ -210,6 +238,7 @@ export default function ItemScreen() {
         </View>
         <View style={{ padding: 16, gap: 14 }}>
           <View>
+            {item.free && <FreeBadge label={t("free.badge")} style={{ alignSelf: "flex-start", marginBottom: 6 }} />}
             <Text style={s.muted}>{categoryLabel(item.category, lang)} · 📍 {regionLabel(item.city, lang)}</Text>
             <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 4 }}>
               <Text style={[s.h1, { flex: 1 }]}>{item.title}</Text>
@@ -237,12 +266,12 @@ export default function ItemScreen() {
               <Text style={[s.muted, { textAlign: "center" }]}>{t("item.notAvailable")}</Text>
             ) : user ? (
               <>
-                <Text style={[s.h2, { marginBottom: 12 }]}>{t("item.offerTitle")}</Text>
-                <OfferForm target={item} />
+                <Text style={[s.h2, { marginBottom: 12 }]}>{t(item.free ? "free.title" : "item.offerTitle")}</Text>
+                {item.free ? <FreeRequestForm target={item} /> : <OfferForm target={item} />}
               </>
             ) : (
               <View style={{ alignItems: "center", gap: 10 }}>
-                <Text style={s.muted}>{t("item.loginToOffer")}</Text>
+                <Text style={s.muted}>{t(item.free ? "free.loginToWant" : "item.loginToOffer")}</Text>
                 <Button title={t("login.telegram")} variant="telegram" onPress={() => router.push("/login")} />
               </View>
             )}

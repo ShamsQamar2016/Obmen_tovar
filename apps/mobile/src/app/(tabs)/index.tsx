@@ -17,6 +17,16 @@ export default function FeedScreen() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  /** «🎁 Текинга» плиткаси: фақат текин буюмлар. */
+  const [free, setFree] = useState(false);
+  const pickCategory = (c: string) => {
+    setFree(false);
+    setCategory(c);
+  };
+  const pickFree = () => {
+    setFree((on) => !on);
+    setCategory("");
+  };
   const [cities, setCities] = useState<string[]>([]);
   const citiesKey = cities.join(",");
   const [items, setItems] = useState<Item[]>([]);
@@ -28,7 +38,7 @@ export default function FeedScreen() {
   const load = useCallback(
     async (reset: boolean, from: string | null = null) => {
       try {
-        const page = await api.items({ q: query, category, city: citiesKey || undefined, cursor: reset ? undefined : (from ?? undefined) });
+        const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, cursor: reset ? undefined : (from ?? undefined) });
         setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
         setCursor(page.nextCursor);
         setError(null);
@@ -39,7 +49,7 @@ export default function FeedScreen() {
         setRefreshing(false);
       }
     },
-    [query, category, citiesKey],
+    [query, category, citiesKey, free],
   );
 
   // Танланган ҳудудлар эслаб қолинади.
@@ -65,9 +75,15 @@ export default function FeedScreen() {
         <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>{t("home.heroShortTitle")}</Text>
         <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("home.heroShortText")}</Text>
       </View>
-      <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={setCategory} />
+      <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
       <RegionPicker value={cities} onChange={pickCities} />
-      <CategoryTiles value={category} onChange={setCategory} />
+      <CategoryTiles value={category} onChange={pickCategory} free={free} onFree={pickFree} />
+      {free && (
+        <View style={{ marginBottom: 4 }}>
+          <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text }}>{t("free.section")}</Text>
+          <Text style={{ color: "#78716c", marginTop: 2 }}>{t("free.sectionHint")}</Text>
+        </View>
+      )}
     </View>
   );
 
@@ -87,7 +103,7 @@ export default function FeedScreen() {
           <ItemCard item={item} />
         </View>
       )}
-      ListEmptyComponent={loading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 40 }} /> : <Empty title={t("home.nothingFound")} text={`${t("home.tryFilters")} ${t("home.beFirst")}`} />}
+      ListEmptyComponent={loading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 40 }} /> : <Empty title={t("home.nothingFound")} text={free ? t("free.empty") : `${t("home.tryFilters")} ${t("home.beFirst")}`} />}
       onEndReachedThreshold={0.4}
       onEndReached={() => cursor && !loading && load(false, cursor)}
       refreshControl={

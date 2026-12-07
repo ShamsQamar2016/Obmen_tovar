@@ -19,8 +19,13 @@ export function ItemPhoto({ item, className = "" }: { item: Item; className?: st
   );
 }
 
+/** «🎁 Текин» белгиси: текинга бериладиган буюм. */
+export function FreeBadge({ label, className = "" }: { label: string; className?: string }) {
+  return <span className={`rounded-full bg-rose-500 px-2.5 py-1 text-xs font-bold text-white shadow-sm ${className}`}>{label}</span>;
+}
+
 export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?: boolean }) {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const mine = user?.id === item.owner.id;
   return (
@@ -33,6 +38,7 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
               <ItemBadge status={item.status} deal={item.deal} />
             </div>
           )}
+          {item.free && <FreeBadge className="absolute bottom-2 left-2" label={t("free.badge")} />}
         </div>
         <div className="p-3.5">
           <h3 className="line-clamp-1 font-semibold">{item.title}</h3>

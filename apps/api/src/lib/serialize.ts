@@ -51,6 +51,7 @@ export class Serializer {
       category: i.category as Item["category"],
       city: i.city,
       wants: i.wants,
+      free: i.free,
       photos: i.photos.map((p) => absUrl(this.baseUrl, p)!),
       status: i.status,
       views: i.views,
@@ -75,7 +76,7 @@ export class Serializer {
     o: DbOffer & {
       fromUser: DbUser;
       toUser: DbUser;
-      offeredItem: DbItem & { owner: DbUser };
+      offeredItem: (DbItem & { owner: DbUser }) | null;
       targetItem: DbItem & { owner: DbUser };
     },
   ): Offer {
@@ -94,7 +95,7 @@ export class Serializer {
       updatedAt: o.updatedAt.toISOString(),
       fromUser: this.user(o.fromUser),
       toUser: this.user(o.toUser),
-      offeredItem: this.item(o.offeredItem),
+      offeredItem: o.offeredItem ? this.item(o.offeredItem) : null,
       targetItem: this.item(o.targetItem),
     };
   }

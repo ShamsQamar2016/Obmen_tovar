@@ -25,6 +25,7 @@ export function ItemForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [category, setCategory] = useState<string>(initial?.category ?? "");
   const [city, setCity] = useState<string>(initial?.city ?? user?.city ?? "");
+  const [free, setFree] = useState(initial?.free ?? false);
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -90,7 +91,7 @@ export function ItemForm({
     if (!category || !city) return Alert.alert(t("form.needCategoryRegion"));
     setSaving(true);
     try {
-      await onSubmit({ title: title.trim(), description, category, city, wants: null, photos });
+      await onSubmit({ title: title.trim(), description, category, city, wants: null, free, photos });
     } catch (e) {
       Alert.alert(t("form.saveFailed"), e instanceof Error ? e.message : "");
       setSaving(false);
@@ -153,6 +154,20 @@ export function ItemForm({
       <Chips label={t("form.category")} value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c.id, label: `${c.icon} ${t(`cat.${c.id}`)}` }))} />
       <Chips label={t("form.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
       <Field label={t("form.description")} value={description} onChangeText={setDescription} multiline maxLength={3000} placeholder={t("form.descriptionPlaceholder")} />
+      <Pressable
+        onPress={() => setFree((v) => !v)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: free }}
+        style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", padding: 14, marginBottom: 14, borderRadius: 14, borderWidth: free ? 2 : 1, borderColor: free ? "#fb7185" : colors.border, backgroundColor: free ? "#fff1f2" : "#fff" }}
+      >
+        <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: free ? "#f43f5e" : "#a8a29e", backgroundColor: free ? "#f43f5e" : "#fff", alignItems: "center", justifyContent: "center", marginTop: 1 }}>
+          {free && <Text style={{ color: "#fff", fontWeight: "900", fontSize: 15, lineHeight: 17 }}>✓</Text>}
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontWeight: "700", fontSize: 15, color: colors.text }}>{t("form.free")}</Text>
+          <Text style={{ color: "#57534e", marginTop: 2, lineHeight: 19 }}>{t("form.freeHint")}</Text>
+        </View>
+      </Pressable>
       <Button title={submitLabel} onPress={submit} loading={saving} disabled={uploading} style={{ marginTop: 4, backgroundColor: colors.brand }} />
     </View>
   );

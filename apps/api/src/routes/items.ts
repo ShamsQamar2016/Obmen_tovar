@@ -7,7 +7,7 @@ import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
 import { absUrl } from "../lib/serialize";
 import { escapeLike, scriptVariants } from "../lib/translit";
-import { closeOffersForWithdrawnItem } from "../services/offers";
+import { closeOffersForWithdrawnItem, rejectFreeRequests } from "../services/offers";
 import { findAdmins, isAdmin } from "../lib/admin";
 import { looksLikeLiveAnimal, looksLikeMedicine } from "../lib/banned";
 import { dealsOf } from "../services/deals";
@@ -28,6 +28,8 @@ const listQuery = z.object({
     .transform((s) => [...new Set((s ?? "").split(",").map((x) => x.trim()).filter(Boolean))])
     .pipe(z.array(z.enum(REGIONS))),
   owner: z.string().optional(),
+  /** free=1 — фақат «Текинга бераман» буюмлари. */
+  free: z.enum(["1"]).optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(24),
 });
@@ -54,6 +56,8 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     category: z.enum(CATEGORY_IDS),
     city: z.enum(REGIONS),
     wants: z.string().trim().max(300).nullable().optional(),
+    /** «Текинга бераман». */
+    free: z.boolean().optional(),
     photos: photoList(cfg.publicApiUrl, storage).default([]),
   });
   const itemPatch = itemBody.partial().extend({
@@ -66,6 +70,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     if (q.category) where.category = q.category;
     if (q.city.length) where.city = q.city.length === 1 ? q.city[0] : { in: q.city };
     if (q.owner) where.ownerId = q.owner;
+    if (q.free) where.free = true;
     if (q.q) {
       // Кирилл/лотин фарқсиз: «telefon» ҳам «телефон»ни топади.
       where.OR = scriptVariants(q.q)
@@ -169,7 +174,8 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
         date: t.createdAt.toISOString(),
         from: ser.user(asA ? t.userA : t.userB),
         to: ser.user(asA ? t.userB : t.userA),
-        exchangedFor: ser.item(asA ? t.itemB : t.itemA),
+        // Текинга берилган бўлса — null.
+        exchangedFor: asA ? ser.item(t.itemB) : t.itemA ? ser.item(t.itemA) : null,
       };
     });
   });
@@ -214,6 +220,10 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     if (status === "HIDDEN" && item.status === "ACTIVE") {
       const r = await closeOffersForWithdrawnItem(db, userId(req), id, false);
       emit(r.events);
+    }
+    if (fields.free === false && item.free) {
+      // Энди текин эмас: эвазисиз сўровлар ёпилади.
+      emit(await rejectFreeRequests(db, id));
     }
     // Матн ёки расмлар ўзгарган бўлса — AI қайта текширади, аввалги админ тасдиғи ҳам бекор бўлади.
     const changed = (["title", "description", "wants", "photos"] as const).some(

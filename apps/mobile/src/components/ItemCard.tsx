@@ -5,10 +5,10 @@ import { useAuth } from "../lib/auth";
 import { HeartButton } from "../lib/favorites";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
-import { ItemBadge, ItemPhoto, s } from "./ui";
+import { FreeBadge, ItemBadge, ItemPhoto, s } from "./ui";
 
 export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolean }) {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const mine = user?.id === item.owner.id;
   return (
@@ -17,6 +17,11 @@ export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolea
       {showStatus && (
         <View style={{ position: "absolute", top: 8, left: 8, right: 8, alignItems: "flex-start" }}>
           <ItemBadge status={item.status} deal={item.deal} />
+        </View>
+      )}
+      {item.free && (
+        <View pointerEvents="none" style={{ position: "absolute", left: 8, top: 0, width: "100%", aspectRatio: 4 / 3, justifyContent: "flex-end", paddingBottom: 8 }}>
+          <FreeBadge label={t("free.badge")} style={{ alignSelf: "flex-start" }} />
         </View>
       )}
       {!mine && <HeartButton itemId={item.id} style={{ position: "absolute", top: 8, right: 8 }} />}

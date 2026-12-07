@@ -3,7 +3,7 @@ import type { Feedback, Item, Message, Offer, Report, Review, User } from "@pris
 export type FullOffer = Offer & {
   fromUser: User;
   toUser: User;
-  offeredItem: Item & { owner: User };
+  offeredItem: (Item & { owner: User }) | null;
   targetItem: Item & { owner: User };
 };
 

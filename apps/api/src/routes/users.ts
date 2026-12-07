@@ -119,8 +119,9 @@ export async function userRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) {
   /** «Скрепкадан уйгача»: фойдаланувчининг барча алмашувлари вақт бўйича. */
   app.get("/users/:id/chain", async (req) => {
     const { id } = parse(z.object({ id: z.string() }), req.params);
+    // Текинга берилган/олинганлар занжирга кирмайди: у ерда фақат алмашувлар.
     const trades = await db.trade.findMany({
-      where: { OR: [{ userAId: id }, { userBId: id }] },
+      where: { OR: [{ userAId: id }, { userBId: id }], itemAId: { not: null } },
       include: {
         userA: true,
         userB: true,
@@ -134,8 +135,8 @@ export async function userRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) {
       return {
         tradeId: t.id,
         date: t.createdAt.toISOString(),
-        gave: ser.item(isA ? t.itemA : t.itemB),
-        got: ser.item(isA ? t.itemB : t.itemA),
+        gave: ser.item(isA ? t.itemA! : t.itemB),
+        got: ser.item(isA ? t.itemB : t.itemA!),
         partner: ser.user(isA ? t.userB : t.userA),
         cash: isA ? t.cashTopUp : -t.cashTopUp,
       };

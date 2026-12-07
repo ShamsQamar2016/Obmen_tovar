@@ -101,7 +101,8 @@ export async function offerRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) 
     const body = parse(
       z.object({
         targetItemId: z.string(),
-        offeredItemId: z.string(),
+        // Текин буюмга сўровда берилмайди.
+        offeredItemId: z.string().nullable().optional(),
         cashTopUp: z.number().int().min(-MAX_CASH).max(MAX_CASH).default(0),
         message: z.string().max(1000).nullable().optional(),
       }),

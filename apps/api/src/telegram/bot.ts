@@ -13,7 +13,7 @@ import { confirmLogin, createSiteLogin, linkTelegram, upsertTelegramUser } from 
 import { acceptOffer, confirmTrade, rejectOffer, sendMessage } from "../services/offers";
 import type { NotifyEvent } from "./notifier";
 import { addSiteRow, publicUrl } from "./telegram-notifier";
-import { cashLine, esc, q, tFor, userLang, who } from "./texts";
+import { cashLine, esc, q, tFor, userLang, who, offeredQ } from "./texts";
 
 interface BotDeps {
   db: Db;
@@ -211,7 +211,7 @@ export function createBot(deps: BotDeps): Bot {
         .text(t("bot.btnAcceptShort"), `acc:${o.id}`)
         .text(t("bot.btnRejectShort"), `rej:${o.id}`)
         .text(t("bot.btnReplyShort"), `rep:${o.id}`);
-      const row = t("bot.offerRow", { from: who(o.fromUser), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) });
+      const row = t("bot.offerRow", { from: who(o.fromUser), offered: offeredQ(o, lang), target: q(o.targetItem.title, lang) });
       await ctx.reply(row + cashLine(o, lang), { parse_mode: "HTML", reply_markup: kb });
     }
   });
@@ -246,7 +246,7 @@ export function createBot(deps: BotDeps): Bot {
       if (action === "acc") {
         const o = r.value;
         const contact = o.fromUser.telegramUsername ? "\n" + t("bot.contact", { username: esc(o.fromUser.telegramUsername) }) : "";
-        await ctx.reply(t("bot.agreed", { target: q(o.targetItem.title, lang), offered: q(o.offeredItem.title, lang) }) + contact, {
+        await ctx.reply(t("bot.agreed", { target: q(o.targetItem.title, lang), offered: offeredQ(o, lang) }) + contact, {
           parse_mode: "HTML",
           reply_markup: new InlineKeyboard().text(t("bot.btnReply"), `rep:${o.id}`),
         });

@@ -6,7 +6,7 @@ import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ItemPhoto } from "@/components/ItemCard";
+import { FreeBadge, ItemPhoto } from "@/components/ItemCard";
 import { ReportButton } from "@/components/ReportButton";
 import { Avatar, DealOverlay, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
@@ -130,6 +130,39 @@ function OfferForm({ target }: { target: ItemDetail }) {
   );
 }
 
+/** Текин буюмни сўраш: эвазига буюм танланмайди, фақат ихтиёрий хабар. */
+function FreeRequestForm({ target }: { target: ItemDetail }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    setSending(true);
+    setError(null);
+    try {
+      const offer = await api.createOffer({ targetItemId: target.id, offeredItemId: null, cashTopUp: 0, message: message.trim() || null });
+      router.push(`/offers/${offer.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("offerForm.sendFailed"));
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-stone-600">{t("free.note")}</p>
+      <textarea className="input min-h-20" maxLength={1000} placeholder={t("free.messagePlaceholder")} value={message} onChange={(e) => setMessage(e.target.value)} />
+      <SafetyTips compact />
+      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <button className="btn-primary w-full !bg-rose-500 hover:!bg-rose-600" onClick={submit} disabled={sending}>
+        {sending ? t("offerForm.sending") : t("free.want")}
+      </button>
+    </div>
+  );
+}
+
 function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void }) {
   const router = useRouter();
   const { t, lang } = useI18n();
@@ -173,7 +206,7 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
       )}
       {item.status === "REMOVED" && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{t("item.removedBanner")}</p>}
       {item.status === "PENDING" && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("owner.pendingNote")}</p>}
-      {(item.status === "ACTIVE" || item.status === "HIDDEN") && (
+      {!item.free && (item.status === "ACTIVE" || item.status === "HIDDEN") && (
         <Link href={`/items/${item.id}/swap`} className="btn-primary w-full justify-center py-3 text-base">
           🔁 {t("owner.swap")}
         </Link>
@@ -185,17 +218,21 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
         {item.status !== "RESERVED" && <button className="btn-danger" onClick={remove}>{t("owner.delete")}</button>}
       </div>
       <div>
-        <h3 className="mb-2 font-semibold">{t("owner.incoming")}</h3>
+        <h3 className="mb-2 font-semibold">{t(item.free ? "free.requests" : "owner.incoming")}</h3>
         {offers.loading ? (
           <Spinner />
         ) : pending.length ? (
           <div className="space-y-2">
             {pending.map((o) => (
               <Link key={o.id} href={`/offers/${o.id}`} className="flex items-center gap-3 rounded-xl border border-stone-200 p-2 hover:bg-stone-50">
-                <ItemPhoto item={o.offeredItem} className="h-12 w-12 shrink-0 rounded-lg" />
+                {o.offeredItem ? (
+                  <ItemPhoto item={o.offeredItem} className="h-12 w-12 shrink-0 rounded-lg" />
+                ) : (
+                  <Avatar name={o.fromUser.name} url={o.fromUser.avatarUrl} size={48} />
+                )}
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{o.offeredItem.title}</div>
-                  <div className="text-xs text-stone-500">{o.fromUser.name} · {timeAgo(o.createdAt, lang)}</div>
+                  <div className="truncate font-medium">{o.offeredItem ? o.offeredItem.title : o.fromUser.name}</div>
+                  <div className="text-xs text-stone-500">{o.offeredItem ? o.fromUser.name : t("free.request")} · {timeAgo(o.createdAt, lang)}</div>
                 </div>
                 <OfferBadge status={o.status} />
               </Link>
@@ -227,7 +264,13 @@ function History({ id }: { id: string }) {
             <span>→</span>
             <Link href={`/users/${r.to.id}`} className="font-medium hover:underline">{r.to.name}</Link>
             <span className="text-stone-500">
-              ({t("item.exchangedFor")} <Link href={`/items/${r.exchangedFor.id}`} className="underline">{r.exchangedFor.title}</Link>)
+              {r.exchangedFor ? (
+                <>
+                  ({t("item.exchangedFor")} <Link href={`/items/${r.exchangedFor.id}`} className="underline">{r.exchangedFor.title}</Link>)
+                </>
+              ) : (
+                <>({t("free.givenAway")} 🎁)</>
+              )}
             </span>
           </li>
         ))}
@@ -274,6 +317,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
         <Gallery item={item} overlay={isOwner && item.status === "RESERVED" && item.deal ? <DealOverlay deal={item.deal} /> : null} />
         <div className="space-y-5">
           <div>
+            {item.free && <FreeBadge label={t("free.badge")} className="mb-2 inline-block text-sm" />}
             <div className="text-sm text-stone-500">
               <Link href={landingHref(item.category, "")} className="hover:text-stone-800 hover:underline">{categoryLabel(item.category, lang)}</Link>
               {" · "}
@@ -316,12 +360,12 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               <p className="text-center text-stone-600">{t("item.notAvailable")}</p>
             ) : user ? (
               <>
-                <h2 className="mb-4 text-lg font-semibold">{t("item.offerTitle")}</h2>
-                <OfferForm target={item} />
+                <h2 className="mb-4 text-lg font-semibold">{t(item.free ? "free.title" : "item.offerTitle")}</h2>
+                {item.free ? <FreeRequestForm target={item} /> : <OfferForm target={item} />}
               </>
             ) : !authLoading ? (
               <div className="text-center">
-                <p className="mb-3 text-stone-600">{t("item.loginToOffer")}</p>
+                <p className="mb-3 text-stone-600">{t(item.free ? "free.loginToWant" : "item.loginToOffer")}</p>
                 <Link href={`/login?next=/items/${item.id}`} className="btn-primary">{t("login.telegram")}</Link>
               </div>
             ) : null}

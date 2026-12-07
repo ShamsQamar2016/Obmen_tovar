@@ -1,4 +1,4 @@
-import { describeCash, groupOffers, offerShelf, timeAgo, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
+import { describeCash, groupOffers, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, BackHandler, FlatList, Vibration, Pressable, RefreshControl, Text, View } from "react-native";
@@ -88,16 +88,22 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
   let no: (() => void) | null = null;
   let yesLabel = "";
   let noLabel = "";
+  // Текин буюмга сўров: эвазига буюм йўқ.
+  const free = !o.offeredItem;
   if (o.status === "PENDING" && incoming) {
-    yesLabel = t("offer.accept");
+    yesLabel = t(free ? "free.give" : "offer.accept");
     noLabel = t("offer.reject");
-    yes = () => ask(t("offer.accept"), t("offer.acceptNote"), "accept");
+    yes = () => ask(yesLabel, t(free ? "free.acceptNote" : "offer.acceptNote"), "accept");
     no = () => ask(t("offer.rejectConfirm"), "", "reject");
   } else if (o.status === "PENDING") {
-    noLabel = t("offer.withdraw");
-    no = () => ask(t("offer.withdrawConfirm"), "", "cancel");
+    noLabel = t(free ? "free.withdraw" : "offer.withdraw");
+    no = () => ask(t(free ? "free.withdrawConfirm" : "offer.withdrawConfirm"), "", "cancel");
   } else if (o.status === "ACCEPTED") {
-    if (!myConfirmed) {
+    if (!myConfirmed && !o.offeredItem) {
+      const title = o.targetItem.title;
+      yesLabel = t("free.done");
+      yes = () => ask(t("free.doneTitle"), t(incoming ? "free.doneConfirmGave" : "free.doneConfirmGot", { title }), "confirm", t("free.doneYes"), t("offer.doneNo"));
+    } else if (!myConfirmed && o.offeredItem) {
       const give = incoming ? o.targetItem.title : o.offeredItem.title;
       const get = incoming ? o.offeredItem.title : o.targetItem.title;
       yesLabel = t("offer.done");
@@ -111,6 +117,16 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
     <View style={{ gap: 8, alignItems: "center" }}>
       {yes && <Round kind="yes" label={yesLabel} onPress={yes} disabled={busy} />}
       {no && <Round kind="no" label={noLabel} onPress={no} disabled={busy} />}
+    </View>
+  );
+}
+
+/** Буюм расми; текин сўровда буюм йўқ — ўрнида 🎁. */
+function Thumb({ item }: { item: Item | null }) {
+  if (item) return <ItemPhoto item={item} style={{ width: 52, height: 52, borderRadius: 10 }} />;
+  return (
+    <View style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: "#ffe4e6", alignItems: "center", justifyContent: "center" }}>
+      <Text style={{ fontSize: 24 }}>🎁</Text>
     </View>
   );
 }
@@ -153,12 +169,14 @@ function Row({
         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 }}
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <ItemPhoto item={mine} style={{ width: 52, height: 52, borderRadius: 10 }} />
+          <Thumb item={mine} />
           <Text style={{ color: colors.brand, marginHorizontal: 2 }}>⇄</Text>
-          <ItemPhoto item={theirs} style={{ width: 52, height: 52, borderRadius: 10 }} />
+          <Thumb item={theirs} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{mine.title} ⇄ {theirs.title}</Text>
+          <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>
+            {mine && theirs ? `${mine.title} ⇄ ${theirs.title}` : `${o.targetItem.title} · ${t("free.request")}`}
+          </Text>
           <Text numberOfLines={1} style={s.muted}>{incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}</Text>
           {cash && <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>💰 {cash}</Text>}
           <View style={{ marginTop: 4 }}>

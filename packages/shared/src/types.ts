@@ -39,6 +39,8 @@ export interface Item {
   category: CategoryId;
   city: string;
   wants: string | null;
+  /** «Текинга бераман»: эвазига ҳеч нарса сўралмайди. */
+  free: boolean;
   photos: string[];
   status: ItemStatus;
   views: number;
@@ -70,7 +72,8 @@ export interface Offer {
   updatedAt: string;
   fromUser: UserPublic;
   toUser: UserPublic;
-  offeredItem: Item;
+  /** Текин буюмга сўровда null: сўровчи буюмни эвазисиз олмоқчи. */
+  offeredItem: Item | null;
   targetItem: Item;
   /** Фақат битта таклифни олганда (GET /offers/:id), алмашув якунланган бўлса. */
   myReview?: Review | null;
