@@ -708,4 +708,10 @@ export const zh: Dict = {
   "app.updating": "🔄 已下载新版本，应用正在更新…",
   "bot.appRelease": "📲 Obmen Tovar 应用已发布新版本：<b>{version}</b>\n\n请下载更新后的应用：点击按钮，直接覆盖安装 APK。你的账户和物品都会保留。\n\n如果你不使用应用，继续使用网站即可。",
   "bot.btnDownload": "📥 下载新版应用",
+  "notFound.title": "页面未找到",
+  "notFound.text": "链接可能已过期或输入有误。",
+  "notFound.home": "🏠 返回首页",
+  "notFound.itemTitle": "该物品已不存在",
+  "notFound.itemText": "物主已删除或隐藏它，或者物品已经交换完成。首页还有很多其他物品。",
+  "notFound.userTitle": "未找到用户",
 };

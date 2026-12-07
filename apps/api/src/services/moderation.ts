@@ -4,7 +4,7 @@ import { blockedUsers } from "../lib/auth";
 import { badRequest, conflict, notFound } from "../lib/errors";
 import { offerInclude } from "../lib/serialize";
 import type { NotifyEvent, ReportFull } from "../telegram/notifier";
-import { closeOpenOffersForItems } from "./offers";
+import { closeOpenOffersForItems, releaseReserved } from "./offers";
 
 type Tx = Prisma.TransactionClient;
 
@@ -31,10 +31,7 @@ export async function withdrawItems(
   });
   for (const o of accepted) {
     await tx.offer.update({ where: { id: o.id }, data: { status: "CANCELLED", fromConfirmed: false, toConfirmed: false } });
-    await tx.item.updateMany({
-      where: { id: { in: [o.targetItemId, o.offeredItemId].filter((id) => !itemIds.includes(id)) }, status: "RESERVED" },
-      data: { status: "ACTIVE" },
-    });
+    await releaseReserved(tx, o, itemIds);
     events.push({ type: "offer_moderated", offer: await tx.offer.findUniqueOrThrow({ where: { id: o.id }, include: offerInclude }), leftUserId });
   }
   await tx.item.updateMany({ where: { id: { in: itemIds } }, data: { status } });

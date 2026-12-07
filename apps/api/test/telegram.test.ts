@@ -66,6 +66,7 @@ function offer(langA = "uz", langB = "uz"): FullOffer {
     toConfirmed: false,
     fromHidden: false,
     toHidden: false,
+    offeredWasHidden: false,
     createdAt: new Date(),
     updatedAt: new Date(),
     fromUser: b,

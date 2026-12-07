@@ -8,6 +8,27 @@ type Tx = Prisma.TransactionClient;
 
 export const MAX_CASH = 1_000_000_000;
 
+/**
+ * Бекор қилинган келишувдаги банд буюмларни бўшатади. Таклиф қилинган буюм қабулдан олдин
+ * яширин бўлган бўлса, яна яширин қолади (эгаси уни ҳаммага кўрсатмаган эди).
+ * keep — бу буюмларга тегилмайди (масалан, модератор уларни ўзи бошқа ҳолатга ўтказяпти).
+ */
+export async function releaseReserved(
+  tx: Tx,
+  o: { targetItemId: string; offeredItemId: string; offeredWasHidden: boolean },
+  keep: string[] = [],
+) {
+  if (!keep.includes(o.targetItemId)) {
+    await tx.item.updateMany({ where: { id: o.targetItemId, status: "RESERVED" }, data: { status: "ACTIVE" } });
+  }
+  if (!keep.includes(o.offeredItemId)) {
+    await tx.item.updateMany({
+      where: { id: o.offeredItemId, status: "RESERVED" },
+      data: { status: o.offeredWasHidden ? "HIDDEN" : "ACTIVE" },
+    });
+  }
+}
+
 export interface Result<T> {
   value: T;
   events: NotifyEvent[];
@@ -120,7 +141,7 @@ export async function acceptOffer(db: Db, userId: string, offerId: string): Prom
 
     const updated = await tx.offer.update({
       where: { id: o.id },
-      data: { status: "ACCEPTED" },
+      data: { status: "ACCEPTED", offeredWasHidden: o.offeredItem.status === "HIDDEN" },
       include: offerInclude,
     });
     const events: NotifyEvent[] = [{ type: "offer_accepted", offer: updated }];
@@ -158,12 +179,7 @@ export async function cancelOffer(db: Db, userId: string, offerId: string): Prom
     });
     if (res.count !== 1) throw conflict("err.stale", "stale");
 
-    if (o.status === "ACCEPTED") {
-      await tx.item.updateMany({
-        where: { id: { in: [o.targetItemId, o.offeredItemId] }, status: "RESERVED" },
-        data: { status: "ACTIVE" },
-      });
-    }
+    if (o.status === "ACCEPTED") await releaseReserved(tx, o);
     const updated = await loadOffer(tx, o.id);
     return { value: updated, events: [{ type: "offer_cancelled", offer: updated, by: userId }] };
   });

@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
 import { ReportButton } from "@/components/ReportButton";
-import { Avatar, ErrorBox, ItemBadge, OfferBadge, Spinner } from "@/components/ui";
+import { Avatar, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { HeartButton } from "@/lib/favorites";
@@ -230,9 +230,10 @@ function History({ id }: { id: string }) {
 export function ItemView({ id, initial }: { id: string; initial: ItemDetail | null }) {
   const { user, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
-  const { data: item, error, loading, reload } = useLoad(() => api.item(id), [id, user?.id], initial);
+  const { data: item, error, notFound, loading, reload } = useLoad(() => api.item(id), [id, user?.id], initial);
 
   if (loading && !item) return <Spinner />;
+  if (notFound && !item) return <NotFoundView title={t("notFound.itemTitle")} text={t("notFound.itemText")} />;
   if (error && !item) return <ErrorBox message={error} onRetry={reload} />;
   if (!item) return null;
 
@@ -240,7 +241,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
 
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Gallery item={item} />
         <div className="space-y-5">
           <div>

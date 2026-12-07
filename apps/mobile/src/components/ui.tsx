@@ -1,4 +1,5 @@
 import { LANGS, LANG_NAMES, categoryIcon, type Item, type ItemStatus, type OfferStatus } from "@obmen/shared";
+import { router } from "expo-router";
 import {
   ActivityIndicator,
   Image,
@@ -61,6 +62,21 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry?: () 
     <View style={s.center}>
       <Text style={{ color: "#b91c1c", textAlign: "center", marginBottom: 12 }}>{message}</Text>
       {onRetry && <Button title={t("common.retry")} variant="ghost" onPress={onRetry} />}
+    </View>
+  );
+}
+
+/** «Топилмади»: ўчирилган эълон ёки эски ҳавола. Бош саҳифага қайтиш тугмаси билан. */
+export function NotFoundView({ title, text }: { title?: string; text?: string }) {
+  const { t } = useI18n();
+  return (
+    <View style={s.empty}>
+      <Text style={{ fontSize: 44 }}>🔍</Text>
+      <Text style={s.emptyTitle}>{title ?? t("notFound.title")}</Text>
+      <Text style={s.emptyText}>{text ?? t("notFound.text")}</Text>
+      <View style={{ marginTop: 16 }}>
+        <Button title={t("notFound.home")} onPress={() => router.replace("/")} />
+      </View>
     </View>
   );
 }

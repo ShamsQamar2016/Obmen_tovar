@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Dimensions, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
-import { Avatar, Button, ErrorView, Field, ItemBadge, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
+import { Avatar, Button, ErrorView, Field, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
 import { api, type ItemDetail } from "../../lib/api";
 import { HeartButton } from "../../lib/favorites";
 import { useAuth } from "../../lib/auth";
@@ -165,9 +165,10 @@ export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const { t, lang } = useI18n();
-  const { data: item, error, loading, reload } = useFocusLoad(() => api.item(id), [id, user?.id]);
+  const { data: item, error, notFound, loading, reload } = useFocusLoad(() => api.item(id), [id, user?.id]);
 
   if (loading && !item) return <Loading />;
+  if (notFound) return <NotFoundView title={t("notFound.itemTitle")} text={t("notFound.itemText")} />;
   if (error) return <ErrorView message={error} onRetry={reload} />;
   if (!item) return null;
   const isOwner = user?.id === item.owner.id;

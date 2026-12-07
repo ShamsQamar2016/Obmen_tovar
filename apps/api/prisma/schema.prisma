@@ -138,6 +138,8 @@ model Offer {
   /// Архивдаги таклифни томонлардан бири ўз рўйхатидан ўчирган (иккинчи томонда қолади).
   fromHidden    Boolean     @default(false)
   toHidden      Boolean     @default(false)
+  /// Таклиф қилинган буюм қабул пайтида яширин эди: келишув бекор бўлса, яна яширин ҳолатига қайтади.
+  offeredWasHidden Boolean @default(false)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 

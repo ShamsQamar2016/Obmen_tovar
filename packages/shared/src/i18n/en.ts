@@ -712,4 +712,10 @@ export const en: Dict = {
   "app.updating": "🔄 New version downloaded, updating the app…",
   "bot.appRelease": "📲 A new version of the Obmen Tovar app is out: <b>{version}</b>\n\nDownload the updated app: tap the button and install the APK over the old one. Your account and listings are kept.\n\nIf you don't use the app, just keep using the website.",
   "bot.btnDownload": "📥 Download the new app",
+  "notFound.title": "Page not found",
+  "notFound.text": "The link may be outdated or mistyped.",
+  "notFound.home": "🏠 Go to home page",
+  "notFound.itemTitle": "This listing is no longer available",
+  "notFound.itemText": "The owner removed or hid it, or the item has already been swapped. There are plenty of other listings on the home page.",
+  "notFound.userTitle": "User not found",
 };

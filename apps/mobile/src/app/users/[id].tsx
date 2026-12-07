@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ItemCard } from "../../components/ItemCard";
 import { RatingBadge, ReviewCard } from "../../components/Reviews";
-import { Avatar, ErrorView, ItemPhoto, Loading, s } from "../../components/ui";
+import { Avatar, ErrorView, ItemPhoto, Loading, NotFoundView, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
@@ -14,12 +14,13 @@ export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user: me } = useAuth();
   const { t, lang } = useI18n();
-  const { data, error, loading, reload } = useFocusLoad(async () => {
+  const { data, error, notFound, loading, reload } = useFocusLoad(async () => {
     const [profile, chain] = await Promise.all([api.user(id), api.chain(id)]);
     return { ...profile, chain };
   }, [id]);
 
   if (loading) return <Loading />;
+  if (notFound) return <NotFoundView title={t("notFound.userTitle")} />;
   if (error || !data) return <ErrorView message={error ?? t("err.notFound")} onRetry={reload} />;
   const { user, bio, items, chain, rating, reviews } = data;
   const isMe = me?.id === id;

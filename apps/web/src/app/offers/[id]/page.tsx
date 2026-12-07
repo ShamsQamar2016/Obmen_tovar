@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
 import { TradeReview } from "@/components/Reviews";
-import { Avatar, ErrorBox, OfferBadge, Spinner } from "@/components/ui";
+import { Avatar, ErrorBox, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useLoad, useRequireAuth } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
@@ -33,7 +33,7 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const bottom = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const last = useRef<string | undefined>(undefined);
   const closed = offer.status === "REJECTED" || offer.status === "CANCELLED";
 
@@ -58,8 +58,10 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
     };
   }, [offer.id]);
 
+  // Фақат суҳбат ойнасининг ўзи пастга сурилади: бутун саҳифа суҳбатга сакраб кетмасин.
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const el = box.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages.length]);
 
   async function send(e: React.FormEvent) {
@@ -81,7 +83,7 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
   return (
     <section className="card flex flex-col">
       <h2 className="border-b border-stone-100 px-4 py-3 font-semibold">{t("chat.title")}</h2>
-      <div className="max-h-96 min-h-40 space-y-2 overflow-y-auto p-4">
+      <div ref={box} className="max-h-96 min-h-40 space-y-2 overflow-y-auto p-4">
         {offer.message && (
           <div className={`flex ${offer.fromUser.id === meId ? "justify-end" : "justify-start"}`}>
             <div className="max-w-[80%] whitespace-pre-line rounded-2xl bg-amber-50 px-3.5 py-2 text-sm">
@@ -101,7 +103,6 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
           </div>
         ))}
         {!messages.length && !offer.message && <p className="py-6 text-center text-sm text-stone-400">{t("chat.empty")}</p>}
-        <div ref={bottom} />
       </div>
       {!closed && (
         <form onSubmit={send} className="flex gap-2 border-t border-stone-100 p-3">
@@ -116,13 +117,14 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
 export default function OfferPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useRequireAuth();
-  const { data: offer, error, loading, setData, reload } = useLoad(() => (user ? api.offer(id) : Promise.resolve(null)), [id, user?.id]);
+  const { data: offer, error, notFound, loading, setData, reload } = useLoad(() => (user ? api.offer(id) : Promise.resolve(null)), [id, user?.id]);
   const [busy, setBusy] = useState(false);
   /** «Ҳа, алмашув бўлди» босилганда саҳифанинг ўзида аниқ савол ва «Ҳа / Йўқ» тугмалари чиқади. */
   const [asking, setAsking] = useState(false);
   const { t, lang } = useI18n();
 
   if (!user || (loading && !offer)) return <Spinner />;
+  if (notFound) return <NotFoundView title={t("err.offerNotFound")} />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!offer) return null;
 
@@ -153,7 +155,7 @@ export default function OfferPage() {
         <OfferBadge status={offer.status} />
       </div>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
         <Side title={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} offer={offer} which="offered" />
         <div className="text-2xl text-brand sm:text-3xl">⇄</div>
         <Side title={isTo ? t("offer.youGive") : t("offer.theyGive", { name: offer.toUser.name })} offer={offer} which="target" />

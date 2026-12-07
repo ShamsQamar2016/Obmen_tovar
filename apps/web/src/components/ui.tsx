@@ -28,6 +28,21 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   );
 }
 
+/** «Топилмади»: ўчирилган эълон, эски ҳавола ёки мавжуд бўлмаган саҳифа. */
+export function NotFoundView({ title, text }: { title?: string; text?: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="mx-auto max-w-lg py-12 text-center">
+      <div className="text-5xl">🔍</div>
+      <h1 className="mt-4 text-2xl font-bold">{title ?? t("notFound.title")}</h1>
+      <p className="mt-2 text-stone-500">{text ?? t("notFound.text")}</p>
+      <Link href="/" className="btn-primary mt-6 inline-flex">
+        {t("notFound.home")}
+      </Link>
+    </div>
+  );
+}
+
 export function Empty({ title, text, action }: { title: string; text?: string; action?: React.ReactNode }) {
   return (
     <div className="rounded-2xl border-2 border-dashed border-stone-200 px-6 py-14 text-center">

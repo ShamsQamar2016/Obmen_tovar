@@ -225,7 +225,7 @@ export function Hero() {
       style={{ background: "radial-gradient(700px 460px at 75% 40%, #2b2f3a, transparent 65%), linear-gradient(160deg, #22252d 0%, #1a1c22 100%)" }}
     >
       {/* Телефонда тартиб: сарлавҳа → расм → матн ва тугмалар. Компьютерда: чапда матн, ўнгда расм. */}
-      <div className="grid items-center gap-x-6 gap-y-4 px-6 py-9 sm:px-12 sm:py-12 md:grid-cols-[1.2fr_1fr] xl:gap-x-10">
+      <div className="grid items-center gap-x-6 gap-y-4 px-6 py-9 sm:px-12 sm:py-12 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:gap-x-10">
         <div className="min-w-0 md:col-start-1 md:row-start-1 md:self-end">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-4 py-1.5 text-sm font-medium text-white/90 ring-1 ring-white/15">
             <svg viewBox="0 0 24 24" className="h-4 w-4 -rotate-45" fill="none" stroke="#c084fc" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">

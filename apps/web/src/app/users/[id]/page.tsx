@@ -7,17 +7,18 @@ import { ItemCard } from "@/components/ItemCard";
 import { ReportButton } from "@/components/ReportButton";
 import { RatingBadge, ReviewCard } from "@/components/Reviews";
 import { useAuth } from "@/lib/auth";
-import { Avatar, Empty, ErrorBox, Spinner } from "@/components/ui";
+import { Avatar, Empty, ErrorBox, NotFoundView, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
 export default function UserPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, error, loading, reload } = useLoad(() => api.user(id), [id]);
+  const { data, error, notFound, loading, reload } = useLoad(() => api.user(id), [id]);
   const { t, lang } = useI18n();
   const { user: me } = useAuth();
   if (loading) return <Spinner />;
+  if (notFound) return <NotFoundView title={t("notFound.userTitle")} />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return null;
   const { user, bio, items, tradesCount, rating, reviews } = data;

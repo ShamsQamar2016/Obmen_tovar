@@ -719,4 +719,10 @@ export const oz: Dict = {
   "app.updating": "🔄 Yangi versiya yuklandi, ilova yangilanmoqda…",
   "bot.appRelease": "📲 Obmen Tovar ilovasining yangi versiyasi chiqdi: <b>{version}</b>\n\nYangilangan ilovani koʻchirib oling: tugmani bosing va APK'ni eskisining ustidan oʻrnating. Hisobingiz va eʼlonlaringiz saqlanib qoladi.\n\nIlovadan foydalanmasangiz, saytda ishlashda davom etavering.",
   "bot.btnDownload": "📥 Yangi ilovani yuklab olish",
+  "notFound.title": "Sahifa topilmadi",
+  "notFound.text": "Havola eskirgan yoki notoʻgʻri yozilgan boʻlishi mumkin.",
+  "notFound.home": "🏠 Bosh sahifaga",
+  "notFound.itemTitle": "Bu eʼlon endi yoʻq",
+  "notFound.itemText": "Egasi uni oʻchirgan yoki yashirgan, yoki buyum almashib boʻlingan. Bosh sahifada boshqa eʼlonlar koʻp.",
+  "notFound.userTitle": "Foydalanuvchi topilmadi",
 };
