@@ -1,10 +1,11 @@
 import type { FastifyInstance } from "fastify";
-import { LANGS, REGIONS, type ChainLink, type ItemDeal } from "@obmen/shared";
+import { LANGS, REGIONS, type ChainLink } from "@obmen/shared";
 import { z } from "zod";
 import { requireAuth, userId } from "../lib/auth";
 import { notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
 import { deleteAccount } from "../services/account";
+import { dealsOf } from "../services/deals";
 import { ratingOf } from "../services/reviews";
 import type { Ctx } from "./context";
 
@@ -62,28 +63,15 @@ export async function userRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) {
 
   app.get("/me/items", { preHandler: requireAuth }, async (req) => {
     const me = userId(req);
-    const [items, deals] = await Promise.all([
+    const [items, byItem] = await Promise.all([
       db.item.findMany({
         where: { ownerId: me, status: { not: "DELETED" } },
         include: { owner: true },
         orderBy: { updatedAt: "desc" },
       }),
-      db.offer.findMany({
-        where: { status: "ACCEPTED", OR: [{ fromUserId: me }, { toUserId: me }] },
-        select: { id: true, fromUserId: true, offeredItemId: true, targetItemId: true, fromConfirmed: true, toConfirmed: true },
-      }),
+      // Келишилган буюм ёнида «ким тасдиқлади» кўрсатиш учун.
+      dealsOf(db, me),
     ]);
-    // Келишилган буюм ёнида «ким тасдиқлади» кўрсатиш учун.
-    const byItem = new Map<string, ItemDeal>();
-    for (const o of deals) {
-      const iAmFrom = o.fromUserId === me;
-      const deal = {
-        offerId: o.id,
-        meConfirmed: iAmFrom ? o.fromConfirmed : o.toConfirmed,
-        partnerConfirmed: iAmFrom ? o.toConfirmed : o.fromConfirmed,
-      };
-      byItem.set(iAmFrom ? o.offeredItemId : o.targetItemId, deal);
-    }
     return items.map((i) => ({ ...ser.item(i), deal: i.status === "RESERVED" ? (byItem.get(i.id) ?? null) : null }));
   });
 

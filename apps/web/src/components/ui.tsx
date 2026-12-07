@@ -98,6 +98,19 @@ export function ItemBadge({ status, deal }: { status: ItemStatus; deal?: ItemDea
   );
 }
 
+/** Буюм саҳифасида, расм ўртасида: келишилган алмашув ҳолати (фақат эгасига). */
+export function DealOverlay({ deal }: { deal: ItemDeal }) {
+  const { t } = useI18n();
+  const bright = deal.partnerConfirmed;
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+      <div className={`max-w-xs rounded-2xl px-5 py-3 text-center text-base font-bold leading-snug text-white shadow-lg ${bright ? "bg-sky-600/95" : "bg-stone-700/85"}`}>
+        🤝 {t(bright ? "deal.partnerConfirmed" : deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")}
+      </div>
+    </div>
+  );
+}
+
 export function Avatar({ name, url, size = 40 }: { name: string; url: string | null; size?: number }) {
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element

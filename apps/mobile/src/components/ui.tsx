@@ -129,6 +129,21 @@ export function ItemBadge({ status, deal }: { status: ItemStatus; deal?: ItemDea
   return <Badge label={t(`itemStatus.${status}`)} pair={itemColors[status]} />;
 }
 
+/** Буюм саҳифасида, расм ўртасида: келишилган алмашув ҳолати (фақат эгасига). */
+export function DealOverlay({ deal }: { deal: ItemDeal }) {
+  const { t } = useI18n();
+  const bright = deal.partnerConfirmed;
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", padding: 24 }}>
+      <View style={{ backgroundColor: bright ? "rgba(2,132,199,0.93)" : "rgba(68,64,60,0.85)", borderRadius: 16, paddingVertical: 12, paddingHorizontal: 18, maxWidth: 320 }}>
+        <Text style={{ color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center", lineHeight: 23 }}>
+          🤝 {t(bright ? "deal.partnerConfirmed" : deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 export function Avatar({ name, url, size = 40 }: { name: string; url: string | null; size?: number }) {
   if (url) return <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
   return (

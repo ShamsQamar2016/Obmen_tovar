@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Dimensions, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
-import { Avatar, Button, ErrorView, Field, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
+import { Avatar, Button, DealOverlay, ErrorView, Field, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
 import { api, type ItemDetail } from "../../lib/api";
 import { HeartButton } from "../../lib/favorites";
 import { useAuth } from "../../lib/auth";
@@ -200,7 +200,14 @@ export default function ItemScreen() {
             <Button title={t("user.toMyItems")} onPress={() => router.navigate("/(tabs)/my")} />
           </View>
         )}
-        <Photos item={item} />
+        <View>
+          <Photos item={item} />
+          {isOwner && item.status === "RESERVED" && item.deal && (
+            <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: item.photos.length ? W * 0.85 : W * 0.75 }}>
+              <DealOverlay deal={item.deal} />
+            </View>
+          )}
+        </View>
         <View style={{ padding: 16, gap: 14 }}>
           <View>
             <Text style={s.muted}>{categoryLabel(item.category, lang)} · 📍 {regionLabel(item.city, lang)}</Text>

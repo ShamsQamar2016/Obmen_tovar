@@ -10,6 +10,7 @@ import { escapeLike, scriptVariants } from "../lib/translit";
 import { closeOffersForWithdrawnItem } from "../services/offers";
 import { findAdmins, isAdmin } from "../lib/admin";
 import { looksLikeLiveAnimal } from "../lib/animals";
+import { dealsOf } from "../services/deals";
 import { looksReligious } from "../lib/religious";
 import { requireAgeConfirmed } from "../lib/age";
 import { holdForApproval } from "../services/moderation";
@@ -142,7 +143,9 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       db.offer.count({ where: { targetItemId: id, status: "PENDING" } }),
       db.trade.count({ where: { OR: [{ itemAId: id }, { itemBId: id }] } }),
     ]);
-    return { ...ser.item(item), offersCount, tradesCount };
+    // Эгасига: келишилган алмашувда ким тасдиқлагани (расм устидаги ёзув учун).
+    const deal = viewer === item.ownerId && item.status === "RESERVED" ? ((await dealsOf(db, viewer, [id])).get(id) ?? null) : null;
+    return { ...ser.item(item), offersCount, tradesCount, deal };
   });
 
   /** Буюмнинг «саёҳати»: қайси қўллардан ўтгани. */

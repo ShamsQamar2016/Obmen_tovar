@@ -8,20 +8,30 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
 import { ReportButton } from "@/components/ReportButton";
-import { Avatar, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
+import { Avatar, DealOverlay, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { HeartButton } from "@/lib/favorites";
 import { useLoad } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
-function Gallery({ item }: { item: Item }) {
+function Gallery({ item, overlay }: { item: Item; overlay?: React.ReactNode }) {
   const [active, setActive] = useState(0);
-  if (!item.photos.length) return <ItemPhoto item={item} className="aspect-square w-full rounded-2xl" />;
+  if (!item.photos.length) {
+    return (
+      <div className="relative">
+        <ItemPhoto item={item} className="aspect-square w-full rounded-2xl" />
+        {overlay}
+      </div>
+    );
+  }
   return (
     <div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={item.photos[active]} alt={item.title} className="aspect-square w-full rounded-2xl bg-stone-100 object-contain" />
+      <div className="relative">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={item.photos[active]} alt={item.title} className="aspect-square w-full rounded-2xl bg-stone-100 object-contain" />
+        {overlay}
+      </div>
       {item.photos.length > 1 && (
         <div className="mt-3 flex gap-2 overflow-x-auto">
           {item.photos.map((p, i) => (
@@ -261,7 +271,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <Gallery item={item} />
+        <Gallery item={item} overlay={isOwner && item.status === "RESERVED" && item.deal ? <DealOverlay deal={item.deal} /> : null} />
         <div className="space-y-5">
           <div>
             <div className="text-sm text-stone-500">
