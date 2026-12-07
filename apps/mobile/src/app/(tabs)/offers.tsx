@@ -126,7 +126,7 @@ function Row({
   incoming: boolean;
   select?: { checked: boolean; toggle: () => void };
   onChanged: () => void;
-  /** Архивда: босиб туриш белгилаш режимини очади ва шу таклифни белгилайди. */
+  /** Архивда: босиб туриш белгилаш режимини очади (бўш катакчалар; белги фақат катакча босилганда). */
   onLongPress?: () => void;
 }) {
   const { t, lang } = useI18n();
@@ -137,16 +137,21 @@ function Row({
   const progress = confirmProgress(o, incoming, t);
   return (
     <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 10 }, select?.checked && { borderColor: "#fca5a5", borderWidth: 2 }]}>
+      {/* Белги фақат катакчанинг ўзи босилганда қўйилади/олинади. */}
+      {select && (
+        <Pressable onPress={select.toggle} hitSlop={12} accessibilityRole="checkbox" accessibilityState={{ checked: select.checked }}>
+          <Check on={select.checked} />
+        </Pressable>
+      )}
       <Pressable
-        // Белгилаш режимида босилса — белги қўйилади/олинади, таклиф очилмайди.
-        onPress={select ? select.toggle : () => router.push(`/offers/${o.id}`)}
-        onLongPress={onLongPress}
+        // Белгилаш режимида қатор босилса ҳеч нарса бўлмайди (таклиф очилмайди).
+        onPress={select ? undefined : () => router.push(`/offers/${o.id}`)}
+        // Бармоқ қўйиб юборилганда «босиш» ишламаслиги учун узоқ босиш доим ушланади.
+        onLongPress={onLongPress ?? (select ? () => {} : undefined)}
         delayLongPress={700}
-        accessibilityRole={select ? "checkbox" : "button"}
-        accessibilityState={select ? { checked: select.checked } : undefined}
+        accessibilityRole="button"
         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 }}
       >
-        {select && <Check on={select.checked} />}
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <ItemPhoto item={mine} style={{ width: 52, height: 52, borderRadius: 10 }} />
           <Text style={{ color: colors.brand, marginHorizontal: 2 }}>⇄</Text>
@@ -283,7 +288,7 @@ function Offers() {
                   shelf === "archive" && !selecting
                     ? () => {
                         setSelecting(true);
-                        setPicked([e.offer.id]);
+                        setPicked([]);
                       }
                     : undefined
                 }
