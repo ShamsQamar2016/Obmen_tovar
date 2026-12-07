@@ -155,7 +155,7 @@ export const oz: Dict = {
   "form.region": "Hudud *",
   "form.choose": "Tanlang",
   "form.description": "Tavsif",
-  "form.descriptionPlaceholder": "Holati, necha yil ishlatilgani, kamchiliklari, nima uchun almashyapsiz...",
+  "form.descriptionPlaceholder": "Holati, necha yil ishlatilingani, kamchiliklari, nima uchun almashyapsiz...",
   "form.wants": "Nimaga almashmoqchisiz?",
   "form.wantsPlaceholder": "Masalan: velosiped, noutbuk yoki takliflaringizni koʻrib chiqaman",
   "form.wantsHint": "Boʻsh qoldirsangiz, har qanday taklifni koʻrib chiqasiz.",
