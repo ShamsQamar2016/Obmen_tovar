@@ -8,6 +8,12 @@ import { I18nProvider, useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 import { useAutoUpdate } from "../lib/updates";
 
+/**
+ * Ҳавола (Telegram, App Links) иловани бирор ички саҳифада очса ҳам, унинг остида
+ * бош саҳифа (пастки менюли экран) турсин: орқага қайтиш стрелкаси ва тугмаси ишлайди.
+ */
+export const unstable_settings = { initialRouteName: "(tabs)" };
+
 /** Янгиланиш юклангач, қайта юкланиш олдидан кўринадиган ёзув. */
 function UpdatingBanner() {
   const applying = useAutoUpdate();
