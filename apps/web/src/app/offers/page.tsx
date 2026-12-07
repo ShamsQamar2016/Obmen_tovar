@@ -209,7 +209,7 @@ export default function OffersPage() {
                 <button className="btn-ghost !py-1.5 text-sm" onClick={() => setSelecting(true)}>{t("offers.select")}</button>
               </div>
             ) : (
-              <div className="sticky top-2 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-md ring-1 ring-stone-200">
+              <div className="sticky top-[calc(var(--header-h,0px)+0.5rem)] z-10 mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-md ring-1 ring-stone-200">
                 <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
                   <input type="checkbox" className="h-5 w-5 accent-brand" checked={picked.length === archived.length}
                     onChange={() => setPicked(picked.length === archived.length ? [] : archived)} />

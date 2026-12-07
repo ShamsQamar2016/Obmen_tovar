@@ -233,7 +233,7 @@ export function SwapView({ id }: { id: string }) {
             </section>
           )}
 
-          <section id="swap-manual" className="scroll-mt-24">
+          <section id="swap-manual" className="scroll-mt-3">
             <h2 className="mb-1 text-lg font-bold">{t("swap.manualTitle")}</h2>
             <p className="mb-3 text-sm text-stone-600">{t("swap.manualHint")}</p>
             <input

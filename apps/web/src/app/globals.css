@@ -6,7 +6,7 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-html { color-scheme: only light; }
+html { color-scheme: only light; scroll-padding-top: var(--header-h, 0px); }
 
 body {
   @apply text-stone-900 antialiased;

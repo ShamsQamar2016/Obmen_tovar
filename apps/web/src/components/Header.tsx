@@ -4,7 +4,7 @@ import { LANGS, LANG_NAMES, type Lang } from "@obmen/shared";
 import Link from "next/link";
 import { PRIVACY, TERMS } from "@/lib/legal";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { HeartIcon, useFavorites } from "@/lib/favorites";
@@ -38,6 +38,23 @@ export function Header() {
   const { ids: favIds } = useFavorites();
   const pathname = usePathname();
   const [badge, setBadge] = useState(0);
+  // Сарлавҳа экранга маҳкамланган (fixed): iPhone Safari (iOS 26) фақат шундай элемент рангини тепадаги
+  // панелга ёйиб беради; sticky бўлса, сарлавҳа устидаги жойдан саҳифа кўриниб ўтади.
+  // Баландлигини ўлчаб, ўрнига шунча бўш жой қолдирамиз ва --header-h орқали бошқаларга ҳам берамиз.
+  const ref = useRef<HTMLElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      setHeight(el.offsetHeight);
+      document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -58,9 +75,11 @@ export function Header() {
     : [];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  // Тўлиқ оқ (шаффоф эмас): iPhone Safari тепадаги панелни шу ранг билан тўлдиради, контент сарлавҳа устидан кўринмайди.
+  // Тўлиқ оқ (шаффоф эмас): iPhone Safari тепадаги панелни шу ранг билан тўлдиради.
   return (
-    <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-white">
+    <>
+    <div aria-hidden="true" style={height != null ? { height } : undefined} className={height == null ? "h-[65px]" : undefined} />
+    <header ref={ref} className="fixed inset-x-0 top-0 z-20 border-b border-stone-200/70 bg-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-bold">
           <span className="text-2xl">📎</span>
@@ -139,6 +158,7 @@ export function Header() {
         </nav>
       )}
     </header>
+    </>
   );
 }
 

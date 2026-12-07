@@ -82,7 +82,7 @@ export function HomeView({ initial }: { initial: Page<Item> | null }) {
     <>
       <Hero />
       {/* Қидирув қора банердан кейиноқ туради: сайтга кирган одамнинг кўзи биринчи унга тушсин. */}
-      <section id="feed" className="mb-14 scroll-mt-24">
+      <section id="feed" className="mb-14 scroll-mt-3">
         <Feed initial={initial} title={t("home.latest")} />
       </section>
       <HowItWorks />
