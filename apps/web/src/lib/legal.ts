@@ -194,7 +194,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       { h: "Платформа ҳақида", items: [
         "Obmen Tovar одамларга буюмларини бир-бирига алмашишда ёрдам беради. Биз алмашувнинг томони эмасмиз ва буюмлар сифати учун жавоб бермаймиз.",
         "Алмашув шартларини, учрашув жойи ва вақтини томонлар ўзаро келишади.",
-        "Алмашув иккала томон «Ҳа, алмашув бўлди» деб тасдиқлагач якунланади. Бир томон тасдиқлаб, иккинчиси 7 кун ичида на тасдиқласа, на бекор қилса, алмашув ўзи якунланади (олдин Telegram орқали эслатма юборилади).",
+        "Алмашув иккала томон «Ҳа, алмашув бўлди» деб тасдиқлагач якунланади. Бир томон тасдиқлаб, иккинчиси 3 кун ичида на тасдиқласа, на бекор қилса, алмашув ўзи якунланади (олдин Telegram орқали эслатма юборилади).",
       ]},
       { h: "Ёш чегараси", items: [
         "Obmen Tovar'дан 16 ёшдан катталар фойдаланади. Биринчи киришда «Мен 16 ёшдан каттаман ва шартларга розиман» деб тасдиқлайсиз.",
@@ -227,7 +227,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       { h: "Platforma haqida", items: [
         "Obmen Tovar odamlarga buyumlarini bir-biriga almashishda yordam beradi. Biz almashuvning tomoni emasmiz va buyumlar sifati uchun javob bermaymiz.",
         "Almashuv shartlarini, uchrashuv joyi va vaqtini tomonlar oʻzaro kelishadi.",
-        "Almashuv ikkala tomon «Ha, almashuv boʻldi» deb tasdiqlagach yakunlanadi. Bir tomon tasdiqlab, ikkinchisi 7 kun ichida na tasdiqlasa, na bekor qilsa, almashuv oʻzi yakunlanadi (oldin Telegram orqali eslatma yuboriladi).",
+        "Almashuv ikkala tomon «Ha, almashuv boʻldi» deb tasdiqlagach yakunlanadi. Bir tomon tasdiqlab, ikkinchisi 3 kun ichida na tasdiqlasa, na bekor qilsa, almashuv oʻzi yakunlanadi (oldin Telegram orqali eslatma yuboriladi).",
       ]},
       { h: "Yosh chegarasi", items: [
         "Obmen Tovar'dan 16 yoshdan kattalar foydalanadi. Birinchi kirishda «Men 16 yoshdan kattaman va shartlarga roziman» deb tasdiqlaysiz.",
@@ -260,7 +260,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       { h: "О платформе", items: [
         "Obmen Tovar помогает людям обмениваться вещами. Мы не являемся стороной обмена и не отвечаем за качество вещей.",
         "Условия обмена, место и время встречи стороны согласуют между собой.",
-        "Обмен завершается, когда обе стороны подтвердят «Да, обмен состоялся». Если одна сторона подтвердила, а другая в течение 7 дней не подтвердила и не отменила обмен, он завершается автоматически (перед этим приходят напоминания в Telegram).",
+        "Обмен завершается, когда обе стороны подтвердят «Да, обмен состоялся». Если одна сторона подтвердила, а другая в течение 3 дней не подтвердила и не отменила обмен, он завершается автоматически (перед этим приходят напоминания в Telegram).",
       ]},
       { h: "Возрастное ограничение", items: [
         "Obmen Tovar — для пользователей старше 16 лет. При первом входе вы подтверждаете: «Мне больше 16 лет, и я согласен(на) с условиями».",
@@ -293,7 +293,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       { h: "About the platform", items: [
         "Obmen Tovar helps people swap items with each other. We are not a party to any swap and are not responsible for the quality of items.",
         "The parties agree on the swap terms, meeting place and time between themselves.",
-        "A swap is completed when both parties confirm \"Yes, the swap happened\". If one party confirms and the other neither confirms nor cancels within 7 days, the swap is completed automatically (reminders are sent via Telegram first).",
+        "A swap is completed when both parties confirm \"Yes, the swap happened\". If one party confirms and the other neither confirms nor cancels within 3 days, the swap is completed automatically (reminders are sent via Telegram first).",
       ]},
       { h: "Age limit", items: [
         "Obmen Tovar is for people aged 16 and over. On first sign-in you confirm: “I am 16 or older and I agree to the Terms of Use”.",
@@ -326,7 +326,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       { h: "关于平台", items: [
         "Obmen Tovar 帮助人们互相交换物品。我们不是交换的任何一方，也不对物品质量负责。",
         "交换条件、见面地点和时间由双方自行商定。",
-        "双方都确认“是的，已完成交换”后，交换即完成。如果一方已确认，另一方在 7 天内既未确认也未取消，交换将自动完成（此前会通过 Telegram 发送提醒）。",
+        "双方都确认“是的，已完成交换”后，交换即完成。如果一方已确认，另一方在 3 天内既未确认也未取消，交换将自动完成（此前会通过 Telegram 发送提醒）。",
       ]},
       { h: "年龄限制", items: [
         "Obmen Tovar 仅供16岁及以上用户使用。首次登录时，您需要确认“我已年满16岁，并同意使用条款”。",

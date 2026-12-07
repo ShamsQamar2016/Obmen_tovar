@@ -51,7 +51,7 @@ export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
  * Келишилган алмашувда бир томон «алмашув бўлди» деб тасдиқлаб, иккинчиси шунча кун жим турса,
  * алмашув ўзи якунланади (жим турган томонга олдин Telegram'да эслатмалар боради).
  */
-export const AUTO_COMPLETE_DAYS = 7;
+export const AUTO_COMPLETE_DAYS = 3;
 
 export const categoryKey = (id: string) => `cat.${id}` as TKey;
 export const regionKey = (id: string) => `region.${id}` as TKey;

@@ -6,7 +6,7 @@ import { completeTrade } from "./offers";
 
 const DAY = 86_400_000;
 /** Бир томон тасдиқлагач, иккинчисига эслатмалар (биринчи тасдиқдан неча кун ўтиб). */
-export const CONFIRM_REMINDER_DAYS = [1, 3, AUTO_COMPLETE_DAYS - 1];
+export const CONFIRM_REMINDER_DAYS = [...new Set([1, AUTO_COMPLETE_DAYS - 1])].filter((d) => d > 0 && d < AUTO_COMPLETE_DAYS);
 /** Ҳеч ким тасдиқламаган келишувлар: иккала томонга «алмашув бўлдими?» (қабулдан неча кун ўтиб). */
 export const IDLE_REMINDER_DAYS = [3, 10];
 /** Эслатмалар орасидаги энг кам вақт: сервер узоқ тўхтаб қолса ҳам, бирданига бир неча хабар кетмасин. */
