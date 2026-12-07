@@ -15,6 +15,12 @@ import { CATEGORY_IDS, type Lang } from "@obmen/shared";
 const REASONS = ["SPAM", "PROHIBITED", "FRAUD", "OFFENSIVE", "OTHER"] as const;
 
 const DescribeSchema = z.object({
+  liveAnimal: z
+    .boolean()
+    .describe(
+      "true if the main subject is a live animal: a pet, livestock, poultry, bird, fish, insect and so on. " +
+        "false for toys, figurines, pictures of animals, and food, cages or accessories for animals",
+    ),
   isItem: z.boolean().describe("false if the photo does not show a physical item that could be bartered"),
   title: z.string().describe("Short listing title, 3-60 characters, no emoji, no price"),
   category: z.enum(CATEGORY_IDS),
