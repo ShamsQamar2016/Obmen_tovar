@@ -1,7 +1,7 @@
 import { describeCash, groupOffers, offerShelf, timeAgo, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, BackHandler, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { Alert, BackHandler, FlatList, Vibration, Pressable, RefreshControl, Text, View } from "react-native";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Button, Empty, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -299,6 +299,8 @@ function Offers() {
                 onLongPress={
                   shelf === "archive" && !selecting
                     ? () => {
+                        // Қисқа титраш: белгилаш очилгани қўлга сезилсин.
+                        Vibration.vibrate(50);
                         setSelecting(true);
                         setPicked([]);
                       }
