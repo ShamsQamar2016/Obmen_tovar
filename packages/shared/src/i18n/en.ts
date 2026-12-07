@@ -154,7 +154,7 @@ export const en: Dict = {
   "form.region": "Region *",
   "form.choose": "Choose",
   "form.description": "Description",
-  "form.descriptionPlaceholder": "Condition, age, flaws, why you're swapping...",
+  "form.descriptionPlaceholder": "Condition, how long it's been used, flaws, why you're swapping...",
   "form.wants": "What would you swap it for?",
   "form.wantsPlaceholder": "e.g. a bicycle, a laptop, or open to offers",
   "form.wantsHint": "Leave empty to consider any offer.",

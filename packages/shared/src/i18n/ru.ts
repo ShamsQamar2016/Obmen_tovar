@@ -154,7 +154,7 @@ export const ru: Dict = {
   "form.region": "Регион *",
   "form.choose": "Выберите",
   "form.description": "Описание",
-  "form.descriptionPlaceholder": "Состояние, возраст, недостатки, почему меняете...",
+  "form.descriptionPlaceholder": "Состояние, срок использования, недостатки, почему меняете...",
   "form.wants": "На что хотите обменять?",
   "form.wantsPlaceholder": "Например: велосипед, ноутбук или рассмотрю ваши предложения",
   "form.wantsHint": "Если оставить пустым, вы рассматриваете любые предложения.",
