@@ -8,7 +8,7 @@ import { reqLang } from "../lib/lang";
 import { RateLimiter } from "../lib/rate-limit";
 import { readPhoto } from "../lib/storage";
 import { parse } from "../lib/validate";
-import { escapeLike, fixMixedScript, scriptVariants } from "../lib/translit";
+import { escapeLike, fixMixedScript, normalizeUzScript, scriptVariants } from "../lib/translit";
 import { cleanTerms } from "../services/ai";
 import type { Ctx } from "./context";
 import { photoList } from "./items";
@@ -17,6 +17,9 @@ const MATCHES = 6;
 /** AI'га юбориладиган номзод эълонлар сони (кўпи билан). */
 const SWAP_POOL = 80;
 const SWAP_TTL = 10 * 60 * 1000;
+
+/** AI матнини тозалаш: аралаш ҳарфли сўзлар ва бошқа ёзувда «адашиб» қолган сўзлар. */
+const tidy = (text: string, lang: string) => normalizeUzScript(fixMixedScript(text.trim()), lang);
 
 /** Матндаги сўзлардан қидирув ўзаклари: 4+ ҳарфли сўзнинг дастлабки 6 ҳарфи, кирилл/лотин вариантлари билан. */
 function stems(text: string, max = 8): string[] {
@@ -87,10 +90,10 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     const picks = (res?.picks ?? [])
       .filter((p) => p.n >= 1 && p.n <= pool.length && !used.has(p.n) && used.add(p.n))
       .slice(0, 8)
-      .map((p) => ({ item: ser.item(pool[p.n - 1]), reason: fixMixedScript(p.reason.trim()).slice(0, 300) }));
+      .map((p) => ({ item: ser.item(pool[p.n - 1]), reason: tidy(p.reason, lang).slice(0, 300) }));
     const value = {
       picks,
-      ideas: (res?.ideas ?? []).map((i) => fixMixedScript(i.label.trim())).filter(Boolean).slice(0, 5),
+      ideas: (res?.ideas ?? []).map((i) => tidy(i.label, lang)).filter(Boolean).slice(0, 5),
     };
     swapCache.set(key, { at: Date.now(), value });
     if (swapCache.size > 500) swapCache.delete(swapCache.keys().next().value!);
@@ -102,6 +105,7 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     if (!ai) throw new HttpError(503, "err.aiOff", "ai_off");
     const { photos } = parse(z.object({ photos: photoList(cfg.publicApiUrl, storage).pipe(z.array(z.string()).min(1)) }), req.body);
     const me = userId(req);
+    const lang = reqLang(req);
     if (limiter.blocked(me)) throw new HttpError(429, "err.tooManyAttempts", "too_many");
 
     const images: Buffer[] = [];
@@ -114,7 +118,7 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     limiter.hit(me);
     let d;
     try {
-      d = await ai.describe(images, reqLang(req));
+      d = await ai.describe(images, lang);
     } catch (e) {
       req.log.error(e, "ai describe failed");
       throw new HttpError(503, "err.aiFailed", "ai_failed");
@@ -147,11 +151,11 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     const seen = new Set(wantedBy.map((i) => i.id));
 
     return {
-      title: fixMixedScript(d.title.trim()).slice(0, 100),
+      title: tidy(d.title, lang).slice(0, 100),
       category: d.category,
-      description: fixMixedScript(d.description.trim()).slice(0, 3000),
-      wants: fixMixedScript(d.wants.trim()).slice(0, 300),
-      swapIdeas: d.swapIdeas.map((s) => fixMixedScript(s.label.trim())).filter(Boolean).slice(0, 5),
+      description: tidy(d.description, lang).slice(0, 3000),
+      wants: tidy(d.wants, lang).slice(0, 300),
+      swapIdeas: d.swapIdeas.map((s) => tidy(s.label, lang)).filter(Boolean).slice(0, 5),
       matches: {
         wantedBy: wantedBy.map((i) => ser.item(i)),
         forYou: forYou.filter((i) => !seen.has(i.id)).slice(0, MATCHES).map((i) => ser.item(i)),

@@ -77,3 +77,86 @@ export function fixMixedScript(text: string): string {
     return w;
   });
 }
+
+// Тўғри имло билан ўгириш (AI матни учун; қидирувдаги toLatin/toCyrillic'дан аниқроқ).
+const APOS = "['ʻ‘’`ʼ]";
+const LAT2CYR: [RegExp, string][] = [
+  [new RegExp(`o${APOS}`, "g"), "ў"],
+  [new RegExp(`g${APOS}`, "g"), "ғ"],
+  [/sh/g, "ш"],
+  [/ch/g, "ч"],
+  [/^ye/, "е"],
+  [/yo/g, "ё"],
+  [/yu/g, "ю"],
+  [/ya/g, "я"],
+  [/^e/, "э"],
+  [new RegExp(APOS, "g"), "ъ"],
+];
+const LAT1: Record<string, string> = {
+  a: "а", b: "б", c: "с", d: "д", e: "е", f: "ф", g: "г", h: "ҳ", i: "и", j: "ж", k: "к", l: "л", m: "м", n: "н",
+  o: "о", p: "п", q: "қ", r: "р", s: "с", t: "т", u: "у", v: "в", w: "в", x: "х", y: "й", z: "з",
+};
+const CYR1: Record<string, string> = {
+  а: "a", б: "b", в: "v", г: "g", д: "d", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o",
+  п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "ʼ", ы: "i", ь: "",
+  э: "e", ё: "yo", ю: "yu", я: "ya", ў: "oʻ", қ: "q", ғ: "gʻ", ҳ: "h",
+};
+const VOWELS_CYR = /[аоуиэеёюяў]/;
+
+function capLike(src: string, out: string): string {
+  return src[0] !== src[0].toLowerCase() ? out.charAt(0).toUpperCase() + out.slice(1) : out;
+}
+
+/** Битта ўзбекча лотин сўз → кирилл: «izlari» → «излари», «o‘yinchoq» → «ўйинчоқ». */
+export function uzLatinWordToCyrillic(word: string): string {
+  let w = word.toLowerCase();
+  for (const [re, to] of LAT2CYR) w = w.replace(re, to);
+  return capLike(word, [...w].map((ch) => LAT1[ch] ?? ch).join(""));
+}
+
+/** Битта ўзбекча кирилл сўз → лотин: «ўйинчоқ» → «oʻyinchoq», «ер» → «yer». */
+export function uzCyrillicWordToLatin(word: string): string {
+  const w = word.toLowerCase();
+  let out = "";
+  for (let i = 0; i < w.length; i++) {
+    const ch = w[i];
+    // «е» сўз бошида ёки унлидан кейин — «ye».
+    if (ch === "е") out += i === 0 || VOWELS_CYR.test(w[i - 1]) ? "ye" : "e";
+    else out += CYR1[ch] ?? ch;
+  }
+  return capLike(word, out);
+}
+
+const WORD = new RegExp(`[A-Za-zЀ-ӿ]+(?:${APOS}[A-Za-zЀ-ӿ]+)*`, "g");
+const IS_LAT = new RegExp(`^[a-z]+(?:${APOS}[a-z]+)*$`);
+const IS_CYR = /^[Ѐ-ӿ]+$/;
+
+/**
+ * AI баъзан кирилл матн ичига битта-иккита лотинча сўз қўшиб юборади («ишлатилганлик izlari»).
+ * Шундай «адашган» сўзни матн ёзувига ўгиради. Тегмайди: бош ҳарфли/катта ҳарфли сўзлар (iPhone, Samsung, USB),
+ * рақамли сўзлар ва ёнида шу ёзувдаги бошқа сўз турган бирикмалар («Galaxy note pro»).
+ */
+export function normalizeUzScript(text: string, lang: string): string {
+  if (lang !== "uz" && lang !== "oz") return text;
+  const toCyr = lang === "uz";
+  const words = [...text.matchAll(WORD)].map((m) => ({ w: m[0], at: m.index ?? 0 }));
+  const foreign = (w: string) => (toCyr ? IS_LAT.test(w) : IS_CYR.test(w));
+  const native = (w: string) => (toCyr ? IS_CYR.test(w) : /^[A-Za-z'ʻ‘’`ʼ]+$/.test(w));
+  // Ёзуви аниқ бўлмаса (асосан бошқа ёзувда бўлса) — тегмаймиз.
+  if (words.filter((x) => native(x.w)).length < words.length / 2) return text;
+  let out = "";
+  let last = 0;
+  words.forEach(({ w, at }, i) => {
+    const prev = words[i - 1]?.w;
+    const next = words[i + 1]?.w;
+    const isolated = (!prev || !foreign(prev) || /[A-Z]/.test(prev)) && (!next || !foreign(next));
+    const between = text.slice(words[i - 1] ? words[i - 1].at + words[i - 1].w.length : 0, at);
+    const nextBetween = next ? text.slice(at + w.length, words[i + 1].at) : "";
+    const digitNear = /\d/.test(between) || /\d/.test(nextBetween);
+    if (foreign(w) && isolated && !digitNear) {
+      out += text.slice(last, at) + (toCyr ? uzLatinWordToCyrillic(w) : uzCyrillicWordToLatin(w));
+      last = at + w.length;
+    }
+  });
+  return out + text.slice(last);
+}
