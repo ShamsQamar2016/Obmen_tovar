@@ -141,7 +141,7 @@ export async function acceptOffer(db: Db, userId: string, offerId: string): Prom
 
     const updated = await tx.offer.update({
       where: { id: o.id },
-      data: { status: "ACCEPTED", offeredWasHidden: o.offeredItem.status === "HIDDEN" },
+      data: { status: "ACCEPTED", offeredWasHidden: o.offeredItem.status === "HIDDEN", acceptedAt: new Date(), reminders: 0, remindedAt: null },
       include: offerInclude,
     });
     const events: NotifyEvent[] = [{ type: "offer_accepted", offer: updated }];
@@ -175,7 +175,7 @@ export async function cancelOffer(db: Db, userId: string, offerId: string): Prom
 
     const res = await tx.offer.updateMany({
       where: { id: o.id, status: o.status },
-      data: { status: "CANCELLED", fromConfirmed: false, toConfirmed: false },
+      data: { status: "CANCELLED", fromConfirmed: false, toConfirmed: false, firstConfirmedAt: null },
     });
     if (res.count !== 1) throw conflict("err.stale", "stale");
 
@@ -205,34 +205,41 @@ export async function confirmTrade(db: Db, userId: string, offerId: string): Pro
 
     const fresh = await loadOffer(tx, o.id);
     if (!(fresh.fromConfirmed && fresh.toConfirmed)) {
-      return { value: fresh, events: [{ type: "offer_confirmed_by_one", offer: fresh, by: userId }] };
+      // Биринчи тасдиқ: шу вақтдан AUTO_COMPLETE_DAYS кун санаймиз, эслатмалар қайтадан бошланади.
+      const started = fresh.firstConfirmedAt
+        ? fresh
+        : await tx.offer.update({ where: { id: o.id }, data: { firstConfirmedAt: new Date(), reminders: 0, remindedAt: null }, include: offerInclude });
+      return { value: started, events: [{ type: "offer_confirmed_by_one", offer: started, by: userId }] };
     }
-
-    // Иккала томон тасдиқлади: эгаларни алмаштирамиз.
-    await tx.item.update({
-      where: { id: o.offeredItemId },
-      data: { ownerId: o.toUserId, status: "HIDDEN" },
-    });
-    await tx.item.update({
-      where: { id: o.targetItemId },
-      data: { ownerId: o.fromUserId, status: "HIDDEN" },
-    });
-    await tx.trade.create({
-      data: {
-        offerId: o.id,
-        userAId: o.fromUserId,
-        userBId: o.toUserId,
-        itemAId: o.offeredItemId,
-        itemBId: o.targetItemId,
-        cashTopUp: o.cashTopUp,
-      },
-    });
-    const done = await tx.offer.update({
-      where: { id: o.id },
-      data: { status: "COMPLETED" },
-      include: offerInclude,
-    });
+    const done = await completeTrade(tx, o);
     return { value: done, events: [{ type: "trade_completed", offer: done }] };
+  });
+}
+
+/** Буюмлар эгаларини алмаштиради, занжирга ёзади ва таклифни якунлайди. */
+export async function completeTrade(tx: Tx, o: { id: string; offeredItemId: string; targetItemId: string; fromUserId: string; toUserId: string; cashTopUp: number }) {
+  await tx.item.update({
+    where: { id: o.offeredItemId },
+    data: { ownerId: o.toUserId, status: "HIDDEN" },
+  });
+  await tx.item.update({
+    where: { id: o.targetItemId },
+    data: { ownerId: o.fromUserId, status: "HIDDEN" },
+  });
+  await tx.trade.create({
+    data: {
+      offerId: o.id,
+      userAId: o.fromUserId,
+      userBId: o.toUserId,
+      itemAId: o.offeredItemId,
+      itemBId: o.targetItemId,
+      cashTopUp: o.cashTopUp,
+    },
+  });
+  return tx.offer.update({
+    where: { id: o.id },
+    data: { status: "COMPLETED", fromConfirmed: true, toConfirmed: true },
+    include: offerInclude,
   });
 }
 

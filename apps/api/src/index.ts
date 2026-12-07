@@ -6,6 +6,7 @@ import { prisma } from "./lib/db";
 import { createBot, setBotCommands } from "./telegram/bot";
 import { MemoryNotifier, fireAndForget, type Notifier } from "./telegram/notifier";
 import { TelegramNotifier } from "./telegram/telegram-notifier";
+import { processTradeTimeouts } from "./services/trade-timeouts";
 
 async function main() {
   const cfg = loadConfig();
@@ -43,7 +44,24 @@ async function main() {
     }
   }
 
+  // Осилиб қолган келишувлар: эслатмалар ва бир томон тасдиқлаганлар учун ўзи якунлаш (ҳар 30 дақиқада).
+  let busy = false;
+  const tick = async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      fireAndForget(notifier, await processTradeTimeouts(prisma), (e) => app.log.error(e, "notification failed"));
+    } catch (e) {
+      app.log.error(e, "trade timeouts failed");
+    } finally {
+      busy = false;
+    }
+  };
+  setTimeout(tick, 60_000);
+  const timer = setInterval(tick, 30 * 60_000);
+
   const stop = async () => {
+    clearInterval(timer);
     await bot?.stop().catch(() => {});
     await app.close();
     await prisma.$disconnect();

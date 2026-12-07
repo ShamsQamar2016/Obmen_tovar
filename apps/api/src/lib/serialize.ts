@@ -1,5 +1,5 @@
 import type { Item as DbItem, Offer as DbOffer, User as DbUser, Message as DbMessage, Review as DbReview } from "@prisma/client";
-import { DEFAULT_LANG, isLang, type Item, type Me, type Message, type Offer, type Review, type UserPublic } from "@obmen/shared";
+import { AUTO_COMPLETE_DAYS, DEFAULT_LANG, isLang, type Item, type Me, type Message, type Offer, type Review, type UserPublic } from "@obmen/shared";
 
 /** Расм манзилларини тўлиқ URL қилиб беради (/uploads/x.jpg -> https://api.../uploads/x.jpg). */
 export function absUrl(base: string, url: string | null): string | null {
@@ -86,6 +86,10 @@ export class Serializer {
       message: o.message,
       fromConfirmed: o.fromConfirmed,
       toConfirmed: o.toConfirmed,
+      autoCompleteAt:
+        o.status === "ACCEPTED" && o.firstConfirmedAt && o.fromConfirmed !== o.toConfirmed
+          ? new Date(o.firstConfirmedAt.getTime() + AUTO_COMPLETE_DAYS * 86_400_000).toISOString()
+          : null,
       createdAt: o.createdAt.toISOString(),
       updatedAt: o.updatedAt.toISOString(),
       fromUser: this.user(o.fromUser),

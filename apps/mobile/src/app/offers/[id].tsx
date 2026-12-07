@@ -1,4 +1,4 @@
-import { HTML_LANG, describeCash, type Message, type Offer } from "@obmen/shared";
+import { HTML_LANG, describeCash, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -207,6 +207,11 @@ function OfferView() {
                 </View>
               ) : (
                 !otherConfirmed && <Text style={{ color: colors.text }}>{t("offer.waitOther", { name: other.name })}</Text>
+              )}
+              {offer.autoCompleteAt && (
+                <Text style={{ backgroundColor: "#e0f2fe", color: "#0c4a6e", padding: 10, borderRadius: 10, lineHeight: 19 }}>
+                  {t("offer.autoComplete", { date: tashkentDay(offer.autoCompleteAt) })}
+                </Text>
               )}
               <Button title={t("offer.cancel")} variant="danger" onPress={() => ask(t("offer.cancelConfirm"), "cancel")} disabled={busy} />
             </>

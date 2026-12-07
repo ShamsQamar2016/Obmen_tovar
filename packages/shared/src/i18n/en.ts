@@ -720,4 +720,9 @@ export const en: Dict = {
   "notFound.userTitle": "User not found",
   "offers.waitPartner": "⏳ You confirmed, waiting for {name} to confirm",
   "offers.yourTurn": "👉 {name} confirmed, now it's your turn",
+  "bot.confirmReminder": "⏰ Reminder: {actor} confirmed that the {offered} ↔ {target} swap happened, but you haven't yet.\n\nIf you received the item, tap \"Yes, the swap happened\".",
+  "bot.autoCompleteNote": "⚠️ If the swap didn't happen, open it and tap \"Cancel\". If there's no answer by {date}, the swap will be completed automatically.",
+  "bot.idleReminder": "⏰ Did the {offered} ↔ {target} swap with {partner} happen?\n\nIf yes, tap \"Yes, the swap happened\". If not and it won't, open the swap and cancel it: your items will be visible to others again.",
+  "bot.autoCompleted": "⏱ The swap was completed automatically: there were no objections within {days} days after your partner confirmed.",
+  "offer.autoComplete": "⏱ If there's no answer by {date}, the swap will be completed automatically. If it didn't happen, tap \"Cancel\".",
 };

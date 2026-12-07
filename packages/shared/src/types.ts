@@ -54,6 +54,8 @@ export interface Offer {
   message: string | null;
   fromConfirmed: boolean;
   toConfirmed: boolean;
+  /** Бир томон тасдиқлаб, иккинчиси жим турса: шу вақтда алмашув ўзи якунланади. */
+  autoCompleteAt: string | null;
   createdAt: string;
   updatedAt: string;
   fromUser: UserPublic;

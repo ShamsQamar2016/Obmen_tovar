@@ -727,4 +727,9 @@ export const oz: Dict = {
   "notFound.userTitle": "Foydalanuvchi topilmadi",
   "offers.waitPartner": "⏳ Siz tasdiqladingiz, {name} tasdiqlashini kutyapmiz",
   "offers.yourTurn": "👉 {name} tasdiqladi, endi siz tasdiqlang",
+  "bot.confirmReminder": "⏰ Eslatma: {actor} {offered} ↔ {target} almashuvi boʻlganini tasdiqlagan, siz esa hali tasdiqlamadingiz.\n\nBuyumni olgan boʻlsangiz, «Ha, almashuv boʻldi»ni bosing.",
+  "bot.autoCompleteNote": "⚠️ Almashuv boʻlmagan boʻlsa, uni ochib «Bekor qilish»ni bosing. {date} gacha javob boʻlmasa, almashuv oʻzi yakunlanadi.",
+  "bot.idleReminder": "⏰ {partner} bilan {offered} ↔ {target} almashuvi boʻlib oʻtdimi?\n\nBoʻlgan boʻlsa, «Ha, almashuv boʻldi»ni bosing. Boʻlmagan va boʻlmaydigan boʻlsa, almashuvni ochib bekor qiling: buyumlaringiz yana boshqalarga koʻrinadi.",
+  "bot.autoCompleted": "⏱ Sherigingiz tasdiqlagandan keyin {days} kun ichida eʼtiroz boʻlmagani uchun almashuv oʻzi yakunlandi.",
+  "offer.autoComplete": "⏱ {date} gacha javob boʻlmasa, almashuv oʻzi yakunlanadi. Almashuv boʻlmagan boʻlsa, «Bekor qilish»ni bosing.",
 };

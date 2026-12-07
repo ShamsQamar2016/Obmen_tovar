@@ -716,4 +716,9 @@ export const zh: Dict = {
   "notFound.userTitle": "未找到用户",
   "offers.waitPartner": "⏳ 你已确认，等待 {name} 确认",
   "offers.yourTurn": "👉 {name} 已确认，请你确认",
+  "bot.confirmReminder": "⏰ 提醒：{actor} 已确认 {offered} ↔ {target} 的交换已完成，而你还没有确认。\n\n如果你已收到物品，请点击“是的，已完成交换”。",
+  "bot.autoCompleteNote": "⚠️ 如果交换没有发生，请打开它并点击“取消”。如果在 {date} 之前没有回应，交换将自动完成。",
+  "bot.idleReminder": "⏰ 你和 {partner} 的 {offered} ↔ {target} 交换完成了吗？\n\n如果完成了，请点击“是的，已完成交换”。如果没有且不会进行，请打开交换并取消：你的物品将重新对其他人可见。",
+  "bot.autoCompleted": "⏱ 交换已自动完成：对方确认后 {days} 天内没有异议。",
+  "offer.autoComplete": "⏱ 如果在 {date} 之前没有回应，交换将自动完成。如果交换没有发生，请点击“取消”。",
 };

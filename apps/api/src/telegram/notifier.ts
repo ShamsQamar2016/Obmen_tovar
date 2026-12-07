@@ -16,7 +16,13 @@ export type NotifyEvent =
   | { type: "offer_rejected"; offer: FullOffer; auto?: boolean }
   | { type: "offer_cancelled"; offer: FullOffer; by: string; auto?: boolean }
   | { type: "offer_confirmed_by_one"; offer: FullOffer; by: string }
-  | { type: "trade_completed"; offer: FullOffer }
+  /** auto: бир томон тасдиқлаб, иккинчиси AUTO_COMPLETE_DAYS кун жим тургани учун ўзи якунланди. */
+  | { type: "trade_completed"; offer: FullOffer; auto?: boolean }
+  /**
+   * Келишилган алмашув осилиб қолмасин: «confirm» — шериги тасдиқлаган, бу одам ҳали йўқ (deadline'да ўзи якунланади);
+   * «idle» — ҳеч ким тасдиқламаган.
+   */
+  | { type: "trade_reminder"; offer: FullOffer; to: User; mode: "confirm" | "idle"; deadline: Date | null }
   | { type: "message"; offer: FullOffer; message: Message }
   | { type: "review_new"; offer: FullOffer; review: Review & { author: User } }
   /** Модератор келишилган алмашувни бекор қилди (буюм олиб ташланди ёки томон блокланди). */

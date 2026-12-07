@@ -140,6 +140,14 @@ model Offer {
   toHidden      Boolean     @default(false)
   /// Таклиф қилинган буюм қабул пайтида яширин эди: келишув бекор бўлса, яна яширин ҳолатига қайтади.
   offeredWasHidden Boolean @default(false)
+  /// Таклиф қабул қилинган вақт (эслатмалар шундан ҳисобланади).
+  acceptedAt       DateTime?
+  /// Биринчи томон «алмашув бўлди» деб тасдиқлаган вақт: AUTO_COMPLETE_DAYS кундан кейин алмашув ўзи якунланади.
+  firstConfirmedAt DateTime?
+  /// Шу босқичда юборилган эслатмалар сони.
+  reminders        Int       @default(0)
+  /// Охирги эслатма вақти: эслатмалар орасида камида бир кун ўтади.
+  remindedAt       DateTime?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 

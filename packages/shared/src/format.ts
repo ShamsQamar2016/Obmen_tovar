@@ -51,3 +51,10 @@ export function timeAgo(iso: string, lang: Lang, now: Date = new Date()): string
   if (diff < 86400 * 7) return t("time.days", { n: Math.floor(diff / 86400) });
   return formatDate(iso, lang);
 }
+
+/** Сана Тошкент вақти билан (UTC+5, ёзги вақт йўқ): «14.12.2026». Intl'га боғлиқ эмас, телефонда ҳам бир хил. */
+export function tashkentDay(d: Date | string): string {
+  const x = new Date(new Date(d).getTime() + 5 * 3_600_000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(x.getUTCDate())}.${p(x.getUTCMonth() + 1)}.${x.getUTCFullYear()}`;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { describeCash, type Message, type Offer } from "@obmen/shared";
+import { describeCash, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -218,6 +218,11 @@ export default function OfferPage() {
               </div>
             ) : (
               !otherConfirmed && <p className="text-stone-700">{t("offer.waitOther", { name: other.name })}</p>
+            )}
+            {offer.autoCompleteAt && (
+              <p className="rounded-xl bg-sky-50 px-3 py-2 text-sm text-sky-900">
+                {t("offer.autoComplete", { date: tashkentDay(offer.autoCompleteAt) })}
+              </p>
             )}
             <div className="flex flex-wrap gap-2">
               <button className="btn-danger" disabled={busy} onClick={() => act("cancel", t("offer.cancelConfirm"))}>{t("offer.cancel")}</button>

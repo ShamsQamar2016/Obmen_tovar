@@ -1,7 +1,7 @@
 import type { Api, InlineKeyboard as KB } from "grammy";
 import { InlineKeyboard } from "grammy";
 import type { User } from "@prisma/client";
-import type { TKey } from "@obmen/shared";
+import { AUTO_COMPLETE_DAYS, tashkentDay, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import { absUrl } from "../lib/serialize";
 import type { FullOffer, Notifier, NotifyEvent } from "./notifier";
@@ -242,13 +242,23 @@ export class TelegramNotifier implements Notifier {
         const { t, lang } = tFor(other);
         const kb = new InlineKeyboard().text(t("bot.btnYesDone"), `cnf:${o.id}`);
         this.link(kb, t("bot.btnOpenTrade"), offerPath);
-        return [
-          {
-            to: other,
-            keyboard: kb,
-            text: t("bot.confirmedByOne", { actor: who(actor), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) }),
-          },
-        ];
+        const deadline = o.firstConfirmedAt ? new Date(o.firstConfirmedAt.getTime() + AUTO_COMPLETE_DAYS * 86_400_000) : null;
+        const text = t("bot.confirmedByOne", { actor: who(actor), offered: q(o.offeredItem.title, lang), target: q(o.targetItem.title, lang) });
+        return [{ to: other, keyboard: kb, text: deadline ? `${text}\n\n${t("bot.autoCompleteNote", { date: tashkentDay(deadline) })}` : text }];
+      }
+      case "trade_reminder": {
+        const { t, lang } = tFor(ev.to);
+        const kb = new InlineKeyboard().text(t("bot.btnYesDone"), `cnf:${o.id}`);
+        this.link(kb, t("bot.btnOpenTrade"), offerPath);
+        const offered = q(o.offeredItem.title, lang);
+        const target = q(o.targetItem.title, lang);
+        if (ev.mode === "idle") {
+          const partner = ev.to.id === o.fromUserId ? o.toUser : o.fromUser;
+          return [{ to: ev.to, keyboard: kb, text: t("bot.idleReminder", { partner: who(partner), offered, target }) }];
+        }
+        const actor = ev.to.id === o.fromUserId ? o.toUser : o.fromUser;
+        const text = t("bot.confirmReminder", { actor: who(actor), offered, target });
+        return [{ to: ev.to, keyboard: kb, text: ev.deadline ? `${text}\n\n${t("bot.autoCompleteNote", { date: tashkentDay(ev.deadline) })}` : text }];
       }
       case "trade_completed": {
         const make = (me: User, gave: string, got: string): Outgoing => {
@@ -256,7 +266,8 @@ export class TelegramNotifier implements Notifier {
           const kb = new InlineKeyboard();
           this.link(kb, t("bot.btnRate"), offerPath);
           this.link(kb, t("bot.btnMyChain"), `/users/${me.id}/chain`);
-          return { to: me, keyboard: kb, text: t("bot.completed", { gave: q(gave, lang), got: q(got, lang) }) };
+          const text = t("bot.completed", { gave: q(gave, lang), got: q(got, lang) });
+          return { to: me, keyboard: kb, text: ev.auto ? `${t("bot.autoCompleted", { days: AUTO_COMPLETE_DAYS })}\n\n${text}` : text };
         };
         return [
           make(o.fromUser, o.offeredItem.title, o.targetItem.title),
