@@ -39,12 +39,29 @@ export const kv =
         del: (k: string) => SecureStore.deleteItemAsync(k),
       };
 
+/**
+ * Сақланган калит бир марта ўқилади ва ҳар бир сўров шуни кутади: илова ҳаволадан
+ * (Telegram, App Links) тўғридан-тўғри экранга очилганда сўров калитсиз кетиб қолмасин.
+ */
+let tokenSet = false;
+let tokenReady: Promise<void> | null = null;
+function ensureToken() {
+  tokenReady ??= kv.get(TOKEN_KEY).then(
+    (t) => {
+      if (!tokenSet) token = t;
+    },
+    () => {},
+  );
+  return tokenReady;
+}
+
 export async function loadToken() {
-  token = await kv.get(TOKEN_KEY);
+  await ensureToken();
   return token;
 }
 
 export async function saveToken(t: string | null) {
+  tokenSet = true;
   token = t;
   if (t) await kv.set(TOKEN_KEY, t);
   else await kv.del(TOKEN_KEY);
@@ -61,6 +78,7 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  await ensureToken();
   const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
   if (token) headers.authorization = `Bearer ${token}`;
   headers["accept-language"] = apiLang;

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
+import { RequireAuth } from "../../components/RequireAuth";
 import { TradeReview } from "../../components/Reviews";
 import { Button, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -110,6 +111,14 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
 }
 
 export default function OfferScreen() {
+  return (
+    <RequireAuth>
+      <OfferView />
+    </RequireAuth>
+  );
+}
+
+function OfferView() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const { t, lang } = useI18n();
