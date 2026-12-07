@@ -1,6 +1,7 @@
 import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, regionLabel, type Item } from "@obmen/shared";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
+import { shrinkPhoto } from "../lib/image";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { api, type AiDescribeResult, type ItemInput } from "../lib/api";
@@ -66,22 +67,21 @@ export function ItemForm({
     if (source === "camera") {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) return Alert.alert(t("form.cameraDenied"));
-      res = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.7 });
+      // Сифатни бу ерда туширмаймиз: расм юборишдан олдин бир марта кичрайтирилади (shrinkPhoto).
+      res = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 1 });
     } else {
       res = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
         allowsMultipleSelection: true,
         selectionLimit: left,
-        quality: 0.7,
+        quality: 1,
       });
     }
     if (res.canceled) return;
     setUploading(true);
     try {
       for (const a of res.assets.slice(0, left)) {
-        const type = a.mimeType ?? "image/jpeg";
-        const name = a.fileName ?? `photo.${type.split("/")[1] ?? "jpg"}`;
-        const up = await api.upload({ uri: a.uri, name, type });
+        const up = await api.upload(await shrinkPhoto(a));
         setPhotos((p) => [...p, up.absoluteUrl]);
       }
     } catch (e) {
