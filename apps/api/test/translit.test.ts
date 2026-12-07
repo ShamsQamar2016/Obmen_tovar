@@ -3,7 +3,7 @@ import { fixMixedScript, normalizeUzScript } from "../src/lib/translit";
 
 describe("fixMixedScript", () => {
   it("кирилл сўз ичидаги лотин ҳарфни тузатади", () => {
-    expect(fixMixedScript("Mуздатгич ва xолодильник")).toBe("Муздатгич ва холодильник");
+    expect(fixMixedScript("Mузлатгич ва xолодильник")).toBe("Музлатгич ва холодильник");
     expect(fixMixedScript("Кофe машинаси")).toBe("Кофе машинаси");
   });
   it("лотин сўз ичидаги кирилл ҳарфни тузатади", () => {
