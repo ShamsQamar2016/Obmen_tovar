@@ -115,7 +115,20 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
   );
 }
 
-function Row({ o, incoming, select, onChanged }: { o: Offer; incoming: boolean; select?: { checked: boolean; toggle: () => void }; onChanged: () => void }) {
+function Row({
+  o,
+  incoming,
+  select,
+  onChanged,
+  onLongPress,
+}: {
+  o: Offer;
+  incoming: boolean;
+  select?: { checked: boolean; toggle: () => void };
+  onChanged: () => void;
+  /** Архивда: босиб туриш белгилаш режимини очади ва шу таклифни белгилайди. */
+  onLongPress?: () => void;
+}) {
   const { t, lang } = useI18n();
   const mine = incoming ? o.targetItem : o.offeredItem;
   const theirs = incoming ? o.offeredItem : o.targetItem;
@@ -127,6 +140,8 @@ function Row({ o, incoming, select, onChanged }: { o: Offer; incoming: boolean; 
       <Pressable
         // Белгилаш режимида босилса — белги қўйилади/олинади, таклиф очилмайди.
         onPress={select ? select.toggle : () => router.push(`/offers/${o.id}`)}
+        onLongPress={onLongPress}
+        delayLongPress={350}
         accessibilityRole={select ? "checkbox" : "button"}
         accessibilityState={select ? { checked: select.checked } : undefined}
         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 }}
@@ -262,7 +277,17 @@ function Offers() {
             e.kind === "head" ? (
               <Text style={[s.muted, { fontWeight: "700", marginTop: 4 }]}>{t(e.key)} · {e.n}</Text>
             ) : (
-              <Row o={e.offer} incoming={box === "incoming"} select={selecting ? { checked: picked.includes(e.offer.id), toggle: () => toggle(e.offer.id) } : undefined} onChanged={reload} />
+              <Row o={e.offer} incoming={box === "incoming"} select={selecting ? { checked: picked.includes(e.offer.id), toggle: () => toggle(e.offer.id) } : undefined}
+                onChanged={reload}
+                onLongPress={
+                  shelf === "archive" && !selecting
+                    ? () => {
+                        setSelecting(true);
+                        setPicked([e.offer.id]);
+                      }
+                    : undefined
+                }
+              />
             )
           }
           ListEmptyComponent={
