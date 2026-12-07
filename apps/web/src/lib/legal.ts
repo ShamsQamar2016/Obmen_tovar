@@ -205,6 +205,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Бировни алдаш, ҳақорат қилиш ёки спам юбориш.",
         "Бировнинг расми ёки маълумотидан рухсатсиз фойдаланиш.",
         "Алкоголь, тамаки ва никотин маҳсулотлари (сигарет, носвой, кальян тамакиси, вейп ва электрон сигарет, уларнинг суюқлиги ва картриджлари).",
+        "Тирик жониворлар: уй ҳайвонлари, мол, парранда, қушлар, балиқлар ва бошқалар. Улар учун озуқа, қафас, аквариум ва жиҳозлар жойлаш мумкин.",
       ]},
       { h: "Хавфсизлик", items: [
         "Учрашувни гавжум жойда ўтказинг ва буюмни олишдан олдин текширинг.",
@@ -238,6 +239,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Birovni aldash, haqorat qilish yoki spam yuborish.",
         "Birovning rasmi yoki maʼlumotidan ruxsatsiz foydalanish.",
         "Alkogol, tamaki va nikotin mahsulotlari (sigaret, nosvoy, kalyan tamakisi, veyp va elektron sigaret, ularning suyuqligi va kartrijlari).",
+        "Tirik jonivorlar: uy hayvonlari, mol, parranda, qushlar, baliqlar va boshqalar. Ular uchun ozuqa, qafas, akvarium va jihozlar joylash mumkin.",
       ]},
       { h: "Xavfsizlik", items: [
         "Uchrashuvni gavjum joyda oʻtkazing va buyumni olishdan oldin tekshiring.",
@@ -271,6 +273,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Обманывать, оскорблять других пользователей или рассылать спам.",
         "Использовать чужие фото или данные без разрешения.",
         "Алкоголь, табачные и никотиновые изделия (сигареты, насвай, табак для кальяна, вейпы и электронные сигареты, жидкости и картриджи к ним).",
+        "Живые животные: домашние питомцы, скот, птица, рыбы и другие. Корм, клетки, аквариумы и принадлежности для них размещать можно.",
       ]},
       { h: "Безопасность", items: [
         "Встречайтесь в людных местах и проверяйте вещь до обмена.",
@@ -304,6 +307,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Deceiving or insulting other users, or sending spam.",
         "Using other people's photos or data without permission.",
         "Alcohol, tobacco and nicotine products (cigarettes, nasvay, hookah tobacco, vapes and e-cigarettes, their liquids and cartridges).",
+        "Live animals: pets, livestock, poultry, birds, fish and others. Food, cages, aquariums and accessories for them are allowed.",
       ]},
       { h: "Safety", items: [
         "Meet in busy public places and check the item before swapping.",
@@ -337,6 +341,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "欺骗、辱骂其他用户或发送垃圾信息。",
         "未经许可使用他人的照片或信息。",
         "酒类、烟草及尼古丁制品（香烟、纳斯瓦伊、水烟烟草、电子烟及其烟油和烟弹）。",
+        "活体动物：宠物、牲畜、家禽、鸟类、鱼类等。可以发布它们的饲料、笼子、鱼缸和用品。",
       ]},
       { h: "安全", items: [
         "请在人多的公共场所见面，并在交换前检查物品。",

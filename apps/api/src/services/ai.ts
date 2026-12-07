@@ -121,7 +121,8 @@ const MODERATE_SYSTEM =
   "- remove: clearly not allowed. Weapons, ammunition, explosives; drugs, medicines requiring prescription; " +
   "alcohol of any kind; tobacco and nicotine products: cigarettes, cigars, hookah tobacco, nasvay, snus, " +
   "vapes and e-cigarettes with their liquids, pods and cartridges, nicotine pouches; sexual content; stolen goods offered openly; counterfeit money or " +
-  "documents, passports, IDs, bank cards; live wild or protected animals; human organs; hate symbols; " +
+  "documents, passports, IDs, bank cards; any live animal (pets, cats, dogs, livestock, poultry, birds, fish, insects and so on; " +
+  "food, cages, aquariums, toys and other things for animals are ok, and so are toy or stuffed animals); human organs; hate symbols; " +
   "offers of illegal services.\n" +
   "- review: suspicious and a human should look. Likely scam (asks for prepayment, card numbers, codes, " +
   "links to other sites), spam or advertising of a shop or service instead of an item, insulting text, " +
