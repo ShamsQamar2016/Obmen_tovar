@@ -18,35 +18,125 @@ function Check({ on }: { on: boolean }) {
   );
 }
 
-function Row({ o, incoming, select }: { o: Offer; incoming: boolean; select?: { checked: boolean; toggle: () => void } }) {
+type Action = "accept" | "reject" | "cancel" | "confirm";
+
+function Round({ kind, label, onPress, disabled }: { kind: "yes" | "no"; label: string; onPress: () => void; disabled: boolean }) {
+  const yes = kind === "yes";
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        width: 38,
+        height: 38,
+        borderRadius: 19,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: yes ? colors.brand : "#fff",
+        borderWidth: yes ? 0 : 2,
+        borderColor: "#dc2626",
+        opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
+      })}
+    >
+      <Text style={{ color: yes ? "#fff" : "#dc2626", fontSize: 18, fontWeight: "900" }}>{yes ? "✓" : "✕"}</Text>
+    </Pressable>
+  );
+}
+
+/**
+ * Рўйхатнинг ўзидан тез жавоб: ✓ / ✕. Ҳар бири олдин тасдиқ сўрайди.
+ * Келган таклиф: қабул / рад. Юборилган таклиф: қайтариб олиш.
+ * Келишилган алмашув: «алмашув бўлди» / бекор қилиш.
+ */
+function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; onDone: () => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const myConfirmed = incoming ? o.toConfirmed : o.fromConfirmed;
+
+  const run = async (action: Action) => {
+    setBusy(true);
+    try {
+      await api.offerAction(o.id, action);
+    } catch (e) {
+      Alert.alert(t("common.error"), e instanceof Error ? e.message : "");
+    } finally {
+      setBusy(false);
+      onDone();
+    }
+  };
+  const ask = (title: string, text: string, action: Action, yes = t("common.yes"), no = t("common.no")) =>
+    Alert.alert(title, text, [
+      { text: no, style: "cancel" },
+      { text: yes, onPress: () => void run(action) },
+    ]);
+
+  let yes: (() => void) | null = null;
+  let no: (() => void) | null = null;
+  let yesLabel = "";
+  let noLabel = "";
+  if (o.status === "PENDING" && incoming) {
+    yesLabel = t("offer.accept");
+    noLabel = t("offer.reject");
+    yes = () => ask(t("offer.accept"), t("offer.acceptNote"), "accept");
+    no = () => ask(t("offer.rejectConfirm"), "", "reject");
+  } else if (o.status === "PENDING") {
+    noLabel = t("offer.withdraw");
+    no = () => ask(t("offer.withdrawConfirm"), "", "cancel");
+  } else if (o.status === "ACCEPTED") {
+    if (!myConfirmed) {
+      const give = incoming ? o.targetItem.title : o.offeredItem.title;
+      const get = incoming ? o.offeredItem.title : o.targetItem.title;
+      yesLabel = t("offer.done");
+      yes = () => ask(t("offer.doneTitle"), t("offer.doneConfirm", { give, get }), "confirm", t("offer.doneYes"), t("offer.doneNo"));
+    }
+    noLabel = t("offer.cancel");
+    no = () => ask(t("offer.cancelConfirm"), "", "cancel");
+  }
+  if (!yes && !no) return null;
+  return (
+    <View style={{ gap: 8, alignItems: "center" }}>
+      {yes && <Round kind="yes" label={yesLabel} onPress={yes} disabled={busy} />}
+      {no && <Round kind="no" label={noLabel} onPress={no} disabled={busy} />}
+    </View>
+  );
+}
+
+function Row({ o, incoming, select, onChanged }: { o: Offer; incoming: boolean; select?: { checked: boolean; toggle: () => void }; onChanged: () => void }) {
   const { t, lang } = useI18n();
   const mine = incoming ? o.targetItem : o.offeredItem;
   const theirs = incoming ? o.offeredItem : o.targetItem;
   const other = incoming ? o.fromUser : o.toUser;
   const cash = describeCash(o.cashTopUp, o.fromUser.name, o.toUser.name, lang);
   return (
-    <Pressable
-      // Белгилаш режимида босилса — белги қўйилади/олинади, таклиф очилмайди.
-      onPress={select ? select.toggle : () => router.push(`/offers/${o.id}`)}
-      accessibilityRole={select ? "checkbox" : "button"}
-      accessibilityState={select ? { checked: select.checked } : undefined}
-      style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 10 }, select?.checked && { borderColor: "#fca5a5", borderWidth: 2 }]}
-    >
-      {select && <Check on={select.checked} />}
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <ItemPhoto item={mine} style={{ width: 52, height: 52, borderRadius: 10 }} />
-        <Text style={{ color: colors.brand, marginHorizontal: 2 }}>⇄</Text>
-        <ItemPhoto item={theirs} style={{ width: 52, height: 52, borderRadius: 10 }} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{mine.title} ⇄ {theirs.title}</Text>
-        <Text numberOfLines={1} style={s.muted}>{incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}</Text>
-        {cash && <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>💰 {cash}</Text>}
-        <View style={{ marginTop: 4 }}>
-          <OfferBadge status={o.status} />
+    <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 10 }, select?.checked && { borderColor: "#fca5a5", borderWidth: 2 }]}>
+      <Pressable
+        // Белгилаш режимида босилса — белги қўйилади/олинади, таклиф очилмайди.
+        onPress={select ? select.toggle : () => router.push(`/offers/${o.id}`)}
+        accessibilityRole={select ? "checkbox" : "button"}
+        accessibilityState={select ? { checked: select.checked } : undefined}
+        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 }}
+      >
+        {select && <Check on={select.checked} />}
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <ItemPhoto item={mine} style={{ width: 52, height: 52, borderRadius: 10 }} />
+          <Text style={{ color: colors.brand, marginHorizontal: 2 }}>⇄</Text>
+          <ItemPhoto item={theirs} style={{ width: 52, height: 52, borderRadius: 10 }} />
         </View>
-      </View>
-    </Pressable>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{mine.title} ⇄ {theirs.title}</Text>
+          <Text numberOfLines={1} style={s.muted}>{incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}</Text>
+          {cash && <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>💰 {cash}</Text>}
+          <View style={{ marginTop: 4 }}>
+            <OfferBadge status={o.status} />
+          </View>
+        </View>
+      </Pressable>
+      {/* Тугмалар қатор ичида эмас, ёнида: тугма ичида тугма бўлмасин. */}
+      {!select && <QuickActions o={o} incoming={incoming} onDone={onChanged} />}
+    </View>
   );
 }
 
@@ -159,7 +249,7 @@ function Offers() {
             e.kind === "head" ? (
               <Text style={[s.muted, { fontWeight: "700", marginTop: 4 }]}>{t(e.key)} · {e.n}</Text>
             ) : (
-              <Row o={e.offer} incoming={box === "incoming"} select={selecting ? { checked: picked.includes(e.offer.id), toggle: () => toggle(e.offer.id) } : undefined} />
+              <Row o={e.offer} incoming={box === "incoming"} select={selecting ? { checked: picked.includes(e.offer.id), toggle: () => toggle(e.offer.id) } : undefined} onChanged={reload} />
             )
           }
           ListEmptyComponent={
