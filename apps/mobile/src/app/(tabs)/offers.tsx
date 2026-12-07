@@ -1,7 +1,7 @@
 import { describeCash, groupOffers, offerShelf, timeAgo, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
-import { router } from "expo-router";
-import { useState } from "react";
-import { Alert, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Alert, BackHandler, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Button, Empty, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -201,6 +201,18 @@ function Offers() {
     setSelecting(false);
     setPicked([]);
   };
+  // Белгилаш очиқ бўлса, телефондаги «орқага» тугмаси аввал белгилашни ёпади (бошқа бўлимга ўтмайди).
+  useFocusEffect(
+    useCallback(() => {
+      if (!selecting) return;
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        setSelecting(false);
+        setPicked([]);
+        return true;
+      });
+      return () => sub.remove();
+    }, [selecting]),
+  );
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const removePicked = () =>
     Alert.alert(t("offers.deleteSelected", { n: picked.length }), t("offers.deleteSelectedConfirm", { n: picked.length }), [
