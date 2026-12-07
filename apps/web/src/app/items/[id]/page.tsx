@@ -16,9 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item) return { robots: { index: false } };
   const place = regionLabel(item.city, lang);
   const title = t(lang, "seo.itemTitle", { title: item.title, place });
-  const description = snippet(
-    [item.wants ? t(lang, "seo.itemWants", { wants: item.wants }) : "", item.description || t(lang, "seo.itemFallback", { place })].filter(Boolean).join(" "),
-  );
+  const description = snippet(item.description || t(lang, "seo.itemFallback", { place }));
   return {
     title,
     description,

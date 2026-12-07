@@ -54,7 +54,6 @@ function PickCard({ item, reason, on, onToggle }: { item: Item; reason?: string;
       <View style={{ padding: 8, gap: 2 }}>
         <Text numberOfLines={1} style={{ fontWeight: "700", color: colors.text }}>{item.title}</Text>
         <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>📍 {regionLabel(item.city, lang)}</Text>
-        {item.wants ? <Text numberOfLines={1} style={{ fontSize: 12, color: colors.brandDark }}>⇄ {item.wants}</Text> : null}
         {reason ? (
           <Text style={{ fontSize: 12, color: VIOLET, backgroundColor: "#f5f3ff", borderRadius: 8, padding: 6, marginTop: 4 }}>✨ {reason}</Text>
         ) : null}
@@ -183,7 +182,6 @@ function Swap() {
             <Text numberOfLines={1} style={s.muted}>
               {t("swap.yourItem")}: <Text style={{ fontWeight: "700", color: colors.text }}>{item.title}</Text>
             </Text>
-            {item.wants ? <Text numberOfLines={1} style={{ color: colors.brandDark, fontSize: 13 }}>⇄ {item.wants}</Text> : null}
           </View>
         </View>
 

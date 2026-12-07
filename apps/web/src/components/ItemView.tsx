@@ -292,12 +292,6 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
             </div>
           </div>
 
-          {item.wants && (
-            <div className="rounded-xl bg-brand/5 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-brand">{t("item.wants")}</div>
-              <div className="mt-1 font-medium">{item.wants}</div>
-            </div>
-          )}
 
           {item.description && <p className="whitespace-pre-line text-stone-700">{item.description}</p>}
 

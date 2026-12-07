@@ -29,7 +29,6 @@ function PickCard({ item, reason, on, onToggle }: { item: Item; reason?: string;
         <div className="p-3">
           <div className="truncate font-semibold">{item.title}</div>
           <div className="truncate text-xs text-stone-500">📍 {regionLabel(item.city, lang)} · {item.owner.name}</div>
-          {item.wants && <div className="mt-1 truncate text-xs text-emerald-700">⇄ {item.wants}</div>}
           {reason && <p className="mt-2 rounded-lg bg-violet-50 px-2 py-1.5 text-xs text-violet-800">✨ {reason}</p>}
         </div>
       </button>
@@ -168,7 +167,6 @@ export function SwapView({ id }: { id: string }) {
           <p className="truncate text-stone-600">
             {t("swap.yourItem")}: <b>{item.title}</b>
           </p>
-          {item.wants && <p className="truncate text-sm text-emerald-700">⇄ {item.wants}</p>}
         </div>
       </div>
 

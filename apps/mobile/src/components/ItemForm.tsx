@@ -25,7 +25,6 @@ export function ItemForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [category, setCategory] = useState<string>(initial?.category ?? "");
   const [city, setCity] = useState<string>(initial?.city ?? user?.city ?? "");
-  const [wants, setWants] = useState(initial?.wants ?? "");
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -38,7 +37,7 @@ export function ItemForm({
     api.config().then((c) => setAiOn(!!c.ai)).catch(() => {});
   }, []);
 
-  /** Расмдан AI ёзиб беради: ном, тоифа, тавсиф; «алмашишга нима керак» бўш бўлса — уни ҳам. */
+  /** Расмдан AI ёзиб беради: ном, тоифа, тавсиф. */
   async function aiFill() {
     setAiBusy(true);
     setAiError(null);
@@ -47,17 +46,12 @@ export function ItemForm({
       setTitle(r.title);
       setCategory(r.category);
       setDescription(r.description);
-      if (!wants.trim()) setWants(r.wants);
       setAiResult(r);
     } catch (e) {
       setAiError(e instanceof Error ? e.message : t("common.error"));
     } finally {
       setAiBusy(false);
     }
-  }
-
-  function addIdea(idea: string) {
-    setWants((w) => (w.toLowerCase().includes(idea.toLowerCase()) ? w : (w.trim() ? `${w.trim()}, ${idea}` : idea).slice(0, 300)));
   }
 
   /** Расм қўшиш: камерадан суратга олиш ёки галереядан танлаш. */
@@ -96,7 +90,7 @@ export function ItemForm({
     if (!category || !city) return Alert.alert(t("form.needCategoryRegion"));
     setSaving(true);
     try {
-      await onSubmit({ title: title.trim(), description, category, city, wants: wants.trim() || null, photos });
+      await onSubmit({ title: title.trim(), description, category, city, wants: null, photos });
     } catch (e) {
       Alert.alert(t("form.saveFailed"), e instanceof Error ? e.message : "");
       setSaving(false);
@@ -151,7 +145,7 @@ export function ItemForm({
             {photos.length === 0 ? t("ai.needPhoto") : aiResult ? t("ai.filled") : t("ai.fillHint")}
           </Text>
           {aiError && <Text style={ai.error}>{aiError}</Text>}
-          {aiResult && <AiMatches result={aiResult} onIdea={addIdea} />}
+          {aiResult && <AiMatches result={aiResult} />}
         </View>
       )}
 
@@ -159,38 +153,25 @@ export function ItemForm({
       <Chips label={t("form.category")} value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c.id, label: `${c.icon} ${t(`cat.${c.id}`)}` }))} />
       <Chips label={t("form.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
       <Field label={t("form.description")} value={description} onChangeText={setDescription} multiline maxLength={3000} placeholder={t("form.descriptionPlaceholder")} />
-      <Field label={t("form.wants")} value={wants} onChangeText={setWants} maxLength={300} placeholder={t("form.wantsPlaceholder")} hint={t("form.wantsHint")} />
       <Button title={submitLabel} onPress={submit} loading={saving} disabled={uploading} style={{ marginTop: 4, backgroundColor: colors.brand }} />
     </View>
   );
 }
 
-/** AI таклифлари: нимага алмашиш мумкин ва сайтдаги мос эълонлар. Эълон очилса, орқага қайтганда форма сақланиб қолади. */
-function AiMatches({ result, onIdea }: { result: AiDescribeResult; onIdea: (idea: string) => void }) {
+/** AI таклифлари: сайтдаги мос эълонлар. Эълон очилса, орқага қайтганда форма сақланиб қолади. */
+function AiMatches({ result }: { result: AiDescribeResult }) {
   const { t } = useI18n();
   const { wantedBy, forYou } = result.matches;
   return (
     <View style={{ marginTop: 14, gap: 14 }}>
-      {result.swapIdeas.length > 0 && (
-        <View>
-          <Text style={ai.heading}>{t("ai.ideas")}</Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-            {result.swapIdeas.map((idea) => (
-              <Pressable key={idea} onPress={() => onIdea(idea)} style={({ pressed }) => [ai.chip, pressed && { borderColor: colors.brand }]}>
-                <Text style={ai.chipText}>+ {idea}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      )}
-      <MatchList title={t("ai.wantedBy")} items={wantedBy} showWants />
+      <MatchList title={t("ai.wantedBy")} items={wantedBy} />
       <MatchList title={t("ai.forYou")} items={forYou} />
       <Text style={[s.muted, { fontSize: 12 }]}>{wantedBy.length + forYou.length === 0 ? t("ai.noMatches") : t("ai.matchesHint")}</Text>
     </View>
   );
 }
 
-function MatchList({ title, items, showWants = false }: { title: string; items: Item[]; showWants?: boolean }) {
+function MatchList({ title, items }: { title: string; items: Item[] }) {
   const { t } = useI18n();
   if (!items.length) return null;
   return (
@@ -208,9 +189,7 @@ function MatchList({ title, items, showWants = false }: { title: string; items: 
             )}
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "600", color: colors.text }}>{i.title}</Text>
-              <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>
-                {showWants && i.wants ? t("ai.wants", { wants: i.wants }) : i.owner.name}
-              </Text>
+              <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>{i.owner.name}</Text>
             </View>
           </Pressable>
         ))}
@@ -230,8 +209,6 @@ const ai = StyleSheet.create({
   btnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   error: { marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: "#fef2f2", color: "#b91c1c", fontSize: 13 },
   heading: { fontSize: 14, fontWeight: "700", color: "#44403c" },
-  chip: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: "#c7d2fe", backgroundColor: "#fff" },
-  chipText: { color: "#3730a3", fontSize: 13 },
   match: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
   thumb: { width: 48, height: 48, borderRadius: 10 },
 });

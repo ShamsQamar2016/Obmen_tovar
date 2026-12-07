@@ -22,12 +22,6 @@ export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolea
       {!mine && <HeartButton itemId={item.id} style={{ position: "absolute", top: 8, right: 8 }} />}
       <View style={{ padding: 10 }}>
         <Text numberOfLines={1} style={{ fontWeight: "600", fontSize: 15, color: colors.text }}>{item.title}</Text>
-        {item.wants ? (
-          <Text numberOfLines={1} style={{ fontSize: 13, color: "#57534e", marginTop: 2 }}>
-            <Text style={{ color: colors.brand }}>⇄ </Text>
-            {item.wants}
-          </Text>
-        ) : null}
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 6, gap: 6 }}>
           <Text numberOfLines={1} style={[s.muted, { fontSize: 11, flex: 1 }]}>📍 {regionLabel(item.city, lang)}</Text>
           <Text style={[s.muted, { fontSize: 11 }]}>{timeAgo(item.createdAt, lang)}</Text>

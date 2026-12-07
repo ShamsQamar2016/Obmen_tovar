@@ -221,12 +221,6 @@ export default function ItemScreen() {
               {item.offersCount > 0 ? ` · ${t("item.offersCount", { n: item.offersCount })}` : ""}
             </Text>
           </View>
-          {item.wants ? (
-            <View style={{ backgroundColor: colors.brandSoft, borderRadius: 12, padding: 12 }}>
-              <Text style={{ color: colors.brand, fontSize: 12, fontWeight: "700" }}>{t("item.wants").toUpperCase()}</Text>
-              <Text style={{ fontWeight: "600", marginTop: 2, color: colors.text }}>{item.wants}</Text>
-            </View>
-          ) : null}
           {item.description ? <Text style={{ fontSize: 15, lineHeight: 22, color: "#44403c" }}>{item.description}</Text> : null}
           <Pressable onPress={() => router.push(`/users/${item.owner.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", gap: 10, padding: 10 }]}>
             <Avatar name={item.owner.name} url={item.owner.avatarUrl} />

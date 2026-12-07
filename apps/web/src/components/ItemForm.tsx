@@ -22,7 +22,6 @@ export function ItemForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [category, setCategory] = useState<string>(initial?.category ?? "");
   const [city, setCity] = useState<string>(initial?.city ?? user?.city ?? "");
-  const [wants, setWants] = useState(initial?.wants ?? "");
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -36,7 +35,7 @@ export function ItemForm({
     api.config().then((c) => setAiOn(!!c.ai)).catch(() => {});
   }, []);
 
-  /** Расмдан AI ёзиб беради: ном, тоифа, тавсиф; «алмашишга нима керак» бўш бўлса — уни ҳам. */
+  /** Расмдан AI ёзиб беради: ном, тоифа, тавсиф. */
   async function aiFill() {
     setAiBusy(true);
     setAiError(null);
@@ -45,7 +44,6 @@ export function ItemForm({
       setTitle(r.title);
       setCategory(r.category);
       setDescription(r.description);
-      if (!wants.trim()) setWants(r.wants);
       setAiResult(r);
     } catch (e) {
       setAiError(e instanceof Error ? e.message : t("common.error"));
@@ -81,7 +79,7 @@ export function ItemForm({
     setSaving(true);
     setError(null);
     try {
-      await onSubmit({ title, description, category, city, wants: wants.trim() || null, photos });
+      await onSubmit({ title, description, category, city, wants: null, photos });
     } catch (e) {
       setError(e instanceof Error ? e.message : t("form.saveFailed"));
       setSaving(false);
@@ -144,11 +142,7 @@ export function ItemForm({
             </p>
           </div>
           {aiError && <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{aiError}</div>}
-          {aiResult && <AiMatches result={aiResult} onIdea={(idea) =>
-                setWants((w) =>
-                  w.toLowerCase().includes(idea.toLowerCase()) ? w : (w.trim() ? `${w.trim()}, ${idea}` : idea).slice(0, 300),
-                )
-              } />}
+          {aiResult && <AiMatches result={aiResult} />}
         </div>
       )}
 
@@ -183,12 +177,6 @@ export function ItemForm({
         <textarea id="description" className="input min-h-28" maxLength={3000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("form.descriptionPlaceholder")} />
       </div>
 
-      <div>
-        <label className="label" htmlFor="wants">{t("form.wants")}</label>
-        <input id="wants" className="input" maxLength={300} value={wants} onChange={(e) => setWants(e.target.value)} placeholder={t("form.wantsPlaceholder")} />
-        <p className="mt-1 text-xs text-stone-500">{t("form.wantsHint")}</p>
-      </div>
-
       {!initial && <SafetyTips compact />}
 
       {error && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</div>}
@@ -200,30 +188,13 @@ export function ItemForm({
   );
 }
 
-/** AI таклифлари: нимага алмашиш мумкин ва сайтдаги мос эълонлар (янги варақда очилади — форма йўқолмайди). */
-function AiMatches({ result, onIdea }: { result: AiDescribeResult; onIdea: (idea: string) => void }) {
+/** AI таклифлари: сайтдаги мос эълонлар (янги варақда очилади — форма йўқолмайди). */
+function AiMatches({ result }: { result: AiDescribeResult }) {
   const { t } = useI18n();
   const { wantedBy, forYou } = result.matches;
   return (
     <div className="mt-4 space-y-4">
-      {result.swapIdeas.length > 0 && (
-        <div>
-          <p className="text-sm font-semibold text-stone-700">{t("ai.ideas")}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {result.swapIdeas.map((idea) => (
-              <button
-                key={idea}
-                type="button"
-                onClick={() => onIdea(idea)}
-                className="rounded-full border border-indigo-200 bg-white px-3 py-1 text-sm text-indigo-800 hover:border-brand hover:text-brand"
-              >
-                + {idea}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      <MatchList title={t("ai.wantedBy")} items={wantedBy} showWants />
+      <MatchList title={t("ai.wantedBy")} items={wantedBy} />
       <MatchList title={t("ai.forYou")} items={forYou} />
       {wantedBy.length + forYou.length === 0 ? (
         <p className="text-sm text-stone-500">{t("ai.noMatches")}</p>
@@ -234,7 +205,7 @@ function AiMatches({ result, onIdea }: { result: AiDescribeResult; onIdea: (idea
   );
 }
 
-function MatchList({ title, items, showWants = false }: { title: string; items: Item[]; showWants?: boolean }) {
+function MatchList({ title, items }: { title: string; items: Item[] }) {
   const { t } = useI18n();
   if (!items.length) return null;
   return (
@@ -257,8 +228,7 @@ function MatchList({ title, items, showWants = false }: { title: string; items: 
             )}
             <span className="min-w-0">
               <span className="line-clamp-1 text-sm font-medium">{i.title}</span>
-              {showWants && i.wants && <span className="line-clamp-1 text-xs text-stone-500">{t("ai.wants", { wants: i.wants })}</span>}
-              {!showWants && <span className="line-clamp-1 text-xs text-stone-500">{i.owner.name}</span>}
+              <span className="line-clamp-1 text-xs text-stone-500">{i.owner.name}</span>
             </span>
           </a>
         ))}

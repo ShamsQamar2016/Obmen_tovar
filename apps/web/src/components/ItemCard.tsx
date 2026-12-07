@@ -36,12 +36,6 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
         </div>
         <div className="p-3.5">
           <h3 className="line-clamp-1 font-semibold">{item.title}</h3>
-          {item.wants && (
-            <p className="mt-1.5 line-clamp-1 text-sm text-stone-600">
-              <span className="mr-1 rounded-md bg-brand/10 px-1.5 py-0.5 text-xs font-bold text-brand">⇄</span>
-              {item.wants}
-            </p>
-          )}
           <div className="mt-2 flex items-center justify-between gap-2 text-xs text-stone-500">
             <span className="truncate">📍 {regionLabel(item.city, lang)}</span>
             <span className="shrink-0">{timeAgo(item.createdAt, lang)}</span>
