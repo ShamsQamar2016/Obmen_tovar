@@ -29,8 +29,8 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
         <div className="relative aspect-[4/3] overflow-hidden">
           <ItemPhoto item={item} className="h-full w-full transition group-hover:scale-105" />
           {showStatus && (
-            <div className="absolute left-2 top-2">
-              <ItemBadge status={item.status} />
+            <div className="absolute left-2 right-2 top-2">
+              <ItemBadge status={item.status} deal={item.deal} />
             </div>
           )}
         </div>

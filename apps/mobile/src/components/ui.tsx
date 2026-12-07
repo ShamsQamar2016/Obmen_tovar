@@ -1,4 +1,4 @@
-import { LANGS, LANG_NAMES, categoryIcon, type Item, type ItemStatus, type OfferStatus } from "@obmen/shared";
+import { LANGS, LANG_NAMES, categoryIcon, type Item, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
 import { router } from "expo-router";
 import {
   ActivityIndicator,
@@ -110,7 +110,7 @@ const itemColors: Record<ItemStatus, [string, string]> = {
 
 function Badge({ label, pair }: { label: string; pair: [string, string] }) {
   return (
-    <View style={[s.badge, { backgroundColor: pair[0] }]}>
+    <View style={[s.badge, { backgroundColor: pair[0], maxWidth: "100%" }]}>
       <Text style={{ color: pair[1], fontSize: 12, fontWeight: "600" }}>{label}</Text>
     </View>
   );
@@ -119,8 +119,13 @@ export function OfferBadge({ status }: { status: OfferStatus }) {
   const { t } = useI18n();
   return <Badge label={t(`offerStatus.${status}`)} pair={offerColors[status]} />;
 }
-export function ItemBadge({ status }: { status: ItemStatus }) {
+export function ItemBadge({ status, deal }: { status: ItemStatus; deal?: ItemDeal | null }) {
   const { t } = useI18n();
+  if (status === "RESERVED" && deal) {
+    // Шерик тасдиқлагунча кулранг; шерик тасдиқлагач ёрқин (энди навбат сизда).
+    if (deal.partnerConfirmed) return <Badge label={t("deal.partnerConfirmed")} pair={["#0284c7", "#fff"]} />;
+    return <Badge label={t(deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")} pair={["#e7e5e4", "#57534e"]} />;
+  }
   return <Badge label={t(`itemStatus.${status}`)} pair={itemColors[status]} />;
 }
 

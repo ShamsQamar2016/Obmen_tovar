@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemStatus, OfferStatus } from "@obmen/shared";
+import type { ItemDeal, ItemStatus, OfferStatus } from "@obmen/shared";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 
@@ -80,8 +80,17 @@ const itemColors: Record<ItemStatus, string> = {
   PENDING: "bg-amber-100 text-amber-800",
 };
 
-export function ItemBadge({ status }: { status: ItemStatus }) {
+export function ItemBadge({ status, deal }: { status: ItemStatus; deal?: ItemDeal | null }) {
   const { t } = useI18n();
+  if (status === "RESERVED" && deal) {
+    // Шерик тасдиқлагунча кулранг; шерик тасдиқлагач ёрқин (энди навбат сизда).
+    const bright = deal.partnerConfirmed;
+    return (
+      <span className={`inline-block rounded-2xl px-2.5 py-0.5 text-xs font-medium leading-snug ${bright ? "bg-sky-600 text-white shadow" : "bg-stone-200 text-stone-600"}`}>
+        {t(bright ? "deal.partnerConfirmed" : deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")}
+      </span>
+    );
+  }
   return (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${itemColors[status]}`}>
       {t(`itemStatus.${status}`)}

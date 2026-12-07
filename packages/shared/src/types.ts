@@ -45,6 +45,16 @@ export interface Item {
   createdAt: string;
   updatedAt: string;
   owner: UserPublic;
+  /** Фақат GET /me/items: буюм келишилган алмашувда бўлса, ким тасдиқлагани. */
+  deal?: ItemDeal | null;
+}
+
+export interface ItemDeal {
+  offerId: string;
+  /** Мен «Алмашув бўлди»ни босганманми. */
+  meConfirmed: boolean;
+  /** Шерик «Алмашув бўлди»ни босганми. */
+  partnerConfirmed: boolean;
 }
 
 export interface Offer {

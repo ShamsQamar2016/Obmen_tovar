@@ -748,6 +748,9 @@ export const uz = {
   "user.myActiveItems": "Алмашувдаги буюмларим",
   "user.noItemsMine": "Ҳозир алмашувда буюмингиз йўқ. Алмашувда олган буюмлар яширин ҳолатда туради: «Буюмларим»да уни алмашувга қўйинг.",
   "user.toMyItems": "📦 Буюмларимга ўтиш",
+  "deal.noneConfirmed": "Келишилган · ҳали тасдиқланмаган",
+  "deal.waitPartner": "Келишилган · шерик тасдиқламаган",
+  "deal.partnerConfirmed": "Шерик тасдиқлади · энди сиз тасдиқланг",
 } as const;
 
 export type TKey = keyof typeof uz;

@@ -724,4 +724,7 @@ export const zh: Dict = {
   "user.myActiveItems": "我的可交换物品",
   "user.noItemsMine": "你目前没有可交换的物品。交换得到的物品默认隐藏：请在“我的物品”中将其上架交换。",
   "user.toMyItems": "📦 前往我的物品",
+  "deal.noneConfirmed": "已约定 · 尚未确认",
+  "deal.waitPartner": "已约定 · 对方尚未确认",
+  "deal.partnerConfirmed": "对方已确认 · 请您确认",
 };

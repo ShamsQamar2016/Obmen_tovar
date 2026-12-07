@@ -735,4 +735,7 @@ export const oz: Dict = {
   "user.myActiveItems": "Almashuvdagi buyumlarim",
   "user.noItemsMine": "Hozir almashuvda buyumingiz yoʻq. Almashuvda olgan buyumlar yashirin holatda turadi: «Buyumlarim»da uni almashuvga qoʻying.",
   "user.toMyItems": "📦 Buyumlarimga oʻtish",
+  "deal.noneConfirmed": "Kelishilgan · hali tasdiqlanmagan",
+  "deal.waitPartner": "Kelishilgan · sherik tasdiqlamagan",
+  "deal.partnerConfirmed": "Sherik tasdiqladi · endi siz tasdiqlang",
 };

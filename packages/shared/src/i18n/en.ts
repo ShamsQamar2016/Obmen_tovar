@@ -728,4 +728,7 @@ export const en: Dict = {
   "user.myActiveItems": "My items available for swap",
   "user.noItemsMine": "You have no items up for swap right now. Items you receive in a swap are hidden: put them up for swap in My items.",
   "user.toMyItems": "📦 Go to My items",
+  "deal.noneConfirmed": "Agreed · not confirmed yet",
+  "deal.waitPartner": "Agreed · partner hasn't confirmed",
+  "deal.partnerConfirmed": "Partner confirmed · your turn",
 };

@@ -15,8 +15,8 @@ export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolea
     <Pressable onPress={() => router.push(`/items/${item.id}`)} style={({ pressed }) => [s.card, { flex: 1, overflow: "hidden", opacity: pressed ? 0.9 : 1 }]}>
       <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 4 / 3 }} />
       {showStatus && (
-        <View style={{ position: "absolute", top: 8, left: 8 }}>
-          <ItemBadge status={item.status} />
+        <View style={{ position: "absolute", top: 8, left: 8, right: 8, alignItems: "flex-start" }}>
+          <ItemBadge status={item.status} deal={item.deal} />
         </View>
       )}
       {!mine && <HeartButton itemId={item.id} style={{ position: "absolute", top: 8, right: 8 }} />}
