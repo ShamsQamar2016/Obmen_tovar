@@ -734,4 +734,5 @@ export const en: Dict = {
   "item.createdOk": "Your item has been posted! You can find it in My items.",
   "item.createdPending": "Your listing was received and sent to an admin for review. You can find it in My items.",
   "item.listedMark": "Up for swap",
+  "err.liveAnimal": "Live animals can't be listed. You can list food, cages, toys and accessories for them.",
 };

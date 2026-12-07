@@ -741,4 +741,5 @@ export const oz: Dict = {
   "item.createdOk": "Buyumingiz muvaffaqiyatli qoʻyildi! Endi uni «Buyumlarim» boʻlimida koʻrishingiz mumkin.",
   "item.createdPending": "Eʼloningiz qabul qilindi va admin tekshiruviga yuborildi. Uni «Buyumlarim» boʻlimida koʻrishingiz mumkin.",
   "item.listedMark": "Almashuvga qoʻyilgan",
+  "err.liveAnimal": "Tirik jonivorlarni joylash taqiqlangan. Ular uchun ozuqa, qafas, oʻyinchoq va jihozlarni joylashingiz mumkin.",
 };

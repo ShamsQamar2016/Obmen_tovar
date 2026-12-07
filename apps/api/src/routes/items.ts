@@ -3,12 +3,13 @@ import type { Prisma } from "@prisma/client";
 import { CATEGORY_IDS, LANGS, MAX_PHOTOS, REGIONS, translate, type TKey } from "@obmen/shared";
 import { z } from "zod";
 import { optionalAuth, requireAuth, userId } from "../lib/auth";
-import { conflict, forbidden, notFound } from "../lib/errors";
+import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
 import { absUrl } from "../lib/serialize";
 import { escapeLike, scriptVariants } from "../lib/translit";
 import { closeOffersForWithdrawnItem } from "../services/offers";
 import { findAdmins, isAdmin } from "../lib/admin";
+import { looksLikeLiveAnimal } from "../lib/animals";
 import { looksReligious } from "../lib/religious";
 import { requireAgeConfirmed } from "../lib/age";
 import { holdForApproval } from "../services/moderation";
@@ -167,6 +168,8 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
   app.post("/items", { preHandler: requireAuth }, async (req, reply) => {
     const body = parse(itemBody, req.body);
     await requireAgeConfirmed(db, userId(req));
+    // Тирик жониворлар тақиқланган (админлар учун ҳам).
+    if (looksLikeLiveAnimal(body.title, body.description)) throw badRequest("err.liveAnimal", "live_animal");
     const item = await db.item.create({
       data: { ...body, wants: body.wants || null, ownerId: userId(req) },
       include: { owner: true },
@@ -195,6 +198,10 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     }
 
     const { status, ...fields } = body;
+    if ((fields.title !== undefined || fields.description !== undefined) &&
+      looksLikeLiveAnimal(fields.title ?? item.title, fields.description ?? item.description)) {
+      throw badRequest("err.liveAnimal", "live_animal");
+    }
     if (status && item.status === "PENDING") throw conflict("err.itemPending", "item_pending");
     if (status === "HIDDEN" && item.status === "ACTIVE") {
       const r = await closeOffersForWithdrawnItem(db, userId(req), id, false);
