@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AgeGate } from "../components/AgeGate";
 import { AuthProvider } from "../lib/auth";
 import { FavoritesProvider } from "../lib/favorites";
@@ -30,16 +31,19 @@ function UpdatingBanner() {
 
 function AppStack() {
   const { t } = useI18n();
+  // Android экранни тўлиқ эгаллайди (edge-to-edge): ички саҳифаларнинг пастки қисми (масалан «Сақлаш»)
+  // телефоннинг пастки тугмалари остида қолмасин. Пастки менюли экранлар буни менюнинг ўзида ҳисоблайди.
+  const insets = useSafeAreaInsets();
   return (
     <Stack
       screenOptions={{
         headerTintColor: colors.brand,
         headerTitleStyle: { color: colors.text },
-        contentStyle: { backgroundColor: colors.bg },
+        contentStyle: { backgroundColor: colors.bg, paddingBottom: insets.bottom },
         headerBackTitle: t("common.back"),
       }}
     >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       <Stack.Screen name="login" options={{ title: t("nav.login"), presentation: "modal" }} />
       <Stack.Screen name="language" options={{ title: `🌐 ${t("common.language")}`, presentation: "modal" }} />
       <Stack.Screen name="items/[id]" options={{ title: t("nav.item") }} />
