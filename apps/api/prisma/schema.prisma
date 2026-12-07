@@ -309,3 +309,12 @@ model Feedback {
   @@index([status, createdAt])
   @@index([userId])
 }
+
+/// Илованинг янги версияси (GitHub релизи) ҳақида Telegram'да хабар юборилган версиялар.
+/// Ҳар бир версия учун хабар фақат бир марта кетади.
+model AppRelease {
+  version    String   @id
+  /// Хабар етиб борган фойдаланувчилар сони.
+  recipients Int      @default(0)
+  createdAt  DateTime @default(now())
+}

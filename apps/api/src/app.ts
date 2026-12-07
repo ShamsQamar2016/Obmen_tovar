@@ -27,7 +27,9 @@ import { aiRoutes } from "./routes/ai";
 import { claudeAi, type AiClient } from "./services/ai";
 import { AiModeration } from "./services/ai-moderation";
 import { isAdmin } from "./lib/admin";
+import { AppReleaseNotifier, githubLatest, type LatestRelease } from "./lib/app-release";
 import { blockedUsers } from "./lib/auth";
+import { appReleaseRoutes } from "./routes/app-release";
 import { fireAndForget, type Notifier, type NotifyEvent } from "./telegram/notifier";
 
 export interface AppDeps {
@@ -42,9 +44,11 @@ export interface AppDeps {
   /** Тестлар учун: AI мижозини алмаштириш (null — ўчиқ). */
   ai?: AiClient | null;
   indexNow?: IndexNow;
+  /** Тестлар учун: охирги APK версиясини GitHub ўрнига бошқа манбадан олиш. */
+  latestRelease?: LatestRelease;
 }
 
-export async function buildApp({ db, cfg, notifier, logger = false, googleVerify, mailer, ai, indexNow: indexNowDep }: AppDeps) {
+export async function buildApp({ db, cfg, notifier, logger = false, googleVerify, mailer, ai, indexNow: indexNowDep, latestRelease }: AppDeps) {
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 1024 * 1024 });
 
   await app.register(cors, {
@@ -94,6 +98,12 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
     ai: aiClient,
     indexNow:
       indexNowDep ?? (indexNowEnabled(cfg.publicWebUrl) ? indexNow(cfg.publicWebUrl, (e) => app.log.warn(e, "indexnow failed")) : noIndexNow),
+    appRelease: new AppReleaseNotifier({
+      db,
+      notifier,
+      latest: latestRelease ?? githubLatest(cfg.githubRepo),
+      onError: (e) => app.log.warn(e, "app release notification failed"),
+    }),
     aiModeration: new AiModeration({ db, cfg, ai: aiClient, storage, emit, onError: (e) => app.log.error(e, "ai moderation failed") }),
   };
 
@@ -106,6 +116,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
   await app.register(async (s) => adminRoutes(s, ctx));
   await app.register(async (s) => aiRoutes(s, ctx));
   await app.register(async (s) => feedbackRoutes(s, ctx));
+  await app.register(async (s) => appReleaseRoutes(s, ctx));
 
   // Блокланганлар рўйхатини хотирага юклаймиз (requireAuth шуни текширади).
   blockedUsers.clear();

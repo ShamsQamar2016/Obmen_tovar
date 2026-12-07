@@ -1,4 +1,5 @@
 import type { Config } from "../config";
+import type { AppReleaseNotifier } from "../lib/app-release";
 import type { Db } from "../lib/db";
 import type { IndexNow } from "../lib/indexnow";
 import type { Mailer } from "../lib/mail";
@@ -26,4 +27,6 @@ export interface Ctx {
   aiModeration: AiModeration;
   /** Bing ва Яндексга янги/ўзгарган эълонлар ҳақида хабар (ўчиқ бўлса — ҳеч нарса қилмайди). */
   indexNow: IndexNow;
+  /** Янги APK чиққанда Telegram'да «янги иловани юклаб олинг» хабари. */
+  appRelease: AppReleaseNotifier;
 }

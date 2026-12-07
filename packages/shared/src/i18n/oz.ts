@@ -717,4 +717,6 @@ export const oz: Dict = {
   "profile.appUpdate": "Oxirgi yangilanish",
   "profile.appUpdateNone": "yoʻq (APK'ning oʻzi)",
   "app.updating": "🔄 Yangi versiya yuklandi, ilova yangilanmoqda…",
+  "bot.appRelease": "📲 Obmen Tovar ilovasining yangi versiyasi chiqdi: <b>{version}</b>\n\nYangilangan ilovani koʻchirib oling: tugmani bosing va APK'ni eskisining ustidan oʻrnating. Hisobingiz va eʼlonlaringiz saqlanib qoladi.\n\nIlovadan foydalanmasangiz, saytda ishlashda davom etavering.",
+  "bot.btnDownload": "📥 Yangi ilovani yuklab olish",
 };

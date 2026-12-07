@@ -26,6 +26,8 @@ export interface Config {
   port: number;
   publicApiUrl: string;
   publicWebUrl: string;
+  /** APK релизлари турадиган GitHub репозиторийси (owner/name). */
+  githubRepo: string;
   jwtSecret: string;
   uploadDir: string;
   /** Берилган бўлса, расмлар Cloudinary'да сақланади. */
@@ -68,6 +70,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     // Render ўзи RENDER_EXTERNAL_URL беради (https://...onrender.com).
     publicApiUrl: normalizeUrl(env.PUBLIC_API_URL || env.RENDER_EXTERNAL_URL || "http://localhost:4000"),
     publicWebUrl: normalizeUrl(env.PUBLIC_WEB_URL || "http://localhost:3000"),
+    githubRepo: /^[\w.-]+\/[\w.-]+$/.test(env.GITHUB_REPO ?? "") ? env.GITHUB_REPO! : "ShamsQamar2016/Obmen_tovar",
     jwtSecret,
     uploadDir: env.UPLOAD_DIR ?? "./uploads",
     cloudinary: parseCloudinaryUrl(env.CLOUDINARY_URL),

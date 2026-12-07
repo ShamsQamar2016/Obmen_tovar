@@ -11,6 +11,10 @@ on:
       version:
         description: "App version, e.g. 0.3.0"
         required: true
+      notify:
+        description: "Send a Telegram message asking users to download the new app"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -48,3 +52,13 @@ jobs:
             --title "Obmen Tovar $VERSION (Android)" \
             --notes "Android APK. Install guide: /download page on the website." \
             --latest
+
+      # Telegram'и уланган фойдаланувчиларга «янги иловани юклаб олинг» хабари.
+      # API версияни GitHub'нинг ўзидан текширади ва ҳар бир версия учун фақат бир марта юборади.
+      # Render'даги API ухлаб ётган бўлиши мумкин, шунинг учун бир неча марта уринамиз.
+      - name: Notify users in Telegram
+        if: ${{ inputs.notify }}
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 6 --retry-delay 20 --retry-all-errors --max-time 120 \
+            -X POST https://obmen-tovar-api.onrender.com/app-release/notify

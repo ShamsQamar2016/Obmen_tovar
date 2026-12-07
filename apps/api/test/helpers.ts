@@ -11,7 +11,13 @@ import type { AiClient } from "../src/services/ai";
 import { TEST_DB } from "./global-setup";
 
 export async function setupTestApp(
-  opts: { googleVerify?: GoogleVerifier | null; mailer?: Mailer; env?: Record<string, string>; ai?: AiClient | null } = {},
+  opts: {
+    googleVerify?: GoogleVerifier | null;
+    mailer?: Mailer;
+    env?: Record<string, string>;
+    ai?: AiClient | null;
+    latestRelease?: () => Promise<string | null>;
+  } = {},
 ) {
   const db = new PrismaClient({ datasourceUrl: TEST_DB });
   const cfg = loadConfig({
@@ -24,7 +30,7 @@ export async function setupTestApp(
     ...opts.env,
   });
   const notifier = new MemoryNotifier();
-  const { app, ctx } = await buildApp({ db, cfg, notifier, googleVerify: opts.googleVerify ?? null, mailer: opts.mailer, ai: opts.ai ?? null });
+  const { app, ctx } = await buildApp({ db, cfg, notifier, googleVerify: opts.googleVerify ?? null, mailer: opts.mailer, ai: opts.ai ?? null, latestRelease: opts.latestRelease ?? (async () => null) });
   await app.ready();
 
   async function reset() {

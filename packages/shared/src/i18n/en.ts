@@ -710,4 +710,6 @@ export const en: Dict = {
   "profile.appUpdate": "Last update",
   "profile.appUpdateNone": "none (original APK)",
   "app.updating": "🔄 New version downloaded, updating the app…",
+  "bot.appRelease": "📲 A new version of the Obmen Tovar app is out: <b>{version}</b>\n\nDownload the updated app: tap the button and install the APK over the old one. Your account and listings are kept.\n\nIf you don't use the app, just keep using the website.",
+  "bot.btnDownload": "📥 Download the new app",
 };

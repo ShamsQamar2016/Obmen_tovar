@@ -706,4 +706,6 @@ export const zh: Dict = {
   "profile.appUpdate": "最近更新",
   "profile.appUpdateNone": "无（APK 原始版本）",
   "app.updating": "🔄 已下载新版本，应用正在更新…",
+  "bot.appRelease": "📲 Obmen Tovar 应用已发布新版本：<b>{version}</b>\n\n请下载更新后的应用：点击按钮，直接覆盖安装 APK。你的账户和物品都会保留。\n\n如果你不使用应用，继续使用网站即可。",
+  "bot.btnDownload": "📥 下载新版应用",
 };

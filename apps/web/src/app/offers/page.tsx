@@ -9,7 +9,63 @@ import { api } from "@/lib/api";
 import { useLoad, useRequireAuth } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
-function OfferRow({ o, incoming, select }: { o: Offer; incoming: boolean; select?: { checked: boolean; toggle: () => void } }) {
+type Action = "accept" | "reject" | "cancel" | "confirm";
+
+/**
+ * Рўйхатнинг ўзидан тез жавоб: ✓ / ✕. Ҳар бири олдин тасдиқ сўрайди.
+ * Келган таклиф: қабул / рад. Юборилган таклиф: қайтариб олиш.
+ * Келишилган алмашув: «алмашув бўлди» / бекор қилиш.
+ */
+function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; onDone: () => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const myConfirmed = incoming ? o.toConfirmed : o.fromConfirmed;
+
+  async function run(question: string, action: Action) {
+    if (!confirm(question)) return;
+    setBusy(true);
+    try {
+      await api.offerAction(o.id, action);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : t("common.error"));
+    } finally {
+      setBusy(false);
+      onDone();
+    }
+  }
+
+  let yes: { label: string; go: () => void } | null = null;
+  let no: { label: string; go: () => void } | null = null;
+  if (o.status === "PENDING" && incoming) {
+    yes = { label: t("offer.accept"), go: () => run(`${t("offer.accept")}?\n\n${t("offer.acceptNote")}`, "accept") };
+    no = { label: t("offer.reject"), go: () => run(t("offer.rejectConfirm"), "reject") };
+  } else if (o.status === "PENDING") {
+    no = { label: t("offer.withdraw"), go: () => run(t("offer.withdrawConfirm"), "cancel") };
+  } else if (o.status === "ACCEPTED") {
+    if (!myConfirmed) {
+      const give = incoming ? o.targetItem.title : o.offeredItem.title;
+      const get = incoming ? o.offeredItem.title : o.targetItem.title;
+      yes = { label: t("offer.done"), go: () => run(t("offer.doneConfirm", { give, get }), "confirm") };
+    }
+    no = { label: t("offer.cancel"), go: () => run(t("offer.cancelConfirm"), "cancel") };
+  }
+  if (!yes && !no) return null;
+  const base = "flex h-10 w-10 items-center justify-center rounded-full text-lg font-black transition disabled:opacity-40";
+  return (
+    <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+      {yes && (
+        <button type="button" onClick={yes.go} disabled={busy} title={yes.label} aria-label={yes.label}
+          className={`${base} bg-brand text-white hover:brightness-110`}>✓</button>
+      )}
+      {no && (
+        <button type="button" onClick={no.go} disabled={busy} title={no.label} aria-label={no.label}
+          className={`${base} border-2 border-red-600 bg-white text-red-600 hover:bg-red-50`}>✕</button>
+      )}
+    </div>
+  );
+}
+
+function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: boolean; select?: { checked: boolean; toggle: () => void }; onChanged: () => void }) {
   const { t, lang } = useI18n();
   const mine = incoming ? o.targetItem : o.offeredItem;
   const theirs = incoming ? o.offeredItem : o.targetItem;
@@ -51,7 +107,11 @@ function OfferRow({ o, incoming, select }: { o: Offer; incoming: boolean; select
       {body}
     </div>
   ) : (
-    <Link href={`/offers/${o.id}`} className={cls}>{body}</Link>
+    // Тугмалар ҳавола ичида эмас, ёнида: ҳавола ичида тугма бўлмасин.
+    <div className="card flex items-center gap-2 p-3 transition hover:shadow-md sm:gap-4 sm:p-4">
+      <Link href={`/offers/${o.id}`} className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">{body}</Link>
+      <QuickActions o={o} incoming={incoming} onDone={onChanged} />
+    </div>
   );
 }
 
@@ -163,7 +223,7 @@ export default function OffersPage() {
                   </h2>
                   {g.offers.map((o) => (
                     <OfferRow key={o.id} o={o} incoming={box === "incoming"}
-                      select={selecting ? { checked: picked.includes(o.id), toggle: () => toggle(o.id) } : undefined} />
+                      select={selecting ? { checked: picked.includes(o.id), toggle: () => toggle(o.id) } : undefined} onChanged={reload} />
                   ))}
                 </section>
               ))}

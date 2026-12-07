@@ -34,6 +34,8 @@ export type NotifyEvent =
   | { type: "feedback_new"; admins: User[]; feedback: Feedback & { user: User | null } }
   /** Админ мурожаатга жавоб берди — фойдаланувчига (Telegram'и бор бўлса). */
   | { type: "feedback_reply"; user: User; feedback: Feedback }
+  /** Илованинг янги версияси (APK) чиқди: янгисини юклаб олишга чақирув. */
+  | { type: "app_release"; user: User; version: string }
   /** Паролни тиклаш ҳаволаси (хабарномалар ўчиқ бўлса ҳам юборилади). */
   | { type: "password_reset"; user: User; link: string }
   /** Админ ҳисобига кирилди — ўша админнинг ўзига огоҳлантириш. */

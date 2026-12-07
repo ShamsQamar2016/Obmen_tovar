@@ -47,6 +47,8 @@ interface Outgoing {
   photo?: string | null;
   /** Хабарномалар ўчиқ бўлса ҳам юбориш (масалан, паролни тиклаш). */
   force?: boolean;
+  /** «Иловада очиш» тугмасисиз (масалан, иловани янгилаш хабарида эски илова керак эмас). */
+  noApp?: boolean;
 }
 
 export class TelegramNotifier implements Notifier {
@@ -70,7 +72,7 @@ export class TelegramNotifier implements Notifier {
   /** Ҳар бир хабар остида — «🌐 Сайтга кириш» (сайт бош саҳифаси). */
   withSiteButton(out: Outgoing): KB | undefined {
     const { t } = tFor(out.to);
-    return addSiteRow(out.keyboard, this.cfg.publicWebUrl, t("bot.btnSite"), t("bot.btnApp"));
+    return addSiteRow(out.keyboard, this.cfg.publicWebUrl, t("bot.btnSite"), out.noApp ? undefined : t("bot.btnApp"));
   }
 
   /** Ҳар бир хабар қабул қилувчининг ўз тилида ясалади. */
@@ -80,6 +82,12 @@ export class TelegramNotifier implements Notifier {
       const url = publicUrl(this.cfg.publicWebUrl, ev.link.slice(this.cfg.publicWebUrl.length));
       const kb = url ? new InlineKeyboard().url(t("bot.btnResetPassword"), url) : undefined;
       return [{ to: ev.user, force: true, keyboard: kb, text: t("bot.passwordReset") + (url ? "" : `\n${esc(ev.link)}`) }];
+    }
+    if (ev.type === "app_release") {
+      const { t } = tFor(ev.user);
+      const kb = new InlineKeyboard();
+      this.link(kb, t("bot.btnDownload"), "/download");
+      return [{ to: ev.user, noApp: true, keyboard: kb, text: t("bot.appRelease", { version: esc(ev.version) }) }];
     }
     if (ev.type === "admin_login") {
       const { t } = tFor(ev.user);
