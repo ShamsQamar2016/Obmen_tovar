@@ -788,4 +788,6 @@ export const en: Dict = {
   "photo.zoomHint": "Pinch or double-tap to zoom",
   "photo.open": "Open photo full size",
   "photo.zoomHintWeb": "Tap the photo to zoom, then move your finger or mouse to look around",
+  "item.kindSwap": "For swap",
+  "item.kindFree": "Free to take",
 };

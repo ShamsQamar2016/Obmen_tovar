@@ -19,6 +19,19 @@ export function ItemPhoto({ item, className = "" }: { item: Item; className?: st
   );
 }
 
+/** Расм бурчагидаги белги: 🎁 — текинга берилади, яшил скрепка — алмашиш учун. */
+export function KindMark({ free, label, className = "" }: { free: boolean; label: string; className?: string }) {
+  return free ? (
+    <span title={label} aria-label={label} className={`flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-lg shadow-md ring-2 ring-rose-400 ${className}`}>🎁</span>
+  ) : (
+    <span title={label} aria-label={label} className={`flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#16a34a] text-white shadow-md ring-2 ring-white ${className}`}>
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+      </svg>
+    </span>
+  );
+}
+
 /** «🎁 Текин» белгиси: текинга бериладиган буюм. */
 export function FreeBadge({ label, className = "" }: { label: string; className?: string }) {
   return <span className={`rounded-full bg-rose-500 px-2.5 py-1 text-xs font-bold text-white shadow-sm ${className}`}>{label}</span>;
@@ -34,11 +47,11 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
         <div className="relative aspect-[4/3] overflow-hidden">
           <ItemPhoto item={item} className="h-full w-full transition group-hover:scale-105" />
           {showStatus && (
-            <div className="absolute left-2 right-2 top-2">
+            <div className="absolute left-2 right-12 top-2">
               <ItemBadge status={item.status} deal={item.deal} />
             </div>
           )}
-          {item.free && <FreeBadge className="absolute bottom-2 left-2" label={t("free.badge")} />}
+          <KindMark free={item.free} label={t(item.free ? "item.kindFree" : "item.kindSwap")} className="absolute right-2 top-2" />
         </div>
         <div className="p-3.5">
           <h3 className="line-clamp-1 font-semibold">{item.title}</h3>
@@ -48,7 +61,7 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
           </div>
         </div>
       </Link>
-      {!mine && <HeartButton itemId={item.id} className="absolute right-2 top-2" />}
+      {!mine && <HeartButton itemId={item.id} className="absolute right-12 top-2" />}
     </div>
   );
 }

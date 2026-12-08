@@ -808,6 +808,8 @@ export const uz = {
   "photo.zoomHint": "Катталаштириш учун икки бармоқ билан кенгайтиринг ёки икки марта босинг",
   "photo.open": "Расмни катта қилиб кўриш",
   "photo.zoomHintWeb": "Катталаштириш учун расмни босинг, кейин бармоқ ёки сичқонча билан суриб кўринг",
+  "item.kindSwap": "Алмашиш учун",
+  "item.kindFree": "Текинга берилади",
 } as const;
 
 export type TKey = keyof typeof uz;

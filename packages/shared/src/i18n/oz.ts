@@ -795,4 +795,6 @@ export const oz: Dict = {
   "photo.zoomHint": "Kattalashtirish uchun ikki barmoq bilan kengaytiring yoki ikki marta bosing",
   "photo.open": "Rasmni katta qilib koʻrish",
   "photo.zoomHintWeb": "Kattalashtirish uchun rasmni bosing, keyin barmoq yoki sichqoncha bilan surib koʻring",
+  "item.kindSwap": "Almashish uchun",
+  "item.kindFree": "Tekinga beriladi",
 };

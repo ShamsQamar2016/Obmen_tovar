@@ -784,4 +784,6 @@ export const zh: Dict = {
   "photo.zoomHint": "双指张开或双击即可放大",
   "photo.open": "查看大图",
   "photo.zoomHintWeb": "点击照片放大，然后用手指或鼠标移动查看",
+  "item.kindSwap": "用于交换",
+  "item.kindFree": "免费赠送",
 };
