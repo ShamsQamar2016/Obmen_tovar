@@ -779,4 +779,12 @@ export const ru: Dict = {
   "free.tile": "Даром",
   "common.close": "Закрыть",
   "offerForm.pickHint": "👆 Выберите свою вещь",
+  "offerForm.terms": "Условия обмена",
+  "offerForm.even": "🔄 Меняю баш на баш",
+  "offerForm.evenHint": "Без доплаты",
+  "offerForm.iPay": "💰 Я доплачу",
+  "offerForm.theyPay": "💵 Пусть доплатят мне",
+  "offerForm.needAmount": "Укажите сумму",
+  "offerForm.next": "Далее →",
+  "offerForm.otherItem": "← Другая вещь",
 };

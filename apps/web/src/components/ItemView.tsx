@@ -46,51 +46,13 @@ function Gallery({ item, overlay }: { item: Item; overlay?: React.ReactNode }) {
   );
 }
 
+type CashMode = "even" | "iPay" | "theyPay";
+
 function OfferForm({ target }: { target: ItemDetail }) {
-  const router = useRouter();
   const { t } = useI18n();
   const mine = useLoad(() => api.myItems(), []);
-  const [selected, setSelected] = useState<string | null>(null);
-  /** Бутун экранли буюм танлаш ойнаси очиқми. */
-  const [picking, setPicking] = useState(false);
-  useEffect(() => {
-    if (!picking) return;
-    // Ойна очиқ пайтда орқадаги саҳифа сурилмайди; Esc ёпади.
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPicking(false);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [picking]);
-  const [cash, setCash] = useState("");
-  const [cashDir, setCashDir] = useState<"me" | "them">("me");
-  const [message, setMessage] = useState("");
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
+  const [open, setOpen] = useState(false);
   const available = (mine.data ?? []).filter((i) => i.status === "ACTIVE" || i.status === "HIDDEN");
-
-  async function submit() {
-    if (!selected) return setError(t("offerForm.chooseItemError"));
-    setSending(true);
-    setError(null);
-    try {
-      const amount = Number(cash.replace(/\s/g, "")) || 0;
-      const offer = await api.createOffer({
-        targetItemId: target.id,
-        offeredItemId: selected,
-        cashTopUp: cashDir === "me" ? amount : -amount,
-        message: message.trim() || null,
-      });
-      router.push(`/offers/${offer.id}`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("offerForm.sendFailed"));
-      setSending(false);
-    }
-  }
 
   if (mine.loading) return <Spinner />;
   if (!available.length) {
@@ -101,66 +63,150 @@ function OfferForm({ target }: { target: ItemDetail }) {
       </div>
     );
   }
-
   return (
     <div className="space-y-4">
-      <div>
-        <span className="label">{t("offerForm.cash")}</span>
-        <div className="flex gap-2">
-          <select className="input !w-auto" value={cashDir} onChange={(e) => setCashDir(e.target.value as "me" | "them")}>
-            <option value="me">{t("offerForm.iAdd")}</option>
-            <option value="them">{t("offerForm.youAdd")}</option>
-          </select>
-          <input className="input" inputMode="numeric" placeholder={`0 ${t("money.currency")}`} value={cash} onChange={(e) => setCash(e.target.value.replace(/[^\d\s]/g, ""))} />
-        </div>
-      </div>
-      <div>
-        <label className="label" htmlFor="msg">{t("offerForm.message")}</label>
-        <textarea id="msg" className="input min-h-20" maxLength={1000} placeholder={t("offerForm.messagePlaceholder")} value={message} onChange={(e) => setMessage(e.target.value)} />
-      </div>
       <SafetyTips compact />
-      {error && !picking && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {/* Буюм танлаш бутун экранда очилади: буюмлар кўп бўлса ҳам топиш осон. */}
-      <button className="btn-primary w-full" onClick={() => setPicking(true)}>
+      {/* Буюм танлаш ва алмашув шарти бутун экранли ойнада: буюмлар кўп бўлса ҳам топиш осон. */}
+      <button className="btn-primary w-full" onClick={() => setOpen(true)}>
         {t("offerForm.send")}
       </button>
-      {picking && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-stone-50" role="dialog" aria-modal="true" aria-label={t("offerForm.chooseItem")}>
-          <div className="flex items-center gap-3 border-b border-stone-200 bg-white px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-            <h2 className="flex-1 text-lg font-bold">{t("offerForm.chooseItem")}</h2>
-            <button type="button" onClick={() => setPicking(false)} className="px-2 text-2xl leading-none text-stone-700" aria-label={t("common.close")}>✕</button>
+      {open && <OfferWizard target={target} items={available} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/**
+ * Бутун экранли икки қадам: 1) ўз буюмини катта расмлардан танлаш; 2) алмашув шарти
+ * (ўзини ўзига / мен пул қўшаман / у менга қўшсин + миқдор) ва хабар, кейин юбориш.
+ */
+function OfferWizard({ target, items, onClose }: { target: ItemDetail; items: Item[]; onClose: () => void }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const [step, setStep] = useState<"pick" | "terms">("pick");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [mode, setMode] = useState<CashMode>("even");
+  const [cash, setCash] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const chosen = items.find((i) => i.id === selected) ?? null;
+  const amount = Number(cash.replace(/\D/g, "")) || 0;
+  const needAmount = mode !== "even" && amount <= 0;
+
+  useEffect(() => {
+    // Ойна очиқ пайтда орқадаги саҳифа сурилмайди; Esc ёпади.
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  async function submit() {
+    if (!selected || needAmount) return;
+    setSending(true);
+    setError(null);
+    try {
+      const cashTopUp = mode === "iPay" ? amount : mode === "theyPay" ? -amount : 0;
+      const offer = await api.createOffer({ targetItemId: target.id, offeredItemId: selected, cashTopUp, message: message.trim() || null });
+      router.push(`/offers/${offer.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("offerForm.sendFailed"));
+      setSending(false);
+    }
+  }
+
+  const option = (m: CashMode, title: string, hint?: string) => {
+    const on = mode === m;
+    return (
+      <div key={m} className={`rounded-2xl border p-4 transition ${on ? "border-brand bg-brand/5 ring-1 ring-brand" : "border-stone-200 bg-white hover:bg-stone-50"}`}>
+        <label className="flex cursor-pointer items-center gap-3">
+          <input type="radio" name="cash-mode" checked={on} onChange={() => setMode(m)} className="h-5 w-5 shrink-0 accent-brand" />
+          <span>
+            <span className="block font-semibold">{title}</span>
+            {hint && <span className="block text-xs text-stone-500">{hint}</span>}
+          </span>
+        </label>
+        {on && m !== "even" && (
+          <input
+            className="input mt-3"
+            inputMode="numeric"
+            autoFocus
+            placeholder={t("offerForm.amount")}
+            value={cash}
+            onChange={(e) => setCash(e.target.value.replace(/[^\d\s]/g, ""))}
+          />
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-stone-50" role="dialog" aria-modal="true" aria-label={step === "pick" ? t("offerForm.chooseItem") : t("offerForm.terms")}>
+      <div className="flex items-center gap-3 border-b border-stone-200 bg-white px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+        <h2 className="flex-1 text-lg font-bold">{step === "pick" ? t("offerForm.chooseItem") : t("offerForm.terms")}</h2>
+        <button type="button" onClick={onClose} className="px-2 text-2xl leading-none text-stone-700" aria-label={t("common.close")}>✕</button>
+      </div>
+      <div className="flex-1 overflow-y-auto p-3">
+        {step === "pick" ? (
+          <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {items.map((i) => {
+              const on = selected === i.id;
+              return (
+                <button
+                  key={i.id}
+                  type="button"
+                  onClick={() => setSelected(i.id)}
+                  aria-pressed={on}
+                  className={`card relative overflow-hidden text-left transition ${on ? "ring-4 ring-brand" : "hover:shadow-md"}`}
+                >
+                  <ItemPhoto item={i} className="aspect-square w-full" />
+                  {on && <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-brand text-lg font-black text-white">✓</span>}
+                  <span className="block p-2.5">
+                    <span className="line-clamp-2 font-medium">{i.title}</span>
+                    {i.status === "HIDDEN" && <span className="text-xs text-stone-400">{t("offerForm.hidden")}</span>}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <div className="flex-1 overflow-y-auto p-3">
-            <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {available.map((i) => {
-                const on = selected === i.id;
-                return (
-                  <button
-                    key={i.id}
-                    type="button"
-                    onClick={() => setSelected(i.id)}
-                    aria-pressed={on}
-                    className={`card relative overflow-hidden text-left transition ${on ? "ring-4 ring-brand" : "hover:shadow-md"}`}
-                  >
-                    <ItemPhoto item={i} className="aspect-square w-full" />
-                    {on && <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-brand text-lg font-black text-white">✓</span>}
-                    <span className="block p-2.5">
-                      <span className="line-clamp-2 font-medium">{i.title}</span>
-                      {i.status === "HIDDEN" && <span className="text-xs text-stone-400">{t("offerForm.hidden")}</span>}
-                    </span>
-                  </button>
-                );
-              })}
+        ) : (
+          <div className="mx-auto max-w-xl space-y-3">
+            {chosen && (
+              <div className="card flex items-center gap-2 p-2.5">
+                <ItemPhoto item={chosen} className="h-14 w-14 shrink-0 rounded-xl" />
+                <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold">{chosen.title}</span>
+                <span className="text-xl text-brand">⇄</span>
+                <span className="line-clamp-2 min-w-0 flex-1 text-right text-sm font-semibold">{target.title}</span>
+                <ItemPhoto item={target} className="h-14 w-14 shrink-0 rounded-xl" />
+              </div>
+            )}
+            <button type="button" onClick={() => setStep("pick")} className="text-sm font-semibold text-brand hover:underline">{t("offerForm.otherItem")}</button>
+            {option("even", t("offerForm.even"), t("offerForm.evenHint"))}
+            {option("iPay", t("offerForm.iPay"))}
+            {option("theyPay", t("offerForm.theyPay"))}
+            <div>
+              <label className="label" htmlFor="msg">{t("offerForm.message")}</label>
+              <textarea id="msg" className="input min-h-20" maxLength={1000} placeholder={t("offerForm.messagePlaceholder")} value={message} onChange={(e) => setMessage(e.target.value)} />
             </div>
           </div>
-          <div className="border-t border-stone-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-            {error && <p className="mx-auto mb-2 max-w-4xl rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-            <button className="btn-primary mx-auto block w-full max-w-4xl" onClick={submit} disabled={sending || !selected}>
-              {sending ? t("offerForm.sending") : selected ? t("offerForm.send") : t("offerForm.pickHint")}
-            </button>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
+      <div className="border-t border-stone-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        {error && <p className="mx-auto mb-2 max-w-4xl rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {step === "pick" ? (
+          <button className="btn-primary mx-auto block w-full max-w-4xl" onClick={() => setStep("terms")} disabled={!selected}>
+            {selected ? t("offerForm.next") : t("offerForm.pickHint")}
+          </button>
+        ) : (
+          <button className="btn-primary mx-auto block w-full max-w-xl" onClick={submit} disabled={sending || needAmount}>
+            {sending ? t("offerForm.sending") : needAmount ? t("offerForm.needAmount") : t("offerForm.send")}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

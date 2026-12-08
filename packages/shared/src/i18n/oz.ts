@@ -783,4 +783,12 @@ export const oz: Dict = {
   "free.tile": "Tekinga",
   "common.close": "Yopish",
   "offerForm.pickHint": "👆 Buyumingizni tanlang",
+  "offerForm.terms": "Almashuv sharti",
+  "offerForm.even": "🔄 Oʻzini oʻziga almashtiraman",
+  "offerForm.evenHint": "Ustiga pul yoʻq",
+  "offerForm.iPay": "💰 Men ustiga pul qoʻshaman",
+  "offerForm.theyPay": "💵 U menga ustiga pul qoʻshsin",
+  "offerForm.needAmount": "Miqdorni yozing",
+  "offerForm.next": "Davom etish →",
+  "offerForm.otherItem": "← Boshqa buyum",
 };

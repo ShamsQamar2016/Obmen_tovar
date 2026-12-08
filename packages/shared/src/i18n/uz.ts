@@ -796,6 +796,14 @@ export const uz = {
   "free.tile": "Текинга",
   "common.close": "Ёпиш",
   "offerForm.pickHint": "👆 Буюмингизни танланг",
+  "offerForm.terms": "Алмашув шарти",
+  "offerForm.even": "🔄 Ўзини ўзига алмаштираман",
+  "offerForm.evenHint": "Устига пул йўқ",
+  "offerForm.iPay": "💰 Мен устига пул қўшаман",
+  "offerForm.theyPay": "💵 У менга устига пул қўшсин",
+  "offerForm.needAmount": "Миқдорни ёзинг",
+  "offerForm.next": "Давом этиш →",
+  "offerForm.otherItem": "← Бошқа буюм",
 } as const;
 
 export type TKey = keyof typeof uz;

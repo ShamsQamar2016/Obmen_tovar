@@ -772,4 +772,12 @@ export const zh: Dict = {
   "free.tile": "免费",
   "common.close": "关闭",
   "offerForm.pickHint": "👆 请选择您的物品",
+  "offerForm.terms": "交换条件",
+  "offerForm.even": "🔄 直接交换",
+  "offerForm.evenHint": "不补差价",
+  "offerForm.iPay": "💰 我补差价",
+  "offerForm.theyPay": "💵 请对方补差价",
+  "offerForm.needAmount": "请填写金额",
+  "offerForm.next": "下一步 →",
+  "offerForm.otherItem": "← 换一件",
 };

@@ -776,4 +776,12 @@ export const en: Dict = {
   "free.tile": "Free",
   "common.close": "Close",
   "offerForm.pickHint": "👆 Choose your item",
+  "offerForm.terms": "Swap terms",
+  "offerForm.even": "🔄 Straight swap",
+  "offerForm.evenHint": "No extra money",
+  "offerForm.iPay": "💰 I'll add money",
+  "offerForm.theyPay": "💵 They should add money",
+  "offerForm.needAmount": "Enter the amount",
+  "offerForm.next": "Next →",
+  "offerForm.otherItem": "← Another item",
 };
