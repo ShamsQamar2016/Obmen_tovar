@@ -3,7 +3,7 @@
     "name": "Obmen Tovar",
     "slug": "obmen-tovar",
     "scheme": "obmentovar",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "runtimeVersion": {
       "policy": "appVersion"
     },
