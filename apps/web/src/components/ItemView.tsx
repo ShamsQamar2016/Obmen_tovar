@@ -51,6 +51,20 @@ function OfferForm({ target }: { target: ItemDetail }) {
   const { t } = useI18n();
   const mine = useLoad(() => api.myItems(), []);
   const [selected, setSelected] = useState<string | null>(null);
+  /** Бутун экранли буюм танлаш ойнаси очиқми. */
+  const [picking, setPicking] = useState(false);
+  useEffect(() => {
+    if (!picking) return;
+    // Ойна очиқ пайтда орқадаги саҳифа сурилмайди; Esc ёпади.
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPicking(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [picking]);
   const [cash, setCash] = useState("");
   const [cashDir, setCashDir] = useState<"me" | "them">("me");
   const [message, setMessage] = useState("");
@@ -91,23 +105,6 @@ function OfferForm({ target }: { target: ItemDetail }) {
   return (
     <div className="space-y-4">
       <div>
-        <span className="label">{t("offerForm.chooseItem")}</span>
-        <div className="grid max-h-72 gap-2 overflow-y-auto pr-1">
-          {available.map((i) => (
-            <button
-              key={i.id}
-              type="button"
-              onClick={() => setSelected(i.id)}
-              className={`flex items-center gap-3 rounded-xl border p-2 text-left transition ${selected === i.id ? "border-brand bg-brand/5 ring-2 ring-brand/20" : "border-stone-200 hover:bg-stone-50"}`}
-            >
-              <ItemPhoto item={i} className="h-12 w-12 shrink-0 rounded-lg" />
-              <span className="min-w-0 flex-1 truncate font-medium">{i.title}</span>
-              {i.status === "HIDDEN" && <span className="text-xs text-stone-400">{t("offerForm.hidden")}</span>}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div>
         <span className="label">{t("offerForm.cash")}</span>
         <div className="flex gap-2">
           <select className="input !w-auto" value={cashDir} onChange={(e) => setCashDir(e.target.value as "me" | "them")}>
@@ -122,10 +119,48 @@ function OfferForm({ target }: { target: ItemDetail }) {
         <textarea id="msg" className="input min-h-20" maxLength={1000} placeholder={t("offerForm.messagePlaceholder")} value={message} onChange={(e) => setMessage(e.target.value)} />
       </div>
       <SafetyTips compact />
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      <button className="btn-primary w-full" onClick={submit} disabled={sending || !selected}>
-        {sending ? t("offerForm.sending") : t("offerForm.send")}
+      {error && !picking && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {/* Буюм танлаш бутун экранда очилади: буюмлар кўп бўлса ҳам топиш осон. */}
+      <button className="btn-primary w-full" onClick={() => setPicking(true)}>
+        {t("offerForm.send")}
       </button>
+      {picking && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-stone-50" role="dialog" aria-modal="true" aria-label={t("offerForm.chooseItem")}>
+          <div className="flex items-center gap-3 border-b border-stone-200 bg-white px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+            <h2 className="flex-1 text-lg font-bold">{t("offerForm.chooseItem")}</h2>
+            <button type="button" onClick={() => setPicking(false)} className="px-2 text-2xl leading-none text-stone-700" aria-label={t("common.close")}>✕</button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-3">
+            <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {available.map((i) => {
+                const on = selected === i.id;
+                return (
+                  <button
+                    key={i.id}
+                    type="button"
+                    onClick={() => setSelected(i.id)}
+                    aria-pressed={on}
+                    className={`card relative overflow-hidden text-left transition ${on ? "ring-4 ring-brand" : "hover:shadow-md"}`}
+                  >
+                    <ItemPhoto item={i} className="aspect-square w-full" />
+                    {on && <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-brand text-lg font-black text-white">✓</span>}
+                    <span className="block p-2.5">
+                      <span className="line-clamp-2 font-medium">{i.title}</span>
+                      {i.status === "HIDDEN" && <span className="text-xs text-stone-400">{t("offerForm.hidden")}</span>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="border-t border-stone-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            {error && <p className="mx-auto mb-2 max-w-4xl rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+            <button className="btn-primary mx-auto block w-full max-w-4xl" onClick={submit} disabled={sending || !selected}>
+              {sending ? t("offerForm.sending") : selected ? t("offerForm.send") : t("offerForm.pickHint")}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

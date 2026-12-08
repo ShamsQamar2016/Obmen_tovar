@@ -781,4 +781,6 @@ export const oz: Dict = {
   "free.givenAway": "tekinga berildi",
   "free.requests": "Kelgan soʻrovlar",
   "free.tile": "Tekinga",
+  "common.close": "Yopish",
+  "offerForm.pickHint": "👆 Buyumingizni tanlang",
 };

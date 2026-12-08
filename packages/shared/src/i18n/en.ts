@@ -774,4 +774,6 @@ export const en: Dict = {
   "free.givenAway": "given away for free",
   "free.requests": "Incoming requests",
   "free.tile": "Free",
+  "common.close": "Close",
+  "offerForm.pickHint": "👆 Choose your item",
 };

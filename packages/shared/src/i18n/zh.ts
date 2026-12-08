@@ -770,4 +770,6 @@ export const zh: Dict = {
   "free.givenAway": "已免费送出",
   "free.requests": "收到的申请",
   "free.tile": "免费",
+  "common.close": "关闭",
+  "offerForm.pickHint": "👆 请选择您的物品",
 };

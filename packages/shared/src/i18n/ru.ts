@@ -777,4 +777,6 @@ export const ru: Dict = {
   "free.givenAway": "отдано даром",
   "free.requests": "Входящие запросы",
   "free.tile": "Даром",
+  "common.close": "Закрыть",
+  "offerForm.pickHint": "👆 Выберите свою вещь",
 };

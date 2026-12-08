@@ -1,7 +1,8 @@
 import { categoryLabel, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Dimensions, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { Avatar, Button, DealOverlay, ErrorView, Field, FreeBadge, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
 import { api, type ItemDetail } from "../../lib/api";
@@ -46,6 +47,7 @@ function Photos({ item }: { item: Item }) {
 function OfferForm({ target }: { target: ItemDetail }) {
   const { t } = useI18n();
   const mine = useFocusLoad(() => api.myItems());
+  const [picking, setPicking] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [cash, setCash] = useState("");
   const [meAdds, setMeAdds] = useState(true);
@@ -59,6 +61,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
     try {
       const amount = Number(cash.replace(/\D/g, "")) || 0;
       const offer = await api.createOffer({ targetItemId: target.id, offeredItemId: selected, cashTopUp: meAdds ? amount : -amount, message: message.trim() || null });
+      setPicking(false);
       router.replace(`/offers/${offer.id}`);
     } catch (e) {
       Alert.alert(t("offerForm.sendFailed"), e instanceof Error ? e.message : "");
@@ -77,16 +80,6 @@ function OfferForm({ target }: { target: ItemDetail }) {
   }
   return (
     <View>
-      <Text style={s.label}>{t("offerForm.chooseItem")}</Text>
-      <View style={{ gap: 8, marginBottom: 14 }}>
-        {available.map((i) => (
-          <Pressable key={i.id} onPress={() => setSelected(i.id)} style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 8, borderRadius: 12, borderWidth: selected === i.id ? 2 : 1, borderColor: selected === i.id ? colors.brand : colors.border, backgroundColor: selected === i.id ? colors.brandSoft : "#fff" }}>
-            <ItemPhoto item={i} style={{ width: 44, height: 44, borderRadius: 8 }} />
-            <Text numberOfLines={1} style={{ flex: 1, fontWeight: "500", color: colors.text }}>{i.title}</Text>
-            {i.status === "HIDDEN" && <Text style={s.muted}>{t("offerForm.hidden")}</Text>}
-          </Pressable>
-        ))}
-      </View>
       <Text style={s.label}>{t("offerForm.cash")}</Text>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
         {[true, false].map((v) => (
@@ -97,8 +90,84 @@ function OfferForm({ target }: { target: ItemDetail }) {
       </View>
       <Field label={t("offerForm.amount")} value={cash} onChangeText={(t) => setCash(t.replace(/[^\d ]/g, ""))} keyboardType="number-pad" placeholder="0" />
       <Field label={t("offerForm.message")} value={message} onChangeText={setMessage} multiline maxLength={1000} placeholder={t("offerForm.messagePlaceholder")} />
-      <Button title={t("offerForm.send")} onPress={submit} loading={sending} disabled={!selected} />
+      {/* Буюм танлаш бутун экранда очилади: буюмлар кўп бўлса ҳам топиш осон. */}
+      <Button title={t("offerForm.send")} onPress={() => setPicking(true)} />
+      <ItemPicker
+        visible={picking}
+        items={available}
+        selected={selected}
+        onSelect={setSelected}
+        onClose={() => setPicking(false)}
+        onSend={submit}
+        sending={sending}
+      />
     </View>
+  );
+}
+
+/** Бутун экранли рўйхат: ўз буюмлари катта квадрат расмлар билан, икки устун. Танлаб, пастдаги тугма билан юборилади. */
+function ItemPicker({
+  visible,
+  items,
+  selected,
+  onSelect,
+  onClose,
+  onSend,
+  sending,
+}: {
+  visible: boolean;
+  items: Item[];
+  selected: string | null;
+  onSelect: (id: string) => void;
+  onClose: () => void;
+  onSend: () => void;
+  sending: boolean;
+}) {
+  const { t } = useI18n();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: "#fff" }}>
+          <Text style={[s.h2, { flex: 1 }]}>{t("offerForm.chooseItem")}</Text>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("common.close")}>
+            <Text style={{ fontSize: 22, color: colors.text }}>✕</Text>
+          </Pressable>
+        </View>
+        <FlatList
+          data={items}
+          keyExtractor={(i) => i.id}
+          numColumns={2}
+          columnWrapperStyle={{ gap: 10 }}
+          contentContainerStyle={{ padding: 12, gap: 10 }}
+          renderItem={({ item }) => {
+            const on = item.id === selected;
+            return (
+              <Pressable
+                onPress={() => onSelect(item.id)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                style={[s.card, { flex: 1, maxWidth: "50%", overflow: "hidden", borderWidth: on ? 3 : 1, borderColor: on ? colors.brand : colors.border }]}
+              >
+                <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 1 }} />
+                {on && (
+                  <View style={{ position: "absolute", top: 8, right: 8, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" }}>
+                    <Text style={{ color: "#fff", fontWeight: "900", fontSize: 17 }}>✓</Text>
+                  </View>
+                )}
+                <View style={{ padding: 8 }}>
+                  <Text numberOfLines={2} style={{ fontWeight: "600", color: colors.text }}>{item.title}</Text>
+                  {item.status === "HIDDEN" && <Text style={[s.muted, { fontSize: 12 }]}>{t("offerForm.hidden")}</Text>}
+                </View>
+              </Pressable>
+            );
+          }}
+        />
+        <View style={{ padding: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderColor: colors.border, backgroundColor: "#fff" }}>
+          <Button title={selected ? t("offerForm.send") : t("offerForm.pickHint")} onPress={onSend} loading={sending} disabled={!selected} />
+        </View>
+      </View>
+    </Modal>
   );
 }
 

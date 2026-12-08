@@ -794,6 +794,8 @@ export const uz = {
   "free.givenAway": "текинга берилди",
   "free.requests": "Келган сўровлар",
   "free.tile": "Текинга",
+  "common.close": "Ёпиш",
+  "offerForm.pickHint": "👆 Буюмингизни танланг",
 } as const;
 
 export type TKey = keyof typeof uz;
