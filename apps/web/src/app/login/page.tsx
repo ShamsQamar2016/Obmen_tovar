@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { EmailAuth } from "@/components/EmailAuth";
+import { BrandMark } from "@/components/BrandMark";
 import { GoogleButton } from "@/components/GoogleButton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -91,7 +92,7 @@ function LoginInner() {
   return (
     <div className="mx-auto max-w-md">
       <div className="card p-6 text-center sm:p-8">
-        <div className="text-5xl">📎</div>
+        <BrandMark size={64} className="mx-auto" />
         <h1 className="mt-3 text-2xl font-bold">{t("login.title")}</h1>
         <p className="mt-2 text-stone-600">{t("login.text")}</p>
 

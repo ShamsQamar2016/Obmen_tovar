@@ -1,25 +1,23 @@
 import { regionLabel, timeAgo, type Item } from "@obmen/shared";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { BrandMark } from "./BrandTitle";
 import { useAuth } from "../lib/auth";
 import { HeartButton } from "../lib/favorites";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 import { ItemBadge, ItemPhoto, s } from "./ui";
 
-/** Расм бурчагидаги белги: 🎁 — текинга берилади, яшил скрепка — алмашиш учун. */
+/** Расм бурчагидаги белги: 🎁 — текинга берилади, яшил скрепка (бренд белгиси) — алмашиш учун. */
 export function KindMark({ free, label }: { free: boolean; label: string }) {
-  const base = { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", borderWidth: 2, elevation: 2 } as const;
+  const base = { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 2, overflow: "hidden", elevation: 2 } as const;
   return free ? (
     <View accessible accessibilityLabel={label} style={[base, { backgroundColor: "#fff", borderColor: "#fb7185" }]}>
       <Text style={{ fontSize: 17 }}>🎁</Text>
     </View>
   ) : (
-    <View accessible accessibilityLabel={label} style={[base, { backgroundColor: "#16a34a", borderColor: "#fff" }]}>
-      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-        <Path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-      </Svg>
+    <View accessible accessibilityLabel={label} style={[base, { borderColor: "#fff" }]}>
+      <BrandMark size={32} />
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { BrandMark } from "../components/BrandTitle";
 import { Button, Field, LangPicker, s } from "../components/ui";
 import { WEB_URL, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -94,7 +95,7 @@ export default function LoginScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 24, alignItems: "stretch" }} keyboardShouldPersistTaps="handled">
       <View style={{ alignItems: "center", marginBottom: 20 }}>
-        <Text style={{ fontSize: 56 }}>📎</Text>
+        <BrandMark size={64} />
         <Text style={[s.h1, { marginTop: 8 }]}>Obmen Tovar</Text>
         <Text style={[s.muted, { textAlign: "center", marginTop: 6, fontSize: 15 }]}>{t("login.text")}</Text>
       </View>

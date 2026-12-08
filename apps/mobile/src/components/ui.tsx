@@ -13,6 +13,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
+import { BrandMark } from "./BrandTitle";
 import { useI18n } from "../lib/i18n";
 import { colors, radius } from "../lib/theme";
 
@@ -85,7 +86,7 @@ export function NotFoundView({ title, text }: { title?: string; text?: string })
 export function Empty({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   return (
     <View style={s.empty}>
-      <Text style={{ fontSize: 40 }}>📎</Text>
+      <BrandMark size={44} />
       <Text style={s.emptyTitle}>{title}</Text>
       {text && <Text style={s.emptyText}>{text}</Text>}
       {children && <View style={{ marginTop: 16 }}>{children}</View>}

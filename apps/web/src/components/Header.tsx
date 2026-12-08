@@ -2,6 +2,7 @@
 
 import { LANGS, LANG_NAMES, type Lang } from "@obmen/shared";
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { PRIVACY, TERMS } from "@/lib/legal";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -82,7 +83,7 @@ export function Header() {
     <header ref={ref} className="fixed inset-x-0 top-0 z-20 border-b border-stone-200/70 bg-white pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-bold">
-          <span className="text-2xl">📎</span>
+          <BrandMark size={32} />
           <span className="hidden whitespace-nowrap min-[400px]:inline">
             Obmen <span className="text-brand">Tovar</span>
           </span>
@@ -223,7 +224,7 @@ export function Footer() {
     <footer className="mt-10 border-t border-stone-200/70">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-8 text-sm text-stone-500 sm:flex-row sm:justify-between">
         <span className="flex items-center gap-2 font-semibold text-stone-700">
-          <span className="text-xl">📎</span> Obmen <span className="-ml-1 text-brand">Tovar</span>
+          <BrandMark size={24} /> Obmen <span className="-ml-1 text-brand">Tovar</span>
         </span>
         <span>{t("app.tagline")}</span>
         <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">

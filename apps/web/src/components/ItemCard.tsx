@@ -2,6 +2,7 @@
 
 import { categoryIcon, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/lib/auth";
 import { HeartButton } from "@/lib/favorites";
 import { useI18n } from "@/lib/i18n";
@@ -22,12 +23,10 @@ export function ItemPhoto({ item, className = "" }: { item: Item; className?: st
 /** Расм бурчагидаги белги: 🎁 — текинга берилади, яшил скрепка — алмашиш учун. */
 export function KindMark({ free, label, className = "" }: { free: boolean; label: string; className?: string }) {
   return free ? (
-    <span title={label} aria-label={label} className={`flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-lg shadow-md ring-2 ring-rose-400 ${className}`}>🎁</span>
+    <span title={label} aria-label={label} className={`flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-white text-lg shadow-md ring-2 ring-rose-400 ${className}`}>🎁</span>
   ) : (
-    <span title={label} aria-label={label} className={`flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#16a34a] text-white shadow-md ring-2 ring-white ${className}`}>
-      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-      </svg>
+    <span title={label} aria-label={label} className={`flex h-[34px] w-[34px] overflow-hidden rounded-[10px] shadow-md ring-2 ring-white ${className}`}>
+      <BrandMark size={34} />
     </span>
   );
 }

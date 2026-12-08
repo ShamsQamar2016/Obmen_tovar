@@ -2,6 +2,7 @@
 
 import type { ItemDeal, ItemStatus, OfferStatus } from "@obmen/shared";
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { useI18n } from "@/lib/i18n";
 
 export function Spinner({ label }: { label?: string }) {
@@ -46,7 +47,7 @@ export function NotFoundView({ title, text }: { title?: string; text?: string })
 export function Empty({ title, text, action }: { title: string; text?: string; action?: React.ReactNode }) {
   return (
     <div className="rounded-2xl border-2 border-dashed border-stone-200 px-6 py-14 text-center">
-      <div className="text-4xl">📎</div>
+      <BrandMark size={44} className="mx-auto" />
       <h3 className="mt-3 text-lg font-semibold">{title}</h3>
       {text && <p className="mx-auto mt-1 max-w-md text-stone-500">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
