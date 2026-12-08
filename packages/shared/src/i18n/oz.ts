@@ -792,4 +792,7 @@ export const oz: Dict = {
   "offerForm.next": "Davom etish →",
   "offerForm.otherItem": "← Boshqa buyum",
   "offerForm.startHint": "Tugmani bosing va almashadigan buyumingizni tanlang.",
+  "photo.zoomHint": "Kattalashtirish uchun ikki barmoq bilan kengaytiring yoki ikki marta bosing",
+  "photo.open": "Rasmni katta qilib koʻrish",
+  "photo.zoomHintWeb": "Kattalashtirish uchun rasmni bosing, keyin barmoq yoki sichqoncha bilan surib koʻring",
 };

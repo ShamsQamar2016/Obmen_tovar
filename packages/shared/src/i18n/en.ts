@@ -785,4 +785,7 @@ export const en: Dict = {
   "offerForm.next": "Next →",
   "offerForm.otherItem": "← Another item",
   "offerForm.startHint": "Tap the button and choose the item you'd like to swap.",
+  "photo.zoomHint": "Pinch or double-tap to zoom",
+  "photo.open": "Open photo full size",
+  "photo.zoomHintWeb": "Tap the photo to zoom, then move your finger or mouse to look around",
 };

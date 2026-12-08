@@ -805,6 +805,9 @@ export const uz = {
   "offerForm.next": "Давом этиш →",
   "offerForm.otherItem": "← Бошқа буюм",
   "offerForm.startHint": "Тугмани босинг ва алмашадиган буюмингизни танланг.",
+  "photo.zoomHint": "Катталаштириш учун икки бармоқ билан кенгайтиринг ёки икки марта босинг",
+  "photo.open": "Расмни катта қилиб кўриш",
+  "photo.zoomHintWeb": "Катталаштириш учун расмни босинг, кейин бармоқ ёки сичқонча билан суриб кўринг",
 } as const;
 
 export type TKey = keyof typeof uz;

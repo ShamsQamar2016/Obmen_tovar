@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
+import { PhotoViewer } from "../../components/PhotoViewer";
 import { Avatar, Button, DealOverlay, ErrorView, Field, FreeBadge, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
 import { api, type ItemDetail } from "../../lib/api";
 import { HeartButton } from "../../lib/favorites";
@@ -24,15 +25,21 @@ function ListedMark({ label }: { label: string }) {
 }
 
 function Photos({ item }: { item: Item }) {
+  const { t } = useI18n();
   const [page, setPage] = useState(0);
+  /** Бутун экранда очилган расм рақами (null — ёпиқ). */
+  const [viewing, setViewing] = useState<number | null>(null);
   if (!item.photos.length) return <ItemPhoto item={item} style={{ width: W, height: W * 0.75 }} />;
   return (
     <View>
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / W))}>
-        {item.photos.map((p) => (
-          <Image key={p} source={{ uri: p }} style={{ width: W, height: W * 0.85, backgroundColor: "#eee" }} resizeMode="contain" />
+        {item.photos.map((p, i) => (
+          <Pressable key={p} onPress={() => setViewing(i)} accessibilityRole="imagebutton" accessibilityLabel={t("photo.open")}>
+            <Image source={{ uri: p }} style={{ width: W, height: W * 0.85, backgroundColor: "#eee" }} resizeMode="contain" />
+          </Pressable>
         ))}
       </ScrollView>
+      {viewing !== null && <PhotoViewer photos={item.photos} index={viewing} onClose={() => setViewing(null)} />}
       {item.photos.length > 1 && (
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 8 }}>
           {item.photos.map((p, i) => (
