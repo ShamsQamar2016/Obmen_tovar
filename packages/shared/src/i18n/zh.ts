@@ -780,4 +780,5 @@ export const zh: Dict = {
   "offerForm.needAmount": "请填写金额",
   "offerForm.next": "下一步 →",
   "offerForm.otherItem": "← 换一件",
+  "offerForm.startHint": "点击按钮，选择您要用来交换的物品。",
 };

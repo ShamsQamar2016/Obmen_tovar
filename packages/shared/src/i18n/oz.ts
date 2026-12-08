@@ -791,4 +791,5 @@ export const oz: Dict = {
   "offerForm.needAmount": "Miqdorni yozing",
   "offerForm.next": "Davom etish →",
   "offerForm.otherItem": "← Boshqa buyum",
+  "offerForm.startHint": "Tugmani bosing va almashadigan buyumingizni tanlang.",
 };

@@ -784,4 +784,5 @@ export const en: Dict = {
   "offerForm.needAmount": "Enter the amount",
   "offerForm.next": "Next →",
   "offerForm.otherItem": "← Another item",
+  "offerForm.startHint": "Tap the button and choose the item you'd like to swap.",
 };

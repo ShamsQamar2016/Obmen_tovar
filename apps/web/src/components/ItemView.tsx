@@ -67,6 +67,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
     <div className="space-y-4">
       <SafetyTips compact />
       {/* Буюм танлаш ва алмашув шарти бутун экранли ойнада: буюмлар кўп бўлса ҳам топиш осон. */}
+      <p className="text-stone-600">{t("offerForm.startHint")}</p>
       <button className="btn-primary w-full" onClick={() => setOpen(true)}>
         {t("offerForm.send")}
       </button>

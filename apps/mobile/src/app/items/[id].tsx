@@ -64,6 +64,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
   return (
     <View>
       {/* Буюм танлаш ва алмашув шарти бутун экранли ойнада: буюмлар кўп бўлса ҳам топиш осон. */}
+      <Text style={{ color: "#57534e", fontSize: 15, lineHeight: 21, marginBottom: 12 }}>{t("offerForm.startHint")}</Text>
       <Button title={t("offerForm.send")} onPress={() => setOpen(true)} />
       {open && <OfferWizard target={target} items={available} onClose={() => setOpen(false)} />}
     </View>

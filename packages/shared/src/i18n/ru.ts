@@ -787,4 +787,5 @@ export const ru: Dict = {
   "offerForm.needAmount": "Укажите сумму",
   "offerForm.next": "Далее →",
   "offerForm.otherItem": "← Другая вещь",
+  "offerForm.startHint": "Нажмите кнопку и выберите вещь, которую предлагаете взамен.",
 };

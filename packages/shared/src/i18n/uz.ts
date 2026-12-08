@@ -804,6 +804,7 @@ export const uz = {
   "offerForm.needAmount": "Миқдорни ёзинг",
   "offerForm.next": "Давом этиш →",
   "offerForm.otherItem": "← Бошқа буюм",
+  "offerForm.startHint": "Тугмани босинг ва алмашадиган буюмингизни танланг.",
 } as const;
 
 export type TKey = keyof typeof uz;
