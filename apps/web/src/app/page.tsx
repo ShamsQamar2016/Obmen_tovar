@@ -27,7 +27,7 @@ export default async function HomePage() {
         "@id": `${SITE_URL}/#org`,
         name: "Obmen Tovar",
         url: SITE_URL,
-        logo: `${SITE_URL}/icon.png`,
+        logo: `${SITE_URL}/logo-v2.png`,
         description: t(lang, "seo.homeDescription"),
         areaServed: { "@type": "Country", name: "Uzbekistan" },
       },

@@ -1,6 +1,8 @@
 "use client";
 
+import { BRAND_CLIP } from "@obmen/shared";
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
@@ -73,7 +75,6 @@ function polygon(cx: number, cy: number, r: number, n: number, rot = 0) {
   }).join(" ");
 }
 
-const CLIP_D = "M80 120 V290 a30 30 0 0 0 60 0 V80 a50 50 0 0 0 -100 0 V310 a70 70 0 0 0 140 0 V120";
 
 /** Рангли «пластилин» блок: остида қалинлик (тўқ), устида ёруғ юза ва ялтироқ. */
 function Block({ x, y, w, h, rot, side, grad }: { x: number; y: number; w: number; h: number; rot: number; side: string; grad: string }) {
@@ -106,8 +107,8 @@ function Defs() {
         <stop offset="1" stopColor="#facc15" />
       </linearGradient>
       <linearGradient id="hc-clip" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#60a5fa" />
-        <stop offset="1" stopColor="#1d4ed8" />
+        <stop offset="0" stopColor={BRAND_CLIP.greenLight} />
+        <stop offset="1" stopColor={BRAND_CLIP.green} />
       </linearGradient>
       <radialGradient id="hc-ball" cx="0.35" cy="0.3" r="0.75">
         <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
@@ -161,11 +162,12 @@ function Scene({ labels }: { labels: string[] }) {
         <polygon points={oct} fill="url(#hc-yellow)" stroke="url(#hc-yellow)" strokeWidth="26" strokeLinejoin="round" />
         <ellipse cx={CX - 52} cy={CY - 62} rx="34" ry="16" transform={`rotate(-38 ${CX - 52} ${CY - 62})`} fill="#fff" opacity="0.35" />
 
-        {/* Кўк скрепка */}
-        <g transform={`translate(${CX} ${CY}) rotate(24) scale(0.5) translate(-110 -205)`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={CLIP_D} stroke="#1e3a8a" strokeWidth="30" transform="translate(4 16)" />
-          <path d={CLIP_D} stroke="url(#hc-clip)" strokeWidth="30" />
-          <path d={CLIP_D} stroke="#fff" strokeOpacity="0.45" strokeWidth="7" transform="translate(-5 -5)" />
+        {/* Брендимиз скрепкаси (иконкадаги шакл) */}
+        <g transform={`translate(${CX - 116} ${CY - 116}) scale(2.32)`}>
+          <g transform="translate(1 3.5)">
+            <path d={BRAND_CLIP.d} transform={BRAND_CLIP.transform} fill="#a16207" opacity="0.55" />
+          </g>
+          <path d={BRAND_CLIP.d} transform={BRAND_CLIP.transform} fill="url(#hc-clip)" />
         </g>
       </svg>
 
@@ -228,9 +230,7 @@ export function Hero() {
       <div className="grid items-center gap-x-6 gap-y-4 px-6 py-9 sm:px-12 sm:py-12 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:gap-x-10">
         <div className="min-w-0 md:col-start-1 md:row-start-1 md:self-end">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-4 py-1.5 text-sm font-medium text-white/90 ring-1 ring-white/15">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 -rotate-45" fill="none" stroke="#c084fc" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-              <path d="M9 7v9a3 3 0 0 0 6 0V5a4.5 4.5 0 0 0-9 0v11a6 6 0 0 0 12 0V7" />
-            </svg>
+            <BrandMark size={20} className="rounded-[5px]" />
             {t("home.badge").replace(/^📎\s*/, "")}
           </span>
           <h1 className="mt-6 text-[40px] font-extrabold leading-[1.06] tracking-tight sm:text-5xl xl:text-[50px]">

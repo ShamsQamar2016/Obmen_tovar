@@ -50,7 +50,7 @@ export async function serverApi<T>(path: string, revalidate = 60): Promise<T | n
 export const t = translate;
 
 /** Ҳавола юборилганда (Telegram, Facebook...) чиқадиган умумий расм. */
-export const DEFAULT_OG_IMAGES = [{ url: "/og.jpg", width: 1200, height: 630, alt: "Obmen Tovar" }];
+export const DEFAULT_OG_IMAGES = [{ url: "/og-v2.jpg", width: 1200, height: 630, alt: "Obmen Tovar" }];
 
 /** Эълон тавсифидан қисқа матн (meta description учун). */
 export function snippet(text: string, max = 160): string {
