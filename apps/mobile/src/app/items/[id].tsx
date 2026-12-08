@@ -64,7 +64,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
   return (
     <View>
       {/* Буюм танлаш ва алмашув шарти бутун экранли ойнада: буюмлар кўп бўлса ҳам топиш осон. */}
-      <Text style={{ color: "#57534e", fontSize: 15, lineHeight: 21, marginBottom: 12 }}>{t("offerForm.startHint")}</Text>
+      <Text style={{ color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: "700", marginBottom: 12 }}>{t("offerForm.startHint")}</Text>
       <Button title={t("offerForm.send")} onPress={() => setOpen(true)} />
       {open && <OfferWizard target={target} items={available} onClose={() => setOpen(false)} />}
     </View>
@@ -375,7 +375,7 @@ export default function ItemScreen() {
               <Text style={[s.muted, { textAlign: "center" }]}>{t("item.notAvailable")}</Text>
             ) : user ? (
               <>
-                <Text style={[s.h2, { marginBottom: 12 }]}>{t(item.free ? "free.title" : "item.offerTitle")}</Text>
+                {item.free && <Text style={[s.h2, { marginBottom: 12 }]}>{t("free.title")}</Text>}
                 {item.free ? <FreeRequestForm target={item} /> : <OfferForm target={item} />}
               </>
             ) : (

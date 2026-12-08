@@ -67,7 +67,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
     <div className="space-y-4">
       <SafetyTips compact />
       {/* Буюм танлаш ва алмашув шарти бутун экранли ойнада: буюмлар кўп бўлса ҳам топиш осон. */}
-      <p className="text-stone-600">{t("offerForm.startHint")}</p>
+      <p className="font-bold text-stone-900">{t("offerForm.startHint")}</p>
       <button className="btn-primary w-full" onClick={() => setOpen(true)}>
         {t("offerForm.send")}
       </button>
@@ -442,7 +442,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               <p className="text-center text-stone-600">{t("item.notAvailable")}</p>
             ) : user ? (
               <>
-                <h2 className="mb-4 text-lg font-semibold">{t(item.free ? "free.title" : "item.offerTitle")}</h2>
+                {item.free && <h2 className="mb-4 text-lg font-semibold">{t("free.title")}</h2>}
                 {item.free ? <FreeRequestForm target={item} /> : <OfferForm target={item} />}
               </>
             ) : !authLoading ? (
