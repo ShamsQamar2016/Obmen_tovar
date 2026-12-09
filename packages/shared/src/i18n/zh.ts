@@ -814,4 +814,8 @@ export const zh: Dict = {
   "bot.channelComment": "💬 有人在我们的 Telegram 频道中评论了您的物品 {title}：\n\n“{text}”\n— {author}",
   "bot.btnReplyComment": "💬 回复评论",
   "item.similar": "相似物品",
+  "update.title": "📲 新版本已发布",
+  "update.text": "应用新版本 {version} 已发布（当前 {current}）。\n\n点击“更新”下载文件，下载完成后打开并点击“安装”。你的账户和物品都会保留。",
+  "update.now": "更新",
+  "update.later": "稍后",
 };

@@ -838,6 +838,10 @@ export const uz = {
   "bot.channelComment": "💬 Telegram каналимиздаги {title} эълонингизга изоҳ ёзишди:\n\n«{text}»\n— {author}",
   "bot.btnReplyComment": "💬 Изоҳга жавоб бериш",
   "item.similar": "Ўхшаш эълонлар",
+  "update.title": "📲 Янги версия чиқди",
+  "update.text": "Илованинг янги версияси {version} чиқди (сизда {current}).\n\n«Янгилаш»ни босинг: файл юклаб олинади. Юклангач, уни очиб «Ўрнатиш»ни босинг. Ҳисобингиз ва эълонларингиз сақланиб қолади.",
+  "update.now": "Янгилаш",
+  "update.later": "Кейинроқ",
 } as const;
 
 export type TKey = keyof typeof uz;

@@ -818,4 +818,8 @@ export const en: Dict = {
   "bot.channelComment": "💬 Someone commented on your listing {title} in our Telegram channel:\n\n“{text}”\n— {author}",
   "bot.btnReplyComment": "💬 Reply to the comment",
   "item.similar": "Similar listings",
+  "update.title": "📲 New version available",
+  "update.text": "A new version of the app is out: {version} (you have {current}).\n\nTap “Update” to download the file. Then open it and tap “Install”. Your account and listings are kept.",
+  "update.now": "Update",
+  "update.later": "Later",
 };

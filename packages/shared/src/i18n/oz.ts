@@ -825,4 +825,8 @@ export const oz: Dict = {
   "bot.channelComment": "💬 Telegram kanalimizdagi {title} e’loningizga izoh yozishdi:\n\n«{text}»\n— {author}",
   "bot.btnReplyComment": "💬 Izohga javob berish",
   "item.similar": "O‘xshash e’lonlar",
+  "update.title": "📲 Yangi versiya chiqdi",
+  "update.text": "Ilovaning yangi versiyasi {version} chiqdi (sizda {current}).\n\n«Yangilash»ni bosing: fayl yuklab olinadi. Yuklangach, uni ochib «Oʻrnatish»ni bosing. Hisobingiz va eʼlonlaringiz saqlanib qoladi.",
+  "update.now": "Yangilash",
+  "update.later": "Keyinroq",
 };

@@ -21,6 +21,22 @@ export function githubLatest(repo: string, fetchFn: typeof fetch = fetch): Lates
   };
 }
 
+/**
+ * Охирги версияни вақтинча эслаб қолади: GitHub бир IP'га соатига 60 тагача сўровга рухсат беради,
+ * илова эса ҳар очилганда сўрайди. Хато бўлса ҳам қисқа вақт эслаб қолинади.
+ */
+export function cachedLatest(latest: LatestRelease, ttlMs = 15 * 60 * 1000, now = () => Date.now()): LatestRelease {
+  let value: Promise<string | null> | null = null;
+  let at = 0;
+  return () => {
+    if (!value || now() - at > ttlMs) {
+      at = now();
+      value = latest().catch(() => null);
+    }
+    return value;
+  };
+}
+
 /** a > b бўлса мусбат, тенг бўлса 0, кичик бўлса манфий. */
 export function compareVersions(a: string, b: string): number {
   const pa = a.split(".").map(Number);

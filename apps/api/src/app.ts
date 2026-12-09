@@ -29,7 +29,7 @@ import { AiModeration } from "./services/ai-moderation";
 import { ItemTranslator } from "./services/translator";
 import { requestLang } from "./lib/request-lang";
 import { isAdmin } from "./lib/admin";
-import { AppReleaseNotifier, githubLatest, type LatestRelease } from "./lib/app-release";
+import { AppReleaseNotifier, cachedLatest, githubLatest, type LatestRelease } from "./lib/app-release";
 import { blockedUsers } from "./lib/auth";
 import { appReleaseRoutes } from "./routes/app-release";
 import { channelRoutes } from "./routes/channel";
@@ -92,6 +92,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
   const storage = makeStorage(cfg, db);
   const emit = (events: NotifyEvent[]) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed"));
   const aiClient = ai !== undefined ? ai : cfg.ai ? claudeAi(cfg.ai.apiKey, cfg.ai.model, cfg.ai.translateModel) : null;
+  const latestApk = cachedLatest(latestRelease ?? githubLatest(cfg.githubRepo));
   const ctx: Ctx = {
     db,
     cfg,
@@ -111,6 +112,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
       onError: (e) => app.log.warn(e, "app release notification failed"),
     }),
     aiModeration: new AiModeration({ db, cfg, ai: aiClient, storage, emit, onError: (e) => app.log.error(e, "ai moderation failed") }),
+    latestApk,
     translator: new ItemTranslator({ db, ai: aiClient, onError: (e) => app.log.warn(e, "item translation failed") }),
   };
 

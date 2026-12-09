@@ -125,6 +125,7 @@ export interface AiDescribeResult {
 }
 
 export const api = {
+  appLatest: () => request<{ version: string | null; apkUrl: string }>("/app/latest"),
   config: () => request<{ telegramBot: string | null; telegramChannel?: string | null; devLogin: boolean; ai?: boolean }>("/config"),
   channelPosts: (before?: string | null) =>
     request<ChannelPostsPage>(`/channel/posts${before ? `?before=${encodeURIComponent(before)}` : ""}`),

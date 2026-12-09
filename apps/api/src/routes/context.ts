@@ -1,5 +1,5 @@
 import type { Config } from "../config";
-import type { AppReleaseNotifier } from "../lib/app-release";
+import type { AppReleaseNotifier, LatestRelease } from "../lib/app-release";
 import type { Db } from "../lib/db";
 import type { IndexNow } from "../lib/indexnow";
 import type { Mailer } from "../lib/mail";
@@ -32,4 +32,6 @@ export interface Ctx {
   indexNow: IndexNow;
   /** Янги APK чиққанда Telegram'да «янги иловани юклаб олинг» хабари. */
   appRelease: AppReleaseNotifier;
+  /** Охирги чиққан APK версияси (кешланган). */
+  latestApk: LatestRelease;
 }

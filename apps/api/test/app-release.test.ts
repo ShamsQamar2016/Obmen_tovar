@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config";
-import { compareVersions, githubLatest } from "../src/lib/app-release";
+import { cachedLatest, compareVersions, githubLatest } from "../src/lib/app-release";
 import type { NotifyEvent } from "../src/telegram/notifier";
 import { TelegramNotifier } from "../src/telegram/telegram-notifier";
 import { setupTestApp } from "./helpers";
@@ -83,5 +83,41 @@ describe("янги APK ҳақида Telegram хабари", () => {
     expect(out.text).toContain("новая версия");
     const urls = n.withSiteButton(out)!.inline_keyboard.flat().map((b) => ("url" in b ? b.url : null));
     expect(urls).toEqual(["https://obmen.uz/download", "https://obmen.uz/"]);
+  });
+});
+
+describe("илова учун охирги версия", () => {
+  it("GET /app/latest версия ва APK ҳаволасини қайтаради", async () => {
+    const r = await t.app.inject({ method: "GET", url: "/app/latest" });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toEqual({
+      version: "0.5.0",
+      apkUrl: "https://github.com/ShamsQamar2016/Obmen_tovar/releases/latest/download/obmen-tovar.apk",
+    });
+  });
+
+  it("cachedLatest GitHub'ни вақтинча қайта сўрамайди, хатода null қайтаради", async () => {
+    let calls = 0;
+    let clock = 0;
+    let fail = false;
+    const c = cachedLatest(
+      async () => {
+        calls++;
+        if (fail) throw new Error("down");
+        return `0.6.${calls}`;
+      },
+      1000,
+      () => clock,
+    );
+    expect(await c()).toBe("0.6.1");
+    clock = 500;
+    expect(await c()).toBe("0.6.1");
+    expect(calls).toBe(1);
+    clock = 1600;
+    fail = true;
+    expect(await c()).toBeNull();
+    clock = 2700;
+    fail = false;
+    expect(await c()).toBe("0.6.3");
   });
 });

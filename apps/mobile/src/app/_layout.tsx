@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AgeGate } from "../components/AgeGate";
+import { useApkUpdatePrompt } from "../lib/app-version";
 import { AuthProvider } from "../lib/auth";
 import { FavoritesProvider } from "../lib/favorites";
 import { I18nProvider, useI18n } from "../lib/i18n";
@@ -18,6 +19,7 @@ export const unstable_settings = { anchor: "(tabs)" };
 /** Янгиланиш юклангач, қайта юкланиш олдидан кўринадиган ёзув. */
 function UpdatingBanner() {
   const applying = useAutoUpdate();
+  useApkUpdatePrompt();
   const { t } = useI18n();
   if (!applying) return null;
   return (
