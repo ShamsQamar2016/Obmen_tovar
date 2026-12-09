@@ -188,6 +188,8 @@ export function uzTextToLatin(text: string): string {
  * (iPhone 13 pro), ўзбек лотин алифбосида йўқ c/w ҳарфли (Nice, Wifi) ва гап ўртасида бош ҳарф билан
  * ёзилган сўзлар (Samsung, Philips).
  */
+const MODEL_SUFFIX = /^(pro|max|plus|ultra|mini|lite|se|fe|neo|prime|edge|gb|tb|mb|mah|hz|mp|xl|xs|xr|[a-z])$/;
+
 export function uzTextToCyrillic(text: string): string {
   const words = [...text.matchAll(WORD)].map((m) => ({ w: m[0], at: m.index ?? 0 }));
   let out = "";
@@ -201,8 +203,10 @@ export function uzTextToCyrillic(text: string): string {
     const keep =
       /[A-Z]/.test(w.slice(1)) ||
       isUpperWord(w) ||
-      /\d/.test(before.slice(-2)) ||
-      /^\s?\d/.test(after) ||
+      // Рақамдан кейин фақат модел қўшимчалари (iPhone 13 pro, 128 GB); «10 litr», «1 kun» — ўзбекча сўз.
+      (/\d/.test(before.slice(-2)) && MODEL_SUFFIX.test(lower)) ||
+      // Гап бошида ҳам: «Redmi 9 …» — бош ҳарфли сўздан кейин рақам бўлса, бу модел номи.
+      (/^\s?\d/.test(after) && w[0] !== lower[0]) ||
       /c(?!h)|w/.test(lower) ||
       (!sentenceStart && w[0] !== lower[0]);
     if (keep) return;

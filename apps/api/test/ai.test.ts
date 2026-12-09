@@ -390,8 +390,9 @@ describe("AI: эълон матни таржимаси", () => {
     const u = await t.login("Сотувчи");
     ai.translation = {
       sourceLang: "oz",
-      mixed: true,
-      messy: true,
+      // Модель аралаш эканини сезмади — код ёзувлардан аниқлайди.
+      mixed: false,
+      messy: false,
       uz: { title: "Сенсорли экранли Android смартфон", description: "Honor X5es сотаман, янги, 1 кун бўлди." },
       // Сарлавҳа аслида русча — модель бўш қолдирди: асл сарлавҳа олинади.
       ru: { title: "", description: "Продаю Honor X5es, новый, 1 день." },
@@ -417,8 +418,9 @@ describe("AI: эълон матни таржимаси", () => {
     const u = await t.login("Сотувчи");
     ai.translation = {
       sourceLang: "oz",
+      // Модель хатоларни сезмади — код ўзи аниқлайди.
       mixed: false,
-      messy: true,
+      messy: false,
       uz: { title: "Телефон", description: "Янги, айби йўқ" },
       ru: { title: "Телефон", description: "Новый, без дефектов" },
       en: { title: "Phone", description: "New, no defects" },
@@ -428,6 +430,22 @@ describe("AI: эълон матни таржимаси", () => {
     await t.ctx.translator.idle();
     expect((await get(`/items/${item.id}`, "uz")).json().tr).toMatchObject({ title: "Телефон", description: "Янги, айби йўқ" });
     expect((await get(`/items/${item.id}`, "oz")).json().tr).toBeUndefined();
+  });
+
+  it("тоза ўзбекча матн: кириллчасини код ўгиради (асл сўзлар сақланади)", async () => {
+    const u = await t.login("Сотувчи");
+    ai.translation = {
+      sourceLang: "oz",
+      mixed: false,
+      messy: false,
+      uz: { title: "Катта қозон", description: "Яхши ҳолатда, 10 литр." },
+      ru: { title: "Большой казан", description: "В хорошем состоянии, 10 литров." },
+      en: { title: "Big pot", description: "Good condition, 10 liters." },
+      zh: { title: "大锅", description: "状况良好，10升。" },
+    };
+    const item = await t.createItem(u.auth, "Katta qozon", { description: "Yaxshi holatda, 10 litr" });
+    await t.ctx.translator.idle();
+    expect((await get(`/items/${item.id}`, "uz")).json().tr).toMatchObject({ title: "Катта қозон", description: "Яхши ҳолатда, 10 литр" });
   });
 
   it("матн ўзгарса — эски таржима ўчади ва қайта таржима қилинади; фақат ҳолат ўзгарса — йўқ", async () => {

@@ -14,6 +14,44 @@ export type StoredTranslations = Partial<Record<Lang, { title: string; descripti
 
 const tidy = (text: string, lang: Lang) => normalizeUzScript(fixMixedScript(text.trim()), lang);
 
+const LETTERS = /[\p{L}]/u;
+const CYR = /[\u0400-\u04FF]/g;
+const LAT = /[A-Za-z]/g;
+
+/** Матн асосан қайси ёзувда: кирилл, лотин ёки ҳарфсиз. */
+function scriptOf(text: string): "cyr" | "lat" | null {
+  const c = text.match(CYR)?.length ?? 0;
+  const l = text.match(LAT)?.length ?? 0;
+  if (c + l < 4) return null;
+  return c >= l ? "cyr" : "lat";
+}
+
+/** Сарлавҳа бир ёзувда, тавсиф бошқасида (масалан, русча сарлавҳа ва лотинча ўзбекча тавсиф). */
+export function scriptsDiffer(title: string, description: string): boolean {
+  const a = scriptOf(title);
+  const b = scriptOf(description);
+  return !!a && !!b && a !== b;
+}
+
+/** Икки матн сўзларининг ўхшашлиги (0..1): умумий сўзлар сони / узунроғидаги сўзлар сони. */
+export function similarity(a: string, b: string): number {
+  const words = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}ʻ’']+/u).filter((w) => w && LETTERS.test(w));
+  const wa = words(a);
+  const wb = words(b);
+  if (!wa.length && !wb.length) return 1;
+  const left = new Map<string, number>();
+  for (const w of wb) left.set(w, (left.get(w) ?? 0) + 1);
+  let common = 0;
+  for (const w of wa) {
+    const n = left.get(w) ?? 0;
+    if (n > 0) {
+      common++;
+      left.set(w, n - 1);
+    }
+  }
+  return common / Math.max(wa.length, wb.length);
+}
+
 /**
  * Эълон сарлавҳаси ва тавсифини сайтнинг барча тилларига фонда таржима қилади ва базада сақлайди.
  * Сайт ва илова кўрувчининг тилидаги таржимани `tr` майдонида олади (асл матн ўзгармайди).
@@ -96,10 +134,16 @@ export class ItemTranslator {
 
     // Ўзбекча кирилл ва лотин: матн тоза бўлса — код ўгиради (текин); аралаш тилда ёки хатолари кўп бўлса,
     // ёки бошқа тилда бўлса — AI ёзган тўғри кирилл матни олинади, лотинини код ўгиради.
-    const mixed = res.mixed === true;
-    const useAi = (res.uz?.title?.trim() ? true : false) && (!(srcLang === "uz" || srcLang === "oz") || mixed || res.messy === true);
+    // AI'нинг ўз баҳоси (mixed/messy) ҳар доим ҳам тўғри эмас — код ҳам текширади.
+    const mixed = res.mixed === true || scriptsDiffer(item.title, item.description);
     const orig = { title: item.title, description: item.description };
-    const cyr = useAi ? pick(res.uz) : srcLang === "oz" ? { title: uzTextToCyrillic(orig.title), description: uzTextToCyrillic(orig.description) } : srcLang === "uz" ? orig : null;
+    const uzSrc = srcLang === "uz" || srcLang === "oz";
+    const codeCyr = srcLang === "oz" ? { title: uzTextToCyrillic(orig.title), description: uzTextToCyrillic(orig.description) } : srcLang === "uz" ? orig : null;
+    const aiUz = res.uz?.title?.trim() ? pick(res.uz) : null;
+    // Код ўгиргани AI ёзган тўғри матндан кўп фарқ қилса — асл матнда хато кўп: AI варианти олинади.
+    const messy = res.messy === true || (!!codeCyr && !!aiUz && similarity(`${codeCyr.title} ${codeCyr.description}`, `${aiUz.title} ${aiUz.description}`) < 0.75);
+    const useAi = !!aiUz && (!uzSrc || mixed || messy);
+    const cyr = useAi ? aiUz : codeCyr;
     const lat = cyr ? (srcLang === "oz" && !useAi ? orig : { title: uzTextToLatin(cyr.title), description: uzTextToLatin(cyr.description) }) : null;
     // Асл матн ёзилган ўзбек ёзувидаги кўрувчига (аралаш бўлмаса) таржима кўрсатилмайди.
     if (cyr && !(srcLang === "uz" && !mixed)) put("uz", cyr.title, cyr.description);

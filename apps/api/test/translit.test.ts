@@ -1,3 +1,4 @@
+import { scriptsDiffer, similarity } from "../src/services/translator";
 import { describe, expect, it } from "vitest";
 import { fixMixedScript, normalizeUzScript, uzScriptOf, uzTextToCyrillic, uzTextToLatin } from "../src/lib/translit";
 
@@ -51,8 +52,25 @@ describe("ўзбек матни кирилл ⇄ лотин", () => {
       "Катта қозон, ўйинчоқ ва ғилдирак. Яхши ҳолатда, Samsung телефони, USB кабел, iPhone 13 pro билан.",
     );
   });
+  it("рақамдан кейинги ўзбекча сўз ўгирилади, модел қўшимчаси эса йўқ", () => {
+    expect(uzTextToCyrillic("yengi 1 kun boldi, 10 litr, 128 GB, Redmi 9 pro")).toBe("енги 1 кун болди, 10 литр, 128 GB, Redmi 9 pro");
+    expect(uzTextToCyrillic("Redmi 9 sotiladi")).toBe("Redmi 9 сотилади");
+  });
   it("ёзувни аниқлайди", () => {
     expect(uzScriptOf("Катта қозон iPhone")).toBe("uz");
     expect(uzScriptOf("Katta qozon")).toBe("oz");
+  });
+});
+
+describe("таржима: аралаш ва хатоли матнни аниқлаш", () => {
+  it("сарлавҳа ва тавсиф ҳар хил ёзувда", () => {
+    expect(scriptsDiffer("Смартфон на Android с сенсорным экраном", "xonor x5es sotladi yengi 1 kun boldi")).toBe(true);
+    expect(scriptsDiffer("iPhone 13", "Янги, қутиси билан")).toBe(true);
+    expect(scriptsDiffer("Қозон", "Катта қозон")).toBe(false);
+    expect(scriptsDiffer("Velosiped", "")).toBe(false);
+  });
+  it("сўзлар ўхшашлиги", () => {
+    expect(similarity("Катта қозон, яхши ҳолатда", "Катта қозон. Яхши ҳолатда!")).toBe(1);
+    expect(similarity("телфон енги айби ё", "Телефон янги, айби йўқ")).toBeLessThan(0.5);
   });
 });
