@@ -10,7 +10,7 @@ import { findAdmins, isAdmin } from "../lib/admin";
 import { RateLimiter } from "../lib/rate-limit";
 import { makeStorage } from "../lib/storage";
 import { confirmLogin, createSiteLogin, linkTelegram, upsertTelegramUser } from "../services/auth";
-import { ChannelInbox } from "../services/channel";
+import { ChannelComments, ChannelInbox } from "../services/channel";
 import { acceptOffer, confirmTrade, rejectOffer, sendMessage } from "../services/offers";
 import type { NotifyEvent } from "./notifier";
 import { addSiteRow, publicUrl } from "./telegram-notifier";
@@ -73,6 +73,17 @@ export function createBot(deps: BotDeps): Bot {
     : null;
   bot.on("channel_post", (ctx) => inbox?.handle(ctx.channelPost, false));
   bot.on("edited_channel_post", (ctx) => inbox?.handle(ctx.editedChannelPost, true));
+
+  // Гуруҳлардаги хабарлар (каналга уланган изоҳлар гуруҳи): эълон постига изоҳ ёзилса — эгасига хабар.
+  // Гуруҳ хабарлари бошқа ишловчиларга ўтмайди (бот гуруҳда буйруқларга жавоб бермайди).
+  const comments = new ChannelComments({ db, cfg });
+  bot.chatType(["group", "supergroup"]).on("message", async (ctx) => {
+    try {
+      emit(await comments.handle(ctx.message));
+    } catch (e) {
+      deps.log("channel comment failed", e);
+    }
+  });
 
   /** Жавоб ёзишни кутаётган фойдаланувчилар: telegramId -> offerId */
   const awaitingReply = new Map<number, string>();

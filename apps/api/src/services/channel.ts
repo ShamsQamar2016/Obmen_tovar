@@ -4,6 +4,7 @@ import type { Config } from "../config";
 import type { Db } from "../lib/db";
 import { optimizeImage, type Storage } from "../lib/storage";
 import { publicUrl } from "../telegram/telegram-notifier";
+import type { NotifyEvent } from "../telegram/notifier";
 import { esc } from "../telegram/texts";
 
 /*
@@ -297,5 +298,99 @@ export class ChannelPublisher {
       await db.item.update({ where: { id: it.id }, data: { channelState: 2 } });
     }
     return { posted, removed: closed.length };
+  }
+}
+
+/** Изоҳлар гуруҳидан келган хабар (grammy Message'га мос, керакли қисми). */
+export interface GroupMessage {
+  message_id: number;
+  message_thread_id?: number;
+  chat: { id: number; type: string };
+  from?: { id: number; is_bot: boolean; first_name: string; last_name?: string; username?: string };
+  /** Аноним админ ёки каналнинг ўзи номидан ёзилган. */
+  sender_chat?: { id: number };
+  is_automatic_forward?: boolean;
+  forward_origin?: { type: string; chat?: { id: number; type: string; username?: string }; message_id?: number };
+  reply_to_message?: GroupMessage;
+  text?: string;
+  caption?: string;
+  photo?: unknown;
+  video?: unknown;
+  animation?: unknown;
+  voice?: unknown;
+  audio?: unknown;
+  video_note?: unknown;
+  sticker?: unknown;
+  document?: unknown;
+}
+
+/** Бир одам бир эълонга соатига 5 тадан ортиқ изоҳ ёзса, эгасини безовта қилмаймиз. */
+const COMMENT_LIMIT = 5;
+const COMMENT_WINDOW_MS = 3600_000;
+
+function commentText(m: GroupMessage): string {
+  const text = (m.text ?? m.caption ?? "").trim();
+  const media = m.photo ? "📷" : m.video || m.animation || m.video_note ? "🎬" : m.voice || m.audio ? "🎤" : m.sticker ? "🙂" : m.document ? "📎" : "";
+  const all = [media, text].filter(Boolean).join(" ");
+  return all.length > 500 ? `${all.slice(0, 499)}…` : all;
+}
+
+/**
+ * Каналдаги эълон постига ёзилган изоҳлар (каналга уланган гуруҳда): эълон эгасига Telegram'да хабар боради.
+ * Бот гуруҳда админ бўлиши керак (шунда ҳамма хабарни кўради).
+ */
+export class ChannelComments {
+  private hits = new Map<string, number[]>();
+
+  constructor(private deps: { db: Db; cfg: Config; now?: () => number }) {}
+
+  private fromOurChannel(m: GroupMessage | undefined): number | null {
+    const o = m?.forward_origin;
+    if (!m?.is_automatic_forward || o?.type !== "channel" || !o.chat || !o.message_id) return null;
+    return isOurChannel(this.deps.cfg.telegram.channel, o.chat) ? o.message_id : null;
+  }
+
+  private limited(key: string): boolean {
+    const now = (this.deps.now ?? Date.now)();
+    const recent = (this.hits.get(key) ?? []).filter((t) => now - t < COMMENT_WINDOW_MS);
+    if (recent.length >= COMMENT_LIMIT) return true;
+    recent.push(now);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5000) this.hits.clear();
+    return false;
+  }
+
+  async handle(m: GroupMessage): Promise<NotifyEvent[]> {
+    const { db, cfg } = this.deps;
+    if (!cfg.telegram.channel || (m.chat.type !== "supergroup" && m.chat.type !== "group")) return [];
+    const groupId = BigInt(m.chat.id);
+
+    // Каналдаги пост гуруҳга ўзи кўчирилди: изоҳлар шу хабарга «ип» бўлиб боғланади.
+    const posted = this.fromOurChannel(m);
+    if (posted) {
+      await db.item.updateMany({ where: { channelMsgId: posted }, data: { channelGroupId: groupId, channelThreadId: m.message_id } });
+      return [];
+    }
+
+    // Изоҳ: постнинг ўзига жавоб ёки шу постнинг изоҳлари ичида (бошқа изоҳга жавоб).
+    const direct = this.fromOurChannel(m.reply_to_message);
+    const thread = m.message_thread_id ?? m.reply_to_message?.message_thread_id;
+    const item = direct
+      ? await db.item.findFirst({ where: { channelMsgId: direct }, include: { owner: true } })
+      : thread
+        ? await db.item.findFirst({ where: { channelGroupId: groupId, channelThreadId: thread }, include: { owner: true } })
+        : null;
+    if (!item || !m.from || m.from.is_bot || m.sender_chat) return [];
+    if (item.status !== "ACTIVE" && item.status !== "RESERVED") return [];
+    // Эгасининг ўзи ёзган изоҳ — ўзига хабар бермаймиз.
+    if (item.owner.telegramId !== null && item.owner.telegramId === BigInt(m.from.id)) return [];
+    const text = commentText(m);
+    if (!text || this.limited(`${item.id}:${m.from.id}`)) return [];
+
+    const name = [m.from.first_name, m.from.last_name].filter(Boolean).join(" ").slice(0, 60);
+    const author = m.from.username ? `${name} (@${m.from.username})` : name;
+    const ch = cfg.telegram.channel;
+    const url = ch.username && item.channelMsgId ? `https://t.me/${ch.username}/${item.channelMsgId}?comment=${m.message_id}` : null;
+    return [{ type: "channel_comment", item, author, text, url }];
   }
 }

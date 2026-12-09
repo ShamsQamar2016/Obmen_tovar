@@ -1,7 +1,8 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { parseChannel } from "../src/config";
-import { ChannelInbox, ChannelPublisher, channelCaption, type ChannelApi } from "../src/services/channel";
+import { ChannelComments, ChannelInbox, ChannelPublisher, channelCaption, type ChannelApi } from "../src/services/channel";
+import { TelegramNotifier } from "../src/telegram/telegram-notifier";
 import { setupTestApp } from "./helpers";
 
 let t: Awaited<ReturnType<typeof setupTestApp>>;
@@ -127,5 +128,62 @@ describe("эълонларни каналга чиқариш", () => {
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain("a &amp; b");
     expect(html).toContain("🎁");
+  });
+});
+
+describe("каналдаги эълонга изоҳлар", () => {
+  const GROUP = { id: -100777, type: "supergroup" };
+  const fwd = (channelMsg: number, groupMsg: number) => ({
+    message_id: groupMsg,
+    chat: GROUP,
+    is_automatic_forward: true,
+    sender_chat: { id: CH.id },
+    forward_origin: { type: "channel", chat: CH, message_id: channelMsg },
+  });
+  const user = (id: number) => ({ id, is_bot: false, first_name: "Алишер", username: "alisher" });
+
+  it("эгасига хабар беради: постга жавоб ва ип ичидаги жавоб; ўзиники, бот ва бегона каналники — йўқ", async () => {
+    const a = await t.login("Ali");
+    await t.db.user.update({ where: { id: a.id }, data: { telegramId: 5001n } });
+    const item = await t.createItem(a.auth, "Эшик");
+    await t.db.item.update({ where: { id: item.id }, data: { channelState: 1, channelMsgId: 42 } });
+    const c = new ChannelComments({ db: t.db, cfg: t.cfg });
+
+    // Пост гуруҳга кўчди — ип боғланади.
+    expect(await c.handle(fwd(42, 300))).toEqual([]);
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: item.id } })).channelThreadId).toBe(300);
+
+    const ev = await c.handle({ message_id: 301, message_thread_id: 300, chat: GROUP, from: user(9), text: "Нархи қанча?", reply_to_message: fwd(42, 300) });
+    expect(ev).toHaveLength(1);
+    expect(ev[0]).toMatchObject({ type: "channel_comment", text: "Нархи қанча?", author: "Алишер (@alisher)", url: "https://t.me/almashaman/42?comment=301" });
+
+    // Бошқа изоҳга жавоб (ип ичида).
+    const inThread = await c.handle({ message_id: 302, message_thread_id: 300, chat: GROUP, from: user(10), photo: [{}], reply_to_message: { message_id: 301, message_thread_id: 300, chat: GROUP } });
+    expect(inThread[0]).toMatchObject({ text: "📷" });
+
+    // Эгасининг ўзи, бот ва аноним админ — хабар йўқ.
+    expect(await c.handle({ message_id: 303, message_thread_id: 300, chat: GROUP, from: user(5001), text: "Бор" })).toEqual([]);
+    expect(await c.handle({ message_id: 304, message_thread_id: 300, chat: GROUP, from: { ...user(11), is_bot: true }, text: "spam" })).toEqual([]);
+    expect(await c.handle({ message_id: 305, message_thread_id: 300, chat: GROUP, from: user(12), sender_chat: { id: CH.id }, text: "admin" })).toEqual([]);
+    // Бошқа каналнинг пости.
+    const other = { ...fwd(42, 400), forward_origin: { type: "channel", chat: { id: -100555, type: "channel", username: "other" }, message_id: 42 } };
+    expect(await c.handle({ message_id: 401, chat: GROUP, from: user(9), text: "?", reply_to_message: other })).toEqual([]);
+    // Гуруҳдаги оддий хабар.
+    expect(await c.handle({ message_id: 500, chat: GROUP, from: user(9), text: "Салом" })).toEqual([]);
+
+    // Хабар матни (эгаси тилида).
+    const out = new TelegramNotifier({} as never, t.cfg).build(ev[0]);
+    expect(out[0].text).toContain("Нархи қанча?");
+    expect(out[0].text).toContain("Эшик");
+  });
+
+  it("бир одам бир эълонга соатига 5 тадан ортиқ хабар юбормайди", async () => {
+    const a = await t.login("Ali");
+    const item = await t.createItem(a.auth, "Соат");
+    await t.db.item.update({ where: { id: item.id }, data: { channelState: 1, channelMsgId: 50, channelGroupId: BigInt(GROUP.id), channelThreadId: 600 } });
+    const c = new ChannelComments({ db: t.db, cfg: t.cfg });
+    let sent = 0;
+    for (let i = 0; i < 8; i++) sent += (await c.handle({ message_id: 601 + i, message_thread_id: 600, chat: GROUP, from: user(9), text: `#${i}` })).length;
+    expect(sent).toBe(5);
   });
 });

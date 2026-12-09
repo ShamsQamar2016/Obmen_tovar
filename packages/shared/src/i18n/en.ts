@@ -815,4 +815,6 @@ export const en: Dict = {
   "news.hideConfirm": "Remove this post from News? (It stays in the channel)",
   "news.edited": "edited",
   "seo.brand": "Obmen Tovar",
+  "bot.channelComment": "💬 Someone commented on your listing {title} in our Telegram channel:\n\n“{text}”\n— {author}",
+  "bot.btnReplyComment": "💬 Reply to the comment",
 };

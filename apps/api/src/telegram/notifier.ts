@@ -34,6 +34,8 @@ export type NotifyEvent =
   | { type: "item_pending"; item: Item & { owner: User } }
   /** Админ эълонни тасдиқлади — эгасига. */
   | { type: "item_approved"; item: Item & { owner: User } }
+  /** Telegram каналдаги эълон постига изоҳ ёзишди — эгасига. url — шу изоҳнинг Telegram'даги манзили. */
+  | { type: "channel_comment"; item: Item & { owner: User }; author: string; text: string; url: string | null }
   /** Янги шикоят — админларга. */
   | { type: "report_new"; admins: User[]; report: ReportFull }
   /** Админга янги мурожаат (сайт/илова шаклидан). */

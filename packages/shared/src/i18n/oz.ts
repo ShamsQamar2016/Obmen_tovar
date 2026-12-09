@@ -822,4 +822,6 @@ export const oz: Dict = {
   "news.hideConfirm": "Bu post «Yangiliklar»dan olib tashlansinmi? (Kanalda qoladi)",
   "news.edited": "tahrirlangan",
   "seo.brand": "Obmen Tovar",
+  "bot.channelComment": "💬 Telegram kanalimizdagi {title} e’loningizga izoh yozishdi:\n\n«{text}»\n— {author}",
+  "bot.btnReplyComment": "💬 Izohga javob berish",
 };

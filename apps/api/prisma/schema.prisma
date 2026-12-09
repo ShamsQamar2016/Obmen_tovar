@@ -110,6 +110,9 @@ model Item {
   /// 3 — чиқарилмайди (функция ёқилишидан олдинги эълон ёки 3 марта хато).
   channelState Int       @default(0)
   channelTries Int       @default(0)
+  /// Каналга уланган изоҳлар гуруҳидаги шу постнинг нусхаси (изоҳлар «ипи»): гуруҳ ва хабар рақами.
+  channelGroupId  BigInt?
+  channelThreadId Int?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
@@ -125,6 +128,8 @@ model Item {
   @@index([ownerId])
   @@index([category])
   @@index([channelState, status])
+  @@index([channelMsgId])
+  @@index([channelGroupId, channelThreadId])
 }
 
 enum OfferStatus {

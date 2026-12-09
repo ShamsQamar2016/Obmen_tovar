@@ -818,4 +818,6 @@ export const ru: Dict = {
   "news.hideConfirm": "Убрать этот пост из «Новостей»? (В канале он останется)",
   "news.edited": "изменено",
   "seo.brand": "Обмен Товар",
+  "bot.channelComment": "💬 К вашему объявлению {title} в нашем Telegram-канале оставили комментарий:\n\n«{text}»\n— {author}",
+  "bot.btnReplyComment": "💬 Ответить на комментарий",
 };

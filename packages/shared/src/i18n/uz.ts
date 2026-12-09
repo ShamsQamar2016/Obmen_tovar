@@ -835,6 +835,8 @@ export const uz = {
   "news.hideConfirm": "Бу пост «Янгиликлар»дан олиб ташлансинми? (Каналда қолади)",
   "news.edited": "таҳрирланган",
   "seo.brand": "Обмен Товар",
+  "bot.channelComment": "💬 Telegram каналимиздаги {title} эълонингизга изоҳ ёзишди:\n\n«{text}»\n— {author}",
+  "bot.btnReplyComment": "💬 Изоҳга жавоб бериш",
 } as const;
 
 export type TKey = keyof typeof uz;

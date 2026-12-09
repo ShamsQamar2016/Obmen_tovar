@@ -811,4 +811,6 @@ export const zh: Dict = {
   "news.hideConfirm": "从“新闻”中移除此帖子？（频道中仍保留）",
   "news.edited": "已编辑",
   "seo.brand": "Obmen Tovar",
+  "bot.channelComment": "💬 有人在我们的 Telegram 频道中评论了您的物品 {title}：\n\n“{text}”\n— {author}",
+  "bot.btnReplyComment": "💬 回复评论",
 };
