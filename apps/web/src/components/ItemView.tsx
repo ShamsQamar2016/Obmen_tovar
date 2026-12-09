@@ -5,7 +5,7 @@ import Link from "next/link";
 import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FreeBadge, ItemPhoto } from "@/components/ItemCard";
 import { ReportButton } from "@/components/ReportButton";
 import { Avatar, DealOverlay, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
@@ -19,9 +19,12 @@ import { useI18n } from "@/lib/i18n";
  * Расмни бутун экранда кўриш: босилган жойни 2.5 баробар катталаштиради, катталашганда сичқонча/бармоқ
  * юрган жой кўринади; ‹ › ёки клавиатура ўқлари билан варақлаш, Esc ёки ✕ ёпади.
  */
-function Lightbox({ photos, index, title, onClose }: { photos: string[]; index: number; title: string; onClose: () => void }) {
+function Lightbox({ photos, index, title, onClose }: { photos: string[]; index: number; title: string; onClose: (i: number) => void }) {
   const { t } = useI18n();
   const [i, setI] = useState(index);
+  const close = () => onClose(i);
+  // Бармоқ билан чапга/ўнгга суриб варақлаш (катталаштирилмаганда).
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
   const go = (d: number) => {
@@ -29,11 +32,14 @@ function Lightbox({ photos, index, title, onClose }: { photos: string[]; index: 
     setI((x) => (x + d + photos.length) % photos.length);
   };
 
+  const closeRef = useRef(close);
+  closeRef.current = close;
+
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeRef.current();
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
@@ -43,7 +49,7 @@ function Lightbox({ photos, index, title, onClose }: { photos: string[]; index: 
       window.removeEventListener("keydown", onKey);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onClose]);
+  }, []);
 
   const point = (x: number, y: number, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
@@ -54,7 +60,7 @@ function Lightbox({ photos, index, title, onClose }: { photos: string[]; index: 
     <div className="fixed inset-0 z-50 flex flex-col bg-black" role="dialog" aria-modal="true" aria-label={title}>
       <div className="flex items-center justify-between px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-white">
         <span className="text-sm font-semibold">{photos.length > 1 ? `${i + 1} / ${photos.length}` : ""}</span>
-        <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xl hover:bg-white/25" aria-label={t("common.close")}>✕</button>
+        <button type="button" onClick={close} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xl hover:bg-white/25" aria-label={t("common.close")}>✕</button>
       </div>
       <div className="relative min-h-0 flex-1 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -66,7 +72,18 @@ function Lightbox({ photos, index, title, onClose }: { photos: string[]; index: 
             setZoom((z) => !z);
           }}
           onMouseMove={(e) => zoom && point(e.clientX, e.clientY, e.currentTarget)}
+          onTouchStart={(e) => {
+            touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+          }}
           onTouchMove={(e) => zoom && e.touches.length === 1 && point(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget)}
+          onTouchEnd={(e) => {
+            const start = touch.current;
+            touch.current = null;
+            if (!start || zoom || photos.length < 2) return;
+            const dx = e.changedTouches[0].clientX - start.x;
+            const dy = e.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+          }}
           style={{ transform: zoom ? "scale(2.5)" : "none", transformOrigin: origin, touchAction: zoom ? "none" : "pinch-zoom" }}
           className={`h-full w-full select-none object-contain transition-transform duration-200 ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
           draggable={false}
@@ -83,10 +100,25 @@ function Lightbox({ photos, index, title, onClose }: { photos: string[]; index: 
   );
 }
 
+/**
+ * Эълон расмлари: бармоқ билан чапга/ўнгга суриб варақланади (иловадагидек), пастда нуқталар ва
+ * кичик расмлар. Компьютерда ‹ › тугмалари. Босилса — бутун экранда кўриш.
+ */
 function Gallery({ item, overlay }: { item: Item; overlay?: React.ReactNode }) {
   const { t } = useI18n();
   const [active, setActive] = useState(0);
   const [viewing, setViewing] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  const many = item.photos.length > 1;
+
+  const goTo = (i: number, smooth = true) => {
+    const el = scroller.current;
+    if (!el) return;
+    const n = (i + item.photos.length) % item.photos.length;
+    el.scrollTo({ left: n * el.clientWidth, behavior: smooth ? "smooth" : "auto" });
+    setActive(n);
+  };
+
   if (!item.photos.length) {
     return (
       <div className="relative">
@@ -97,18 +129,77 @@ function Gallery({ item, overlay }: { item: Item; overlay?: React.ReactNode }) {
   }
   return (
     <div>
-      <div className="relative">
-        <button type="button" onClick={() => setViewing(true)} className="block w-full cursor-zoom-in" aria-label={t("photo.open")}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.photos[active]} alt={item.title} className="aspect-square w-full rounded-2xl bg-stone-100 object-contain" />
-        </button>
+      <div className="group relative">
+        <div
+          ref={scroller}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const i = Math.round(el.scrollLeft / el.clientWidth);
+            if (i !== active && i >= 0 && i < item.photos.length) setActive(i);
+          }}
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-stone-100 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {item.photos.map((p, i) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setViewing(true)}
+              className="block w-full shrink-0 snap-center snap-always cursor-zoom-in"
+              aria-label={t("photo.open")}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={p}
+                alt={i === 0 ? item.title : ""}
+                loading={i === 0 ? "eager" : "lazy"}
+                draggable={false}
+                className="aspect-square w-full select-none object-contain"
+              />
+            </button>
+          ))}
+        </div>
+        {many && (
+          <>
+            <button
+              type="button"
+              onClick={() => goTo(active - 1)}
+              className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-2xl text-white opacity-0 transition hover:bg-black/50 group-hover:opacity-100 sm:flex"
+              aria-label="‹"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(active + 1)}
+              className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-2xl text-white opacity-0 transition hover:bg-black/50 group-hover:opacity-100 sm:flex"
+              aria-label="›"
+            >
+              ›
+            </button>
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+              {item.photos.map((p, i) => (
+                <span key={p} className={`h-2 rounded-full shadow transition-all ${i === active ? "w-5 bg-white" : "w-2 bg-white/60"}`} />
+              ))}
+            </div>
+          </>
+        )}
         {overlay}
       </div>
-      {viewing && <Lightbox photos={item.photos} index={active} title={item.title} onClose={() => setViewing(false)} />}
-      {item.photos.length > 1 && (
+      {viewing && (
+        <Lightbox
+          photos={item.photos}
+          index={active}
+          title={item.title}
+          onClose={(i) => {
+            setViewing(false);
+            if (i !== active) goTo(i, false);
+          }}
+        />
+      )}
+      {many && (
         <div className="mt-3 flex gap-2 overflow-x-auto">
           {item.photos.map((p, i) => (
-            <button key={p} onClick={() => setActive(i)} className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg ring-2 ${i === active ? "ring-brand" : "ring-transparent"}`}>
+            <button key={p} onClick={() => goTo(i)} className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg ring-2 ${i === active ? "ring-brand" : "ring-transparent"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p} alt="" className="h-full w-full object-cover" />
             </button>
