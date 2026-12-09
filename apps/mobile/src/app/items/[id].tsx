@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ItemCard } from "../../components/ItemCard";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { PhotoViewer } from "../../components/PhotoViewer";
 import { Avatar, Button, DealOverlay, ErrorView, Field, FreeBadge, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
@@ -426,7 +427,31 @@ export default function ItemScreen() {
             )}
           </View>
         </View>
+        <Similar id={item.id} />
       </ScrollView>
     </KeyboardSafe>
+  );
+}
+
+/** Ўхшаш эълонлар — OLX'даги каби саҳифа пастида, икки устунли тўр. */
+function Similar({ id }: { id: string }) {
+  const { t } = useI18n();
+  const { data } = useFocusLoad(() => api.similar(id), [id]);
+  if (!data?.length) return null;
+  const rows: Item[][] = [];
+  for (let k = 0; k < data.length; k += 2) rows.push(data.slice(k, k + 2));
+  return (
+    <View style={{ paddingHorizontal: 16, marginTop: 8, gap: 10 }}>
+      <Text style={s.h2}>{t("item.similar")}</Text>
+      {rows.map((row) => (
+        <View key={row[0].id} style={{ flexDirection: "row", gap: 10 }}>
+          {row.map((i) => (
+            <View key={i.id} style={{ flex: 1, maxWidth: "50%" }}>
+              <ItemCard item={i} />
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
   );
 }

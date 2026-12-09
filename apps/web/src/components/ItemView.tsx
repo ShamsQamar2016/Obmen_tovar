@@ -6,7 +6,7 @@ import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FreeBadge, ItemPhoto } from "@/components/ItemCard";
+import { FreeBadge, ItemCard, ItemPhoto } from "@/components/ItemCard";
 import { ReportButton } from "@/components/ReportButton";
 import { Avatar, DealOverlay, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
@@ -649,7 +649,25 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
         </div>
       </div>
       {item.tradesCount > 0 && <History id={item.id} />}
+      <Similar id={item.id} />
     </>
+  );
+}
+
+/** Ўхшаш эълонлар: бошқа шиналарни кўриш учун орқага қайтиб, тоифани қайта танлаш шарт эмас. */
+function Similar({ id }: { id: string }) {
+  const { t } = useI18n();
+  const { data } = useLoad(() => api.similar(id), [id]);
+  if (!data?.length) return null;
+  return (
+    <section className="mt-10">
+      <h2 className="mb-4 text-xl font-bold">{t("item.similar")}</h2>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {data.map((i) => (
+          <ItemCard key={i.id} item={i} />
+        ))}
+      </div>
+    </section>
   );
 }
 

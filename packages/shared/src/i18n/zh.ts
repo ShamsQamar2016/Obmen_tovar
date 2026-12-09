@@ -813,4 +813,5 @@ export const zh: Dict = {
   "seo.brand": "Obmen Tovar",
   "bot.channelComment": "💬 有人在我们的 Telegram 频道中评论了您的物品 {title}：\n\n“{text}”\n— {author}",
   "bot.btnReplyComment": "💬 回复评论",
+  "item.similar": "相似物品",
 };

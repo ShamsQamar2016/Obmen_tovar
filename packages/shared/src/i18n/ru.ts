@@ -820,4 +820,5 @@ export const ru: Dict = {
   "seo.brand": "Обмен Товар",
   "bot.channelComment": "💬 К вашему объявлению {title} в нашем Telegram-канале оставили комментарий:\n\n«{text}»\n— {author}",
   "bot.btnReplyComment": "💬 Ответить на комментарий",
+  "item.similar": "Похожие объявления",
 };

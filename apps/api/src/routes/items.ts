@@ -7,6 +7,7 @@ import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
 import { absUrl } from "../lib/serialize";
 import { escapeLike, scriptVariants } from "../lib/translit";
+import { rankSimilar } from "../services/similar";
 import { closeOffersForWithdrawnItem, rejectFreeRequests } from "../services/offers";
 import { findAdmins, isAdmin } from "../lib/admin";
 import { looksLikeLiveAnimal, looksLikeMedicine } from "../lib/banned";
@@ -157,6 +158,24 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     // Эгасига: келишилган алмашувда ким тасдиқлагани (расм устидаги ёзув учун).
     const deal = viewer === item.ownerId && item.status === "RESERVED" ? ((await dealsOf(db, viewer, [id])).get(id) ?? null) : null;
     return { ...ser.item(item), offersCount, tradesCount, deal };
+  });
+
+  /**
+   * Ўхшаш эълонлар (эълон саҳифасининг пастида): шу тоифадагилар ва сарлавҳасида умумий сўз борлари,
+   * энг мослари биринчи. Ўзиники ва бошқа эгасиники бўлмаганлари кўрсатилмайди.
+   */
+  app.get("/items/:id/similar", async (req) => {
+    const { id } = parse(z.object({ id: z.string().max(40) }), req.params);
+    const { limit } = parse(z.object({ limit: z.coerce.number().int().min(1).max(24).default(12) }), req.query);
+    const item = await db.item.findUnique({ where: { id } });
+    if (!item || item.status === "DELETED") throw notFound("err.itemNotFound");
+    const candidates = await db.item.findMany({
+      where: { status: "ACTIVE", owner: { isBlocked: false }, id: { not: id }, ownerId: { not: item.ownerId } },
+      include: { owner: true },
+      orderBy: { createdAt: "desc" },
+      take: 500,
+    });
+    return rankSimilar(item, candidates, limit).map((i) => ser.item(i));
   });
 
   /** Буюмнинг «саёҳати»: қайси қўллардан ўтгани. */

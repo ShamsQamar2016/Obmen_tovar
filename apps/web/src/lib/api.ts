@@ -208,6 +208,7 @@ export const api = {
   /** Қидирувда ёзиш давомида таклифлар. */
   suggest: (q: string, signal?: AbortSignal) => request<Suggestions>(`/items/suggest?q=${encodeURIComponent(q)}`, { signal }),
   item: (id: string) => request<ItemDetail>(`/items/${id}`),
+  similar: (id: string, limit = 12) => request<Item[]>(`/items/${id}/similar?limit=${limit}`),
   itemHistory: (id: string) => request<ItemHistoryEntry[]>(`/items/${id}/history`),
   createItem: (data: ItemInput) => post<Item>("/items", data),
   updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => patch<Item>(`/items/${id}`, data),

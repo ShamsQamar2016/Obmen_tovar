@@ -837,6 +837,7 @@ export const uz = {
   "seo.brand": "Обмен Товар",
   "bot.channelComment": "💬 Telegram каналимиздаги {title} эълонингизга изоҳ ёзишди:\n\n«{text}»\n— {author}",
   "bot.btnReplyComment": "💬 Изоҳга жавоб бериш",
+  "item.similar": "Ўхшаш эълонлар",
 } as const;
 
 export type TKey = keyof typeof uz;

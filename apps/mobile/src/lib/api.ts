@@ -160,6 +160,7 @@ export const api = {
       `/items/suggest?q=${encodeURIComponent(q)}`,
     ),
   item: (id: string) => request<ItemDetail>(`/items/${id}`),
+  similar: (id: string, limit = 12) => request<Item[]>(`/items/${id}/similar?limit=${limit}`),
   createItem: (data: ItemInput) => post<Item>("/items", data),
   updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => patch<Item>(`/items/${id}`, data),
   deleteItem: (id: string) => request<void>(`/items/${id}`, { method: "DELETE" }),

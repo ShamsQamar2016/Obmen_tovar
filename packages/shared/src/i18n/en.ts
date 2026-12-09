@@ -817,4 +817,5 @@ export const en: Dict = {
   "seo.brand": "Obmen Tovar",
   "bot.channelComment": "💬 Someone commented on your listing {title} in our Telegram channel:\n\n“{text}”\n— {author}",
   "bot.btnReplyComment": "💬 Reply to the comment",
+  "item.similar": "Similar listings",
 };
