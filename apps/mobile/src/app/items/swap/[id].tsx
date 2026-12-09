@@ -1,4 +1,4 @@
-import { REGIONS, regionLabel, type Item } from "@obmen/shared";
+import { REGIONS, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -91,7 +91,7 @@ function Swap() {
     void kv.get(REGIONS_KEY).then((v) => setCities((v ?? "").split(",").filter((r) => (REGIONS as readonly string[]).includes(r))));
   }, [id]);
 
-  const usable = !!item && !!user && item.owner.id === user.id && (item.status === "ACTIVE" || item.status === "HIDDEN");
+  const usable = !!item && !!user && item.owner.id === user.id && (item.status === "ACTIVE" || item.status === "HIDDEN") && !isFreeOnlyCategory(item.category);
   const citiesKey = (cities ?? []).join(",");
 
   async function askAi() {

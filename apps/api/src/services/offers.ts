@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { isFreeOnlyCategory } from "@obmen/shared";
 import type { Db } from "../lib/db";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { offerInclude } from "../lib/serialize";
@@ -93,6 +94,8 @@ export async function createOffer(db: Db, userId: string, input: CreateOfferInpu
   const offered = await db.item.findUnique({ where: { id: input.offeredItemId } });
   if (!offered || offered.status === "DELETED") throw notFound("err.offeredItemNotFound");
   if (offered.ownerId !== userId) throw forbidden("err.notYourItem");
+  // Уй ҳайвонини алмашиб бўлмайди: у фақат текинга ҳадя қилинади.
+  if (isFreeOnlyCategory(offered.category)) throw badRequest("err.petNotTradable", "pet_not_tradable");
   if (target.status !== "ACTIVE") throw conflict("err.itemUnavailable", "item_unavailable");
   if (offered.status === "RESERVED") throw conflict("err.yourItemReserved", "item_reserved");
   // Олиб ташланган ёки админ текширувидаги буюм таклиф қилинмайди.

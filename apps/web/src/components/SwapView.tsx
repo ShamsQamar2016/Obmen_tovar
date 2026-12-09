@@ -1,6 +1,6 @@
 "use client";
 
-import { REGIONS, regionLabel, type Item } from "@obmen/shared";
+import { REGIONS, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
@@ -70,7 +70,7 @@ export function SwapView({ id }: { id: string }) {
   }, []);
 
   const own = !!user && !!item && item.owner.id === user.id;
-  const usable = own && (item.status === "ACTIVE" || item.status === "HIDDEN");
+  const usable = own && (item.status === "ACTIVE" || item.status === "HIDDEN") && !isFreeOnlyCategory(item.category);
 
   async function askAi() {
     setAiState("loading");

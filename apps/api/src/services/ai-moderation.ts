@@ -1,3 +1,4 @@
+import { isFreeOnlyCategory } from "@obmen/shared";
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
 import { findAdmins, isAdmin } from "../lib/admin";
@@ -57,7 +58,13 @@ export class AiModeration {
       const buf = await readPhoto(url, { db, uploadDir: cfg.uploadDir, storage });
       if (buf) images.push(buf);
     }
-    const verdict = await ai.moderate({ title: item.title, description: item.description, wants: item.wants, images });
+    const verdict = await ai.moderate({
+      title: item.title,
+      description: item.description,
+      wants: item.wants,
+      images,
+      pets: isFreeOnlyCategory(item.category),
+    });
     const events: NotifyEvent[] = [];
 
     if (verdict.decision === "remove") {

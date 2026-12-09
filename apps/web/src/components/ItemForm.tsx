@@ -1,6 +1,6 @@
 "use client";
 
-import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, regionLabel, type Item } from "@obmen/shared";
+import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
 import { useEffect, useState } from "react";
 import { api, type AiDescribeResult, type ItemInput } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -23,6 +23,9 @@ export function ItemForm({
   const [category, setCategory] = useState<string>(initial?.category ?? "");
   const [city, setCity] = useState<string>(initial?.city ?? user?.city ?? "");
   const [free, setFree] = useState(initial?.free ?? false);
+  // Уй ҳайвонлари фақат текинга ҳадя қилинади.
+  const freeOnly = isFreeOnlyCategory(category);
+  const isFree = free || freeOnly;
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -80,7 +83,7 @@ export function ItemForm({
     setSaving(true);
     setError(null);
     try {
-      await onSubmit({ title, description, category, city, wants: null, free, photos });
+      await onSubmit({ title, description, category, city, wants: null, free: isFree, photos });
     } catch (e) {
       setError(e instanceof Error ? e.message : t("form.saveFailed"));
       setSaving(false);
@@ -178,11 +181,11 @@ export function ItemForm({
         <textarea id="description" className="input min-h-28" maxLength={3000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("form.descriptionPlaceholder")} />
       </div>
 
-      <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${free ? "border-rose-400 bg-rose-50" : "border-stone-200 bg-white hover:bg-stone-50"}`}>
-        <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-rose-500" checked={free} onChange={(e) => setFree(e.target.checked)} />
+      <label className={`flex items-start gap-3 rounded-2xl border p-4 transition ${freeOnly ? "" : "cursor-pointer"} ${isFree ? "border-rose-400 bg-rose-50" : "border-stone-200 bg-white hover:bg-stone-50"}`}>
+        <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-rose-500" checked={isFree} disabled={freeOnly} onChange={(e) => setFree(e.target.checked)} />
         <span>
           <span className="block font-semibold">{t("form.free")}</span>
-          <span className="mt-0.5 block text-sm text-stone-600">{t("form.freeHint")}</span>
+          <span className="mt-0.5 block text-sm text-stone-600">{t(freeOnly ? "form.petsFreeOnly" : "form.freeHint")}</span>
         </span>
       </label>
 

@@ -730,7 +730,7 @@ export const zh: Dict = {
   "item.createdOk": "您的物品已成功发布！现在可以在“我的物品”中查看。",
   "item.createdPending": "您的物品已提交，正在等待管理员审核。可以在“我的物品”中查看。",
   "item.listedMark": "已上架交换",
-  "err.liveAnimal": "禁止发布活体动物。可以发布它们的饲料、笼子、玩具和用品。",
+  "err.liveAnimal": "活体动物只能在“宠物”分类中免费赠送。禁止发布家畜、家禽和野生动物。动物的食物、笼子、玩具和用品可以发布在其他分类中。",
   "err.medicine": "禁止发布药品、维生素和保健品。可以发布医疗器械和化妆品。",
   "err.duplicateRequest": "您已经申请过这件物品。",
   "bot.freeTag": "🎁 免费",
@@ -818,4 +818,7 @@ export const zh: Dict = {
   "update.text": "应用新版本 {version} 已发布（当前 {current}）。\n\n点击“更新”下载文件，下载完成后打开并点击“安装”。你的账户和物品都会保留。",
   "update.now": "更新",
   "update.later": "稍后",
+  "cat.pets": "宠物",
+  "form.petsFreeOnly": "🐾 宠物只能免费赠送，不能出售或交换。",
+  "err.petNotTradable": "宠物不能用于交换，只能免费赠送。",
 };

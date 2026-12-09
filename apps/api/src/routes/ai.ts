@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import type { Prisma } from "@prisma/client";
-import { REGIONS } from "@obmen/shared";
+import { isFreeOnlyCategory, REGIONS } from "@obmen/shared";
 import { z } from "zod";
 import { requireAuth, userId } from "../lib/auth";
 import { HttpError, badRequest, notFound } from "../lib/errors";
@@ -48,6 +48,7 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     const me = userId(req);
     const item = await db.item.findUnique({ where: { id: body.itemId } });
     if (!item || item.ownerId !== me || !["ACTIVE", "HIDDEN"].includes(item.status)) throw notFound("err.itemNotFound");
+    if (isFreeOnlyCategory(item.category)) throw badRequest("err.petNotTradable", "pet_not_tradable");
 
     const lang = reqLang(req);
     const key = `${item.id}|${item.updatedAt.getTime()}|${[...body.cities].sort().join(",")}|${lang}`;
@@ -125,9 +126,19 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
       req.log.error(e, "ai describe failed");
       throw new HttpError(503, "err.aiFailed", "ai_failed");
     }
-    // Тирик жониворлар тақиқланган: «буюм топилмади» эмас, аниқ сабабини айтамиз.
-    if (d?.liveAnimal) throw new HttpError(422, "err.liveAnimal", "live_animal");
     if (d?.medicine) throw new HttpError(422, "err.medicine", "medicine");
+    // Уй ҳайвони: «Уй ҳайвонлари» тоифасида, фақат текинга. Мол, парранда ва ёввойи ҳайвонлар тақиқланган.
+    if (d?.liveAnimal) {
+      if (!d.pet) throw new HttpError(422, "err.liveAnimal", "live_animal");
+      return {
+        title: tidy(d.title, lang).slice(0, 100),
+        category: "pets",
+        description: tidy(d.description, lang).slice(0, 3000),
+        wants: "",
+        swapIdeas: [],
+        matches: { wantedBy: [], forYou: [] },
+      };
+    }
     if (!d || !d.isItem) throw new HttpError(422, "err.aiNoItem", "ai_no_item");
 
     // Сайтдаги мос эълонлар: (1) айнан шундай буюмни излаётганлар, (2) сиз алмашиши мумкин бўлган буюмлар.
@@ -157,7 +168,8 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
 
     return {
       title: tidy(d.title, lang).slice(0, 100),
-      category: d.category,
+      // «Уй ҳайвонлари» фақат тирик жонивор учун: қафас, озуқа ва жиҳозлар бошқа тоифага.
+      category: isFreeOnlyCategory(d.category) ? "other" : d.category,
       description: tidy(d.description, lang).slice(0, 3000),
       wants: tidy(d.wants, lang).slice(0, 300),
       swapIdeas: d.swapIdeas.map((s) => tidy(s.label, lang)).filter(Boolean).slice(0, 5),

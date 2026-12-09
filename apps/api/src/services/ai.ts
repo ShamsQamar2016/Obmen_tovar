@@ -22,6 +22,13 @@ const DescribeSchema = z.object({
       "true if the main subject is a live animal: a pet, livestock, poultry, bird, fish, insect and so on. " +
         "false for toys, figurines, pictures of animals, and food, cages or accessories for animals",
     ),
+  pet: z
+    .boolean()
+    .describe(
+      "true if the live animal is an ordinary domestic pet: cat, dog, pet bird (parrot, budgie, canary), " +
+        "aquarium fish, hamster, guinea pig, rabbit, turtle and similar. false for livestock (cows, sheep, goats, " +
+        "horses), poultry, wild, exotic or protected animals, and when there is no live animal",
+    ),
   medicine: z
     .boolean()
     .describe(
@@ -107,6 +114,8 @@ export interface SwapListing {
 }
 
 export interface ModerationInput {
+  /** «Уй ҳайвонлари» тоифаси (фақат текинга ҳадя). */
+  pets?: boolean;
   title: string;
   description: string;
   wants: string | null;
@@ -147,7 +156,9 @@ const DESCRIBE_SYSTEM =
   "Categories: electronics (computers, TVs, audio, cameras), phones (phones, tablets, smart watches), clothes " +
   "(clothes, shoes, bags), home (household goods, kitchen, appliances, decor), furniture, transport (cars, bikes, " +
   "scooters and parts), kids (toys, baby goods), sport, books, tools, hobby (music instruments, crafts, " +
-  "collections, games), other. " +
+  "collections, games), pets (only a live domestic pet itself; it is given away for free; food, cages, " +
+  "aquariums and accessories for animals go to home or other), other. " +
+  "If the photo shows a live pet, describe the animal (kind, age if visible, colour) for a free giveaway listing. " +
   "swapIdeas are things of roughly similar value that a typical owner of this item might want instead; " +
   "never suggest things banned on the site: live animals, medicines, vitamins, dietary supplements, " +
   "alcohol, tobacco or weapons. " +
@@ -162,6 +173,10 @@ const MODERATE_SYSTEM =
   "documents, passports, IDs, bank cards; any live animal (pets, cats, dogs, livestock, poultry, birds, fish, insects and so on; " +
   "food, cages, aquariums, toys and other things for animals are ok, and so are toy or stuffed animals); human organs; hate symbols; " +
   "offers of illegal services.\n" +
+  "Exception: a listing with pets=true is in the Pets category, where people give pets away for free. There an " +
+  "ordinary domestic pet (cat, dog, pet bird, aquarium fish, hamster, guinea pig, rabbit, turtle and similar) is ok. " +
+  "Livestock, poultry, wild, exotic or protected animals are still remove there. A pet listing that asks for money " +
+  "or for something in exchange is review.\n" +
   "- review: suspicious and a human should look. Likely scam (asks for prepayment, card numbers, codes, " +
   "links to other sites), spam or advertising of a shop or service instead of an item, insulting text, " +
   "photos unrelated to the text, or anything you are unsure about.\n" +
@@ -295,8 +310,8 @@ export function claudeAi(apiKey: string, model: string, translateModel = model):
       return res.parsed_output;
     },
 
-    async moderate({ title, description, wants, images }) {
-      const listing = JSON.stringify({ title, description, wants: wants ?? "" });
+    async moderate({ title, description, wants, images, pets }) {
+      const listing = JSON.stringify({ title, description, wants: wants ?? "", ...(pets ? { pets: true } : {}) });
       const res = await client.beta.messages.parse({
         model,
         max_tokens: 8000,

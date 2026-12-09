@@ -741,7 +741,7 @@ export const oz: Dict = {
   "item.createdOk": "Buyumingiz muvaffaqiyatli qoʻyildi! Endi uni «Buyumlarim» boʻlimida koʻrishingiz mumkin.",
   "item.createdPending": "Eʼloningiz qabul qilindi va admin tekshiruviga yuborildi. Uni «Buyumlarim» boʻlimida koʻrishingiz mumkin.",
   "item.listedMark": "Almashuvga qoʻyilgan",
-  "err.liveAnimal": "Tirik jonivorlarni joylash taqiqlangan. Ular uchun ozuqa, qafas, oʻyinchoq va jihozlarni joylashingiz mumkin.",
+  "err.liveAnimal": "Tirik jonivorni faqat «Uy hayvonlari» toifasida tekinga hadya qilish mumkin. Mol, parranda va yovvoyi hayvonlarni joylash taqiqlangan. Ular uchun ozuqa, qafas, oʻyinchoq va jihozlarni boshqa toifalarda joylashingiz mumkin.",
   "err.medicine": "Dori-darmon, vitamin va biologik faol qoʻshimchalarni (BAD) joylash taqiqlangan. Tibbiy asboblar va kosmetikani joylashingiz mumkin.",
   "err.duplicateRequest": "Bu buyumni allaqachon soʻragansiz.",
   "bot.freeTag": "🎁 tekinga",
@@ -829,4 +829,7 @@ export const oz: Dict = {
   "update.text": "Ilovaning yangi versiyasi {version} chiqdi (sizda {current}).\n\n«Yangilash»ni bosing: fayl yuklab olinadi. Yuklangach, uni ochib «Oʻrnatish»ni bosing. Hisobingiz va eʼlonlaringiz saqlanib qoladi.",
   "update.now": "Yangilash",
   "update.later": "Keyinroq",
+  "cat.pets": "Uy hayvonlari",
+  "form.petsFreeOnly": "🐾 Uy hayvonlari faqat tekinga hadya qilinadi: ularni sotish va almashish mumkin emas.",
+  "err.petNotTradable": "Uy hayvonini almashuvga taklif qilib boʻlmaydi: u faqat tekinga hadya qilinadi.",
 };

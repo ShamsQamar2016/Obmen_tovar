@@ -1,6 +1,6 @@
 "use client";
 
-import { categoryLabel, formatDate, itemText, regionLabel, sourceLangKey, timeAgo, type Item, type Offer } from "@obmen/shared";
+import { categoryLabel, formatDate, isFreeOnlyCategory, itemText, regionLabel, sourceLangKey, timeAgo, type Item, type Offer } from "@obmen/shared";
 import Link from "next/link";
 import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
@@ -216,7 +216,8 @@ function OfferForm({ target }: { target: ItemDetail }) {
   const { t } = useI18n();
   const mine = useLoad(() => api.myItems(), []);
   const [open, setOpen] = useState(false);
-  const available = (mine.data ?? []).filter((i) => i.status === "ACTIVE" || i.status === "HIDDEN");
+  // Уй ҳайвонлари алмашувга таклиф қилинмайди: улар фақат текинга ҳадя қилинади.
+  const available = (mine.data ?? []).filter((i) => (i.status === "ACTIVE" || i.status === "HIDDEN") && !isFreeOnlyCategory(i.category));
 
   if (mine.loading) return <Spinner />;
   if (!available.length) {

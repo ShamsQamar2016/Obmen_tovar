@@ -14,11 +14,19 @@ export const CATEGORIES = [
   { id: "books", icon: "📚" },
   { id: "tools", icon: "🛠️" },
   { id: "hobby", icon: "🎨" },
+  { id: "pets", icon: "🐾" },
   { id: "other", icon: "📦" },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [CategoryId, ...CategoryId[]];
+
+/**
+ * Фақат «Текинга бераман» бўладиган тоифалар: уй ҳайвонларини алмашиб ҳам, сотиб ҳам бўлмайди,
+ * фақат текинга ҳадя қилинади. Бу тоифадаги буюм алмашувга таклиф ҳам қилинмайди.
+ */
+export const FREE_ONLY_CATEGORIES: readonly string[] = ["pets"];
+export const isFreeOnlyCategory = (id: string | null | undefined) => !!id && FREE_ONLY_CATEGORIES.includes(id);
 
 /** Ҳудудлар базада шу калитлар билан сақланади, номи эса таржимадан олинади (region.<id>). */
 export const REGIONS = [

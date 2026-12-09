@@ -2,7 +2,7 @@ import type { Lang } from "@obmen/shared";
 
 /* Махфийлик сиёсати ва фойдаланиш шартлари (5 тилда). Сана ўзгарса, UPDATED ни янгиланг. */
 
-export const LEGAL_UPDATED = "2026-12-07";
+export const LEGAL_UPDATED = "2026-12-09";
 const BOT = "@obmen_tovar_bot";
 
 export interface LegalDoc {
@@ -205,7 +205,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Бировни алдаш, ҳақорат қилиш ёки спам юбориш.",
         "Бировнинг расми ёки маълумотидан рухсатсиз фойдаланиш.",
         "Алкоголь, тамаки ва никотин маҳсулотлари (сигарет, носвой, кальян тамакиси, вейп ва электрон сигарет, уларнинг суюқлиги ва картриджлари).",
-        "Тирик жониворлар: уй ҳайвонлари, мол, парранда, қушлар, балиқлар ва бошқалар. Улар учун озуқа, қафас, аквариум ва жиҳозлар жойлаш мумкин.",
+        "Тирик жониворларни сотиш ва алмашиш; мол, парранда, ёввойи ва экзотик ҳайвонлар. Уй ҳайвонларини (мушук, кучук, қуш, балиқ ва ҳ.к.) фақат «Уй ҳайвонлари» тоифасида текинга ҳадя қилиш мумкин. Улар учун озуқа, қафас, аквариум ва жиҳозлар жойлаш мумкин.",
         "Дори-дармон (рецептли ҳам, рецептсиз ҳам), витаминлар ва биологик фаол қўшимчалар (БАД). Тиббий асбоблар ва косметика жойлаш мумкин.",
       ]},
       { h: "Хавфсизлик", items: [
@@ -240,7 +240,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Birovni aldash, haqorat qilish yoki spam yuborish.",
         "Birovning rasmi yoki maʼlumotidan ruxsatsiz foydalanish.",
         "Alkogol, tamaki va nikotin mahsulotlari (sigaret, nosvoy, kalyan tamakisi, veyp va elektron sigaret, ularning suyuqligi va kartrijlari).",
-        "Tirik jonivorlar: uy hayvonlari, mol, parranda, qushlar, baliqlar va boshqalar. Ular uchun ozuqa, qafas, akvarium va jihozlar joylash mumkin.",
+        "Tirik jonivorlarni sotish va almashish; mol, parranda, yovvoyi va ekzotik hayvonlar. Uy hayvonlarini (mushuk, kuchuk, qush, baliq va h.k.) faqat «Uy hayvonlari» toifasida tekinga hadya qilish mumkin. Ular uchun ozuqa, qafas, akvarium va jihozlar joylash mumkin.",
         "Dori-darmon (retseptli ham, retseptsiz ham), vitaminlar va biologik faol qoʻshimchalar (BAD). Tibbiy asboblar va kosmetika joylash mumkin.",
       ]},
       { h: "Xavfsizlik", items: [
@@ -275,7 +275,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Обманывать, оскорблять других пользователей или рассылать спам.",
         "Использовать чужие фото или данные без разрешения.",
         "Алкоголь, табачные и никотиновые изделия (сигареты, насвай, табак для кальяна, вейпы и электронные сигареты, жидкости и картриджи к ним).",
-        "Живые животные: домашние питомцы, скот, птица, рыбы и другие. Корм, клетки, аквариумы и принадлежности для них размещать можно.",
+        "Продажа и обмен живых животных; скот, птица, дикие и экзотические животные. Домашних питомцев (кошки, собаки, птицы, рыбки и т. п.) можно только отдать даром в категории «Домашние животные». Корм, клетки, аквариумы и принадлежности для них размещать можно.",
         "Лекарства (рецептурные и безрецептурные), витамины и БАДы. Медицинские приборы и косметику размещать можно.",
       ]},
       { h: "Безопасность", items: [
@@ -310,7 +310,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "Deceiving or insulting other users, or sending spam.",
         "Using other people's photos or data without permission.",
         "Alcohol, tobacco and nicotine products (cigarettes, nasvay, hookah tobacco, vapes and e-cigarettes, their liquids and cartridges).",
-        "Live animals: pets, livestock, poultry, birds, fish and others. Food, cages, aquariums and accessories for them are allowed.",
+        "Selling or swapping live animals; livestock, poultry, wild and exotic animals. Pets (cats, dogs, birds, fish and so on) may only be given away for free in the Pets category. Food, cages, aquariums and accessories for them are allowed.",
         "Medicines (prescription or not), vitamins and dietary supplements. Medical devices and cosmetics are allowed.",
       ]},
       { h: "Safety", items: [

@@ -80,6 +80,7 @@ async function upload(auth: Record<string, string>) {
 
 const bike: AiDescription = {
   liveAnimal: false,
+  pet: false,
   medicine: false,
   isItem: true,
   title: "Болалар велосипеди",
@@ -127,6 +128,12 @@ describe("AI: расмдан эълон", () => {
     const cat = await t.app.inject({ method: "POST", url: "/ai/describe", headers: me.auth, payload: { photos: [ph.url] } });
     expect(cat.statusCode).toBe(422);
     expect(cat.json().error.code).toBe("live_animal");
+
+    // Уй ҳайвони: «Уй ҳайвонлари» тоифасида, текин эълон учун қоралама.
+    ai.description = { ...bike, liveAnimal: true, pet: true, isItem: false, title: "Мушукча" };
+    const pet = await t.app.inject({ method: "POST", url: "/ai/describe", headers: me.auth, payload: { photos: [ph.url] } });
+    expect(pet.statusCode, pet.body).toBe(200);
+    expect(pet.json()).toMatchObject({ title: "Мушукча", category: "pets", wants: "", swapIdeas: [] });
 
     ai.description = { ...bike, medicine: true };
     const pills = await t.app.inject({ method: "POST", url: "/ai/describe", headers: me.auth, payload: { photos: [ph.url] } });

@@ -1,4 +1,4 @@
-import { categoryLabel, itemText, regionLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
+import { categoryLabel, isFreeOnlyCategory, itemText, regionLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -58,7 +58,8 @@ function OfferForm({ target }: { target: ItemDetail }) {
   const { t } = useI18n();
   const mine = useFocusLoad(() => api.myItems());
   const [open, setOpen] = useState(false);
-  const available = (mine.data ?? []).filter((i) => i.status === "ACTIVE" || i.status === "HIDDEN");
+  // Уй ҳайвонлари алмашувга таклиф қилинмайди: улар фақат текинга ҳадя қилинади.
+  const available = (mine.data ?? []).filter((i) => (i.status === "ACTIVE" || i.status === "HIDDEN") && !isFreeOnlyCategory(i.category));
 
   if (mine.loading) return <Loading />;
   if (!available.length) {

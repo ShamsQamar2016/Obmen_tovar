@@ -212,7 +212,7 @@ function CategoryTiles({
   const tiles = [{ id: "", icon: "" }, { id: "free", icon: "🎁" }, ...CATEGORIES];
   return (
     <div className="-mx-4 mb-6 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-      <div className="grid w-max grid-cols-[repeat(7,78px)] gap-x-2 gap-y-3 sm:w-auto sm:grid-cols-7 lg:grid-cols-[repeat(14,minmax(0,1fr))]">
+      <div className="grid w-max grid-cols-[repeat(8,78px)] gap-x-2 gap-y-3 sm:w-auto sm:grid-cols-8">
         {tiles.map((c) => {
           const isFree = c.id === "free";
           const active = isFree ? free : !free && c.id === value;

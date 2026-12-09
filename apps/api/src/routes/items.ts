@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { Prisma } from "@prisma/client";
-import { CATEGORY_IDS, LANGS, MAX_PHOTOS, REGIONS, translate, type TKey } from "@obmen/shared";
+import { CATEGORY_IDS, isFreeOnlyCategory, LANGS, MAX_PHOTOS, REGIONS, translate, type TKey } from "@obmen/shared";
 import { z } from "zod";
 import { optionalAuth, requireAuth, userId } from "../lib/auth";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
@@ -8,7 +8,7 @@ import { parse } from "../lib/validate";
 import { absUrl } from "../lib/serialize";
 import { escapeLike, scriptVariants } from "../lib/translit";
 import { rankSimilar } from "../services/similar";
-import { closeOffersForWithdrawnItem, rejectFreeRequests } from "../services/offers";
+import { closeOffersForWithdrawnItem, closeOpenOffersForItems, rejectFreeRequests } from "../services/offers";
 import { findAdmins, isAdmin } from "../lib/admin";
 import { looksLikeLiveAnimal, looksLikeMedicine } from "../lib/banned";
 import { dealsOf } from "../services/deals";
@@ -36,8 +36,10 @@ const listQuery = z.object({
 });
 
 /** Тез текширув: тақиқланган буюм бўлса, жойлашдан олдин аниқ сабаб билан рад этади. */
-function checkBanned(title: string, description: string | null | undefined) {
-  if (looksLikeLiveAnimal(title, description)) throw badRequest("err.liveAnimal", "live_animal");
+function checkBanned(title: string, description: string | null | undefined, category: string) {
+  // Уй ҳайвонлари тоифасида жонивор бўлиши табиий (у ерда фақат текинга ҳадя қилинади);
+  // мол, парранда ва ёввойи ҳайвонларни AI текшируви ушлайди.
+  if (!isFreeOnlyCategory(category) && looksLikeLiveAnimal(title, description)) throw badRequest("err.liveAnimal", "live_animal");
   if (looksLikeMedicine(title, description)) throw badRequest("err.medicine", "medicine");
 }
 
@@ -203,9 +205,11 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const body = parse(itemBody, req.body);
     await requireAgeConfirmed(db, userId(req));
     // Тирик жониворлар ва дорилар тақиқланган (админлар учун ҳам).
-    checkBanned(body.title, body.description);
+    checkBanned(body.title, body.description, body.category);
+    // Уй ҳайвонлари фақат текинга: эвазига ҳеч нарса сўралмайди.
+    const freeOnly = isFreeOnlyCategory(body.category);
     const item = await db.item.create({
-      data: { ...body, wants: body.wants || null, ownerId: userId(req) },
+      data: { ...body, ...(freeOnly ? { free: true } : {}), wants: (!freeOnly && body.wants) || null, ownerId: userId(req) },
       include: { owner: true },
     });
     let out = item;
@@ -233,8 +237,17 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     }
 
     const { status, ...fields } = body;
-    if (fields.title !== undefined || fields.description !== undefined) {
-      checkBanned(fields.title ?? item.title, fields.description ?? item.description);
+    const category = fields.category ?? item.category;
+    if (fields.title !== undefined || fields.description !== undefined || fields.category !== undefined) {
+      checkBanned(fields.title ?? item.title, fields.description ?? item.description, category);
+    }
+    if (isFreeOnlyCategory(category)) {
+      // Уй ҳайвонлари фақат текинга. Аввал алмашувга қўйилган бўлса, алмашув таклифлари ёпилади.
+      fields.free = true;
+      fields.wants = null;
+      if (!item.free && item.status !== "PENDING") {
+        emit(await db.$transaction((tx) => closeOpenOffersForItems(tx, [id], null, userId(req))));
+      }
     }
     if (status && item.status === "PENDING") throw conflict("err.itemPending", "item_pending");
     if (status === "HIDDEN" && item.status === "ACTIVE") {

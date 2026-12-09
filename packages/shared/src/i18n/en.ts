@@ -734,7 +734,7 @@ export const en: Dict = {
   "item.createdOk": "Your item has been posted! You can find it in My items.",
   "item.createdPending": "Your listing was received and sent to an admin for review. You can find it in My items.",
   "item.listedMark": "Up for swap",
-  "err.liveAnimal": "Live animals can't be listed. You can list food, cages, toys and accessories for them.",
+  "err.liveAnimal": "A live animal can only be given away for free in the Pets category. Livestock, poultry and wild animals are not allowed. Food, cages, toys and accessories for animals can go in other categories.",
   "err.medicine": "Medicines, vitamins and dietary supplements can't be listed. You can list medical devices and cosmetics.",
   "err.duplicateRequest": "You have already requested this item.",
   "bot.freeTag": "🎁 for free",
@@ -822,4 +822,7 @@ export const en: Dict = {
   "update.text": "A new version of the app is out: {version} (you have {current}).\n\nTap “Update” to download the file. Then open it and tap “Install”. Your account and listings are kept.",
   "update.now": "Update",
   "update.later": "Later",
+  "cat.pets": "Pets",
+  "form.petsFreeOnly": "🐾 Pets can only be given away for free: selling or swapping them is not allowed.",
+  "err.petNotTradable": "A pet can't be offered in a swap: pets can only be given away for free.",
 };

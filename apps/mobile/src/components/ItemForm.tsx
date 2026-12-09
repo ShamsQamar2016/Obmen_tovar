@@ -1,4 +1,4 @@
-import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, regionLabel, type Item } from "@obmen/shared";
+import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { shrinkPhoto } from "../lib/image";
@@ -25,7 +25,10 @@ export function ItemForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [category, setCategory] = useState<string>(initial?.category ?? "");
   const [city, setCity] = useState<string>(initial?.city ?? user?.city ?? "");
-  const [free, setFree] = useState(initial?.free ?? false);
+  const [freeChoice, setFree] = useState(initial?.free ?? false);
+  // Уй ҳайвонлари фақат текинга ҳадя қилинади.
+  const freeOnly = isFreeOnlyCategory(category);
+  const free = freeChoice || freeOnly;
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -155,7 +158,8 @@ export function ItemForm({
       <Chips label={t("form.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
       <Field label={t("form.description")} value={description} onChangeText={setDescription} multiline maxLength={3000} placeholder={t("form.descriptionPlaceholder")} />
       <Pressable
-        onPress={() => setFree((v) => !v)}
+        onPress={() => !freeOnly && setFree((v) => !v)}
+        disabled={freeOnly}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: free }}
         style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", padding: 14, marginBottom: 14, borderRadius: 14, borderWidth: free ? 2 : 1, borderColor: free ? "#fb7185" : colors.border, backgroundColor: free ? "#fff1f2" : "#fff" }}
@@ -165,7 +169,7 @@ export function ItemForm({
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontWeight: "700", fontSize: 15, color: colors.text }}>{t("form.free")}</Text>
-          <Text style={{ color: "#57534e", marginTop: 2, lineHeight: 19 }}>{t("form.freeHint")}</Text>
+          <Text style={{ color: "#57534e", marginTop: 2, lineHeight: 19 }}>{t(freeOnly ? "form.petsFreeOnly" : "form.freeHint")}</Text>
         </View>
       </Pressable>
       <Button title={submitLabel} onPress={submit} loading={saving} disabled={uploading} style={{ marginTop: 4, backgroundColor: colors.brand }} />
