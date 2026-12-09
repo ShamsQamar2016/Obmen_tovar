@@ -598,8 +598,8 @@ export const oz: Dict = {
   "fav.promptLogin": "Kirish yoki profil yaratish",
   "fav.promptLater": "Keyinroq",
   // Қидирув тизимлари (SEO)
-  "seo.homeTitle": "Obmen Tovar — buyum almashish: keraksizini kerakli buyumga almashtiring",
-  "seo.homeDescription": "Oʻzbekistondagi pulsiz almashuv platformasi: telefon, kiyim, kitob, velosiped va boshqa buyumlarni bir-biriga almashtiring. Eʼlon joylash bepul.",
+  "seo.homeTitle": "Obmen Tovar (Обмен Товар) — buyum almashish, barter: keraksizini kerakli buyumga almashtiring",
+  "seo.homeDescription": "Obmen tovar — Oʻzbekistondagi pulsiz almashuv (barter) platformasi: telefon, kiyim, kitob, velosiped va boshqa buyumlarni bir-biriga almashtiring. Eʼlon joylash bepul.",
   "seo.catTitle": "{category} almashish — {place}",
   "seo.regionTitle": "Buyum almashish — {place}",
   "seo.allUzbekistan": "butun Oʻzbekiston",
@@ -821,4 +821,5 @@ export const oz: Dict = {
   "news.hide": "Yashirish",
   "news.hideConfirm": "Bu post «Yangiliklar»dan olib tashlansinmi? (Kanalda qoladi)",
   "news.edited": "tahrirlangan",
+  "seo.brand": "Obmen Tovar",
 };

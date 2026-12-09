@@ -591,8 +591,8 @@ export const en: Dict = {
   "fav.promptLogin": "Sign in or create a profile",
   "fav.promptLater": "Maybe later",
   // Қидирув тизимлари (SEO)
-  "seo.homeTitle": "Obmen Tovar — swap items in Uzbekistan: trade what you don't need for what you do",
-  "seo.homeDescription": "A free barter platform in Uzbekistan: swap phones, clothes, books, bikes and other things without money. Posting listings is free.",
+  "seo.homeTitle": "Obmen Tovar — swap and barter goods in Uzbekistan: trade what you don't need for what you do",
+  "seo.homeDescription": "Obmen Tovar (Обмен Товар) is a free barter platform in Uzbekistan: swap phones, clothes, books, bikes and other goods without money. Posting listings is free.",
   "seo.catTitle": "Swap {category} — {place}",
   "seo.regionTitle": "Swap items — {place}",
   "seo.allUzbekistan": "all of Uzbekistan",
@@ -814,4 +814,5 @@ export const en: Dict = {
   "news.hide": "Hide",
   "news.hideConfirm": "Remove this post from News? (It stays in the channel)",
   "news.edited": "edited",
+  "seo.brand": "Obmen Tovar",
 };

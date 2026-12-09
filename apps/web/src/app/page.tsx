@@ -26,6 +26,7 @@ export default async function HomePage() {
         "@type": "Organization",
         "@id": `${SITE_URL}/#org`,
         name: "Obmen Tovar",
+        alternateName: ["Обмен Товар", "Almashaman", "almashaman.uz"],
         url: SITE_URL,
         logo: `${SITE_URL}/logo-v2.png`,
         description: t(lang, "seo.homeDescription"),

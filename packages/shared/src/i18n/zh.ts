@@ -810,4 +810,5 @@ export const zh: Dict = {
   "news.hide": "隐藏",
   "news.hideConfirm": "从“新闻”中移除此帖子？（频道中仍保留）",
   "news.edited": "已编辑",
+  "seo.brand": "Obmen Tovar",
 };

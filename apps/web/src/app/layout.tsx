@@ -12,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await currentLang();
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: t(lang, "seo.homeTitle"), template: "%s | Obmen Tovar" },
+    // Ўзбек (кирилл) ва рус тилида номи кириллча: одамлар «обмен товар» деб қидиради.
+    title: { default: t(lang, "seo.homeTitle"), template: `%s | ${t(lang, "seo.brand")}` },
     description: t(lang, "seo.homeDescription"),
     applicationName: "Obmen Tovar",
     openGraph: { siteName: "Obmen Tovar", type: "website", locale: HTML_LANG[lang].replace("-", "_"), images: DEFAULT_OG_IMAGES },
