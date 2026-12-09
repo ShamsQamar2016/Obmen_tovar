@@ -32,6 +32,7 @@ import { isAdmin } from "./lib/admin";
 import { AppReleaseNotifier, githubLatest, type LatestRelease } from "./lib/app-release";
 import { blockedUsers } from "./lib/auth";
 import { appReleaseRoutes } from "./routes/app-release";
+import { channelRoutes } from "./routes/channel";
 import { fireAndForget, type Notifier, type NotifyEvent } from "./telegram/notifier";
 
 export interface AppDeps {
@@ -123,6 +124,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
   await app.register(async (s) => aiRoutes(s, ctx));
   await app.register(async (s) => feedbackRoutes(s, ctx));
   await app.register(async (s) => appReleaseRoutes(s, ctx));
+  await app.register(async (s) => channelRoutes(s, ctx));
 
   // Блокланганлар рўйхатини хотирага юклаймиз (requireAuth шуни текширади).
   blockedUsers.clear();

@@ -52,7 +52,23 @@ export interface Config {
     token: string;
     username: string;
     webhookSecret: string;
+    /**
+     * Telegram канал (TELEGRAM_CHANNEL=@almashaman): бот каналда админ бўлса, постлари иловада ва сайтда
+     * «Янгиликлар» бўлимида кўринади, янги эълонлар эса каналга чиқади. Бўш — ўчиқ.
+     * username — @сиз номи (ҳавола учун), id — рақами (-100...) берилган бўлса.
+     */
+    channel: { username: string | null; id: string | null; autopost: boolean } | null;
   };
+}
+
+/** "@almashaman", "https://t.me/almashaman", "almashaman" ёки "-1001234567890". */
+export function parseChannel(raw: string | undefined, autopost: string | undefined): Config["telegram"]["channel"] {
+  const v = (raw ?? "").trim().replace(/^https?:\/\/t\.me\//i, "").replace(/^@/, "").replace(/\/$/, "");
+  if (!v) return null;
+  const on = bool(autopost?.trim(), true);
+  if (/^-100\d{5,15}$/.test(v)) return { username: null, id: v, autopost: on };
+  if (/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(v)) return { username: v, id: null, autopost: on };
+  return null;
 }
 
 /** "example.com" → "https://example.com"; охиридаги "/" олиб ташланади. */
@@ -108,6 +124,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       username: (env.TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, ""),
       // Telegram фақат A-Z, a-z, 0-9, "_" ва "-" белгиларини қабул қилади.
       webhookSecret: (env.TELEGRAM_WEBHOOK_SECRET ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 256),
+      channel: parseChannel(env.TELEGRAM_CHANNEL, env.TELEGRAM_CHANNEL_AUTOPOST),
     },
   };
 }

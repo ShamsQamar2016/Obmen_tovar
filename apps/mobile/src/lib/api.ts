@@ -1,4 +1,4 @@
-import { translate, type ChainLink, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type UserPublic } from "@obmen/shared";
+import { translate, type ChainLink, type ChannelPostsPage, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type UserPublic } from "@obmen/shared";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
@@ -125,7 +125,10 @@ export interface AiDescribeResult {
 }
 
 export const api = {
-  config: () => request<{ telegramBot: string | null; devLogin: boolean; ai?: boolean }>("/config"),
+  config: () => request<{ telegramBot: string | null; telegramChannel?: string | null; devLogin: boolean; ai?: boolean }>("/config"),
+  channelPosts: (before?: string | null) =>
+    request<ChannelPostsPage>(`/channel/posts${before ? `?before=${encodeURIComponent(before)}` : ""}`),
+  hideChannelPost: (id: string) => request<void>(`/channel/posts/${id}`, { method: "DELETE" }),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),
   /** Админга мурожаат (савол, муаммо, таклиф). */
   feedback: (data: { kind: "QUESTION" | "PROBLEM" | "IDEA"; text: string; contact: string | null }) => post<{ ok: true }>("/feedback", data),

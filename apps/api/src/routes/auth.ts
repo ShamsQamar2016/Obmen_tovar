@@ -193,6 +193,8 @@ export async function authRoutes(app: FastifyInstance, { db, cfg, ser, googleVer
 
   app.get("/config", async () => ({
     telegramBot: cfg.telegram.username || null,
+    /** Telegram каналимиз (@сиз номи) — «Янгиликлар» бўлими ва «Каналга обуна бўлиш» тугмаси учун. */
+    telegramChannel: cfg.telegram.channel?.username ?? null,
     googleClientId: cfg.googleClientId || null,
     devLogin: cfg.devLogin,
     passwordLogin: true,

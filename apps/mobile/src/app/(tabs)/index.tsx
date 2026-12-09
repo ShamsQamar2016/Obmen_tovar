@@ -1,12 +1,14 @@
 import { REGIONS, type Item } from "@obmen/shared";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from "react-native";
+import { router } from "expo-router";
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { CategoryTiles } from "../../components/CategoryTiles";
 import { RegionPicker } from "../../components/RegionPicker";
 import { SearchSuggest } from "../../components/SearchSuggest";
 import { ItemCard } from "../../components/ItemCard";
 import { Empty, ErrorView } from "../../components/ui";
 import { api, kv } from "../../lib/api";
+import { useTelegramChannel } from "../../lib/channel";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 
@@ -14,6 +16,7 @@ const REGIONS_KEY = "obmen_regions";
 
 export default function FeedScreen() {
   const { t } = useI18n();
+  const channel = useTelegramChannel();
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -74,6 +77,14 @@ export default function FeedScreen() {
       <View style={{ backgroundColor: "#1e1b4b", borderRadius: 16, padding: 16, marginBottom: 12 }}>
         <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>{t("home.heroShortTitle")}</Text>
         <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("home.heroShortText")}</Text>
+        {channel && (
+          <Pressable
+            onPress={() => router.push("/news")}
+            style={{ alignSelf: "flex-start", marginTop: 12, backgroundColor: "#0284c7", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}
+          >
+            <Text style={{ color: "#fff", fontWeight: "700" }}>📢 {t("news.title")} ›</Text>
+          </Pressable>
+        )}
       </View>
       <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
       <RegionPicker value={cities} onChange={pickCities} />

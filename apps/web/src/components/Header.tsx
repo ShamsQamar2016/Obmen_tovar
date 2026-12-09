@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useTelegramChannel } from "@/lib/channel";
 import { HeartIcon, useFavorites } from "@/lib/favorites";
 import { useI18n } from "@/lib/i18n";
 import { Avatar } from "./ui";
@@ -220,6 +221,7 @@ function NavCount({ n, floating = false }: { n?: number; floating?: boolean }) {
 
 export function Footer() {
   const { t, lang } = useI18n();
+  const channel = useTelegramChannel();
   return (
     <footer className="mt-10 border-t border-stone-200/70">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-8 text-sm text-stone-500 sm:flex-row sm:justify-between">
@@ -234,6 +236,11 @@ export function Footer() {
           >
             <span className="text-2xl leading-none" aria-hidden>📱</span> {t("dl.navBig")}
           </Link>
+          {channel && (
+            <Link href="/news" className="font-medium text-sky-700 hover:text-sky-900 hover:underline">
+              📢 {t("news.title")}
+            </Link>
+          )}
           <Link href="/contact" className="font-medium text-stone-700 hover:text-stone-900 hover:underline">{t("footer.contact")}</Link>
           <Link href="/privacy" className="hover:text-stone-800 hover:underline">{PRIVACY[lang].title}</Link>
           <Link href="/terms" className="hover:text-stone-800 hover:underline">{TERMS[lang].title}</Link>

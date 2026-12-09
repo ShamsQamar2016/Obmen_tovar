@@ -12,6 +12,7 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useI18n } from "../../lib/i18n";
 import { shrinkPhoto } from "../../lib/image";
+import { useTelegramChannel } from "../../lib/channel";
 import { colors } from "../../lib/theme";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -44,6 +45,7 @@ function Profile() {
   const [notify, setNotify] = useState(true);
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const channel = useTelegramChannel();
 
   /** Профил расми: камера ёки галереядан (квадрат қилиб кесиб) олади ёки олиб ташлайди. */
   async function changePhoto(source: "camera" | "gallery" | "remove") {
@@ -161,6 +163,7 @@ function Profile() {
         </View>
         <Button title={`📎 ${t("chain.mine")}`} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 10 }} />
         <Button title={`♡ ${t("fav.title")}`} variant="ghost" onPress={() => router.push("/favorites")} style={{ marginBottom: 10 }} />
+        {channel && <Button title={`📢 ${t("news.title")}`} variant="ghost" onPress={() => router.push("/news")} style={{ marginBottom: 10 }} />}
         <Button title={t("footer.contact")} variant="ghost" onPress={() => router.push("/contact")} style={{ marginBottom: 20 }} />
         <LangPicker style={{ marginBottom: 14 }} />
 

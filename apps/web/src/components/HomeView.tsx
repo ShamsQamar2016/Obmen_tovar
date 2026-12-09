@@ -6,6 +6,7 @@ import { Feed } from "@/components/Feed";
 import { Hero } from "@/components/Hero";
 import { SafetyTips } from "@/components/SafetyTips";
 import { useAuth } from "@/lib/auth";
+import { channelUrl, useTelegramChannel } from "@/lib/channel";
 import { useI18n } from "@/lib/i18n";
 
 function HowItWorks() {
@@ -76,6 +77,34 @@ function ChainExplainer() {
   );
 }
 
+/** Telegram каналимиз: «Янгиликлар» ва обуна бўлиш (канал созланган бўлса). */
+function ChannelBanner() {
+  const { t } = useI18n();
+  const channel = useTelegramChannel();
+  if (!channel) return null;
+  return (
+    <section className="mb-12 flex flex-col items-start gap-4 rounded-2xl bg-gradient-to-br from-sky-500 to-sky-600 p-5 text-white shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div>
+        <h2 className="text-xl font-bold">{t("news.channel")}</h2>
+        <p className="mt-1 text-white/85">{t("news.subtitle")}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Link href="/news" className="rounded-xl bg-white/15 px-4 py-2 font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/25">
+          {t("news.title")}
+        </Link>
+        <a
+          href={channelUrl(channel)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-xl bg-white px-4 py-2 font-semibold text-sky-700 shadow transition hover:-translate-y-0.5"
+        >
+          {t("news.subscribe")}
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export function HomeView({ initial }: { initial: Page<Item> | null }) {
   const { t } = useI18n();
   return (
@@ -86,6 +115,7 @@ export function HomeView({ initial }: { initial: Page<Item> | null }) {
         <Feed initial={initial} title={t("home.latest")} />
       </section>
       <HowItWorks />
+      <ChannelBanner />
       <section className="mb-12 grid gap-4 md:grid-cols-2">
         <ChainExplainer />
         <SafetyTips />

@@ -104,6 +104,12 @@ model Item {
   srcLang     String?
   /// Таржима муваффақиятсиз уринишлари: 3 тадан кейин қайта уринилмайди (матн ўзгармагунча).
   trFails     Int        @default(0)
+  /// Telegram каналга чиққан хабар рақами (эълон ёпилса — каналдан ўчирилади).
+  channelMsgId Int?
+  /// Каналга чиқариш ҳолати: 0 — ҳали навбатда, 1 — чиқди, 2 — эълон ёпилди ва каналдан ўчирилди,
+  /// 3 — чиқарилмайди (функция ёқилишидан олдинги эълон ёки 3 марта хато).
+  channelState Int       @default(0)
+  channelTries Int       @default(0)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
@@ -118,6 +124,7 @@ model Item {
   @@index([free, status, createdAt])
   @@index([ownerId])
   @@index([category])
+  @@index([channelState, status])
 }
 
 enum OfferStatus {
@@ -339,4 +346,28 @@ model AppRelease {
   /// Хабар етиб борган фойдаланувчилар сони.
   recipients Int      @default(0)
   createdAt  DateTime @default(now())
+}
+
+/// Telegram каналимиздаги постлар (бот каналда админ; иловада ва сайтда «Янгиликлар» бўлимида кўринади).
+model ChannelPost {
+  id           String    @id @default(cuid())
+  chatId       BigInt
+  /// Каналдаги хабар рақами (альбомда — биринчи расмники): t.me/<канал>/<messageId>.
+  messageId    Int
+  /// Альбом (бир нечта расм) бир пост бўлиб сақланади.
+  mediaGroupId String?
+  text         String    @default("")
+  /// Матндаги ҳаволалар ва қалин/курсив белгилари (Telegram entities, UTF-16 ўринлари билан).
+  entities     Json?
+  photos       String[]
+  /// Расмдан бошқа нарса (видео, файл, сўровнома...): иловада «Telegram'да кўриш» дейилади.
+  media        String?
+  hidden       Boolean   @default(false)
+  postedAt     DateTime
+  editedAt     DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@unique([chatId, messageId])
+  @@index([hidden, postedAt])
+  @@index([chatId, mediaGroupId])
 }

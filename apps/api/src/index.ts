@@ -7,6 +7,10 @@ import { createBot, setBotCommands } from "./telegram/bot";
 import { MemoryNotifier, fireAndForget, type Notifier } from "./telegram/notifier";
 import { TelegramNotifier } from "./telegram/telegram-notifier";
 import { processTradeTimeouts } from "./services/trade-timeouts";
+import { ChannelPublisher } from "./services/channel";
+
+/** Бот қабул қиладиган хабар турлари (канал постлари ҳам — «Янгиликлар» учун). */
+const ALLOWED_UPDATES = ["message", "callback_query", "channel_post", "edited_channel_post", "my_chat_member"] as const;
 
 async function main() {
   const cfg = loadConfig();
@@ -37,10 +41,11 @@ async function main() {
     if (cfg.telegram.webhookSecret) {
       await bot.api.setWebhook(`${cfg.publicApiUrl}/telegram/webhook`, {
         secret_token: cfg.telegram.webhookSecret,
+        allowed_updates: [...ALLOWED_UPDATES],
       });
       app.log.info("Telegram бот webhook режимида ишлаяпти");
     } else {
-      void bot.start({ onStart: (me) => app.log.info(`Telegram бот @${me.username} long polling режимида ишлаяпти`) });
+      void bot.start({ allowed_updates: [...ALLOWED_UPDATES], onStart: (me) => app.log.info(`Telegram бот @${me.username} long polling режимида ишлаяпти`) });
     }
   }
 
@@ -65,9 +70,18 @@ async function main() {
   const trTimer = ctx.translator.enabled ? setInterval(sweep, 5 * 60_000) : null;
   if (trTimer) setTimeout(sweep, 2 * 60_000);
 
+  // Янги эълонларни Telegram каналга чиқариш ва ёпилганларини олиб ташлаш: ҳар 2 дақиқада.
+  const publisher = bot
+    ? new ChannelPublisher({ db: prisma, cfg, api: bot.api, onError: (e) => app.log.warn(e, "channel publish failed") })
+    : null;
+  const chTimer = publisher?.enabled
+    ? setInterval(() => void publisher.sweep().catch((e) => app.log.warn(e, "channel sweep failed")), 2 * 60_000)
+    : null;
+
   const stop = async () => {
     clearInterval(timer);
     if (trTimer) clearInterval(trTimer);
+    if (chTimer) clearInterval(chTimer);
     await bot?.stop().catch(() => {});
     await app.close();
     await prisma.$disconnect();

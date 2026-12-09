@@ -821,6 +821,19 @@ export const uz = {
   "profile.changePhoto": "Расмни алмаштириш",
   "profile.removePhoto": "Расмни олиб ташлаш",
   "profile.photoSaved": "Расм янгиланди ✅",
+  "channel.btnOffer": "👀 Кўриш ва таклиф юбориш",
+  "channel.closed": "Бу эълон ёпилган (алмашилган ёки олиб ташланган).",
+  "news.title": "Янгиликлар",
+  "news.subtitle": "Telegram каналимиздаги сўнгги хабарлар",
+  "news.subscribe": "📢 Каналга обуна бўлиш",
+  "news.channel": "📢 Telegram каналимиз",
+  "news.openInTg": "Telegram'да кўриш",
+  "news.mediaHint": "🎬 Бу постда видео ёки файл бор — Telegram'да кўринг",
+  "news.empty": "Ҳозирча янгиликлар йўқ",
+  "news.more": "Яна кўрсатиш",
+  "news.hide": "Яшириш",
+  "news.hideConfirm": "Бу пост «Янгиликлар»дан олиб ташлансинми? (Каналда қолади)",
+  "news.edited": "таҳрирланган",
 } as const;
 
 export type TKey = keyof typeof uz;

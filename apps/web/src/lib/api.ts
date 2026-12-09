@@ -1,4 +1,4 @@
-import { translate, type ChainLink, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type UserPublic } from "@obmen/shared";
+import { translate, type ChainLink, type ChannelPostsPage, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type UserPublic } from "@obmen/shared";
 import { shrinkImage } from "./image";
 
 const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim().replace(/\/$/, "");
@@ -153,7 +153,7 @@ export interface ItemInput {
 
 export const api = {
   config: () =>
-    request<{ telegramBot: string | null; googleClientId: string | null; devLogin: boolean; passwordLogin?: boolean; mail?: boolean; ai?: boolean }>("/config"),
+    request<{ telegramBot: string | null; telegramChannel?: string | null; googleClientId: string | null; devLogin: boolean; passwordLogin?: boolean; mail?: boolean; ai?: boolean }>("/config"),
   register: (data: { name: string; email: string; password: string; phone: string | null; lang: Lang }) =>
     post<LoginStatus>("/auth/register", data),
   passwordLogin: (email: string, password: string) => post<LoginStatus>("/auth/login", { email, password }),
@@ -229,6 +229,10 @@ export const api = {
     request<Message[]>(`/offers/${id}/messages${after ? `?after=${encodeURIComponent(after)}` : ""}`),
   sendMessage: (id: string, text: string) => post<Message>(`/offers/${id}/messages`, { text }),
   review: (offerId: string, rating: number, text: string | null) => post<Review>(`/offers/${offerId}/review`, { rating, text }),
+
+  channelPosts: (before?: string | null) =>
+    request<ChannelPostsPage>(`/channel/posts${before ? `?before=${encodeURIComponent(before)}` : ""}`),
+  hideChannelPost: (id: string) => request<void>(`/channel/posts/${id}`, { method: "DELETE" }),
 
   aiDescribe: (photos: string[]) => post<AiDescribeResult>("/ai/describe", { photos }),
   aiSwap: (itemId: string, cities: string[]) => post<AiSwapResult>("/ai/swap", { itemId, cities }),

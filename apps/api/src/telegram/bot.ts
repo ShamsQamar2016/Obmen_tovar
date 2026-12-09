@@ -10,6 +10,7 @@ import { findAdmins, isAdmin } from "../lib/admin";
 import { RateLimiter } from "../lib/rate-limit";
 import { makeStorage } from "../lib/storage";
 import { confirmLogin, createSiteLogin, linkTelegram, upsertTelegramUser } from "../services/auth";
+import { ChannelInbox } from "../services/channel";
 import { acceptOffer, confirmTrade, rejectOffer, sendMessage } from "../services/offers";
 import type { NotifyEvent } from "./notifier";
 import { addSiteRow, publicUrl } from "./telegram-notifier";
@@ -54,6 +55,24 @@ export function langKeyboard(): InlineKeyboard {
 export function createBot(deps: BotDeps): Bot {
   const { db, cfg, emit } = deps;
   const bot = new Bot(cfg.telegram.token);
+
+  // Каналимиз постлари (бот каналда админ бўлса келади) — «Янгиликлар» бўлимига сақланади.
+  const inbox = cfg.telegram.channel
+    ? new ChannelInbox({
+        db,
+        cfg,
+        storage: makeStorage(cfg, db),
+        download: async (fileId) => {
+          const file = await bot.api.getFile(fileId);
+          if (!file.file_path) return null;
+          const res = await fetch(`https://api.telegram.org/file/bot${cfg.telegram.token}/${file.file_path}`);
+          return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+        },
+        onError: (e) => deps.log("channel post save failed", e),
+      })
+    : null;
+  bot.on("channel_post", (ctx) => inbox?.handle(ctx.channelPost, false));
+  bot.on("edited_channel_post", (ctx) => inbox?.handle(ctx.editedChannelPost, true));
 
   /** Жавоб ёзишни кутаётган фойдаланувчилар: telegramId -> offerId */
   const awaitingReply = new Map<number, string>();

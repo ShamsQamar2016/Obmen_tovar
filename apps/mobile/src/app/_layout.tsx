@@ -53,6 +53,7 @@ function AppStack() {
       <Stack.Screen name="users/[id]" options={{ title: t("nav.profile") }} />
       <Stack.Screen name="favorites" options={{ title: t("fav.title") }} />
       <Stack.Screen name="contact" options={{ title: t("contact.title") }} />
+      <Stack.Screen name="news" options={{ title: t("news.title") }} />
     </Stack>
   );
 }
