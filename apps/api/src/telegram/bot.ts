@@ -87,9 +87,16 @@ export function createBot(deps: BotDeps): Bot {
     return user ? userLang(user) : DEFAULT_LANG;
   }
 
+  /**
+   * «🌐 Сайтни очиш | 📱 Иловада очиш». Илова тугмаси сайтдаги /open саҳифасига олиб боради:
+   * илова ўрнатилган бўлса — шу саҳифа иловада очилади, бўлмаса — юклаб олиш саҳифаси.
+   */
   function siteKeyboard(lang: Lang, path = "/"): InlineKeyboard | undefined {
     const url = publicUrl(cfg.publicWebUrl, path);
-    return url ? new InlineKeyboard().url(translate(lang, "bot.btnOpenSite"), url) : undefined;
+    if (!url) return undefined;
+    return new InlineKeyboard()
+      .url(translate(lang, "bot.btnOpenSite"), url)
+      .url(translate(lang, "bot.btnApp"), `${cfg.publicWebUrl}/open?to=${encodeURIComponent(path)}`);
   }
 
   /** Админ бўлса — «🛡 Админ панели» тугмаси (бўлмаса undefined). */
