@@ -1,4 +1,4 @@
-import { categoryLabel, regionLabel, timeAgo, type Item } from "@obmen/shared";
+import { categoryLabel, itemText, regionLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -320,12 +320,17 @@ export default function ItemScreen() {
   const { t, lang } = useI18n();
   const { data: item, error, notFound, loading, reload } = useFocusLoad(() => api.item(id), [id, user?.id]);
   const [justCreated, setJustCreated] = useState(created === "1");
+  // Автоматик таржима ўрнига асл матнни кўрсатиш.
+  const [showOriginal, setShowOriginal] = useState(false);
 
   if (loading && !item) return <Loading />;
   if (notFound) return <NotFoundView title={t("notFound.itemTitle")} text={t("notFound.itemText")} />;
   if (error) return <ErrorView message={error} onRetry={reload} />;
   if (!item) return null;
   const isOwner = user?.id === item.owner.id;
+  const shown = itemText(item, user?.id);
+  const text = showOriginal ? { title: item.title, description: item.description } : shown;
+  const fromKey = sourceLangKey(item.tr?.from);
 
   return (
     <KeyboardSafe>
@@ -357,7 +362,7 @@ export default function ItemScreen() {
             {item.free && <FreeBadge label={t("free.badge")} style={{ alignSelf: "flex-start", marginBottom: 6 }} />}
             <Text style={s.muted}>{categoryLabel(item.category, lang)} · 📍 {regionLabel(item.city, lang)}</Text>
             <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 4 }}>
-              <Text style={[s.h1, { flex: 1 }]}>{item.title}</Text>
+              <Text style={[s.h1, { flex: 1 }]}>{text.title}</Text>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" />}
               {isOwner && item.status === "ACTIVE" && <ListedMark label={t("item.listedMark")} />}
             </View>
@@ -366,7 +371,19 @@ export default function ItemScreen() {
               {item.offersCount > 0 ? ` · ${t("item.offersCount", { n: item.offersCount })}` : ""}
             </Text>
           </View>
-          {item.description ? <Text style={{ fontSize: 15, lineHeight: 22, color: "#44403c" }}>{item.description}</Text> : null}
+          {text.description ? <Text style={{ fontSize: 15, lineHeight: 22, color: "#44403c" }}>{text.description}</Text> : null}
+          {shown.translated && (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, marginTop: -4 }}>
+              <Text style={{ fontSize: 13, color: colors.muted }}>
+                {fromKey ? t("tr.auto", { lang: t(fromKey) }) : t("tr.autoShort")}
+              </Text>
+              <Pressable onPress={() => setShowOriginal((v) => !v)} hitSlop={8} accessibilityRole="button">
+                <Text style={{ fontSize: 13, fontWeight: "600", color: colors.brand }}>
+                  {t(showOriginal ? "tr.showTranslation" : "tr.showOriginal")}
+                </Text>
+              </Pressable>
+            </View>
+          )}
           <Pressable onPress={() => router.push(`/users/${item.owner.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", gap: 10, padding: 10 }]}>
             <Avatar name={item.owner.name} url={item.owner.avatarUrl} />
             <View style={{ flex: 1 }}>

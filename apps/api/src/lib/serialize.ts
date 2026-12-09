@@ -1,4 +1,6 @@
 import type { Item as DbItem, Offer as DbOffer, User as DbUser, Message as DbMessage, Review as DbReview } from "@prisma/client";
+import { pickTranslation } from "../services/translator";
+import { requestLang } from "./request-lang";
 import { AUTO_COMPLETE_DAYS, DEFAULT_LANG, isLang, type Item, type Me, type Message, type Offer, type Review, type UserPublic } from "@obmen/shared";
 
 /** Расм манзилларини тўлиқ URL қилиб беради (/uploads/x.jpg -> https://api.../uploads/x.jpg). */
@@ -44,6 +46,7 @@ export class Serializer {
   }
 
   item(i: DbItem & { owner: DbUser }): Item {
+    const tr = pickTranslation(i, requestLang.current());
     return {
       id: i.id,
       title: i.title,
@@ -58,6 +61,7 @@ export class Serializer {
       createdAt: i.createdAt.toISOString(),
       updatedAt: i.updatedAt.toISOString(),
       owner: this.user(i.owner),
+      ...(tr ? { tr } : {}),
     };
   }
 

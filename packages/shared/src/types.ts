@@ -47,8 +47,20 @@ export interface Item {
   createdAt: string;
   updatedAt: string;
   owner: UserPublic;
+  /**
+   * Сарлавҳа ва тавсифнинг сўров тилидаги автоматик таржимаси (асл матн бошқа тилда бўлса).
+   * title/description доим асл матн: таҳрирлашда шу ишлатилади.
+   */
+  tr?: ItemTranslation;
   /** Фақат GET /me/items: буюм келишилган алмашувда бўлса, ким тасдиқлагани. */
   deal?: ItemDeal | null;
+}
+
+export interface ItemTranslation {
+  title: string;
+  description: string;
+  /** Асл матн тили: uz | oz | ru | en | zh | other (номаълум бўлса null). */
+  from: string | null;
 }
 
 export interface ItemDeal {

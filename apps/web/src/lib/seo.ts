@@ -33,10 +33,11 @@ export function alternates(path: string, lang: Lang): Metadata["alternates"] {
 }
 
 /** Сайт сервери API'дан маълумот олади (кеш билан). Хато бўлса null — саҳифа браузерда ўзи юклайди. */
-export async function serverApi<T>(path: string, revalidate = 60): Promise<T | null> {
+export async function serverApi<T>(path: string, revalidate = 60, lang?: Lang): Promise<T | null> {
   try {
     const res = await fetch(`${API_URL}${path}`, {
-      headers: { "x-no-view": "1" },
+      // Тил берилса — эълон таржимаси шу тилда келади (кеш ҳам тил бўйича алоҳида).
+      headers: { "x-no-view": "1", ...(lang ? { "accept-language": lang } : {}) },
       next: { revalidate },
       signal: AbortSignal.timeout(8000),
     });

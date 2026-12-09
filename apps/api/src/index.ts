@@ -22,7 +22,7 @@ async function main() {
     : null;
   const notifier: Notifier = bot ? new TelegramNotifier(bot.api, cfg) : new MemoryNotifier();
 
-  const { app } = await buildApp({ db: prisma, cfg, notifier, logger: true, mailer });
+  const { app, ctx } = await buildApp({ db: prisma, cfg, notifier, logger: true, mailer });
 
   if (bot && cfg.telegram.webhookSecret) {
     app.post("/telegram/webhook", webhookCallback(bot, "fastify", { secretToken: cfg.telegram.webhookSecret }));
@@ -60,8 +60,14 @@ async function main() {
   setTimeout(tick, 60_000);
   const timer = setInterval(tick, 30 * 60_000);
 
+  // Таржима қилинмаган эълонлар (эскилари ва аввал хато берганлари): ҳар 5 дақиқада 20 тадан.
+  const sweep = () => ctx.translator.sweep(20).catch((e) => app.log.warn(e, "translation sweep failed"));
+  const trTimer = ctx.translator.enabled ? setInterval(sweep, 5 * 60_000) : null;
+  if (trTimer) setTimeout(sweep, 2 * 60_000);
+
   const stop = async () => {
     clearInterval(timer);
+    if (trTimer) clearInterval(trTimer);
     await bot?.stop().catch(() => {});
     await app.close();
     await prisma.$disconnect();

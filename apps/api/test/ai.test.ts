@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { AiClient, AiDescription, AiSwaps, AiVerdict, ModerationInput, SwapListing } from "../src/services/ai";
+import type { AiClient, AiDescription, AiSwaps, AiTranslation, AiVerdict, ModerationInput, SwapListing } from "../src/services/ai";
 import { cleanTerms } from "../src/services/ai";
 import { setupTestApp } from "./helpers";
 
@@ -26,6 +26,14 @@ class FakeAi implements AiClient {
     const picks = this.swapPick.map((title) => ({ n: candidates.findIndex((c) => c.title === title) + 1, reason: `${title} сизга мос` }));
     return { picks: [...picks, { n: 99, reason: "йўқ" }, ...picks.slice(0, 1)], ideas: [{ label: "Самокат", searchTerms: ["samokat"] }] };
   }
+  translated: { title: string; description: string }[] = [];
+  /** null — рад этилади; "throw" — хато беради. */
+  translation: AiTranslation | null | "throw" = null;
+  async translate(input: { title: string; description: string }) {
+    this.translated.push(input);
+    if (this.translation === "throw") throw new Error("ai down");
+    return this.translation;
+  }
 }
 
 const ai = new FakeAi();
@@ -48,6 +56,8 @@ beforeEach(async () => {
   ai.moderated = [];
   ai.swapCalls = [];
   ai.swapPick = [];
+  ai.translated = [];
+  ai.translation = null;
 });
 
 async function upload(auth: Record<string, string>) {
@@ -325,5 +335,110 @@ describe("диний адабиёт админ рухсати билан чиқ�
     const u = await t.login("Ислом");
     const a = await t.createItem(u.auth, "Тарих китоби", { description: "Ислом акадан олинган, яхши ҳолатда" });
     expect(a.status).toBe("ACTIVE");
+  });
+});
+
+describe("AI: эълон матни таржимаси", () => {
+  const tr = (title: string, description = ""): AiTranslation => ({
+    sourceLang: "uz",
+    uz: { title: "", description: "" },
+    ru: { title: `${title} (ru)`, description: description && `${description} (ru)` },
+    en: { title: `${title} (en)`, description: description && `${description} (en)` },
+    zh: { title: `${title} (zh)`, description: description && `${description} (zh)` },
+  });
+  const get = (url: string, lang: string) => t.app.inject({ method: "GET", url, headers: { "accept-language": lang } });
+
+  it("янги эълон фонда таржима қилинади; ҳар ким ўз тилида кўради, асл матн ўзгармайди", async () => {
+    const u = await t.login("Сотувчи");
+    ai.translation = tr("Қозон", "Катта қозон");
+    const item = await t.createItem(u.auth, "Қозон", { description: "Катта қозон" });
+    await t.ctx.translator.idle();
+    expect(ai.translated).toEqual([{ title: "Қозон", description: "Катта қозон" }]);
+
+    const ru = (await get(`/items/${item.id}`, "ru")).json();
+    expect(ru).toMatchObject({ title: "Қозон", description: "Катта қозон", tr: { title: "Қозон (ru)", description: "Катта қозон (ru)", from: "uz" } });
+    // Асл тилда кўрувчига таржима берилмайди; лотин ёзувига код ўгиради.
+    expect((await get(`/items/${item.id}`, "uz")).json().tr).toBeUndefined();
+    expect((await get(`/items/${item.id}`, "oz")).json().tr).toMatchObject({ title: "Qozon", description: "Katta qozon" });
+    // Рўйхатда ҳам.
+    const list = (await get("/items", "en")).json();
+    const row = (list.items ?? list).find((i: { id: string }) => i.id === item.id);
+    expect(row.tr.title).toBe("Қозон (en)");
+  });
+
+  it("бошқа тилдаги эълон: ўзбекча таржимани AI беради, лотинини код ўгиради", async () => {
+    const u = await t.login("Сотувчи");
+    ai.translation = {
+      sourceLang: "ru",
+      uz: { title: "Эски стул", description: "Яхши ҳолатда" },
+      ru: { title: "", description: "" },
+      en: { title: "Old chair", description: "Good condition" },
+      zh: { title: "旧椅子", description: "状况良好" },
+    };
+    const item = await t.createItem(u.auth, "Старый стул", { description: "В хорошем состоянии" });
+    await t.ctx.translator.idle();
+    expect((await get(`/items/${item.id}`, "uz")).json().tr).toMatchObject({ title: "Эски стул", from: "ru" });
+    expect((await get(`/items/${item.id}`, "oz")).json().tr).toMatchObject({ title: "Eski stul", description: "Yaxshi holatda" });
+    expect((await get(`/items/${item.id}`, "ru")).json().tr).toBeUndefined();
+  });
+
+  it("матн ўзгарса — эски таржима ўчади ва қайта таржима қилинади; фақат ҳолат ўзгарса — йўқ", async () => {
+    const u = await t.login("Сотувчи");
+    ai.translation = tr("Стул");
+    const item = await t.createItem(u.auth, "Стул");
+    await t.ctx.translator.idle();
+
+    ai.translation = tr("Эски стул");
+    await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { title: "Эски стул" } });
+    expect((await get(`/items/${item.id}`, "ru")).json().tr).toBeUndefined();
+    await t.ctx.translator.idle();
+    expect((await get(`/items/${item.id}`, "ru")).json().tr.title).toBe("Эски стул (ru)");
+
+    await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { status: "HIDDEN" } });
+    await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { status: "ACTIVE" } });
+    await t.ctx.translator.idle();
+    expect(ai.translated).toHaveLength(2);
+  });
+
+  it("таржима пайтида матн ўзгарса, эски таржима ёзилмайди", async () => {
+    const u = await t.login("Сотувчи");
+    const item = await t.createItem(u.auth, "Велосипед");
+    await t.ctx.translator.idle();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const orig = ai.translate.bind(ai);
+    ai.translate = async (input) => {
+      await gate;
+      return tr(input.title);
+    };
+    t.ctx.translator.queue(item.id);
+    await new Promise((r) => setTimeout(r, 20));
+    await t.db.item.update({ where: { id: item.id }, data: { title: "Янги велосипед" } });
+    release();
+    await t.ctx.translator.idle();
+    ai.translate = orig;
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: item.id } })).translations).toBeNull();
+  });
+
+  it("хато бўлса уринишлар саналади; эскиларини сўриб олиш 3 марта хатодан кейин тўхтайди", async () => {
+    const u = await t.login("Сотувчи");
+    ai.translation = "throw";
+    const item = await t.createItem(u.auth, "Китоб");
+    await t.ctx.translator.idle();
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: item.id } })).trFails).toBe(1);
+
+    expect(await t.ctx.translator.sweep()).toBe(1);
+    await t.ctx.translator.idle();
+    await t.ctx.translator.sweep();
+    await t.ctx.translator.idle();
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: item.id } })).trFails).toBe(3);
+    expect(await t.ctx.translator.sweep()).toBe(0);
+
+    // Матн ўзгарса — яна уринилади.
+    ai.translation = tr("Эски китоб");
+    await t.app.inject({ method: "PATCH", url: `/items/${item.id}`, headers: u.auth, payload: { title: "Эски китоб" } });
+    await t.ctx.translator.idle();
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: item.id } })).trFails).toBe(0);
+    expect((await get(`/items/${item.id}`, "zh")).json().tr.title).toBe("Эски китоб (zh)");
   });
 });

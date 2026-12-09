@@ -790,4 +790,12 @@ export const en: Dict = {
   "photo.zoomHintWeb": "Tap the photo to zoom, then move your finger or mouse to look around",
   "item.kindSwap": "For swap",
   "item.kindFree": "Free to take",
+  "tr.auto": "🌐 Automatically translated from {lang}",
+  "tr.autoShort": "🌐 Automatically translated",
+  "tr.showOriginal": "Show original",
+  "tr.showTranslation": "Show translation",
+  "tr.lang.uz": "Uzbek",
+  "tr.lang.ru": "Russian",
+  "tr.lang.en": "English",
+  "tr.lang.zh": "Chinese",
 };

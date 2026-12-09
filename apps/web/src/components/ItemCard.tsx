@@ -1,6 +1,6 @@
 "use client";
 
-import { categoryIcon, regionLabel, timeAgo, type Item } from "@obmen/shared";
+import { categoryIcon, itemText, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/lib/auth";
@@ -53,7 +53,7 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
           <KindMark free={item.free} label={t(item.free ? "item.kindFree" : "item.kindSwap")} className="absolute right-2 top-2" />
         </div>
         <div className="p-3.5">
-          <h3 className="line-clamp-1 font-semibold">{item.title}</h3>
+          <h3 className="line-clamp-1 font-semibold">{itemText(item, user?.id).title}</h3>
           <div className="mt-2 flex items-center justify-between gap-2 text-xs text-stone-500">
             <span className="truncate">📍 {regionLabel(item.city, lang)}</span>
             <span className="shrink-0">{timeAgo(item.createdAt, lang)}</span>

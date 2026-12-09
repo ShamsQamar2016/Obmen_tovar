@@ -810,6 +810,14 @@ export const uz = {
   "photo.zoomHintWeb": "Катталаштириш учун расмни босинг, кейин бармоқ ёки сичқонча билан суриб кўринг",
   "item.kindSwap": "Алмашиш учун",
   "item.kindFree": "Текинга берилади",
+  "tr.auto": "🌐 Автоматик таржима ({lang} тилидан)",
+  "tr.autoShort": "🌐 Автоматик таржима",
+  "tr.showOriginal": "Асл матнни кўрсатиш",
+  "tr.showTranslation": "Таржимани кўрсатиш",
+  "tr.lang.uz": "ўзбек",
+  "tr.lang.ru": "рус",
+  "tr.lang.en": "инглиз",
+  "tr.lang.zh": "хитой",
 } as const;
 
 export type TKey = keyof typeof uz;

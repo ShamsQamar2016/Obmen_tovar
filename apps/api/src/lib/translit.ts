@@ -160,3 +160,54 @@ export function normalizeUzScript(text: string, lang: string): string {
   });
   return out + text.slice(last);
 }
+
+const isUpperWord = (w: string) => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase();
+const LETTERS_CYR = /[Ѐ-ӿ]/g;
+const LETTERS_LAT = /[A-Za-z]/g;
+
+/** Матн асосан қайси ёзувда: кирилл ҳарфлари кўп бўлса "uz", лотин кўп бўлса "oz". */
+export function uzScriptOf(text: string): "uz" | "oz" {
+  return (text.match(LETTERS_CYR)?.length ?? 0) >= (text.match(LETTERS_LAT)?.length ?? 0) ? "uz" : "oz";
+}
+
+/**
+ * Ўзбекча кирилл матн → лотин (тўғри имло билан): «Катта қозон, ер» → «Katta qozon, yer».
+ * Лотин сўзлар (iPhone, Samsung) ва рақамлар ўзгармайди; катта ҳарфли қисқартмалар катта қолади (ТВ → TV).
+ */
+export function uzTextToLatin(text: string): string {
+  return text.replace(WORD, (w) => {
+    if (!IS_CYR.test(w.toLowerCase())) return w;
+    const out = uzCyrillicWordToLatin(w);
+    return isUpperWord(w) ? out.toUpperCase() : out;
+  });
+}
+
+/**
+ * Ўзбекча лотин матн → кирилл: «Katta qozon, yer» → «Катта қозон, ер».
+ * Ўгирилмайди: бренд ва модел номлари — ичида катта ҳарф бор (iPhone), ҳаммаси катта (USB), рақам ёнида
+ * (iPhone 13 pro), ўзбек лотин алифбосида йўқ c/w ҳарфли (Nice, Wifi) ва гап ўртасида бош ҳарф билан
+ * ёзилган сўзлар (Samsung, Philips).
+ */
+export function uzTextToCyrillic(text: string): string {
+  const words = [...text.matchAll(WORD)].map((m) => ({ w: m[0], at: m.index ?? 0 }));
+  let out = "";
+  let last = 0;
+  words.forEach(({ w, at }, i) => {
+    const lower = w.toLowerCase();
+    if (!IS_LAT.test(lower)) return;
+    const before = text.slice(i ? words[i - 1].at + words[i - 1].w.length : 0, at);
+    const after = text.slice(at + w.length, words[i + 1]?.at ?? text.length);
+    const sentenceStart = i === 0 || /[.!?\n]\s*$/.test(before);
+    const keep =
+      /[A-Z]/.test(w.slice(1)) ||
+      isUpperWord(w) ||
+      /\d/.test(before.slice(-2)) ||
+      /^\s?\d/.test(after) ||
+      /c(?!h)|w/.test(lower) ||
+      (!sentenceStart && w[0] !== lower[0]);
+    if (keep) return;
+    out += text.slice(last, at) + uzLatinWordToCyrillic(w);
+    last = at + w.length;
+  });
+  return out + text.slice(last);
+}

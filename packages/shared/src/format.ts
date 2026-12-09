@@ -58,3 +58,22 @@ export function tashkentDay(d: Date | string): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(x.getUTCDate())}.${p(x.getUTCMonth() + 1)}.${x.getUTCFullYear()}`;
 }
+
+/**
+ * Кўрувчига кўрсатиладиган эълон матни: бошқа одамнинг эълони бўлса ва таржимаси бўлса — таржима,
+ * акс ҳолда асл матн. Эгаси ўз эълонини доим асл ҳолида кўради.
+ */
+export function itemText(
+  item: { title: string; description: string; owner: { id: string }; tr?: { title: string; description: string } },
+  meId?: string | null,
+): { title: string; description: string; translated: boolean } {
+  if (item.tr && item.owner.id !== meId) return { title: item.tr.title, description: item.tr.description, translated: true };
+  return { title: item.title, description: item.description, translated: false };
+}
+
+/** Таржима манбаи тилининг номи кўрувчи тилида (ўзбек кирилл/лотин — иккаласи ҳам «ўзбек»); номаълум бўлса null. */
+export function sourceLangKey(from: string | null | undefined): "tr.lang.uz" | "tr.lang.ru" | "tr.lang.en" | "tr.lang.zh" | null {
+  if (from === "uz" || from === "oz") return "tr.lang.uz";
+  if (from === "ru" || from === "en" || from === "zh") return `tr.lang.${from}`;
+  return null;
+}

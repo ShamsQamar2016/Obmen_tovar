@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixMixedScript, normalizeUzScript } from "../src/lib/translit";
+import { fixMixedScript, normalizeUzScript, uzScriptOf, uzTextToCyrillic, uzTextToLatin } from "../src/lib/translit";
 
 describe("fixMixedScript", () => {
   it("кирилл сўз ичидаги лотин ҳарфни тузатади", () => {
@@ -37,5 +37,22 @@ describe("normalizeUzScript", () => {
   it("бошқа тилларга ва асосан бошқа ёзувдаги матнга тегмайди", () => {
     expect(normalizeUzScript("Новая вещь, izlari", "ru")).toBe("Новая вещь, izlari");
     expect(normalizeUzScript("iPhone pro max, Samsung, бор", "uz")).toBe("iPhone pro max, Samsung, бор");
+  });
+});
+
+describe("ўзбек матни кирилл ⇄ лотин", () => {
+  it("кириллдан лотинга: тўғри имло, бренд ва рақамларга тегмайди", () => {
+    expect(uzTextToLatin("Катта алюминий қозон, ер ости. Ўйинчоқ ва ғилдирак, iPhone 13 билан. ТВ")).toBe(
+      "Katta alyuminiy qozon, yer osti. Oʻyinchoq va gʻildirak, iPhone 13 bilan. TV",
+    );
+  });
+  it("лотиндан кириллга: бренд, қисқартма ва модел номлари лотинда қолади", () => {
+    expect(uzTextToCyrillic("Katta qozon, o‘yinchoq va g'ildirak. Yaxshi holatda, Samsung telefoni, USB kabel, iPhone 13 pro bilan.")).toBe(
+      "Катта қозон, ўйинчоқ ва ғилдирак. Яхши ҳолатда, Samsung телефони, USB кабел, iPhone 13 pro билан.",
+    );
+  });
+  it("ёзувни аниқлайди", () => {
+    expect(uzScriptOf("Катта қозон iPhone")).toBe("uz");
+    expect(uzScriptOf("Katta qozon")).toBe("oz");
   });
 });

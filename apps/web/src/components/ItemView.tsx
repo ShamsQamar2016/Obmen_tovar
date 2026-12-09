@@ -1,6 +1,6 @@
 "use client";
 
-import { categoryLabel, formatDate, regionLabel, timeAgo, type Item, type Offer } from "@obmen/shared";
+import { categoryLabel, formatDate, itemText, regionLabel, sourceLangKey, timeAgo, type Item, type Offer } from "@obmen/shared";
 import Link from "next/link";
 import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
@@ -448,6 +448,8 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
     url.searchParams.delete("created");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }, []);
+  // Автоматик таржима ўрнига асл матнни кўрсатиш.
+  const [showOriginal, setShowOriginal] = useState(false);
 
   if (loading && !item) return <Spinner />;
   if (notFound && !item) return <NotFoundView title={t("notFound.itemTitle")} text={t("notFound.itemText")} />;
@@ -455,6 +457,9 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
   if (!item) return null;
 
   const isOwner = user?.id === item.owner.id;
+  const shown = itemText(item, user?.id);
+  const text = showOriginal ? { title: item.title, description: item.description } : shown;
+  const fromKey = sourceLangKey(item.tr?.from);
 
   return (
     <>
@@ -479,7 +484,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               <Link href={landingHref(item.category, item.city)} className="hover:text-stone-800 hover:underline">📍 {regionLabel(item.city, lang)}</Link>
             </div>
             <div className="mt-1 flex items-start gap-3">
-              <h1 className="min-w-0 flex-1 text-2xl font-bold sm:text-3xl">{item.title}</h1>
+              <h1 className="min-w-0 flex-1 text-2xl font-bold sm:text-3xl">{text.title}</h1>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" className="shrink-0" />}
               {isOwner && item.status === "ACTIVE" && (
                 <span title={t("item.listedMark")} aria-label={t("item.listedMark")} className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-lg font-extrabold text-white">✓</span>
@@ -492,7 +497,15 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
           </div>
 
 
-          {item.description && <p className="whitespace-pre-line text-stone-700">{item.description}</p>}
+          {text.description && <p className="whitespace-pre-line text-stone-700">{text.description}</p>}
+          {shown.translated && (
+            <p className="-mt-2 flex flex-wrap items-center gap-x-2 text-sm text-stone-500">
+              <span>{fromKey ? t("tr.auto", { lang: t(fromKey) }) : t("tr.autoShort")}</span>
+              <button type="button" onClick={() => setShowOriginal((v) => !v)} className="font-medium text-brand hover:underline">
+                {t(showOriginal ? "tr.showTranslation" : "tr.showOriginal")}
+              </button>
+            </p>
+          )}
 
           <Link href={`/users/${item.owner.id}`} className="card flex items-center gap-3 p-3 hover:bg-stone-50">
             <Avatar name={item.owner.name} url={item.owner.avatarUrl} />

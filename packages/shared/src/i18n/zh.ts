@@ -786,4 +786,12 @@ export const zh: Dict = {
   "photo.zoomHintWeb": "点击照片放大，然后用手指或鼠标移动查看",
   "item.kindSwap": "用于交换",
   "item.kindFree": "免费赠送",
+  "tr.auto": "🌐 自动翻译（原文：{lang}）",
+  "tr.autoShort": "🌐 自动翻译",
+  "tr.showOriginal": "查看原文",
+  "tr.showTranslation": "查看翻译",
+  "tr.lang.uz": "乌兹别克语",
+  "tr.lang.ru": "俄语",
+  "tr.lang.en": "英语",
+  "tr.lang.zh": "中文",
 };

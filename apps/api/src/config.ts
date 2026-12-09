@@ -42,7 +42,8 @@ export interface Config {
    * Сунъий интеллект (Claude): расмдан эълонни тўлдириш ва янги эълонларни текшириш.
    * ANTHROPIC_API_KEY берилмаса — ўчиқ.
    */
-  ai: { apiKey: string; model: string } | null;
+  /** translateModel — эълонларни таржима қилиш учун (арзонроқ модель етарли). */
+  ai: { apiKey: string; model: string; translateModel: string } | null;
   devLogin: boolean;
   /** Админлар: Telegram ID'лари (ботда /id буйруғи кўрсатади) ва тасдиқланган почталар. */
   admins: { telegramIds: bigint[]; emails: string[] };
@@ -81,7 +82,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         ? { resendApiKey: env.RESEND_API_KEY.trim(), from: env.MAIL_FROM.trim() }
         : null,
     ai: env.ANTHROPIC_API_KEY?.trim()
-      ? { apiKey: env.ANTHROPIC_API_KEY.trim(), model: env.AI_MODEL?.trim() || "claude-opus-5-5" }
+      ? {
+          apiKey: env.ANTHROPIC_API_KEY.trim(),
+          model: env.AI_MODEL?.trim() || "claude-haiku-5-5",
+          translateModel: env.AI_TRANSLATE_MODEL?.trim() || env.AI_MODEL?.trim() || "claude-haiku-5-5",
+        }
       : null,
     devLogin: bool(env.DEV_LOGIN),
     admins: {

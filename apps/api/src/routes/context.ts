@@ -8,6 +8,7 @@ import type { Storage } from "../lib/storage";
 import type { GoogleVerifier } from "../services/google";
 import type { AiClient } from "../services/ai";
 import type { AiModeration } from "../services/ai-moderation";
+import type { ItemTranslator } from "../services/translator";
 import type { Notifier, NotifyEvent } from "../telegram/notifier";
 
 export interface Ctx {
@@ -25,6 +26,8 @@ export interface Ctx {
   ai: AiClient | null;
   /** Янги эълонларни фонда AI билан текшириш. */
   aiModeration: AiModeration;
+  /** Эълон матнини фонда барча тилларга таржима қилиш. */
+  translator: ItemTranslator;
   /** Bing ва Яндексга янги/ўзгарган эълонлар ҳақида хабар (ўчиқ бўлса — ҳеч нарса қилмайди). */
   indexNow: IndexNow;
   /** Янги APK чиққанда Telegram'да «янги иловани юклаб олинг» хабари. */

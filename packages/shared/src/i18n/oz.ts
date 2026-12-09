@@ -797,4 +797,12 @@ export const oz: Dict = {
   "photo.zoomHintWeb": "Kattalashtirish uchun rasmni bosing, keyin barmoq yoki sichqoncha bilan surib koʻring",
   "item.kindSwap": "Almashish uchun",
   "item.kindFree": "Tekinga beriladi",
+  "tr.auto": "🌐 Avtomatik tarjima ({lang} tilidan)",
+  "tr.autoShort": "🌐 Avtomatik tarjima",
+  "tr.showOriginal": "Asl matnni koʻrsatish",
+  "tr.showTranslation": "Tarjimani koʻrsatish",
+  "tr.lang.uz": "oʻzbek",
+  "tr.lang.ru": "rus",
+  "tr.lang.en": "ingliz",
+  "tr.lang.zh": "xitoy",
 };

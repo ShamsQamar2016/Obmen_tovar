@@ -26,6 +26,8 @@ import { adminRoutes } from "./routes/admin";
 import { aiRoutes } from "./routes/ai";
 import { claudeAi, type AiClient } from "./services/ai";
 import { AiModeration } from "./services/ai-moderation";
+import { ItemTranslator } from "./services/translator";
+import { requestLang } from "./lib/request-lang";
 import { isAdmin } from "./lib/admin";
 import { AppReleaseNotifier, githubLatest, type LatestRelease } from "./lib/app-release";
 import { blockedUsers } from "./lib/auth";
@@ -65,6 +67,9 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
     immutable: true,
   });
 
+  // Сўров тили сериализаторга етиб бориши учун (эълон таржимаси шу тилда қўшилади).
+  app.addHook("onRequest", (req, _reply, done) => requestLang.run(reqLang(req), done));
+
   app.setErrorHandler((err, req, reply) => {
     const lang = reqLang(req);
     if (err instanceof HttpError) {
@@ -85,7 +90,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
 
   const storage = makeStorage(cfg, db);
   const emit = (events: NotifyEvent[]) => fireAndForget(notifier, events, (e) => app.log.error(e, "notification failed"));
-  const aiClient = ai !== undefined ? ai : cfg.ai ? claudeAi(cfg.ai.apiKey, cfg.ai.model) : null;
+  const aiClient = ai !== undefined ? ai : cfg.ai ? claudeAi(cfg.ai.apiKey, cfg.ai.model, cfg.ai.translateModel) : null;
   const ctx: Ctx = {
     db,
     cfg,
@@ -105,6 +110,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
       onError: (e) => app.log.warn(e, "app release notification failed"),
     }),
     aiModeration: new AiModeration({ db, cfg, ai: aiClient, storage, emit, onError: (e) => app.log.error(e, "ai moderation failed") }),
+    translator: new ItemTranslator({ db, ai: aiClient, onError: (e) => app.log.warn(e, "item translation failed") }),
   };
 
   app.get("/health", async () => ({ ok: true }));

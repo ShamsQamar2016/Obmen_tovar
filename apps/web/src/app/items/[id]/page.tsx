@@ -8,15 +8,22 @@ import { alternates, currentLang, DEFAULT_OG_IMAGES, jsonLd, langUrl, serverApi,
 type Props = { params: Promise<{ id: string }> };
 
 /** Эълон серверда олинади (кўришлар санамайди). Яширин/ўчирилган бўлса null: саҳифа браузерда ўзи юклайди. */
-const getItem = (id: string) => (/^[\w-]{1,64}$/.test(id) ? serverApi<ItemDetail>(`/items/${id}`) : Promise.resolve(null));
+const getItem = async (id: string) => {
+  if (!/^[\w-]{1,64}$/.test(id)) return null;
+  const lang = await currentLang();
+  return serverApi<ItemDetail>(`/items/${id}`, 60, lang);
+};
+/** Қидирув тизимлари ва ҳавола кўриниши учун: саҳифа тилидаги таржима (бўлса). */
+const textOf = (item: ItemDetail) => ({ title: item.tr?.title ?? item.title, description: item.tr?.description ?? item.description });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [item, lang] = await Promise.all([getItem(id), currentLang()]);
   if (!item) return { robots: { index: false } };
   const place = regionLabel(item.city, lang);
-  const title = t(lang, "seo.itemTitle", { title: item.title, place });
-  const description = snippet(item.description || t(lang, "seo.itemFallback", { place }));
+  const text = textOf(item);
+  const title = t(lang, "seo.itemTitle", { title: text.title, place });
+  const description = snippet(text.description || t(lang, "seo.itemFallback", { place }));
   return {
     title,
     description,
@@ -26,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: `/items/${id}`,
-      images: item.photos.length ? [{ url: item.photos[0], alt: item.title }] : DEFAULT_OG_IMAGES,
+      images: item.photos.length ? [{ url: item.photos[0], alt: text.title }] : DEFAULT_OG_IMAGES,
     },
   };
 }
@@ -34,7 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ItemPage({ params }: Props) {
   const { id } = await params;
   const [item, lang] = await Promise.all([getItem(id), currentLang()]);
-  const ld = item && {
+  const text = item && textOf(item);
+  const ld = item && text && {
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -43,14 +51,14 @@ export default async function ItemPage({ params }: Props) {
           { "@type": "ListItem", position: 1, name: t(lang, "nav.home"), item: langUrl("/", lang) },
           { "@type": "ListItem", position: 2, name: t(lang, `cat.${item.category}` as TKey), item: langUrl(landingHref(item.category, ""), lang) },
           { "@type": "ListItem", position: 3, name: regionLabel(item.city, lang), item: langUrl(landingHref(item.category, item.city), lang) },
-          { "@type": "ListItem", position: 4, name: item.title },
+          { "@type": "ListItem", position: 4, name: text.title },
         ],
       },
       {
         "@type": "ItemPage",
         url: langUrl(`/items/${id}`, lang),
-        name: item.title,
-        description: snippet(item.description || item.title, 300),
+        name: text.title,
+        description: snippet(text.description || text.title, 300),
         datePublished: item.createdAt,
         dateModified: item.updatedAt,
         ...(item.photos[0] ? { primaryImageOfPage: { "@type": "ImageObject", url: item.photos[0] } } : {}),

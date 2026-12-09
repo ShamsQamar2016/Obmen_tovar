@@ -97,6 +97,13 @@ model Item {
   views       Int        @default(0)
   /// Админ тасдиқлаган вақт (PENDING'дан чиқарилганда). Матн ўзгарса — қайта текширилади.
   approvedAt  DateTime?
+  /// Сарлавҳа ва тавсифнинг AI таржималари: { "ru": { "title": ..., "description": ... }, ... }.
+  /// Матн ўзгарса null бўлади ва фонда қайта таржима қилинади.
+  translations Json?
+  /// Асл матн тили (AI аниқлаган): uz | oz | ru | en | zh | other.
+  srcLang     String?
+  /// Таржима муваффақиятсиз уринишлари: 3 тадан кейин қайта уринилмайди (матн ўзгармагунча).
+  trFails     Int        @default(0)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 

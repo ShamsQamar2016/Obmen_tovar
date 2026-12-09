@@ -793,4 +793,12 @@ export const ru: Dict = {
   "photo.zoomHintWeb": "Нажмите на фото, чтобы увеличить, и ведите пальцем или мышью",
   "item.kindSwap": "Для обмена",
   "item.kindFree": "Отдаётся даром",
+  "tr.auto": "🌐 Автоматический перевод с {lang}",
+  "tr.autoShort": "🌐 Автоматический перевод",
+  "tr.showOriginal": "Показать оригинал",
+  "tr.showTranslation": "Показать перевод",
+  "tr.lang.uz": "узбекского",
+  "tr.lang.ru": "русского",
+  "tr.lang.en": "английского",
+  "tr.lang.zh": "китайского",
 };
