@@ -341,6 +341,8 @@ describe("диний адабиёт админ рухсати билан чиқ�
 describe("AI: эълон матни таржимаси", () => {
   const tr = (title: string, description = ""): AiTranslation => ({
     sourceLang: "uz",
+    mixed: false,
+    messy: false,
     uz: { title: "", description: "" },
     ru: { title: `${title} (ru)`, description: description && `${description} (ru)` },
     en: { title: `${title} (en)`, description: description && `${description} (en)` },
@@ -370,6 +372,8 @@ describe("AI: эълон матни таржимаси", () => {
     const u = await t.login("Сотувчи");
     ai.translation = {
       sourceLang: "ru",
+      mixed: false,
+      messy: false,
       uz: { title: "Эски стул", description: "Яхши ҳолатда" },
       ru: { title: "", description: "" },
       en: { title: "Old chair", description: "Good condition" },
@@ -380,6 +384,50 @@ describe("AI: эълон матни таржимаси", () => {
     expect((await get(`/items/${item.id}`, "uz")).json().tr).toMatchObject({ title: "Эски стул", from: "ru" });
     expect((await get(`/items/${item.id}`, "oz")).json().tr).toMatchObject({ title: "Eski stul", description: "Yaxshi holatda" });
     expect((await get(`/items/${item.id}`, "ru")).json().tr).toBeUndefined();
+  });
+
+  it("аралаш тилдаги эълон: ҳар бир майдон алоҳида; асл тилдаги кўрувчига ҳам бошқа майдон таржимаси", async () => {
+    const u = await t.login("Сотувчи");
+    ai.translation = {
+      sourceLang: "oz",
+      mixed: true,
+      messy: true,
+      uz: { title: "Сенсорли экранли Android смартфон", description: "Honor X5es сотаман, янги, 1 кун бўлди." },
+      // Сарлавҳа аслида русча — модель бўш қолдирди: асл сарлавҳа олинади.
+      ru: { title: "", description: "Продаю Honor X5es, новый, 1 день." },
+      en: { title: "Android smartphone with touchscreen", description: "Selling Honor X5es, new, 1 day old." },
+      zh: { title: "触屏安卓智能手机", description: "出售 Honor X5es，全新，用了1天。" },
+    };
+    const item = await t.createItem(u.auth, "Смартфон на Android с сенсорным экраном", { description: "xonor x5es sotladi yengi 1 kun boldi" });
+    await t.ctx.translator.idle();
+    expect((await get(`/items/${item.id}`, "ru")).json().tr).toMatchObject({
+      title: "Смартфон на Android с сенсорным экраном",
+      description: "Продаю Honor X5es, новый, 1 день.",
+      from: "oz",
+    });
+    expect((await get(`/items/${item.id}`, "uz")).json().tr).toMatchObject({ title: "Сенсорли экранли Android смартфон" });
+    // Лотин ёзувидаги кўрувчи ҳам (асл тили) — тўғри ёзилган ва сарлавҳаси ўзбекча.
+    expect((await get(`/items/${item.id}`, "oz")).json().tr).toMatchObject({
+      title: "Sensorli ekranli Android smartfon",
+      description: "Honor X5es sotaman, yangi, 1 kun boʻldi.",
+    });
+  });
+
+  it("хатолари кўп ўзбекча матн: кириллчасини AI тўғри ёзади, асл ёзувдагига таржима йўқ", async () => {
+    const u = await t.login("Сотувчи");
+    ai.translation = {
+      sourceLang: "oz",
+      mixed: false,
+      messy: true,
+      uz: { title: "Телефон", description: "Янги, айби йўқ" },
+      ru: { title: "Телефон", description: "Новый, без дефектов" },
+      en: { title: "Phone", description: "New, no defects" },
+      zh: { title: "手机", description: "全新，无缺陷" },
+    };
+    const item = await t.createItem(u.auth, "telfon", { description: "yengi aybi yo" });
+    await t.ctx.translator.idle();
+    expect((await get(`/items/${item.id}`, "uz")).json().tr).toMatchObject({ title: "Телефон", description: "Янги, айби йўқ" });
+    expect((await get(`/items/${item.id}`, "oz")).json().tr).toBeUndefined();
   });
 
   it("матн ўзгарса — эски таржима ўчади ва қайта таржима қилинади; фақат ҳолат ўзгарса — йўқ", async () => {

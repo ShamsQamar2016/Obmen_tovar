@@ -1,6 +1,6 @@
 import { categoryLabel, itemText, regionLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
@@ -318,7 +318,23 @@ export default function ItemScreen() {
   const { id, created } = useLocalSearchParams<{ id: string; created?: string }>();
   const { user } = useAuth();
   const { t, lang } = useI18n();
-  const { data: item, error, notFound, loading, reload } = useFocusLoad(() => api.item(id), [id, user?.id]);
+  const { data: item, error, notFound, loading, reload, setData } = useFocusLoad(() => api.item(id), [id, user?.id]);
+  // Эълон энди қўйилган бўлса, таржимаси фонда бир неча сонияда тайёр бўлади: саҳифани қайта очмасдан
+  // кўрсатиш учун бир неча марта жимгина қайта сўраймиз.
+  const trTries = useRef(0);
+  useEffect(() => {
+    if (!item || item.tr || user?.id === item.owner.id || trTries.current >= 4) return;
+    if (Date.now() - new Date(item.createdAt).getTime() > 3 * 60_000) return;
+    const timer = setTimeout(() => {
+      trTries.current++;
+      api
+        .item(id)
+        .then((fresh) => fresh.tr && setData(fresh))
+        .catch(() => {});
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [item, user?.id, id]);
+
   const [justCreated, setJustCreated] = useState(created === "1");
   // Автоматик таржима ўрнига асл матнни кўрсатиш.
   const [showOriginal, setShowOriginal] = useState(false);

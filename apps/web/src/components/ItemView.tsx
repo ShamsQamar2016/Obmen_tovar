@@ -529,7 +529,24 @@ function History({ id }: { id: string }) {
 export function ItemView({ id, initial }: { id: string; initial: ItemDetail | null }) {
   const { user, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
-  const { data: item, error, notFound, loading, reload } = useLoad(() => api.item(id), [id, user?.id], initial);
+  const { data: item, error, notFound, loading, reload, setData } = useLoad(() => api.item(id), [id, user?.id], initial);
+  // Эълон энди қўйилган бўлса, таржимаси фонда бир неча сонияда тайёр бўлади: саҳифани қайта очмасдан
+  // кўрсатиш учун бир неча марта жимгина қайта сўраймиз.
+  const trTries = useRef(0);
+  useEffect(() => {
+    if (!item || item.tr || user?.id === item.owner.id || trTries.current >= 4) return;
+    if (Date.now() - new Date(item.createdAt).getTime() > 3 * 60_000) return;
+    const timer = setTimeout(() => {
+      trTries.current++;
+      api
+        .item(id)
+        .then((fresh) => fresh.tr && setData(fresh))
+        .catch(() => {});
+    }, 6000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item, user?.id, id]);
+
   // Эълон энди қўйилган бўлса (?created=1): бир марта табрик хабари; манзилдан параметрни олиб ташлаймиз.
   const [justCreated, setJustCreated] = useState(false);
   useEffect(() => {

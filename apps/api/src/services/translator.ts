@@ -81,7 +81,6 @@ export class ItemTranslator {
       await db.item.updateMany({ where: same, data: { trFails: { increment: 1 } } });
       return;
     }
-    // Ўзбекча икки ёзув орасидаги ўгиришни код қилади (AI фақат бошқа тилларга таржима қилади).
     let srcLang: string = SOURCE_LANGS.includes(res.sourceLang) ? res.sourceLang : "other";
     if (srcLang === "uz" || srcLang === "oz") srcLang = uzScriptOf(`${item.title} ${item.description}`);
     const translations: StoredTranslations = {};
@@ -89,15 +88,28 @@ export class ItemTranslator {
       title = tidy(title, lang).slice(0, 120);
       if (title) translations[lang] = { title, description: tidy(description, lang).slice(0, 4000) };
     };
-    if (srcLang === "uz") put("oz", uzTextToLatin(item.title), uzTextToLatin(item.description));
-    else if (srcLang === "oz") put("uz", uzTextToCyrillic(item.title), uzTextToCyrillic(item.description));
-    else if (res.uz?.title) {
-      put("uz", res.uz.title, res.uz.description ?? "");
-      const uz = translations.uz;
-      if (uz) put("oz", uzTextToLatin(uz.title), uzTextToLatin(uz.description));
-    }
+    // AI майдонни бўш қолдирса (масалан, сарлавҳа аслида шу тилда) — асл матн қолади.
+    const pick = (p: { title: string; description: string } | undefined) => ({
+      title: p?.title?.trim() || item.title,
+      description: item.description.trim() ? p?.description?.trim() || item.description : "",
+    });
+
+    // Ўзбекча кирилл ва лотин: матн тоза бўлса — код ўгиради (текин); аралаш тилда ёки хатолари кўп бўлса,
+    // ёки бошқа тилда бўлса — AI ёзган тўғри кирилл матни олинади, лотинини код ўгиради.
+    const mixed = res.mixed === true;
+    const useAi = (res.uz?.title?.trim() ? true : false) && (!(srcLang === "uz" || srcLang === "oz") || mixed || res.messy === true);
+    const orig = { title: item.title, description: item.description };
+    const cyr = useAi ? pick(res.uz) : srcLang === "oz" ? { title: uzTextToCyrillic(orig.title), description: uzTextToCyrillic(orig.description) } : srcLang === "uz" ? orig : null;
+    const lat = cyr ? (srcLang === "oz" && !useAi ? orig : { title: uzTextToLatin(cyr.title), description: uzTextToLatin(cyr.description) }) : null;
+    // Асл матн ёзилган ўзбек ёзувидаги кўрувчига (аралаш бўлмаса) таржима кўрсатилмайди.
+    if (cyr && !(srcLang === "uz" && !mixed)) put("uz", cyr.title, cyr.description);
+    if (lat && !(srcLang === "oz" && !mixed)) put("oz", lat.title, lat.description);
     for (const lang of ["ru", "en", "zh"] as const) {
-      if (lang !== srcLang && res[lang]?.title) put(lang, res[lang].title, res[lang].description ?? "");
+      if (lang === srcLang && !mixed) continue;
+      if (res[lang]?.title?.trim() || res[lang]?.description?.trim()) {
+        const p = pick(res[lang]);
+        put(lang, p.title, p.description);
+      }
     }
     await db.item.updateMany({ where: same, data: { translations, srcLang, trFails: 0 } });
   }
@@ -108,7 +120,8 @@ export function pickTranslation(
   i: { title: string; description: string; translations: unknown; srcLang: string | null },
   lang: Lang | null,
 ): ItemTranslation | undefined {
-  if (!lang || !i.translations || typeof i.translations !== "object" || i.srcLang === lang) return undefined;
+  // Асл тилдаги кўрувчига ҳам: эълон аралаш тилда бўлса, бошқа тилдаги майдон таржимаси керак.
+  if (!lang || !i.translations || typeof i.translations !== "object") return undefined;
   const t = (i.translations as StoredTranslations)[lang];
   if (!t || typeof t.title !== "string" || typeof t.description !== "string" || !t.title) return undefined;
   if (t.title === i.title && t.description === i.description) return undefined;
