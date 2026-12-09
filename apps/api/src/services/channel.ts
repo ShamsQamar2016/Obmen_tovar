@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, categoryIcon, categoryLabel, regionLabel, translate, type Lang } from "@obmen/shared";
+import { DEFAULT_LANG, categoryLabel, regionLabel, translate, type Lang } from "@obmen/shared";
 import type { Prisma } from "@prisma/client";
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
@@ -145,15 +145,27 @@ export interface ChannelApi {
   sendPhoto(chatId: string, photo: string, other: SendOpts & { caption: string }): Promise<{ message_id: number }>;
   sendMessage(chatId: string, text: string, other: SendOpts): Promise<{ message_id: number }>;
   deleteMessage(chatId: string, messageId: number): Promise<unknown>;
-  editMessageCaption(chatId: string, messageId: number, other: { caption: string; parse_mode: "HTML" }): Promise<unknown>;
-  editMessageText(chatId: string, messageId: number, text: string, other: { parse_mode: "HTML" }): Promise<unknown>;
+  editMessageCaption(chatId: string, messageId: number, other: EditOpts & { caption: string }): Promise<unknown>;
+  editMessageText(chatId: string, messageId: number, text: string, other: EditOpts): Promise<unknown>;
 }
 
 interface SendOpts {
   parse_mode: "HTML";
-  reply_markup?: { inline_keyboard: { text: string; url: string }[][] };
   link_preview_options?: { is_disabled: boolean };
 }
+
+interface EditOpts {
+  parse_mode: "HTML";
+  /** Бўш клавиатура — эски постлардаги тугмаларни олиб ташлаш учун. */
+  reply_markup?: { inline_keyboard: [] };
+  link_preview_options?: { is_disabled: boolean };
+}
+
+/**
+ * Постлар матнининг версияси. 2 — тугмалар ўрнига матн ичидаги ҳаволалар: Telegram тугмали постда
+ * «Изоҳ қолдириш» (Комментарии) тугмасини кўрсатмайди.
+ */
+export const CHANNEL_FORMAT = 2;
 
 const POST_DELAY_MS = 10 * 60_000;
 /** Каналга фақат яқинда қўйилган эълонлар чиқади (масалан, узоқ яширилиб, кейин ёқилгани — чиқмайди). */
@@ -185,10 +197,19 @@ export function channelCaption(it: PostItem, lang: Lang, webUrl: string): string
   if (it.description.trim()) lines.push("", esc(cut(it.description, 500)));
   lines.push("");
   if (!it.free && it.wants?.trim()) lines.push(`🔄 ${esc(t("item.wants"))}: ${esc(cut(it.wants, 150))}`);
-  lines.push(`📍 ${esc(regionLabel(it.city, lang))} · ${categoryIcon(it.category)} ${esc(categoryLabel(it.category, lang))}`);
-  const link = publicUrl(webUrl, `/items/${it.id}`);
-  // Сайт манзили маҳаллий бўлса (тест), тугма қўйиб бўлмайди — ҳавола матнда.
-  if (!link) lines.push("", `${webUrl}/items/${it.id}`);
+  // categoryLabel белгини ўзи қўшади («📦 Бошқа»).
+  lines.push(`📍 ${esc(regionLabel(it.city, lang))} · ${esc(categoryLabel(it.category, lang))}`);
+  const path = `/items/${it.id}`;
+  const link = publicUrl(webUrl, path);
+  lines.push("");
+  if (link) {
+    // Тугмалар эмас, ҳаволалар: тугмали постда Telegram изоҳ ёзиш тугмасини яширади.
+    lines.push(`<a href="${esc(link)}">${esc(t("channel.btnOffer"))}</a>`);
+    lines.push(`<a href="${esc(`${webUrl}/open?to=${encodeURIComponent(path)}`)}">${esc(t("bot.btnApp"))}</a>`);
+  } else {
+    // Сайт манзили маҳаллий (тест): оддий матн.
+    lines.push(`${webUrl}${path}`);
+  }
   return lines.join("\n");
 }
 
@@ -213,30 +234,17 @@ export class ChannelPublisher {
     return ch.id ?? `@${ch.username}`;
   }
 
-  private keyboard(itemId: string, lang: Lang) {
-    const web = this.deps.cfg.publicWebUrl;
-    const page = publicUrl(web, `/items/${itemId}`);
-    if (!page) return undefined;
-    return {
-      inline_keyboard: [
-        [{ text: translate(lang, "channel.btnOffer"), url: page }],
-        [{ text: translate(lang, "bot.btnApp"), url: `${web}/open?to=${encodeURIComponent(`/items/${itemId}`)}` }],
-      ],
-    };
-  }
-
   private async publish(it: PostItem): Promise<number> {
     const { api, cfg } = this.deps;
     const lang = this.deps.lang ?? DEFAULT_LANG;
     const caption = channelCaption(it, lang, cfg.publicWebUrl);
-    const reply_markup = this.keyboard(it.id, lang);
     const photo = it.photos[0];
     const abs = photo ? (photo.startsWith("http") ? photo : `${cfg.publicApiUrl}${photo}`) : null;
     if (abs && /^https:\/\//.test(abs)) {
-      const m = await api.sendPhoto(this.chatId, abs, { caption, parse_mode: "HTML", reply_markup });
+      const m = await api.sendPhoto(this.chatId, abs, { caption, parse_mode: "HTML" });
       return m.message_id;
     }
-    const m = await api.sendMessage(this.chatId, caption, { parse_mode: "HTML", reply_markup, link_preview_options: { is_disabled: true } });
+    const m = await api.sendMessage(this.chatId, caption, { parse_mode: "HTML", link_preview_options: { is_disabled: true } });
     return m.message_id;
   }
 
@@ -277,7 +285,7 @@ export class ChannelPublisher {
     for (const it of ready) {
       try {
         const msgId = await this.publish(it);
-        await db.item.update({ where: { id: it.id }, data: { channelState: 1, channelMsgId: msgId } });
+        await db.item.update({ where: { id: it.id }, data: { channelState: 1, channelMsgId: msgId, channelFmt: CHANNEL_FORMAT } });
         posted++;
       } catch (e) {
         this.deps.onError?.(e);
@@ -297,7 +305,31 @@ export class ChannelPublisher {
       if (it.channelMsgId) await this.withdraw(it.channelMsgId);
       await db.item.update({ where: { id: it.id }, data: { channelState: 2 } });
     }
+    await this.refreshOld();
     return { posted, removed: closed.length };
+  }
+
+  /** Эски кўринишдаги постлар (тугмали) янги матн билан алмаштирилади — изоҳ ёзиш тугмаси пайдо бўлади. */
+  private async refreshOld() {
+    const { db, api, cfg } = this.deps;
+    const lang = this.deps.lang ?? DEFAULT_LANG;
+    const old = await db.item.findMany({
+      where: { channelState: 1, channelFmt: { lt: CHANNEL_FORMAT }, channelMsgId: { not: null }, status: { in: ["ACTIVE", "RESERVED"] } },
+      take: PER_SWEEP,
+    });
+    for (const it of old) {
+      const caption = channelCaption(it, lang, cfg.publicWebUrl);
+      const opts = { parse_mode: "HTML" as const, reply_markup: { inline_keyboard: [] as [] } };
+      try {
+        await api
+          .editMessageCaption(this.chatId, it.channelMsgId!, { ...opts, caption })
+          .catch(() => api.editMessageText(this.chatId, it.channelMsgId!, caption, { ...opts, link_preview_options: { is_disabled: true } }));
+      } catch (e) {
+        // Хабар ўчирилган ёки ўзгармаган — қайта уринмаймиз.
+        this.deps.onError?.(e);
+      }
+      await db.item.update({ where: { id: it.id }, data: { channelFmt: CHANNEL_FORMAT } });
+    }
   }
 }
 

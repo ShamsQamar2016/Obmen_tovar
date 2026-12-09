@@ -84,15 +84,16 @@ describe("эълонларни каналга чиқариш", () => {
   function fakeApi() {
     const sent: { kind: string; text: string; id: number }[] = [];
     const deleted: number[] = [];
+    const edited: { id: number; text: string; markup: unknown }[] = [];
     let n = 100;
     const api: ChannelApi = {
       sendPhoto: async (_c, _p, o) => (sent.push({ kind: "photo", text: o.caption, id: ++n }), { message_id: n }),
       sendMessage: async (_c, text) => (sent.push({ kind: "text", text, id: ++n }), { message_id: n }),
       deleteMessage: async (_c, id) => deleted.push(id),
-      editMessageCaption: async () => true,
+      editMessageCaption: async (_c, id, o) => (edited.push({ id, text: o.caption, markup: o.reply_markup }), true),
       editMessageText: async () => true,
     };
-    return { api, sent, deleted };
+    return { api, sent, deleted, edited };
   }
 
   it("10 дақиқадан кейин чиқаради, бир марта; ёпилса каналдан ўчиради; эскиларини чиқармайди", async () => {
@@ -128,6 +129,30 @@ describe("эълонларни каналга чиқариш", () => {
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain("a &amp; b");
     expect(html).toContain("🎁");
+  });
+
+  it("тугмалар ўрнига ҳаволалар (тугмали постда Telegram изоҳ ёзишни кўрсатмайди), тоифа белгиси бир марта", () => {
+    const html = channelCaption(
+      { id: "abc", title: "Степлер", description: "", category: "other", city: "tashkent_city", wants: null, free: false, photos: [] },
+      "uz",
+      "https://almashaman.uz",
+    );
+    expect(html).toContain('<a href="https://almashaman.uz/items/abc">👀 Кўриш ва таклиф юбориш</a>');
+    expect(html).toContain('<a href="https://almashaman.uz/open?to=%2Fitems%2Fabc">📱 Иловада очиш</a>');
+    expect(html.match(/📦/g)).toHaveLength(1);
+  });
+
+  it("эски тугмали постлар янги матн билан алмаштирилади ва тугмалари олиб ташланади", async () => {
+    const f = fakeApi();
+    const a = await t.login("Ali");
+    const item = await t.createItem(a.auth, "Степлер");
+    await t.db.item.update({ where: { id: item.id }, data: { channelState: 1, channelMsgId: 77, channelFmt: 1 } });
+    const pub = new ChannelPublisher({ db: t.db, cfg: t.cfg, api: f.api });
+    await pub.sweep();
+    expect(f.edited).toEqual([{ id: 77, text: expect.stringContaining("<b>Степлер</b>"), markup: { inline_keyboard: [] } }]);
+    expect((await t.db.item.findUniqueOrThrow({ where: { id: item.id } })).channelFmt).toBe(2);
+    await pub.sweep();
+    expect(f.edited).toHaveLength(1);
   });
 });
 

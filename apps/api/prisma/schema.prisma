@@ -110,6 +110,8 @@ model Item {
   /// 3 — чиқарилмайди (функция ёқилишидан олдинги эълон ёки 3 марта хато).
   channelState Int       @default(0)
   channelTries Int       @default(0)
+  /// Каналдаги пост матнининг версияси (эскилари янгиланади).
+  channelFmt   Int       @default(2)
   /// Каналга уланган изоҳлар гуруҳидаги шу постнинг нусхаси (изоҳлар «ипи»): гуруҳ ва хабар рақами.
   channelGroupId  BigInt?
   channelThreadId Int?
