@@ -818,6 +818,9 @@ export const uz = {
   "tr.lang.ru": "рус",
   "tr.lang.en": "инглиз",
   "tr.lang.zh": "хитой",
+  "profile.changePhoto": "Расмни алмаштириш",
+  "profile.removePhoto": "Расмни олиб ташлаш",
+  "profile.photoSaved": "Расм янгиланди ✅",
 } as const;
 
 export type TKey = keyof typeof uz;

@@ -794,4 +794,7 @@ export const zh: Dict = {
   "tr.lang.ru": "俄语",
   "tr.lang.en": "英语",
   "tr.lang.zh": "中文",
+  "profile.changePhoto": "更换头像",
+  "profile.removePhoto": "删除头像",
+  "profile.photoSaved": "头像已更新 ✅",
 };

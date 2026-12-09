@@ -801,4 +801,7 @@ export const ru: Dict = {
   "tr.lang.ru": "русского",
   "tr.lang.en": "английского",
   "tr.lang.zh": "китайского",
+  "profile.changePhoto": "Сменить фото",
+  "profile.removePhoto": "Удалить фото",
+  "profile.photoSaved": "Фото обновлено ✅",
 };

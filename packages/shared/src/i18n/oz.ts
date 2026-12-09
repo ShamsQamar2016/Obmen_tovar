@@ -805,4 +805,7 @@ export const oz: Dict = {
   "tr.lang.ru": "rus",
   "tr.lang.en": "ingliz",
   "tr.lang.zh": "xitoy",
+  "profile.changePhoto": "Rasmni almashtirish",
+  "profile.removePhoto": "Rasmni olib tashlash",
+  "profile.photoSaved": "Rasm yangilandi ✅",
 };

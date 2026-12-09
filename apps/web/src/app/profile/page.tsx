@@ -3,7 +3,7 @@
 import { REGIONS, regionLabel } from "@obmen/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LangSelect } from "@/components/Header";
 import { EmailStatus } from "@/components/EmailStatus";
 import { LinkTelegram } from "@/components/LinkTelegram";
@@ -25,6 +25,9 @@ export default function ProfilePage() {
   const [notify, setNotify] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -52,11 +55,49 @@ export default function ProfilePage() {
     }
   }
 
+  /** Профил расмини алмаштириш (file) ёки олиб ташлаш (null). */
+  async function setPhoto(file: File | null) {
+    setPhotoBusy(true);
+    setPhotoMsg(null);
+    try {
+      const avatarUrl = file ? (await api.upload(file)).absoluteUrl : null;
+      setUser(await api.updateMe({ avatarUrl }));
+      setPhotoMsg({ ok: true, text: t("profile.photoSaved") });
+    } catch (err) {
+      setPhotoMsg({ ok: false, text: err instanceof Error ? err.message : t("common.error") });
+    } finally {
+      setPhotoBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
   return (
     <div className="mx-auto max-w-xl">
       <div className="mb-6 flex items-center gap-4">
-        <div className="shrink-0">
-          <Avatar name={user.name} url={user.avatarUrl} size={64} />
+        <div className="flex shrink-0 flex-col items-center gap-1">
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={photoBusy}
+            className="group relative rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            aria-label={t("profile.changePhoto")}
+            title={t("profile.changePhoto")}
+          >
+            <Avatar name={user.name} url={user.avatarUrl} size={72} />
+            <span className="absolute -bottom-0.5 -right-0.5 grid h-7 w-7 place-items-center rounded-full border-2 border-white bg-brand text-sm text-white shadow group-hover:scale-110">
+              {photoBusy ? "…" : "📷"}
+            </span>
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void setPhoto(f);
+            }}
+          />
         </div>
         <div className="min-w-0">
           <h1 className="text-2xl font-bold">{t("nav.profile")}</h1>
@@ -65,6 +106,17 @@ export default function ProfilePage() {
           </p>
           {user.googleEmail && <p className="text-sm text-stone-500">{t("profile.googleLinked", { email: user.googleEmail })}</p>}
           <EmailStatus user={user} />
+          <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
+            <button type="button" className="font-medium text-brand hover:underline" disabled={photoBusy} onClick={() => fileRef.current?.click()}>
+              {t("profile.changePhoto")}
+            </button>
+            {user.avatarUrl && (
+              <button type="button" className="text-stone-400 hover:text-red-600 hover:underline" disabled={photoBusy} onClick={() => void setPhoto(null)}>
+                {t("profile.removePhoto")}
+              </button>
+            )}
+          </div>
+          {photoMsg && <p className={`mt-1 text-sm ${photoMsg.ok ? "text-emerald-700" : "text-red-600"}`}>{photoMsg.text}</p>}
         </div>
       </div>
       {!user.telegramLinked && (

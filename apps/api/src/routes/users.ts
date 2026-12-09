@@ -7,6 +7,7 @@ import { parse } from "../lib/validate";
 import { deleteAccount } from "../services/account";
 import { dealsOf } from "../services/deals";
 import { ratingOf } from "../services/reviews";
+import { DB_PHOTO_RE } from "../lib/storage";
 import type { Ctx } from "./context";
 
 const updateMe = z.object({
@@ -26,7 +27,17 @@ const updateMe = z.object({
   ageConfirmed: z.literal(true).optional(),
 });
 
-export async function userRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) {
+export async function userRoutes(app: FastifyInstance, { db, cfg, ser, emit, storage }: Ctx) {
+  /** Профил расми: фақат ўзимизга юкланган расм (бегона ҳавола эмас) ёки null — расмни олиб ташлаш. */
+  const avatarField = z
+    .string()
+    .max(500)
+    .transform((u) => (u.startsWith(cfg.publicApiUrl + "/") ? u.slice(cfg.publicApiUrl.length) : u))
+    .refine((u) => storage.owns(u))
+    .nullable()
+    .optional();
+  const updateMeBody = updateMe.extend({ avatarUrl: avatarField });
+
   app.get("/me", { preHandler: requireAuth }, async (req) => {
     const u = await db.user.findUnique({ where: { id: userId(req) } });
     if (!u) throw notFound("err.userNotFound");
@@ -34,13 +45,23 @@ export async function userRoutes(app: FastifyInstance, { db, ser, emit }: Ctx) {
   });
 
   app.patch("/me", { preHandler: requireAuth }, async (req) => {
-    const { ageConfirmed, ...data } = parse(updateMe, req.body);
+    const { ageConfirmed, ...data } = parse(updateMeBody, req.body);
     const me = await db.user.findUnique({ where: { id: userId(req) } });
     if (!me) throw notFound("err.userNotFound");
     const u = await db.user.update({
       where: { id: me.id },
       data: { ...data, ...(ageConfirmed && !me.ageConfirmedAt ? { ageConfirmedAt: new Date() } : {}) },
     });
+    // Эски расм ўз базамизда бўлса ва бошқа ҳеч қаерда ишлатилмаса — ўчирамиз (жой эгалламасин).
+    const oldUrl = me.avatarUrl;
+    const old = oldUrl ? DB_PHOTO_RE.exec(oldUrl)?.[1] : undefined;
+    if (oldUrl && old && data.avatarUrl !== undefined && oldUrl !== u.avatarUrl) {
+      const [inItems, inUsers] = await Promise.all([
+        db.item.count({ where: { photos: { has: oldUrl } } }),
+        db.user.count({ where: { avatarUrl: oldUrl } }),
+      ]);
+      if (!inItems && !inUsers) await db.photo.deleteMany({ where: { id: old } });
+    }
     return ser.me(u);
   });
 

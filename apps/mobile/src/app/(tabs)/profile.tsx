@@ -1,15 +1,17 @@
 import { REGIONS, regionLabel } from "@obmen/shared";
 import Constants from "expo-constants";
 import { router } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import * as Updates from "expo-updates";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useI18n } from "../../lib/i18n";
+import { shrinkPhoto } from "../../lib/image";
 import { colors } from "../../lib/theme";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -41,6 +43,42 @@ function Profile() {
   const [bio, setBio] = useState("");
   const [notify, setNotify] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+
+  /** Профил расми: камера ёки галереядан (квадрат қилиб кесиб) олади ёки олиб ташлайди. */
+  async function changePhoto(source: "camera" | "gallery" | "remove") {
+    let avatarUrl: string | null = null;
+    setPhotoBusy(true);
+    try {
+      if (source !== "remove") {
+        let res: ImagePicker.ImagePickerResult;
+        const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 1 };
+        if (source === "camera") {
+          const perm = await ImagePicker.requestCameraPermissionsAsync();
+          if (!perm.granted) return Alert.alert(t("form.cameraDenied"));
+          res = await ImagePicker.launchCameraAsync(opts);
+        } else {
+          res = await ImagePicker.launchImageLibraryAsync(opts);
+        }
+        if (res.canceled || !res.assets[0]) return;
+        avatarUrl = (await api.upload(await shrinkPhoto(res.assets[0]))).absoluteUrl;
+      }
+      setUser(await api.updateMe({ avatarUrl }));
+    } catch (e) {
+      Alert.alert(t("common.error"), e instanceof Error ? e.message : "");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  function photoMenu() {
+    Alert.alert(t("profile.changePhoto"), "", [
+      { text: `📷 ${t("form.camera")}`, onPress: () => void changePhoto("camera") },
+      { text: `🖼 ${t("form.gallery")}`, onPress: () => void changePhoto("gallery") },
+      ...(user?.avatarUrl ? [{ text: t("profile.removePhoto"), style: "destructive" as const, onPress: () => void changePhoto("remove") }] : []),
+      { text: t("common.no"), style: "cancel" as const },
+    ]);
+  }
 
   // Google Play талаби: ҳисобни илованинг ўзида ўчириш мумкин бўлиши керак.
   function confirmDelete() {
@@ -91,12 +129,34 @@ function Profile() {
     <KeyboardSafe>
       <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 }}>
-          <Avatar name={user.name} url={user.avatarUrl} size={64} />
+          <Pressable onPress={photoMenu} disabled={photoBusy} hitSlop={6} accessibilityLabel={t("profile.changePhoto")}>
+            <Avatar name={user.name} url={user.avatarUrl} size={72} />
+            <View
+              style={{
+                position: "absolute",
+                right: -2,
+                bottom: -2,
+                width: 28,
+                height: 28,
+                borderRadius: 14,
+                borderWidth: 2,
+                borderColor: "#fff",
+                backgroundColor: colors.brand,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {photoBusy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={{ fontSize: 13 }}>📷</Text>}
+            </View>
+          </Pressable>
           <View style={{ flex: 1 }}>
             <Text style={s.h1}>{user.name}</Text>
             <Text style={s.muted}>
               {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
             </Text>
+            <Pressable onPress={photoMenu} disabled={photoBusy} hitSlop={6} style={{ marginTop: 4 }}>
+              <Text style={{ color: colors.brand, fontWeight: "600" }}>{t("profile.changePhoto")}</Text>
+            </Pressable>
           </View>
         </View>
         <Button title={`📎 ${t("chain.mine")}`} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 10 }} />
