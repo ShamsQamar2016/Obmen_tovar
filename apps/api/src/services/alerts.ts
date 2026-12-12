@@ -55,7 +55,10 @@ export class SearchAlerts {
           ...(item.free ? {} : { free: false }),
         },
         include: { user: true },
+        orderBy: { createdAt: "asc" },
       });
+      // Матнли (аниқроқ) қидирув олдин: хабарда одам айнан нимани кутганини кўради.
+      searches.sort((a, b) => Number(!!b.q) - Number(!!a.q));
       // Бир одамга бир эълон ҳақида бир марта (бир нечта қидируви мос келса ҳам).
       const notified = new Set<string>();
       for (const s of searches) {
