@@ -20,7 +20,9 @@ Then write a 1-screen plan: name idea, core pages, the main user flow, what laun
 - **App:** Expo (expo-router, expo-updates for OTA). APK via EAS + GitHub Releases first; Google Play later.
 - **Bot:** grammy, webhook mode; notifications with buttons that open the site/app.
 - **AI (optional):** Claude via the official SDK for moderation, translation, "describe from photo" — suggestions only, never acting for the user.
-- **Hosting:** Render Blueprint (`render.yaml`): web service for API, web service for Next, managed Postgres, auto-deploy on push, migrations on start. Domain DNS → Render.
+- **Hosting:** if the product stores personal data of Uzbek citizens (accounts, phones, names), the law requires servers in Uzbekistan → own VPS in an Uzbek data centre with Docker Compose + Caddy (skill `uz-vps-deploy`). For a quick prototype without personal data, Render Blueprint (`render.yaml`, auto-deploy on push) is the fastest. Say which one and why.
+- **Phone login:** SMS codes via Eskiz (skill `sms-otp-uz`); Telegram login works meanwhile.
+- **AI:** follow `ai-assistant-patterns`. **Launch:** follow `launch-plan-uz`; Play Store: `google-play-release`.
 Use something simpler (static site, no DB) when the idea doesn't need accounts or data.
 
 ## 3. Build order (each step deployable)

@@ -20,5 +20,10 @@ description: Build and debug Telegram integrations for a marketplace — grammy 
 - Telegram rate limit ~30 msg/s overall, ~20/min per group: add delays for broadcasts.
 - `t.me` may be blocked from the dev container — verify through the owner's screenshots.
 
+## Telegram Mini App (AVGO pattern)
+- The website itself opens as a Mini App (bot menu button set by the server on start via `setChatMenuButton`); detect Telegram (`window.Telegram.WebApp`) and adapt chrome (hide own header, use theme colours, BackButton).
+- Log the user in from `initData`: verify on the server — `secret = HMAC_SHA256(key="WebAppData", data=botToken)`, `hash = HMAC_SHA256(secret, data_check_string)` where the check string is the sorted `key=value` pairs except `hash`, joined by `\n`; compare with `timingSafeEqual`; reject stale `auth_date`.
+- Login widget / bot deep-link login for the normal site and the app; same Telegram ID links accounts.
+
 ## Safety
 Never ask for or paste the bot token; it lives only in Render env. Ask before mass messages/broadcasts. The bot never sends offers or messages on a user's behalf.
