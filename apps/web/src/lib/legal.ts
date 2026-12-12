@@ -2,7 +2,7 @@ import type { Lang } from "@obmen/shared";
 
 /* Махфийлик сиёсати ва фойдаланиш шартлари (5 тилда). Сана ўзгарса, UPDATED ни янгиланг. */
 
-export const LEGAL_UPDATED = "2026-12-09";
+export const LEGAL_UPDATED = "2026-12-12";
 const BOT = "@obmen_tovar_bot";
 
 export interface LegalDoc {
@@ -23,7 +23,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Google орқали кирсангиз: Google ҳисоб ID'си, исм, тасдиқланган почта ва профиль расми.",
         "Почта билан рўйхатдан ўтсангиз: исм, почта ва телефон (ихтиёрий). Паролингиз очиқ ҳолда сақланмайди — фақат унинг қайтариб бўлмайдиган хеши.",
         "Почтангизга фақат хизмат хатлари (почтани тасдиқлаш, паролни тиклаш) юборилади; улар Resend хизмати орқали жўнатилади.",
-        "Ўзингиз киритган маълумотлар: ҳудуд, телефон (ихтиёрий), ўзингиз ҳақингизда матн, буюмлар, расмлар, таклифлар, хабарлар, баҳо ва шарҳлар.",
+        "Ўзингиз киритган маълумотлар: ҳудуд, телефон (ихтиёрий), ўзингиз ҳақингизда матн, буюмлар, расмлар, таклифлар, хабарлар, баҳо ва шарҳлар, «Хабар бер» учун сақланган қидирувлар.",
         "Техник маълумот: сайт ишлаши учун браузерда кириш калити ва тил танлови сақланади. Реклама ёки кузатув учун cookie ишлатмаймиз.",
       ]},
       { h: "Нима учун ишлатамиз", items: [
@@ -57,7 +57,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "Google orqali kirsangiz: Google hisob ID'si, ism, tasdiqlangan pochta va profil rasmi.",
         "Pochta bilan roʻyxatdan oʻtsangiz: ism, pochta va telefon (ixtiyoriy). Parolingiz ochiq holda saqlanmaydi — faqat uning qaytarib boʻlmaydigan xeshi.",
         "Pochtangizga faqat xizmat xatlari (pochtani tasdiqlash, parolni tiklash) yuboriladi; ular Resend xizmati orqali joʻnatiladi.",
-        "Oʻzingiz kiritgan maʼlumotlar: hudud, telefon (ixtiyoriy), oʻzingiz haqingizda matn, buyumlar, rasmlar, takliflar, xabarlar, baho va sharhlar.",
+        "Oʻzingiz kiritgan maʼlumotlar: hudud, telefon (ixtiyoriy), oʻzingiz haqingizda matn, buyumlar, rasmlar, takliflar, xabarlar, baho va sharhlar, «Xabar ber» uchun saqlangan qidiruvlar.",
         "Texnik maʼlumot: sayt ishlashi uchun brauzerda kirish kaliti va til tanlovi saqlanadi. Reklama yoki kuzatuv uchun cookie ishlatmaymiz.",
       ]},
       { h: "Nima uchun ishlatamiz", items: [
@@ -91,7 +91,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "При входе через Google: ID аккаунта Google, имя, подтверждённый email и фото профиля.",
         "При регистрации по почте: имя, email и телефон (необязательно). Пароль не хранится в открытом виде — только его необратимый хеш.",
         "На почту приходят только служебные письма (подтверждение email, восстановление пароля); они отправляются через сервис Resend.",
-        "Данные, которые вы вводите сами: регион, телефон (необязательно), текст о себе, вещи, фото, предложения, сообщения, оценки и отзывы.",
+        "Данные, которые вы вводите сами: регион, телефон (необязательно), текст о себе, вещи, фото, предложения, сообщения, оценки и отзывы, сохранённые поиски для уведомлений.",
         "Технические данные: для работы сайта в браузере хранятся ключ входа и выбранный язык. Рекламные и следящие cookie мы не используем.",
       ]},
       { h: "Зачем мы их используем", items: [
@@ -125,7 +125,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "If you log in with Google: Google account ID, name, verified email and profile photo.",
         "If you sign up with email: name, email and phone (optional). Your password is never stored in plain text — only a one-way hash.",
         "We only send service emails (email confirmation, password reset), delivered via Resend.",
-        "Data you enter yourself: region, phone (optional), bio, items, photos, offers, messages, ratings and reviews.",
+        "Data you enter yourself: region, phone (optional), bio, items, photos, offers, messages, ratings and reviews, saved searches for alerts.",
         "Technical data: your login key and language choice are stored in your browser so the site works. We do not use advertising or tracking cookies.",
       ]},
       { h: "Why we use it", items: [
@@ -159,7 +159,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "通过 Google 登录：Google 账号 ID、姓名、已验证的邮箱和头像。",
         "通过邮箱注册：姓名、邮箱和电话（可选）。密码不会以明文保存，仅保存不可逆的哈希值。",
         "我们只会发送服务邮件（邮箱验证、密码重置），通过 Resend 服务发送。",
-        "您自己填写的数据：地区、电话（可选）、个人简介、物品、照片、交换请求、消息、评分和评价。",
+        "您自己填写的数据：地区、电话（可选）、个人简介、物品、照片、交换请求、消息、评分和评价，以及用于提醒的已保存搜索。",
         "技术数据：为使网站正常运行，浏览器中会保存登录密钥和语言选择。我们不使用广告或跟踪 Cookie。",
       ]},
       { h: "使用目的", items: [
