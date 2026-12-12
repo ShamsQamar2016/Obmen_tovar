@@ -846,4 +846,5 @@ export const ru: Dict = {
   "share.telegram": "Поделиться в Telegram",
   "share.copied": "Ссылка скопирована",
   "share.text": "Посмотрите это объявление на Almashaman:",
+  "alerts.tip": "🔔 Ищите нужную вещь, например «велосипед». Как только появится новая, сообщим в Telegram.",
 };

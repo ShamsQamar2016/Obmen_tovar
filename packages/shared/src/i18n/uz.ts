@@ -863,6 +863,7 @@ export const uz = {
   "share.telegram": "Telegram'да улашиш",
   "share.copied": "Ҳавола нусхаланди",
   "share.text": "Almashaman'да шу эълонни кўринг:",
+  "alerts.tip": "🔔 Керакли буюмни қидиринг, масалан «велосипед». Янгиси чиқса, Telegram'га хабар берамиз.",
 } as const;
 
 export type TKey = keyof typeof uz;

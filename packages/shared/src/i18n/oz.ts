@@ -850,4 +850,5 @@ export const oz: Dict = {
   "share.telegram": "Telegram'da ulashish",
   "share.copied": "Havola nusxalandi",
   "share.text": "Almashaman'da shu eʼlonni koʻring:",
+  "alerts.tip": "🔔 Kerakli buyumni qidiring, masalan «velosiped». Yangisi chiqsa, Telegram'ga xabar beramiz.",
 };

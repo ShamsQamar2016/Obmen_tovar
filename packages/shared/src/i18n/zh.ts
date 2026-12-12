@@ -839,4 +839,5 @@ export const zh: Dict = {
   "share.telegram": "分享到 Telegram",
   "share.copied": "链接已复制",
   "share.text": "在 Almashaman 上看看这个物品：",
+  "alerts.tip": "🔔 搜索您需要的物品，例如“自行车”。一有新的，我们就通过 Telegram 通知您。",
 };

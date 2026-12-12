@@ -843,4 +843,5 @@ export const en: Dict = {
   "share.telegram": "Share on Telegram",
   "share.copied": "Link copied",
   "share.text": "Check out this listing on Almashaman:",
+  "alerts.tip": "🔔 Search for what you need, e.g. “bicycle”. When a new one appears, we'll message you on Telegram.",
 };

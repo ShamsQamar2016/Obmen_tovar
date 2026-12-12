@@ -87,6 +87,9 @@ export default function FeedScreen() {
           </Pressable>
         )}
       </View>
+      <Text style={{ backgroundColor: "#fffbeb", borderColor: "#fde68a", borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8, color: "#78350f", fontSize: 13, lineHeight: 18 }}>
+        {t("alerts.tip")}
+      </Text>
       <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
       <RegionPicker value={cities} onChange={pickCities} />
       <CategoryTiles value={category} onChange={pickCategory} free={free} onFree={pickFree} />
