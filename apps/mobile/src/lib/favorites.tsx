@@ -117,13 +117,15 @@ export function HeartIcon({ filled, size = 22, color }: { filled: boolean; size?
 }
 
 /** Юракча тугмаси. `overlay` — расм устида оқ доирада; `plain` — эълон саҳифасида. */
-export function HeartButton({ itemId, variant = "overlay", style }: { itemId: string; variant?: "overlay" | "plain"; style?: ViewStyle }) {
+export function HeartButton({ itemId, variant = "overlay", size, style }: { itemId: string; variant?: "overlay" | "plain"; size?: "small"; style?: ViewStyle }) {
   const { isFav, toggle } = useFavorites();
   const { t } = useI18n();
   const on = isFav(itemId);
   const box: ViewStyle =
     variant === "overlay"
-      ? { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.92)", elevation: 2, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } }
+      ? size === "small"
+        ? { width: 28, height: 28, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.8)" }
+        : { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.92)", elevation: 2, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } }
       : { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card };
   return (
     <Pressable
@@ -134,7 +136,7 @@ export function HeartButton({ itemId, variant = "overlay", style }: { itemId: st
       accessibilityLabel={on ? t("fav.remove") : t("fav.add")}
       style={({ pressed }) => [box, { alignItems: "center", justifyContent: "center", transform: [{ scale: pressed ? 0.88 : 1 }] }, style]}
     >
-      <HeartIcon filled={on} size={variant === "overlay" ? 20 : 24} />
+      <HeartIcon filled={on} size={variant === "overlay" ? (size === "small" ? 16 : 20) : 24} />
     </Pressable>
   );
 }

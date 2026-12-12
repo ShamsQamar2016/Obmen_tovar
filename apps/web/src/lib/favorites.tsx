@@ -105,7 +105,7 @@ export function HeartIcon({ filled, className = "h-5 w-5" }: { filled: boolean; 
 }
 
 /** Юракча тугмаси. `variant="overlay"` — расм устида, оқ доирада. */
-export function HeartButton({ itemId, variant = "overlay", className = "" }: { itemId: string; variant?: "overlay" | "plain"; className?: string }) {
+export function HeartButton({ itemId, variant = "overlay", size, className = "" }: { itemId: string; variant?: "overlay" | "plain"; size?: "small"; className?: string }) {
   const { isFav, toggle } = useFavorites();
   const { t } = useI18n();
   const on = isFav(itemId);
@@ -123,11 +123,13 @@ export function HeartButton({ itemId, variant = "overlay", className = "" }: { i
       }}
       className={`flex items-center justify-center transition active:scale-90 ${
         variant === "overlay"
-          ? "h-9 w-9 rounded-full bg-white/90 shadow-md shadow-black/10 backdrop-blur hover:bg-white"
+          ? size === "small"
+            ? "h-7 w-7 rounded-full bg-white/80 backdrop-blur hover:bg-white"
+            : "h-9 w-9 rounded-full bg-white/90 shadow-md shadow-black/10 backdrop-blur hover:bg-white"
           : "h-11 w-11 rounded-xl ring-1 ring-stone-200 hover:bg-stone-50"
       } ${on ? "text-rose-500" : "text-stone-700"} ${className}`}
     >
-      <HeartIcon filled={on} className={variant === "overlay" ? "h-5 w-5" : "h-6 w-6"} />
+      <HeartIcon filled={on} className={variant === "overlay" ? (size === "small" ? "h-4 w-4" : "h-5 w-5") : "h-6 w-6"} />
     </button>
   );
 }

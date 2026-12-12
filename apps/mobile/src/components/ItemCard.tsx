@@ -8,16 +8,16 @@ import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 import { ItemBadge, ItemPhoto, s } from "./ui";
 
-/** Расм бурчагидаги белги: 🎁 — текинга берилади, яшил скрепка (бренд белгиси) — алмашиш учун. */
+/** Расмнинг пастки чап бурчагидаги кичик, оч белги: 🎁 — текинга берилади, скрепка (бренд белгиси) — алмашиш учун. */
 export function KindMark({ free, label }: { free: boolean; label: string }) {
-  const base = { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 2, overflow: "hidden", elevation: 2 } as const;
+  const base = { width: 24, height: 24, borderRadius: 7, alignItems: "center", justifyContent: "center", overflow: "hidden", opacity: 0.85 } as const;
   return free ? (
-    <View accessible accessibilityLabel={label} style={[base, { backgroundColor: "#fff", borderColor: "#fb7185" }]}>
-      <Text style={{ fontSize: 17 }}>🎁</Text>
+    <View accessible accessibilityLabel={label} style={[base, { backgroundColor: "rgba(255,255,255,0.85)" }]}>
+      <Text style={{ fontSize: 13 }}>🎁</Text>
     </View>
   ) : (
-    <View accessible accessibilityLabel={label} style={[base, { borderColor: "#fff" }]}>
-      <BrandMark size={32} />
+    <View accessible accessibilityLabel={label} style={base}>
+      <BrandMark size={24} />
     </View>
   );
 }
@@ -28,16 +28,18 @@ export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolea
   const mine = user?.id === item.owner.id;
   return (
     <Pressable onPress={() => router.push(`/items/${item.id}`)} style={({ pressed }) => [s.card, { flex: 1, overflow: "hidden", opacity: pressed ? 0.9 : 1 }]}>
-      <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 4 / 3 }} />
+      <View>
+        <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 4 / 3 }} />
+        <View pointerEvents="none" style={{ position: "absolute", left: 6, bottom: 6 }}>
+          <KindMark free={item.free} label={t(item.free ? "item.kindFree" : "item.kindSwap")} />
+        </View>
+      </View>
       {showStatus && (
-        <View style={{ position: "absolute", top: 8, left: 8, right: 48, alignItems: "flex-start" }}>
+        <View style={{ position: "absolute", top: 8, left: 8, right: 44, alignItems: "flex-start" }}>
           <ItemBadge status={item.status} deal={item.deal} />
         </View>
       )}
-      <View pointerEvents="none" style={{ position: "absolute", top: 8, right: 8 }}>
-        <KindMark free={item.free} label={t(item.free ? "item.kindFree" : "item.kindSwap")} />
-      </View>
-      {!mine && <HeartButton itemId={item.id} style={{ position: "absolute", top: 8, right: 48 }} />}
+      {!mine && <HeartButton itemId={item.id} size="small" style={{ position: "absolute", top: 6, right: 6 }} />}
       <View style={{ padding: 10 }}>
         <Text numberOfLines={1} style={{ fontWeight: "600", fontSize: 15, color: colors.text }}>{itemText(item, user?.id).title}</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 6, gap: 6 }}>

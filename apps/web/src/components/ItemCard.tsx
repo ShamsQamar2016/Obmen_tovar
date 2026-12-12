@@ -20,13 +20,13 @@ export function ItemPhoto({ item, className = "" }: { item: Item; className?: st
   );
 }
 
-/** Расм бурчагидаги белги: 🎁 — текинга берилади, яшил скрепка — алмашиш учун. */
+/** Расмнинг пастки чап бурчагидаги кичик, оч белги: 🎁 — текинга берилади, скрепка — алмашиш учун. */
 export function KindMark({ free, label, className = "" }: { free: boolean; label: string; className?: string }) {
   return free ? (
-    <span title={label} aria-label={label} className={`flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-white text-lg shadow-md ring-2 ring-rose-400 ${className}`}>🎁</span>
+    <span title={label} aria-label={label} className={`flex h-6 w-6 items-center justify-center rounded-[7px] bg-white/85 text-[13px] opacity-90 ${className}`}>🎁</span>
   ) : (
-    <span title={label} aria-label={label} className={`flex h-[34px] w-[34px] overflow-hidden rounded-[10px] shadow-md ring-2 ring-white ${className}`}>
-      <BrandMark size={34} />
+    <span title={label} aria-label={label} className={`flex h-6 w-6 overflow-hidden rounded-[7px] opacity-85 ${className}`}>
+      <BrandMark size={24} />
     </span>
   );
 }
@@ -50,7 +50,7 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
               <ItemBadge status={item.status} deal={item.deal} />
             </div>
           )}
-          <KindMark free={item.free} label={t(item.free ? "item.kindFree" : "item.kindSwap")} className="absolute right-2 top-2" />
+          <KindMark free={item.free} label={t(item.free ? "item.kindFree" : "item.kindSwap")} className="absolute bottom-1.5 left-1.5" />
         </div>
         <div className="p-3.5">
           <h3 className="line-clamp-1 font-semibold">{itemText(item, user?.id).title}</h3>
@@ -60,7 +60,7 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
           </div>
         </div>
       </Link>
-      {!mine && <HeartButton itemId={item.id} className="absolute right-12 top-2" />}
+      {!mine && <HeartButton itemId={item.id} size="small" className="absolute right-1.5 top-1.5" />}
     </div>
   );
 }
