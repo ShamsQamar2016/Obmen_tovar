@@ -856,4 +856,5 @@ export const oz: Dict = {
   "form.district": "Tuman yoki shahar",
   "form.districtNone": "Koʻrsatmayman",
   "home.allDistricts": "Hamma tumanlar",
+  "profile.haptics": "Tugma bosilganda yengil titrash",
 };

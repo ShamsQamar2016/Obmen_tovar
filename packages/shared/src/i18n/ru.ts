@@ -852,4 +852,5 @@ export const ru: Dict = {
   "form.district": "Район или город",
   "form.districtNone": "Не указывать",
   "home.allDistricts": "Все районы",
+  "profile.haptics": "Лёгкая вибрация при нажатии",
 };

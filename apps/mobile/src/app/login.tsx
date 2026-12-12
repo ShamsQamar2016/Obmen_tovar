@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { AppState, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { AppState, Linking, ScrollView, Text, View } from "react-native";
+import { Pressable } from "../components/Pressable";
 import { BrandMark } from "../components/BrandTitle";
 import { Button, Field, LangPicker, s } from "../components/ui";
 import { WEB_URL, api } from "../lib/api";

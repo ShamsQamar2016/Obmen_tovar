@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Linking, Modal, Pressable, Text, View } from "react-native";
+import { Alert, Linking, Modal, Text, View } from "react-native";
+import { Pressable } from "./Pressable";
 import { api, WEB_URL } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";

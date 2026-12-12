@@ -1,7 +1,8 @@
 import type { Item, TKey } from "@obmen/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Alert, FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Pressable } from "../../components/Pressable";
 import { ItemCard } from "../../components/ItemCard";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Button, Empty, ErrorView, Loading } from "../../components/ui";

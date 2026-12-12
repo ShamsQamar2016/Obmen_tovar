@@ -1,7 +1,8 @@
 import { REGIONS, type Item } from "@obmen/shared";
 import { useCallback, useEffect, useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, Text, View } from "react-native";
+import { Pressable } from "../../components/Pressable";
 import { AlertButton } from "../../components/AlertButton";
 import { CategoryTiles } from "../../components/CategoryTiles";
 import { RegionPicker } from "../../components/RegionPicker";

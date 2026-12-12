@@ -845,4 +845,5 @@ export const zh: Dict = {
   "form.district": "区或市",
   "form.districtNone": "不指定",
   "home.allDistricts": "所有区",
+  "profile.haptics": "点击时轻微振动",
 };

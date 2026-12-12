@@ -1,7 +1,8 @@
 import { HTML_LANG, describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Linking, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable } from "../../components/Pressable";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { TradeReview } from "../../components/Reviews";

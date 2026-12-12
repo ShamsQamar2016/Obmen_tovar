@@ -849,4 +849,5 @@ export const en: Dict = {
   "form.district": "District or town",
   "form.districtNone": "Not specified",
   "home.allDistricts": "All districts",
+  "profile.haptics": "Light vibration on tap",
 };

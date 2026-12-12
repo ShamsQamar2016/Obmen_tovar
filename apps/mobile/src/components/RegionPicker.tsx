@@ -1,6 +1,7 @@
 import { REGIONS, districtName, districtOptions, isDistrictOf, regionLabel } from "@obmen/shared";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, ScrollView, Text, View } from "react-native";
+import { Pressable } from "./Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
@@ -94,7 +95,7 @@ export function RegionPicker({
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={apply} statusBarTranslucent>
         <Pressable onPress={apply} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}>
-          <Pressable onPress={() => {}} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 20 + insets.bottom, maxHeight: "88%" }}>
+          <Pressable onPress={() => {}} haptic={false} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 20 + insets.bottom, maxHeight: "88%" }}>
             <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text }}>{t("profile.region")}</Text>
             <Text style={{ color: colors.muted, marginTop: 4, marginBottom: 8 }}>{t("home.regionsHint")}</Text>
             <Pressable

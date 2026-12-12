@@ -869,6 +869,7 @@ export const uz = {
   "form.district": "Туман ёки шаҳар",
   "form.districtNone": "Кўрсатмайман",
   "home.allDistricts": "Ҳамма туманлар",
+  "profile.haptics": "Тугма босилганда енгил титраш",
 } as const;
 
 export type TKey = keyof typeof uz;

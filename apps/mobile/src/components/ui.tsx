@@ -1,18 +1,7 @@
 import { LANGS, LANG_NAMES, categoryIcon, type Item, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
 import { router } from "expo-router";
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type StyleProp,
-  type TextInputProps,
-  type ViewStyle,
-} from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { Pressable } from "./Pressable";
 import { BrandMark } from "./BrandTitle";
 import { useI18n } from "../lib/i18n";
 import { colors, radius } from "../lib/theme";

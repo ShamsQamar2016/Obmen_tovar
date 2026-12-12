@@ -1,7 +1,8 @@
 import { categoryIcon, regionLabel, type TKey } from "@obmen/shared";
 import { router } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { Image, Keyboard, Pressable, Text, TextInput, View } from "react-native";
+import { Image, Keyboard, Text, TextInput, View } from "react-native";
+import { Pressable } from "./Pressable";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";

@@ -1,6 +1,7 @@
 import { formatDate, formatSum, regionLabel } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { Pressable } from "../../components/Pressable";
 import { ItemCard } from "../../components/ItemCard";
 import { RatingBadge, ReviewCard } from "../../components/Reviews";
 import { Avatar, Button, ErrorView, ItemPhoto, Loading, NotFoundView, s } from "../../components/ui";

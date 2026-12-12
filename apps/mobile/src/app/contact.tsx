@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, Text, View } from "react-native";
+import { Pressable } from "../components/Pressable";
 import { KeyboardSafe } from "../components/KeyboardSafe";
 import { Button, Chips, Field, s } from "../components/ui";
 import { api } from "../lib/api";

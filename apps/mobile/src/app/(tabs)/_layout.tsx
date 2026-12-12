@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { useEffect, useState } from "react";
-import { AppState, Pressable, Text, View } from "react-native";
+import { AppState, Text, View } from "react-native";
+import { Pressable } from "../../components/Pressable";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { HeartIcon, useFavorites } from "../../lib/favorites";

@@ -4,10 +4,12 @@ import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import * as Updates from "expo-updates";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Switch, Text, View } from "react-native";
+import { Pressable } from "../../components/Pressable";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
+import { hapticsEnabled, setHapticsEnabled } from "../../lib/haptics";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useI18n } from "../../lib/i18n";
@@ -43,6 +45,7 @@ function Profile() {
   const [phone, setPhone] = useState("");
   const [bio, setBio] = useState("");
   const [notify, setNotify] = useState(true);
+  const [haptics, setHaptics] = useState(hapticsEnabled());
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const channel = useTelegramChannel();
@@ -167,6 +170,17 @@ function Profile() {
         {channel && <Button title={`📢 ${t("news.title")}`} variant="ghost" onPress={() => router.push("/news")} style={{ marginBottom: 10 }} />}
         <Button title={t("footer.contact")} variant="ghost" onPress={() => router.push("/contact")} style={{ marginBottom: 20 }} />
         <LangPicker style={{ marginBottom: 14 }} />
+        <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 12, marginBottom: 16 }]}>
+          <Text style={{ flex: 1, fontWeight: "600", color: colors.text }}>{t("profile.haptics")}</Text>
+          <Switch
+            value={haptics}
+            onValueChange={(on) => {
+              setHaptics(on);
+              setHapticsEnabled(on);
+            }}
+            trackColor={{ true: colors.brand }}
+          />
+        </View>
 
         <Field label={t("profile.name")} value={name} onChangeText={setName} maxLength={60} />
         <Chips label={t("profile.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />

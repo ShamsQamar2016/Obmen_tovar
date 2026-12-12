@@ -1,7 +1,8 @@
 import { REGIONS, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable } from "../../../components/Pressable";
 import { KeyboardSafe } from "../../../components/KeyboardSafe";
 import { RegionPicker } from "../../../components/RegionPicker";
 import { RequireAuth } from "../../../components/RequireAuth";

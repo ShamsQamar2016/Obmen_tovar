@@ -1,5 +1,6 @@
 import { CATEGORIES, type TKey } from "@obmen/shared";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "./Pressable";
 import Svg, { Path, Rect } from "react-native-svg";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";

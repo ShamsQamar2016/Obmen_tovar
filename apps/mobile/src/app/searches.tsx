@@ -1,6 +1,7 @@
 import { searchLabel } from "@obmen/shared";
 import { router } from "expo-router";
-import { Alert, FlatList, Pressable, Text, View } from "react-native";
+import { Alert, FlatList, Text, View } from "react-native";
+import { Pressable } from "../components/Pressable";
 import { Button, Empty, ErrorView, Loading, s } from "../components/ui";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";

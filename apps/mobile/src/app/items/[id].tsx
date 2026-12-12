@@ -1,7 +1,8 @@
 import { categoryLabel, isFreeOnlyCategory, itemText, placeLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Share, Text, TextInput, View } from "react-native";
+import { Alert, Dimensions, FlatList, Image, Modal, ScrollView, Share, Text, TextInput, View } from "react-native";
+import { Pressable } from "../../components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ItemCard } from "../../components/ItemCard";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
