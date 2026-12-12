@@ -11,6 +11,7 @@ import type { Db } from "./lib/db";
 import { HttpError } from "./lib/errors";
 import { indexNow, indexNowEnabled, noIndexNow, type IndexNow } from "./lib/indexnow";
 import { feedbackRoutes } from "./routes/feedback";
+import { searchRoutes } from "./routes/searches";
 import { reqLang } from "./lib/lang";
 import { Serializer } from "./lib/serialize";
 import { authRoutes } from "./routes/auth";
@@ -125,6 +126,7 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
   await app.register(async (s) => adminRoutes(s, ctx));
   await app.register(async (s) => aiRoutes(s, ctx));
   await app.register(async (s) => feedbackRoutes(s, ctx));
+  await app.register(async (s) => searchRoutes(s, ctx));
   await app.register(async (s) => appReleaseRoutes(s, ctx));
   await app.register(async (s) => channelRoutes(s, ctx));
 

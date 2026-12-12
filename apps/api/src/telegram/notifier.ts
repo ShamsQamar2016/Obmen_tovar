@@ -1,4 +1,4 @@
-import type { Feedback, Item, Message, Offer, Report, Review, User } from "@prisma/client";
+import type { Feedback, Item, Message, Offer, Report, Review, SavedSearch, User } from "@prisma/client";
 
 export type FullOffer = Offer & {
   fromUser: User;
@@ -36,6 +36,8 @@ export type NotifyEvent =
   | { type: "item_approved"; item: Item & { owner: User } }
   /** Telegram каналдаги эълон постига изоҳ ёзишди — эгасига. url — шу изоҳнинг Telegram'даги манзили. */
   | { type: "channel_comment"; item: Item & { owner: User }; author: string; text: string; url: string | null }
+  /** «Хабар бер»: сақланган қидирувга мос янги эълон чиқди — қидирув эгасига. */
+  | { type: "search_match"; user: User; item: Item & { owner: User }; search: SavedSearch }
   /** Янги шикоят — админларга. */
   | { type: "report_new"; admins: User[]; report: ReportFull }
   /** Админга янги мурожаат (сайт/илова шаклидан). */

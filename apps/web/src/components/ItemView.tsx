@@ -12,6 +12,7 @@ import { Avatar, DealOverlay, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spi
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { HeartButton } from "@/lib/favorites";
+import { ShareButtons } from "@/components/ShareButtons";
 import { useLoad } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
@@ -603,6 +604,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}
               {item.offersCount > 0 && ` · ${t("item.offersCount", { n: item.offersCount })}`}
             </div>
+            {item.status === "ACTIVE" && <ShareButtons path={`/items/${item.id}`} title={text.title} />}
           </div>
 
 

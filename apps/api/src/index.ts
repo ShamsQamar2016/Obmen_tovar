@@ -8,6 +8,8 @@ import { MemoryNotifier, fireAndForget, type Notifier } from "./telegram/notifie
 import { TelegramNotifier } from "./telegram/telegram-notifier";
 import { processTradeTimeouts } from "./services/trade-timeouts";
 import { ChannelPublisher } from "./services/channel";
+import { SearchAlerts } from "./services/alerts";
+import { SiteMonitor } from "./services/monitor";
 
 /** Бот қабул қиладиган хабар турлари (канал постлари ҳам — «Янгиликлар» учун). */
 const ALLOWED_UPDATES = ["message", "callback_query", "channel_post", "edited_channel_post", "my_chat_member"] as const;
@@ -78,8 +80,28 @@ async function main() {
     ? setInterval(() => void publisher.sweep().catch((e) => app.log.warn(e, "channel sweep failed")), 2 * 60_000)
     : null;
 
+  // «Хабар бер»: янги эълонлар сақланган қидирувларга мос келса — Telegram'да хабар. Ҳар 2 дақиқада.
+  const alerts = new SearchAlerts({ db: prisma });
+  const alTimer = setInterval(
+    () =>
+      void alerts
+        .sweep()
+        .then((ev) => fireAndForget(notifier, ev, (e) => app.log.warn(e, "search alert failed")))
+        .catch((e) => app.log.warn(e, "search alerts sweep failed")),
+    2 * 60_000,
+  );
+
+  // Кузатув: MONITOR_PING_URL берилган бўлса, ҳар 5 дақиқада база ва сайт текширилиб, Healthchecks'га юборилади.
+  const monitor = cfg.monitorPingUrl ? new SiteMonitor({ db: prisma, pingUrl: cfg.monitorPingUrl, webUrl: cfg.publicWebUrl }) : null;
+  const monTimer = monitor
+    ? setInterval(() => void monitor.run().then((p) => p.length && app.log.warn({ problems: p }, "monitor: problems")), 5 * 60_000)
+    : null;
+  if (monitor) setTimeout(() => void monitor.run(), 30_000);
+
   const stop = async () => {
     clearInterval(timer);
+    if (monTimer) clearInterval(monTimer);
+    clearInterval(alTimer);
     if (trTimer) clearInterval(trTimer);
     if (chTimer) clearInterval(chTimer);
     await bot?.stop().catch(() => {});

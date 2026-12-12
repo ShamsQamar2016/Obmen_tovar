@@ -142,3 +142,13 @@ export type LoginStatus =
   | { status: "pending" }
   | { status: "expired" }
   | { status: "ok"; token: string; user: Me };
+
+/** «Хабар бер»: сақланган қидирув. */
+export interface SavedSearch {
+  id: string;
+  q: string;
+  category: string | null;
+  cities: string[];
+  free: boolean;
+  createdAt: string;
+}

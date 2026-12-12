@@ -173,6 +173,10 @@ export default function ProfilePage() {
           </button>
         </div>
       </form>
+      <Link href="/searches" className="card mt-4 flex items-center justify-between p-4 font-medium hover:bg-stone-50">
+        <span>{t("alerts.myLink")}</span>
+        <span aria-hidden>→</span>
+      </Link>
       <p className="mt-6 text-center">
         <Link href="/delete-account" className="text-sm text-stone-400 underline-offset-2 hover:text-red-600 hover:underline">
           {t("account.delete")}

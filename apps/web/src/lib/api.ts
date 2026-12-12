@@ -1,4 +1,4 @@
-import { translate, type ChainLink, type ChannelPostsPage, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type UserPublic } from "@obmen/shared";
+import { translate, type ChainLink, type ChannelPostsPage, type Item, type SavedSearch, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type UserPublic } from "@obmen/shared";
 import { shrinkImage } from "./image";
 
 const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim().replace(/\/$/, "");
@@ -197,6 +197,10 @@ export const api = {
   summary: () => request<{ incomingPending: number; activeTrades: number }>("/me/summary"),
   myItems: () => request<Item[]>("/me/items"),
   favorites: () => request<Item[]>("/me/favorites"),
+  searches: () => request<SavedSearch[]>("/me/searches"),
+  saveSearch: (body: { q: string; category: string | null; cities: string[]; free: boolean }) =>
+    request<SavedSearch>("/me/searches", { method: "POST", body: JSON.stringify(body) }),
+  deleteSearch: (id: string) => request<void>(`/me/searches/${id}`, { method: "DELETE" }),
   favoriteIds: () => request<string[]>("/me/favorites/ids"),
   setFavorite: (id: string, on: boolean) =>
     request<{ favorite: boolean }>(`/items/${id}/favorite`, { method: on ? "PUT" : "DELETE" }),

@@ -1,7 +1,7 @@
 import type { Api, InlineKeyboard as KB } from "grammy";
 import { InlineKeyboard } from "grammy";
 import type { User } from "@prisma/client";
-import { AUTO_COMPLETE_DAYS, tashkentDay, type TKey } from "@obmen/shared";
+import { AUTO_COMPLETE_DAYS, categoryLabel, regionLabel, searchLabel, tashkentDay, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import { absUrl } from "../lib/serialize";
 import type { FullOffer, Notifier, NotifyEvent } from "./notifier";
@@ -109,6 +109,23 @@ export class TelegramNotifier implements Notifier {
       this.link(kb, t("bot.btnDetails"), `/items/${ev.item.id}`);
       const text = t("bot.channelComment", { title: q(ev.item.title, lang), author: esc(ev.author), text: esc(ev.text) });
       return [{ to: ev.item.owner, keyboard: kb, text }];
+    }
+    if (ev.type === "search_match") {
+      const { t, lang } = tFor(ev.user);
+      const it = ev.item;
+      const kb = new InlineKeyboard();
+      this.link(kb, t("bot.btnDetails"), `/items/${it.id}`);
+      this.link(kb, t("bot.btnMySearches"), "/searches");
+      const label = searchLabel(ev.search, lang);
+      const lines = [
+        t("bot.searchMatch", { search: esc(label) }),
+        "",
+        `${it.free ? `${esc(t("free.badge"))} · ` : ""}<b>${esc(it.title)}</b>`,
+        `📍 ${esc(regionLabel(it.city, lang))} · ${esc(categoryLabel(it.category, lang))}`,
+      ];
+      const url = absUrl(this.cfg.publicApiUrl, it.photos[0] ?? null);
+      const photo = url && /^https:\/\//.test(url) && !/localhost/.test(url) ? url : null;
+      return [{ to: ev.user, keyboard: kb, photo, text: lines.join("\n") }];
     }
     if (ev.type === "item_pending" || ev.type === "item_approved") {
       const { t, lang } = tFor(ev.item.owner);

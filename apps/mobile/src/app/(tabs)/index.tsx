@@ -2,6 +2,7 @@ import { REGIONS, type Item } from "@obmen/shared";
 import { useCallback, useEffect, useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { AlertButton } from "../../components/AlertButton";
 import { CategoryTiles } from "../../components/CategoryTiles";
 import { RegionPicker } from "../../components/RegionPicker";
 import { SearchSuggest } from "../../components/SearchSuggest";
@@ -95,6 +96,7 @@ export default function FeedScreen() {
           <Text style={{ color: "#78716c", marginTop: 2 }}>{t("free.sectionHint")}</Text>
         </View>
       )}
+      {!loading && (query || category || free || cities.length > 0) ? <AlertButton q={query} category={category} cities={cities} free={free} /> : null}
     </View>
   );
 

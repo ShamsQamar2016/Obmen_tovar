@@ -1,13 +1,13 @@
 import { categoryLabel, isFreeOnlyCategory, itemText, regionLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Share, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ItemCard } from "../../components/ItemCard";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { PhotoViewer } from "../../components/PhotoViewer";
 import { Avatar, Button, DealOverlay, ErrorView, Field, FreeBadge, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
-import { api, type ItemDetail } from "../../lib/api";
+import { api, WEB_URL, type ItemDetail } from "../../lib/api";
 import { HeartButton } from "../../lib/favorites";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
@@ -388,6 +388,14 @@ export default function ItemScreen() {
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}
               {item.offersCount > 0 ? ` · ${t("item.offersCount", { n: item.offersCount })}` : ""}
             </Text>
+            {item.status === "ACTIVE" && (
+              <Pressable
+                onPress={() => void Share.share({ message: `${t("share.text")} ${text.title}\n${WEB_URL}/items/${item.id}` }).catch(() => {})}
+                style={{ alignSelf: "flex-start", marginTop: 10, backgroundColor: "#229ED9", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}
+              >
+                <Text style={{ color: "#fff", fontWeight: "700" }}>{t("share.button")}</Text>
+              </Pressable>
+            )}
           </View>
           {text.description ? <Text style={{ fontSize: 15, lineHeight: 22, color: "#44403c" }}>{text.description}</Text> : null}
           {shown.translated && (

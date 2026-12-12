@@ -52,6 +52,7 @@ const item = (id: string, title: string, owner: ReturnType<typeof user>) => ({
   channelState: 0,
   channelTries: 0,
   channelFmt: 2,
+  alertState: 1,
   channelGroupId: null,
   channelThreadId: null,
   ownerId: owner.id,

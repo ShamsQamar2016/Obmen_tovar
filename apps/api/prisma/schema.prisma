@@ -37,19 +37,20 @@ model User {
   updatedAt        DateTime  @updatedAt
 
   items          Item[]
-  offersSent     Offer[]      @relation("OfferFrom")
-  offersReceived Offer[]      @relation("OfferTo")
+  offersSent     Offer[]       @relation("OfferFrom")
+  offersReceived Offer[]       @relation("OfferTo")
   messages       Message[]
   loginTokens    LoginToken[]
   emailTokens    EmailToken[]
-  tradesAsA      Trade[]      @relation("TradeUserA")
-  tradesAsB      Trade[]      @relation("TradeUserB")
-  reviewsWritten Review[]     @relation("ReviewAuthor")
-  reviewsGot     Review[]     @relation("ReviewTarget")
-  reportsMade    Report[]     @relation("ReportAuthor")
-  reportsGot     Report[]     @relation("ReportTarget")
+  tradesAsA      Trade[]       @relation("TradeUserA")
+  tradesAsB      Trade[]       @relation("TradeUserB")
+  reviewsWritten Review[]      @relation("ReviewAuthor")
+  reviewsGot     Review[]      @relation("ReviewTarget")
+  reportsMade    Report[]      @relation("ReportAuthor")
+  reportsGot     Report[]      @relation("ReportTarget")
   favorites      Favorite[]
   feedback       Feedback[]
+  savedSearches  SavedSearch[]
 }
 
 enum LoginTokenStatus {
@@ -82,41 +83,43 @@ enum ItemStatus {
 }
 
 model Item {
-  id          String     @id @default(cuid())
-  ownerId     String
-  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  title       String
-  description String
-  category    String
-  city        String
-  wants       String?
+  id              String     @id @default(cuid())
+  ownerId         String
+  owner           User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title           String
+  description     String
+  category        String
+  city            String
+  wants           String?
   /// «Текинга бераман»: эгаси буюмни эвазига ҳеч нарса сўрамай беради.
-  free        Boolean    @default(false)
-  photos      String[]
-  status      ItemStatus @default(ACTIVE)
-  views       Int        @default(0)
+  free            Boolean    @default(false)
+  photos          String[]
+  status          ItemStatus @default(ACTIVE)
+  views           Int        @default(0)
   /// Админ тасдиқлаган вақт (PENDING'дан чиқарилганда). Матн ўзгарса — қайта текширилади.
-  approvedAt  DateTime?
+  approvedAt      DateTime?
   /// Сарлавҳа ва тавсифнинг AI таржималари: { "ru": { "title": ..., "description": ... }, ... }.
   /// Матн ўзгарса null бўлади ва фонда қайта таржима қилинади.
-  translations Json?
+  translations    Json?
   /// Асл матн тили (AI аниқлаган): uz | oz | ru | en | zh | other.
-  srcLang     String?
+  srcLang         String?
   /// Таржима муваффақиятсиз уринишлари: 3 тадан кейин қайта уринилмайди (матн ўзгармагунча).
-  trFails     Int        @default(0)
+  trFails         Int        @default(0)
   /// Telegram каналга чиққан хабар рақами (эълон ёпилса — каналдан ўчирилади).
-  channelMsgId Int?
+  channelMsgId    Int?
   /// Каналга чиқариш ҳолати: 0 — ҳали навбатда, 1 — чиқди, 2 — эълон ёпилди ва каналдан ўчирилди,
   /// 3 — чиқарилмайди (функция ёқилишидан олдинги эълон ёки 3 марта хато).
-  channelState Int       @default(0)
-  channelTries Int       @default(0)
+  channelState    Int        @default(0)
+  channelTries    Int        @default(0)
   /// Каналдаги пост матнининг версияси (эскилари янгиланади).
-  channelFmt   Int       @default(2)
+  channelFmt      Int        @default(2)
   /// Каналга уланган изоҳлар гуруҳидаги шу постнинг нусхаси (изоҳлар «ипи»): гуруҳ ва хабар рақами.
   channelGroupId  BigInt?
   channelThreadId Int?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  /// «Хабар бер» (сақланган қидирувлар) учун текширилганми: 0 — навбатда, 1 — текширилди, 2 — ўтказиб юборилди.
+  alertState      Int        @default(0)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
   offersAsTarget  Offer[]    @relation("OfferTarget")
   offersAsOffered Offer[]    @relation("OfferOffered")
@@ -132,6 +135,7 @@ model Item {
   @@index([channelState, status])
   @@index([channelMsgId])
   @@index([channelGroupId, channelThreadId])
+  @@index([alertState, status])
 }
 
 enum OfferStatus {
@@ -145,36 +149,36 @@ enum OfferStatus {
 /// fromUser ўзининг offeredItem'ини toUser'нинг targetItem'ига алмашишни таклиф қилади.
 /// Текин буюмга сўровда offeredItem бўлмайди (null): fromUser буюмни эвазисиз олмоқчи.
 model Offer {
-  id            String      @id @default(cuid())
-  targetItemId  String
-  targetItem    Item        @relation("OfferTarget", fields: [targetItemId], references: [id], onDelete: Cascade)
-  offeredItemId String?
-  offeredItem   Item?       @relation("OfferOffered", fields: [offeredItemId], references: [id], onDelete: Cascade)
-  fromUserId    String
-  fromUser      User        @relation("OfferFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
-  toUserId      String
-  toUser        User        @relation("OfferTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  id               String      @id @default(cuid())
+  targetItemId     String
+  targetItem       Item        @relation("OfferTarget", fields: [targetItemId], references: [id], onDelete: Cascade)
+  offeredItemId    String?
+  offeredItem      Item?       @relation("OfferOffered", fields: [offeredItemId], references: [id], onDelete: Cascade)
+  fromUserId       String
+  fromUser         User        @relation("OfferFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId         String
+  toUser           User        @relation("OfferTo", fields: [toUserId], references: [id], onDelete: Cascade)
   /// Мусбат: таклиф берувчи устига пул қўшади. Манфий: таклиф берувчи пул сўрайди.
-  cashTopUp     Int         @default(0)
-  message       String?
-  status        OfferStatus @default(PENDING)
-  fromConfirmed Boolean     @default(false)
-  toConfirmed   Boolean     @default(false)
+  cashTopUp        Int         @default(0)
+  message          String?
+  status           OfferStatus @default(PENDING)
+  fromConfirmed    Boolean     @default(false)
+  toConfirmed      Boolean     @default(false)
   /// Архивдаги таклифни томонлардан бири ўз рўйхатидан ўчирган (иккинчи томонда қолади).
-  fromHidden    Boolean     @default(false)
-  toHidden      Boolean     @default(false)
+  fromHidden       Boolean     @default(false)
+  toHidden         Boolean     @default(false)
   /// Таклиф қилинган буюм қабул пайтида яширин эди: келишув бекор бўлса, яна яширин ҳолатига қайтади.
-  offeredWasHidden Boolean @default(false)
+  offeredWasHidden Boolean     @default(false)
   /// Таклиф қабул қилинган вақт (эслатмалар шундан ҳисобланади).
   acceptedAt       DateTime?
   /// Биринчи томон «алмашув бўлди» деб тасдиқлаган вақт: AUTO_COMPLETE_DAYS кундан кейин алмашув ўзи якунланади.
   firstConfirmedAt DateTime?
   /// Шу босқичда юборилган эслатмалар сони.
-  reminders        Int       @default(0)
+  reminders        Int         @default(0)
   /// Охирги эслатма вақти: эслатмалар орасида камида бир кун ўтади.
   remindedAt       DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 
   messages Message[]
   trade    Trade?
@@ -312,6 +316,26 @@ model Favorite {
 
   @@id([userId, itemId])
   @@index([itemId])
+}
+
+/// «Хабар бер»: шу қидирувга мос янги эълон чиқса, эгасига Telegram'да хабар боради.
+model SavedSearch {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Қидирув сўзи (бўш бўлиши мумкин: фақат тоифа/ҳудуд бўйича).
+  q         String    @default("")
+  category  String?
+  /// Ҳудудлар (бўш — барча ҳудудлар).
+  cities    String[]
+  /// Фақат «Текинга бераман» эълонлари.
+  free      Boolean   @default(false)
+  /// Охирги 24 соатда юборилган хабарлар (кўп эълон чиқса, одамни безовта қилмаслик учун).
+  sentCount Int       @default(0)
+  windowAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 enum FeedbackKind {

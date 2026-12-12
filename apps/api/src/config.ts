@@ -28,6 +28,8 @@ export interface Config {
   publicWebUrl: string;
   /** APK релизлари турадиган GitHub репозиторийси (owner/name). */
   githubRepo: string;
+  /** Healthchecks.io ping манзили: сайт ва база ҳар 5 дақиқада текширилади (бўш бўлса — ўчиқ). */
+  monitorPingUrl: string | null;
   jwtSecret: string;
   uploadDir: string;
   /** Берилган бўлса, расмлар Cloudinary'да сақланади. */
@@ -88,6 +90,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     publicApiUrl: normalizeUrl(env.PUBLIC_API_URL || env.RENDER_EXTERNAL_URL || "http://localhost:4000"),
     publicWebUrl: normalizeUrl(env.PUBLIC_WEB_URL || "http://localhost:3000"),
     githubRepo: /^[\w.-]+\/[\w.-]+$/.test(env.GITHUB_REPO ?? "") ? env.GITHUB_REPO! : "ShamsQamar2016/Obmen_tovar",
+    monitorPingUrl: /^https:\/\/\S+$/.test(env.MONITOR_PING_URL?.trim() ?? "") ? env.MONITOR_PING_URL!.trim().replace(/\/$/, "") : null,
     jwtSecret,
     uploadDir: env.UPLOAD_DIR ?? "./uploads",
     cloudinary: parseCloudinaryUrl(env.CLOUDINARY_URL),

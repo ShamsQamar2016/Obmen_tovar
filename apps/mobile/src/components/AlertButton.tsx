@@ -1,0 +1,55 @@
+import { router } from "expo-router";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { api } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { useI18n } from "../lib/i18n";
+
+/** «🔔 Янгиси чиқса хабар бер»: жорий қидирувни сақлайди — мос янги эълон чиқса, Telegram'да хабар келади. */
+export function AlertButton({ q, category, cities, free }: { q: string; category: string; cities: string[]; free: boolean }) {
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const key = `${q}|${category}|${cities.join()}|${free}`;
+  const [savedKey, setSavedKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save() {
+    if (!user) return router.push("/login");
+    setBusy(true);
+    setError(null);
+    try {
+      await api.saveSearch({ q, category: category || null, cities, free });
+      setSavedKey(key);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const box = { backgroundColor: "#fffbeb", borderColor: "#fde68a", borderWidth: 1, borderRadius: 14, padding: 12, marginTop: 4, gap: 8 } as const;
+  if (savedKey === key) {
+    return (
+      <View style={box}>
+        <Text style={{ color: "#78350f", lineHeight: 20 }}>{t("alerts.saved")}</Text>
+        {user && !user.telegramLinked && <Text style={{ color: "#78350f", fontWeight: "700" }}>{t("alerts.needTelegram")}</Text>}
+        <Pressable onPress={() => router.push("/searches")}>
+          <Text style={{ color: "#78350f", fontWeight: "700", textDecorationLine: "underline" }}>{t("alerts.myLink")}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  return (
+    <View style={box}>
+      <Pressable
+        onPress={save}
+        disabled={busy}
+        style={{ backgroundColor: "#f59e0b", borderRadius: 12, paddingVertical: 11, alignItems: "center", opacity: busy ? 0.6 : 1 }}
+      >
+        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 15 }}>{t("alerts.button")}</Text>
+      </Pressable>
+      {error && <Text style={{ color: "#b91c1c" }}>{error}</Text>}
+    </View>
+  );
+}

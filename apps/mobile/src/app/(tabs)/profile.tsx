@@ -163,6 +163,7 @@ function Profile() {
         </View>
         <Button title={`📎 ${t("chain.mine")}`} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 10 }} />
         <Button title={`♡ ${t("fav.title")}`} variant="ghost" onPress={() => router.push("/favorites")} style={{ marginBottom: 10 }} />
+        <Button title={t("alerts.myLink")} variant="ghost" onPress={() => router.push("/searches")} style={{ marginBottom: 10 }} />
         {channel && <Button title={`📢 ${t("news.title")}`} variant="ghost" onPress={() => router.push("/news")} style={{ marginBottom: 10 }} />}
         <Button title={t("footer.contact")} variant="ghost" onPress={() => router.push("/contact")} style={{ marginBottom: 20 }} />
         <LangPicker style={{ marginBottom: 14 }} />

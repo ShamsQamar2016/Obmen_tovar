@@ -77,3 +77,13 @@ export function sourceLangKey(from: string | null | undefined): "tr.lang.uz" | "
   if (from === "ru" || from === "en" || from === "zh") return `tr.lang.${from}`;
   return null;
 }
+
+/** Сақланган қидирув («Хабар бер») қисқа номи: «велосипед» · 🚗 Транспорт · Тошкент шаҳри. */
+export function searchLabel(s: { q: string; category: string | null; cities: string[]; free: boolean }, lang: Lang): string {
+  const parts: string[] = [];
+  if (s.q.trim()) parts.push(`«${s.q.trim()}»`);
+  if (s.free) parts.push(translate(lang, "free.tile" as TKey));
+  if (s.category) parts.push(categoryLabel(s.category, lang));
+  if (s.cities.length) parts.push(s.cities.map((c) => regionLabel(c, lang)).join(", "));
+  return parts.length ? parts.join(" · ") : translate(lang, "alerts.everything" as TKey);
+}

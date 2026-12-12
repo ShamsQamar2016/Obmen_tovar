@@ -59,6 +59,10 @@ services:
       # Claude (AI): расмдан эълонни тўлдириш ва эълонларни текшириш. Бўш бўлса — ўчиқ.
       - key: ANTHROPIC_API_KEY
         sync: false
+      # Кузатув: Healthchecks.io берган ping манзили (https://hc-ping.com/...). Ҳар 5 дақиқада база ва сайт
+      # текширилади; муаммо бўлса ёки сервер жим қолса, Healthchecks Telegram'га хабар юборади. Бўш бўлса — ўчиқ.
+      - key: MONITOR_PING_URL
+        sync: false
       - key: UPLOAD_DIR
         value: ./uploads
       # Расмлар базада сақланади (PHOTO_STORAGE=db, асосий йўл), шунинг учун диск керак эмас.

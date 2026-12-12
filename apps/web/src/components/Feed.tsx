@@ -4,6 +4,7 @@ import { CATEGORIES, REGIONS, regionLabel, type Item, type Page, type TKey } fro
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { AlertButton } from "@/components/AlertButton";
 import { ItemCard } from "@/components/ItemCard";
 import { RegionPicker } from "@/components/RegionPicker";
 import { SearchSuggest } from "@/components/SearchSuggest";
@@ -155,6 +156,10 @@ export function Feed({
       )}
 
       {error && <ErrorBox message={error} onRetry={() => load(true)} />}
+      {/* Қидирув ёки фильтр бор бўлса: «Янгиси чиқса хабар бер». */}
+      {!error && !loading && (query || category || free || cities.length > 0) && (
+        <AlertButton q={query} category={category} cities={cities} free={free} />
+      )}
       {loading && slow && (
         <p className="mb-4 flex rounded-xl bg-emerald-50/70 py-2.5 items-center justify-center gap-2 text-sm text-stone-500" role="status">
           <span className="h-2 w-2 animate-ping rounded-full bg-[#0d9511]" /> {t("home.wakeUp")}
