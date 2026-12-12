@@ -1,6 +1,6 @@
 "use client";
 
-import { categoryLabel, formatDate, isFreeOnlyCategory, itemText, regionLabel, sourceLangKey, timeAgo, type Item, type Offer } from "@obmen/shared";
+import { categoryLabel, districtLabel, formatDate, isFreeOnlyCategory, itemText, regionLabel, sourceLangKey, timeAgo, type Item, type Offer } from "@obmen/shared";
 import Link from "next/link";
 import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
@@ -592,6 +592,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               <Link href={landingHref(item.category, "")} className="hover:text-stone-800 hover:underline">{categoryLabel(item.category, lang)}</Link>
               {" · "}
               <Link href={landingHref(item.category, item.city)} className="hover:text-stone-800 hover:underline">📍 {regionLabel(item.city, lang)}</Link>
+              {item.district && <span>, {districtLabel(item.city, item.district, lang)}</span>}
             </div>
             <div className="mt-1 flex items-start gap-3">
               <h1 className="min-w-0 flex-1 text-2xl font-bold sm:text-3xl">{text.title}</h1>

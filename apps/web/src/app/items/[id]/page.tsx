@@ -1,4 +1,4 @@
-import { regionLabel, type TKey } from "@obmen/shared";
+import { placeLabel, regionLabel, type TKey } from "@obmen/shared";
 import type { Metadata } from "next";
 import { landingHref } from "@/lib/links";
 import { ItemView } from "@/components/ItemView";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [item, lang] = await Promise.all([getItem(id), currentLang()]);
   if (!item) return { robots: { index: false } };
-  const place = regionLabel(item.city, lang);
+  const place = placeLabel(item.city, item.district, lang);
   const text = textOf(item);
   const title = t(lang, "seo.itemTitle", { title: text.title, place });
   const description = snippet(text.description || t(lang, "seo.itemFallback", { place }));

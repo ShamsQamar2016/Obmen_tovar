@@ -1,7 +1,7 @@
 import type { Api, InlineKeyboard as KB } from "grammy";
 import { InlineKeyboard } from "grammy";
 import type { User } from "@prisma/client";
-import { AUTO_COMPLETE_DAYS, categoryLabel, isRisky, regionLabel, searchLabel, tashkentDay, type TKey } from "@obmen/shared";
+import { AUTO_COMPLETE_DAYS, categoryLabel, isRisky, placeLabel, searchLabel, tashkentDay, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import { absUrl } from "../lib/serialize";
 import type { FullOffer, Notifier, NotifyEvent } from "./notifier";
@@ -121,7 +121,7 @@ export class TelegramNotifier implements Notifier {
         t("bot.searchMatch", { search: esc(label) }),
         "",
         `${it.free ? `${esc(t("free.badge"))} · ` : ""}<b>${esc(it.title)}</b>`,
-        `📍 ${esc(regionLabel(it.city, lang))} · ${esc(categoryLabel(it.category, lang))}`,
+        `📍 ${esc(placeLabel(it.city, it.district, lang))} · ${esc(categoryLabel(it.category, lang))}`,
       ];
       const url = absUrl(this.cfg.publicApiUrl, it.photos[0] ?? null);
       const photo = url && /^https:\/\//.test(url) && !/localhost/.test(url) ? url : null;
@@ -137,7 +137,7 @@ export class TelegramNotifier implements Notifier {
         t("bot.wantsMatch", { mine: esc(cut(ev.mine.title, 60)), wants: esc(cut(ev.mine.wants ?? "", 80)) }),
         "",
         `${it.free ? `${esc(t("free.badge"))} · ` : ""}<b>${esc(it.title)}</b>`,
-        `📍 ${esc(regionLabel(it.city, lang))} · ${esc(categoryLabel(it.category, lang))}`,
+        `📍 ${esc(placeLabel(it.city, it.district, lang))} · ${esc(categoryLabel(it.category, lang))}`,
       ];
       const url = absUrl(this.cfg.publicApiUrl, it.photos[0] ?? null);
       const photo = url && /^https:\/\//.test(url) && !/localhost/.test(url) ? url : null;

@@ -90,6 +90,8 @@ model Item {
   description     String
   category        String
   city            String
+  /// Туман ёки шаҳар (packages/shared/src/districts.ts), ихтиёрий.
+  district        String?
   wants           String?
   /// «Текинга бераман»: эгаси буюмни эвазига ҳеч нарса сўрамай беради.
   free            Boolean    @default(false)

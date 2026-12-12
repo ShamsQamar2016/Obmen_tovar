@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { Prisma } from "@prisma/client";
-import { CATEGORY_IDS, isFreeOnlyCategory, LANGS, MAX_PHOTOS, REGIONS, translate, type TKey } from "@obmen/shared";
+import { CATEGORY_IDS, isDistrictOf, isFreeOnlyCategory, LANGS, MAX_PHOTOS, REGIONS, translate, type TKey } from "@obmen/shared";
 import { z } from "zod";
 import { optionalAuth, requireAuth, userId } from "../lib/auth";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
@@ -28,6 +28,8 @@ const listQuery = z.object({
     .optional()
     .transform((s) => [...new Set((s ?? "").split(",").map((x) => x.trim()).filter(Boolean))])
     .pipe(z.array(z.enum(REGIONS))),
+  /** Туман: фақат битта ҳудуд танланганда ишлайди. */
+  district: z.string().trim().max(40).optional(),
   owner: z.string().optional(),
   /** free=1 — фақат «Текинга бераман» буюмлари. */
   free: z.enum(["1"]).optional(),
@@ -58,6 +60,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     description: z.string().trim().max(3000).default(""),
     category: z.enum(CATEGORY_IDS),
     city: z.enum(REGIONS),
+    district: z.string().trim().max(40).nullable().optional(),
     wants: z.string().trim().max(300).nullable().optional(),
     /** «Текинга бераман». */
     free: z.boolean().optional(),
@@ -72,6 +75,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const where: Prisma.ItemWhereInput = { status: "ACTIVE", owner: { isBlocked: false } };
     if (q.category) where.category = q.category;
     if (q.city.length) where.city = q.city.length === 1 ? q.city[0] : { in: q.city };
+    if (q.city.length === 1 && isDistrictOf(q.city[0], q.district)) where.district = q.district;
     if (q.owner) where.ownerId = q.owner;
     if (q.free) where.free = true;
     if (q.q) {
@@ -208,6 +212,8 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     checkBanned(body.title, body.description, body.category);
     // Уй ҳайвонлари фақат текинга: эвазига ҳеч нарса сўралмайди.
     const freeOnly = isFreeOnlyCategory(body.category);
+    if (body.district && !isDistrictOf(body.city, body.district)) throw badRequest("err.validation", "bad_district", { field: "district" });
+    body.district = body.district || null;
     const item = await db.item.create({
       data: { ...body, ...(freeOnly ? { free: true } : {}), wants: (!freeOnly && body.wants) || null, ownerId: userId(req) },
       include: { owner: true },
@@ -238,6 +244,13 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
 
     const { status, ...fields } = body;
     const category = fields.category ?? item.category;
+    if (fields.city !== undefined || fields.district !== undefined) {
+      // Ҳудуд ўзгарса, эски туман ўчади (янгиси юборилмаган бўлса).
+      const city = fields.city ?? item.city;
+      const district = fields.district !== undefined ? fields.district : city === item.city ? item.district : null;
+      if (district && !isDistrictOf(city, district)) throw badRequest("err.validation", "bad_district", { field: "district" });
+      fields.district = district || null;
+    }
     if (fields.title !== undefined || fields.description !== undefined || fields.category !== undefined) {
       checkBanned(fields.title ?? item.title, fields.description ?? item.description, category);
     }

@@ -853,4 +853,7 @@ export const oz: Dict = {
   "alerts.tip": "🔔 Kerakli buyumni qidiring, masalan «velosiped». Yangisi chiqsa, Telegram'ga xabar beramiz.",
   "chat.riskWarning": "⚠️ Ehtiyot boʻling: oldindan pul oʻtkazmang, karta maʼlumoti va SMS kodni hech kimga aytmang, begona havolalarni ochmang. Buyumni uchrashib, koʻrib oling.",
   "bot.wantsMatch": "🔔 «{mine}» eʼloningizda «{wants}» ga almashaman deb yozgansiz. Shunga mos eʼlon chiqdi:",
+  "form.district": "Tuman yoki shahar",
+  "form.districtNone": "Koʻrsatmayman",
+  "home.allDistricts": "Hamma tumanlar",
 };

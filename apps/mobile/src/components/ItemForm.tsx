@@ -1,4 +1,4 @@
-import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
+import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, districtOptions, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { shrinkPhoto } from "../lib/image";
@@ -24,7 +24,13 @@ export function ItemForm({
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [category, setCategory] = useState<string>(initial?.category ?? "");
-  const [city, setCity] = useState<string>(initial?.city ?? user?.city ?? "");
+  const [city, setCityRaw] = useState<string>(initial?.city ?? user?.city ?? "");
+  const [district, setDistrict] = useState<string>(initial?.district ?? "");
+  const setCity = (c: string) => {
+    setCityRaw(c);
+    setDistrict("");
+  };
+  const districts = districtOptions(city, lang);
   const [freeChoice, setFree] = useState(initial?.free ?? false);
   // Уй ҳайвонлари фақат текинга ҳадя қилинади.
   const freeOnly = isFreeOnlyCategory(category);
@@ -94,7 +100,7 @@ export function ItemForm({
     if (!category || !city) return Alert.alert(t("form.needCategoryRegion"));
     setSaving(true);
     try {
-      await onSubmit({ title: title.trim(), description, category, city, wants: null, free, photos });
+      await onSubmit({ title: title.trim(), description, category, city, district: district || null, wants: null, free, photos });
     } catch (e) {
       Alert.alert(t("form.saveFailed"), e instanceof Error ? e.message : "");
       setSaving(false);
@@ -156,6 +162,9 @@ export function ItemForm({
       <Field label={t("form.title")} value={title} onChangeText={setTitle} maxLength={100} placeholder={t("form.titlePlaceholder")} />
       <Chips label={t("form.category")} value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c.id, label: `${c.icon} ${t(`cat.${c.id}`)}` }))} />
       <Chips label={t("form.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
+      {districts.length > 0 && (
+        <Chips label={t("form.district")} value={district} onChange={setDistrict} options={districts.map((d) => ({ value: d.id, label: d.label }))} />
+      )}
       <Field label={t("form.description")} value={description} onChangeText={setDescription} multiline maxLength={3000} placeholder={t("form.descriptionPlaceholder")} />
       <Pressable
         onPress={() => !freeOnly && setFree((v) => !v)}

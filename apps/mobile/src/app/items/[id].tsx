@@ -1,4 +1,4 @@
-import { categoryLabel, isFreeOnlyCategory, itemText, regionLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
+import { categoryLabel, isFreeOnlyCategory, itemText, placeLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Dimensions, FlatList, Image, Modal, Pressable, ScrollView, Share, Text, TextInput, View } from "react-native";
@@ -378,7 +378,7 @@ export default function ItemScreen() {
         <View style={{ padding: 16, gap: 14 }}>
           <View>
             {item.free && <FreeBadge label={t("free.badge")} style={{ alignSelf: "flex-start", marginBottom: 6 }} />}
-            <Text style={s.muted}>{categoryLabel(item.category, lang)} · 📍 {regionLabel(item.city, lang)}</Text>
+            <Text style={s.muted}>{categoryLabel(item.category, lang)} · 📍 {placeLabel(item.city, item.district, lang)}</Text>
             <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 4 }}>
               <Text style={[s.h1, { flex: 1 }]}>{text.title}</Text>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" />}

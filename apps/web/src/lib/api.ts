@@ -146,6 +146,7 @@ export interface ItemInput {
   description: string;
   category: string;
   city: string;
+  district?: string | null;
   wants: string | null;
   free: boolean;
   photos: string[];

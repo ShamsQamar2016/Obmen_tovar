@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, categoryLabel, regionLabel, translate, type Lang } from "@obmen/shared";
+import { DEFAULT_LANG, categoryLabel, placeLabel, translate, type Lang } from "@obmen/shared";
 import type { Prisma } from "@prisma/client";
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
@@ -178,6 +178,7 @@ interface PostItem {
   description: string;
   category: string;
   city: string;
+  district?: string | null;
   wants: string | null;
   free: boolean;
   photos: string[];
@@ -198,7 +199,7 @@ export function channelCaption(it: PostItem, lang: Lang, webUrl: string): string
   lines.push("");
   if (!it.free && it.wants?.trim()) lines.push(`🔄 ${esc(t("item.wants"))}: ${esc(cut(it.wants, 150))}`);
   // categoryLabel белгини ўзи қўшади («📦 Бошқа»).
-  lines.push(`📍 ${esc(regionLabel(it.city, lang))} · ${esc(categoryLabel(it.category, lang))}`);
+  lines.push(`📍 ${esc(placeLabel(it.city, it.district, lang))} · ${esc(categoryLabel(it.category, lang))}`);
   const path = `/items/${it.id}`;
   const link = publicUrl(webUrl, path);
   lines.push("");

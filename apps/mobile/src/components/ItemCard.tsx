@@ -1,4 +1,4 @@
-import { itemText, regionLabel, timeAgo, type Item } from "@obmen/shared";
+import { districtName, itemText, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { BrandMark } from "./BrandTitle";
@@ -43,7 +43,7 @@ export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolea
       <View style={{ padding: 10 }}>
         <Text numberOfLines={1} style={{ fontWeight: "600", fontSize: 15, color: colors.text }}>{itemText(item, user?.id).title}</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 6, gap: 6 }}>
-          <Text numberOfLines={1} style={[s.muted, { fontSize: 11, flex: 1 }]}>📍 {regionLabel(item.city, lang)}</Text>
+          <Text numberOfLines={1} style={[s.muted, { fontSize: 11, flex: 1 }]}>📍 {regionLabel(item.city, lang)}{item.district ? `, ${districtName(item.city, item.district, lang)}` : ""}</Text>
           <Text style={[s.muted, { fontSize: 11 }]}>{timeAgo(item.createdAt, lang)}</Text>
         </View>
       </View>

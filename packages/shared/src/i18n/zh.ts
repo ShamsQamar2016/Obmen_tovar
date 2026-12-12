@@ -842,4 +842,7 @@ export const zh: Dict = {
   "alerts.tip": "🔔 搜索您需要的物品，例如“自行车”。一有新的，我们就通过 Telegram 通知您。",
   "chat.riskWarning": "⚠️ 请注意：不要提前转账，不要向任何人透露银行卡信息和短信验证码，不要打开陌生链接。请当面查看物品后再交换。",
   "bot.wantsMatch": "🔔 您在物品“{mine}”中写了想换“{wants}”。现在有一个匹配的物品：",
+  "form.district": "区或市",
+  "form.districtNone": "不指定",
+  "home.allDistricts": "所有区",
 };

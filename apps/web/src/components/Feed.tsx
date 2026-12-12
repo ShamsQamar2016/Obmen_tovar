@@ -1,6 +1,6 @@
 "use client";
 
-import { CATEGORIES, REGIONS, regionLabel, type Item, type Page, type TKey } from "@obmen/shared";
+import { CATEGORIES, REGIONS, districtOptions, regionLabel, type Item, type Page, type TKey } from "@obmen/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -63,6 +63,10 @@ export function Feed({
   /** Битта ҳудуд танланган бўлса — ўша (тоифа саҳифаси ҳаволалари учун). */
   const city = cities.length === 1 ? cities[0] : "";
   const citiesKey = cities.join(",");
+  /** Туман: фақат битта ҳудуд танланганда. */
+  const [district, setDistrict] = useState("");
+  const districts = districtOptions(city, lang);
+  useEffect(() => setDistrict(""), [citiesKey]);
   const [items, setItems] = useState<Item[]>(initial?.items ?? []);
   const [cursor, setCursor] = useState<string | null>(initial?.nextCursor ?? null);
   const [loading, setLoading] = useState(!initial);
@@ -79,7 +83,7 @@ export function Feed({
     setLoading(true);
     setError(null);
     try {
-      const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
+      const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, district: (city && district) || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
       setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
       setCursor(page.nextCursor);
     } catch (e) {
@@ -98,7 +102,7 @@ export function Feed({
     }
     void load(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, citiesKey, free]);
+  }, [query, category, citiesKey, district, free]);
 
   // Ҳавола орқали (?free=1) кирилса — дарров текин буюмлар.
   useEffect(() => {
@@ -142,6 +146,21 @@ export function Feed({
       >
         <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
         <RegionPicker value={cities} onChange={pickCities} className="sm:w-60" />
+        {districts.length > 0 && (
+          <select
+            aria-label={t("form.district")}
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+            className={`rounded-xl px-3 py-2.5 text-sm font-medium outline-none sm:w-52 ${
+              district ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-stone-100 text-stone-700"
+            }`}
+          >
+            <option value="">{t("home.allDistricts")}</option>
+            {districts.map((d) => (
+              <option key={d.id} value={d.id}>{d.label}</option>
+            ))}
+          </select>
+        )}
         <button className="btn-primary shrink-0 !px-6">{t("home.search")}</button>
       </form>
 

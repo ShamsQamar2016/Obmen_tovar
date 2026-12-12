@@ -1,6 +1,6 @@
 "use client";
 
-import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
+import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, districtOptions, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
 import { useEffect, useState } from "react";
 import { api, type AiDescribeResult, type ItemInput } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -22,6 +22,8 @@ export function ItemForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [category, setCategory] = useState<string>(initial?.category ?? "");
   const [city, setCity] = useState<string>(initial?.city ?? user?.city ?? "");
+  const [district, setDistrict] = useState<string>(initial?.district ?? "");
+  const districts = districtOptions(city, lang);
   const [free, setFree] = useState(initial?.free ?? false);
   // Уй ҳайвонлари фақат текинга ҳадя қилинади.
   const freeOnly = isFreeOnlyCategory(category);
@@ -83,7 +85,7 @@ export function ItemForm({
     setSaving(true);
     setError(null);
     try {
-      await onSubmit({ title, description, category, city, wants: null, free: isFree, photos });
+      await onSubmit({ title, description, category, city, district: district || null, wants: null, free: isFree, photos });
     } catch (e) {
       setError(e instanceof Error ? e.message : t("form.saveFailed"));
       setSaving(false);
@@ -167,13 +169,33 @@ export function ItemForm({
         </div>
         <div>
           <label className="label" htmlFor="city">{t("form.region")}</label>
-          <select id="city" className="input" value={city} onChange={(e) => setCity(e.target.value)} required>
+          <select
+            id="city"
+            className="input"
+            value={city}
+            onChange={(e) => {
+              setCity(e.target.value);
+              setDistrict("");
+            }}
+            required
+          >
             <option value="">{t("form.choose")}</option>
             {REGIONS.map((r) => (
               <option key={r} value={r}>{regionLabel(r, lang)}</option>
             ))}
           </select>
         </div>
+        {districts.length > 0 && (
+          <div className="sm:col-start-2">
+            <label className="label" htmlFor="district">{t("form.district")}</label>
+            <select id="district" className="input" value={district} onChange={(e) => setDistrict(e.target.value)}>
+              <option value="">{t("form.districtNone")}</option>
+              {districts.map((d) => (
+                <option key={d.id} value={d.id}>{d.label}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div>

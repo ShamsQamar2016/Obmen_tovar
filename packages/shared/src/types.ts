@@ -38,6 +38,8 @@ export interface Item {
   description: string;
   category: CategoryId;
   city: string;
+  /** Туман ёки шаҳар id (districts.ts), бўлмаса null. */
+  district?: string | null;
   wants: string | null;
   /** «Текинга бераман»: эвазига ҳеч нарса сўралмайди. */
   free: boolean;

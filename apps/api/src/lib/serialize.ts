@@ -53,6 +53,7 @@ export class Serializer {
       description: i.description,
       category: i.category as Item["category"],
       city: i.city,
+      district: i.district ?? null,
       wants: i.wants,
       free: i.free,
       photos: i.photos.map((p) => absUrl(this.baseUrl, p)!),
