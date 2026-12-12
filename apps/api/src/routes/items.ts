@@ -28,8 +28,12 @@ const listQuery = z.object({
     .optional()
     .transform((s) => [...new Set((s ?? "").split(",").map((x) => x.trim()).filter(Boolean))])
     .pipe(z.array(z.enum(REGIONS))),
-  /** Туман: фақат битта ҳудуд танланганда ишлайди. */
-  district: z.string().trim().max(40).optional(),
+  /** Туманлар вергул билан: танланган ҳудудда тумани берилса — фақат шу туманлар, берилмаса — бутун ҳудуд. */
+  district: z
+    .string()
+    .max(2000)
+    .optional()
+    .transform((s) => [...new Set((s ?? "").split(",").map((x) => x.trim()).filter(Boolean))]),
   owner: z.string().optional(),
   /** free=1 — фақат «Текинга бераман» буюмлари. */
   free: z.enum(["1"]).optional(),
@@ -74,8 +78,12 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const q = parse(listQuery, req.query);
     const where: Prisma.ItemWhereInput = { status: "ACTIVE", owner: { isBlocked: false } };
     if (q.category) where.category = q.category;
-    if (q.city.length) where.city = q.city.length === 1 ? q.city[0] : { in: q.city };
-    if (q.city.length === 1 && isDistrictOf(q.city[0], q.district)) where.district = q.district;
+    if (q.city.length) {
+      const byCity = q.city.map((c) => ({ c, ds: q.district.filter((d) => isDistrictOf(c, d)) }));
+      if (byCity.some((x) => x.ds.length)) {
+        where.AND = [{ OR: byCity.map(({ c, ds }) => (ds.length ? { city: c, district: { in: ds } } : { city: c })) }];
+      } else where.city = q.city.length === 1 ? q.city[0] : { in: q.city };
+    }
     if (q.owner) where.ownerId = q.owner;
     if (q.free) where.free = true;
     if (q.q) {

@@ -52,9 +52,15 @@ describe("Эълоннинг тумани", () => {
 
     const list = await t.app.inject({ url: "/items?city=tashkent_city&district=yunusobod" });
     expect(list.json().items.map((i: { title: string }) => i.title)).toEqual(["Велосипед"]);
-    // Бир нечта ҳудуд танланса, туман эътиборга олинмайди.
+    const two = await t.app.inject({ url: "/items?city=tashkent_city&district=yunusobod,chilonzor" });
+    expect(two.json().items).toHaveLength(2);
+    // Бир ҳудудда туман танланган, иккинчисида йўқ — иккинчиси бутунлай.
+    await t.createItem(a.auth, "Стул", { city: "andijan" });
     const many = await t.app.inject({ url: "/items?city=tashkent_city,andijan&district=yunusobod" });
-    expect(many.json().items).toHaveLength(3);
+    expect(many.json().items.map((i: { title: string }) => i.title).sort()).toEqual(["Велосипед", "Стул"]);
+    // Ҳудудга тегишли бўлмаган туман эътиборга олинмайди.
+    const other = await t.app.inject({ url: "/items?city=andijan&district=yunusobod" });
+    expect(other.json().items).toHaveLength(1);
   });
 
   it("ҳудуд ўзгарса, эски туман ўчади", async () => {

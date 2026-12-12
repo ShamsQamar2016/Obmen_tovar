@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Modal, Pressable, Text, View, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { Button } from "../components/ui";
 import { api } from "./api";
@@ -143,10 +144,11 @@ export function HeartButton({ itemId, variant = "overlay", size, style }: { item
 
 function FavLoginPrompt({ visible, onClose, onLogin }: { visible: boolean; onClose: () => void; onLogin: () => void }) {
   const { t } = useI18n();
+  const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}>
-        <Pressable onPress={() => {}} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36, alignItems: "center" }}>
+        <Pressable onPress={() => {}} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36 + insets.bottom, alignItems: "center" }}>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t("fav.promptLater")} style={{ position: "absolute", right: 14, top: 12, padding: 6 }}>
             <Text style={{ fontSize: 24, color: colors.muted }}>×</Text>
           </Pressable>

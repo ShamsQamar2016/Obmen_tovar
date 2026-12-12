@@ -1,6 +1,6 @@
 "use client";
 
-import { CATEGORIES, REGIONS, districtOptions, regionLabel, type Item, type Page, type TKey } from "@obmen/shared";
+import { CATEGORIES, REGIONS, regionLabel, type Item, type Page, type TKey } from "@obmen/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -15,6 +15,7 @@ import { landingHref } from "@/lib/links";
 
 /** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
 const REGIONS_KEY = "obmen_regions";
+const DISTRICTS_KEY = "obmen_districts";
 
 function FeedSkeleton() {
   return (
@@ -63,10 +64,9 @@ export function Feed({
   /** Битта ҳудуд танланган бўлса — ўша (тоифа саҳифаси ҳаволалари учун). */
   const city = cities.length === 1 ? cities[0] : "";
   const citiesKey = cities.join(",");
-  /** Туман: фақат битта ҳудуд танланганда. */
-  const [district, setDistrict] = useState("");
-  const districts = districtOptions(city, lang);
-  useEffect(() => setDistrict(""), [citiesKey]);
+  /** Танланган ҳудудлар ичидаги туманлар (бўш бўлса — бутун ҳудуд). */
+  const [districts, setDistricts] = useState<string[]>([]);
+  const districtsKey = districts.join(",");
   const [items, setItems] = useState<Item[]>(initial?.items ?? []);
   const [cursor, setCursor] = useState<string | null>(initial?.nextCursor ?? null);
   const [loading, setLoading] = useState(!initial);
@@ -83,7 +83,7 @@ export function Feed({
     setLoading(true);
     setError(null);
     try {
-      const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, district: (city && district) || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
+      const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, district: districtsKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
       setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
       setCursor(page.nextCursor);
     } catch (e) {
@@ -102,7 +102,7 @@ export function Feed({
     }
     void load(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, citiesKey, district, free]);
+  }, [query, category, citiesKey, districtsKey, free]);
 
   // Ҳавола орқали (?free=1) кирилса — дарров текин буюмлар.
   useEffect(() => {
@@ -115,6 +115,7 @@ export function Feed({
     if (!saveRegions) return;
     const saved = (localStorage.getItem(REGIONS_KEY) ?? "").split(",").filter((r) => (REGIONS as readonly string[]).includes(r));
     if (saved.length) setCities(saved);
+    setDistricts((localStorage.getItem(DISTRICTS_KEY) ?? "").split(",").filter(Boolean));
   }, [saveRegions]);
 
   // Тоифа/вилоят саҳифасида: битта ҳудуд ёки тоифа танланса — ўша саҳифага ўтилади; бир нечта ҳудуд — шу ернинг ўзида филтрланади.
@@ -128,10 +129,15 @@ export function Feed({
     setFree(on);
     if (on) setCategory("");
   };
-  const pickCities = (next: string[]) => {
-    if (landing && next.length <= 1) return router.push(landingHref(category, next[0] ?? ""));
+  const pickCities = (next: string[], ds: string[] = []) => {
+    // Тоифа/вилоят саҳифасида ҳудуд ўзгарса — ўша саҳифага ўтилади; фақат туман ўзгарса — шу ерда филтрланади.
+    if (landing && next.length <= 1 && next.join(",") !== citiesKey) return router.push(landingHref(category, next[0] ?? ""));
     setCities(next);
-    if (saveRegions) localStorage.setItem(REGIONS_KEY, next.join(","));
+    setDistricts(ds);
+    if (saveRegions) {
+      localStorage.setItem(REGIONS_KEY, next.join(","));
+      localStorage.setItem(DISTRICTS_KEY, ds.join(","));
+    }
   };
 
   return (
@@ -145,22 +151,7 @@ export function Feed({
         className="mb-4 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-stone-200 sm:flex-row"
       >
         <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
-        <RegionPicker value={cities} onChange={pickCities} className="sm:w-60" />
-        {districts.length > 0 && (
-          <select
-            aria-label={t("form.district")}
-            value={district}
-            onChange={(e) => setDistrict(e.target.value)}
-            className={`rounded-xl px-3 py-2.5 text-sm font-medium outline-none sm:w-52 ${
-              district ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-stone-100 text-stone-700"
-            }`}
-          >
-            <option value="">{t("home.allDistricts")}</option>
-            {districts.map((d) => (
-              <option key={d.id} value={d.id}>{d.label}</option>
-            ))}
-          </select>
-        )}
+        <RegionPicker value={cities} onChange={pickCities} districts={districts} className="sm:w-60" />
         <button className="btn-primary shrink-0 !px-6">{t("home.search")}</button>
       </form>
 

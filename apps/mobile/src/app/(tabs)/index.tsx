@@ -1,4 +1,4 @@
-import { REGIONS, districtOptions, type Item } from "@obmen/shared";
+import { REGIONS, type Item } from "@obmen/shared";
 import { useCallback, useEffect, useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
@@ -7,16 +7,17 @@ import { CategoryTiles } from "../../components/CategoryTiles";
 import { RegionPicker } from "../../components/RegionPicker";
 import { SearchSuggest } from "../../components/SearchSuggest";
 import { ItemCard } from "../../components/ItemCard";
-import { Chips, Empty, ErrorView } from "../../components/ui";
+import { Empty, ErrorView } from "../../components/ui";
 import { api, kv } from "../../lib/api";
 import { useTelegramChannel } from "../../lib/channel";
 import { useI18n } from "../../lib/i18n";
 import { colors } from "../../lib/theme";
 
 const REGIONS_KEY = "obmen_regions";
+const DISTRICTS_KEY = "obmen_districts";
 
 export default function FeedScreen() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const channel = useTelegramChannel();
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
@@ -33,9 +34,9 @@ export default function FeedScreen() {
   };
   const [cities, setCities] = useState<string[]>([]);
   const citiesKey = cities.join(",");
-  /** Туман: фақат битта ҳудуд танланганда. */
-  const [district, setDistrict] = useState("");
-  const districts = districtOptions(cities.length === 1 ? cities[0] : "", lang);
+  /** Танланган ҳудудлар ичидаги туманлар (бўш бўлса — бутун ҳудуд). */
+  const [districts, setDistricts] = useState<string[]>([]);
+  const districtsKey = districts.join(",");
   const [items, setItems] = useState<Item[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,7 +46,7 @@ export default function FeedScreen() {
   const load = useCallback(
     async (reset: boolean, from: string | null = null) => {
       try {
-        const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, district: (cities.length === 1 && district) || undefined, cursor: reset ? undefined : (from ?? undefined) });
+        const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, district: districtsKey || undefined, cursor: reset ? undefined : (from ?? undefined) });
         setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
         setCursor(page.nextCursor);
         setError(null);
@@ -56,7 +57,7 @@ export default function FeedScreen() {
         setRefreshing(false);
       }
     },
-    [query, category, citiesKey, district, free],
+    [query, category, citiesKey, districtsKey, free],
   );
 
   // Танланган ҳудудлар эслаб қолинади.
@@ -65,10 +66,12 @@ export default function FeedScreen() {
       const saved = (v ?? "").split(",").filter((r) => (REGIONS as readonly string[]).includes(r));
       if (saved.length) setCities(saved);
     });
+    void kv.get(DISTRICTS_KEY).then((v) => setDistricts((v ?? "").split(",").filter(Boolean)));
   }, []);
-  const pickCities = (next: string[]) => {
+  const pickCities = (next: string[], ds: string[]) => {
     setCities(next);
-    setDistrict("");
+    setDistricts(ds);
+    void kv.set(DISTRICTS_KEY, ds.join(","));
     void kv.set(REGIONS_KEY, next.join(","));
   };
 
@@ -95,10 +98,7 @@ export default function FeedScreen() {
         {t("alerts.tip")}
       </Text>
       <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
-      <RegionPicker value={cities} onChange={pickCities} />
-      {districts.length > 0 && (
-        <Chips value={district} onChange={setDistrict} options={[{ value: "", label: t("home.allDistricts") }, ...districts.map((d) => ({ value: d.id, label: d.label }))]} />
-      )}
+      <RegionPicker value={cities} onChange={pickCities} districts={districts} />
       <CategoryTiles value={category} onChange={pickCategory} free={free} onFree={pickFree} />
       {free && (
         <View style={{ marginBottom: 4 }}>
