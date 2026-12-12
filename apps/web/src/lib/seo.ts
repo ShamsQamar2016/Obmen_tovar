@@ -25,11 +25,16 @@ export function langUrl(path: string, lang: Lang): string {
 
 const HREFLANG: Record<Lang, string> = { uz: "uz-Cyrl", oz: "uz-Latn", ru: "ru", en: "en", zh: "zh-Hans" };
 
-/** canonical + hreflang (бир саҳифанинг бошқа тилдаги нусхалари). */
-export function alternates(path: string, lang: Lang): Metadata["alternates"] {
+/** Бир саҳифанинг ҳамма тилдаги манзиллари (hreflang → URL). */
+export function langAlternates(path: string): Record<string, string> {
   const languages: Record<string, string> = { "x-default": langUrl(path, DEFAULT_LANG) };
   for (const l of LANGS) languages[HREFLANG[l]] = langUrl(path, l);
-  return { canonical: langUrl(path, lang), languages };
+  return languages;
+}
+
+/** canonical + hreflang (бир саҳифанинг бошқа тилдаги нусхалари). */
+export function alternates(path: string, lang: Lang): Metadata["alternates"] {
+  return { canonical: langUrl(path, lang), languages: langAlternates(path) };
 }
 
 /** Сайт сервери API'дан маълумот олади (кеш билан). Хато бўлса null — саҳифа браузерда ўзи юклайди. */

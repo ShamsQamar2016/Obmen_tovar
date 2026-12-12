@@ -1,7 +1,7 @@
 import { CATEGORY_IDS } from "@obmen/shared";
 import type { MetadataRoute } from "next";
 import { landingHref } from "@/lib/links";
-import { serverApi, SITE_URL } from "@/lib/seo";
+import { langAlternates, serverApi, SITE_URL } from "@/lib/seo";
 
 /** Ҳар сафар сўралганда тайёрланади: сайт манзили (SITE_URL) ва эълонлар доим янги бўлсин. API жавоби 1 соат кешланади. */
 export const dynamic = "force-dynamic";
@@ -41,5 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   entries.push({ url: url("/download"), changeFrequency: "monthly", priority: 0.5 });
   entries.push({ url: url("/privacy"), changeFrequency: "yearly", priority: 0.1 }, { url: url("/terms"), changeFrequency: "yearly", priority: 0.1 });
-  return entries;
+  // Ҳар бир саҳифанинг русча, лотинча, инглизча ва хитойча нусхалари: Google уларни ҳам топсин
+  // (масалан, «обмен товаров» деб русча қидирганда русча саҳифа чиқсин).
+  return entries.map((e) => ({ ...e, alternates: { languages: langAlternates(e.url.slice(SITE_URL.length) || "/") } }));
 }
