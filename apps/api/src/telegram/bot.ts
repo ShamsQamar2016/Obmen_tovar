@@ -2,7 +2,7 @@ import { noMailer, type Mailer } from "../lib/mail";
 import { replyToFeedback } from "../services/feedback";
 import { Bot, InlineKeyboard, type Context } from "grammy";
 import type { User } from "@prisma/client";
-import { DEFAULT_LANG, LANGS, LANG_NAMES, isLang, makeT, translate, type Lang, type TKey } from "@obmen/shared";
+import { APP_NAME, DEFAULT_LANG, LANGS, LANG_NAMES, isLang, makeT, translate, type Lang, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
 import { HttpError } from "../lib/errors";
@@ -399,4 +399,8 @@ export async function setBotCommands(bot: Bot) {
     if (lang === "oz") continue;
     await bot.api.setMyCommands(commands(lang), { language_code: lang });
   }
+  // Ботнинг кўринадиган исми сайт ва илова номи билан бир хил бўлсин (манзили @… ўзгармайди).
+  // Telegram бу сўровни камдан-кам рухсат беради, шунинг учун фақат ном фарқ қилса юборилади.
+  const { name } = await bot.api.getMyName();
+  if (name !== APP_NAME) await bot.api.setMyName(APP_NAME);
 }

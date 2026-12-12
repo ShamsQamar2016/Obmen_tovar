@@ -25,8 +25,8 @@ export default async function HomePage() {
       {
         "@type": "Organization",
         "@id": `${SITE_URL}/#org`,
-        name: "Obmen Tovar",
-        alternateName: ["Обмен Товар", "Almashaman", "almashaman.uz"],
+        name: "Almashaman",
+        alternateName: ["Алмашаман", "almashaman.uz", "Obmen Tovar", "Обмен Товар"],
         url: SITE_URL,
         logo: `${SITE_URL}/logo-v2.png`,
         description: t(lang, "seo.homeDescription"),
@@ -35,8 +35,8 @@ export default async function HomePage() {
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
-        name: "Obmen Tovar",
-        alternateName: ["Обмен Товар", "Almashaman"],
+        name: "Almashaman",
+        alternateName: ["Алмашаман", "almashaman.uz", "Obmen Tovar", "Обмен Товар"],
         url: SITE_URL,
         inLanguage: ["uz-Cyrl", "uz-Latn", "ru", "en", "zh-Hans"],
         publisher: { "@id": `${SITE_URL}/#org` },

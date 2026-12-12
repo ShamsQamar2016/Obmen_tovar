@@ -96,7 +96,7 @@ export default function LoginScreen() {
     <ScrollView contentContainerStyle={{ padding: 24, alignItems: "stretch" }} keyboardShouldPersistTaps="handled">
       <View style={{ alignItems: "center", marginBottom: 20 }}>
         <BrandMark size={64} />
-        <Text style={[s.h1, { marginTop: 8 }]}>Obmen Tovar</Text>
+        <Text style={[s.h1, { marginTop: 8 }]}>Almashaman</Text>
         <Text style={[s.muted, { textAlign: "center", marginTop: 6, fontSize: 15 }]}>{t("login.text")}</Text>
       </View>
 

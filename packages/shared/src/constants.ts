@@ -1,6 +1,6 @@
 import type { TKey } from "./i18n";
 
-export const APP_NAME = "Obmen Tovar";
+export const APP_NAME = "Almashaman";
 
 export const CATEGORIES = [
   { id: "electronics", icon: "💻" },

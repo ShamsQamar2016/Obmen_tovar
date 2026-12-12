@@ -80,7 +80,7 @@ export default function TabsLayout() {
         ),
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Obmen Tovar", headerTitle: () => <BrandTitle />, tabBarLabel: t("nav.home") }} />
+      <Tabs.Screen name="index" options={{ title: "Almashaman", headerTitle: () => <BrandTitle />, tabBarLabel: t("nav.home") }} />
       <Tabs.Screen name="my" options={{ title: t("nav.myItems") }} />
       <Tabs.Screen name="new" options={{ title: t("nav.newItem"), tabBarLabel: t("nav.add") }} />
       <Tabs.Screen

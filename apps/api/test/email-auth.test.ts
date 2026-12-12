@@ -112,7 +112,7 @@ describe("паролни тиклаш", () => {
     const f = await post("/auth/password/forgot", { email: "ali@example.com" });
     expect(f.json()).toMatchObject({ ok: true });
     expect(mailer.sent).toHaveLength(1);
-    expect(mailer.sent[0].subject).toContain("Obmen Tovar");
+    expect(mailer.sent[0].subject).toContain("Almashaman");
     expect(mailer.sent[0].html).toContain('<a href="https://obmen.example.uz/reset-password?token=');
     const token = linkToken(mailer.sent[0].text);
 

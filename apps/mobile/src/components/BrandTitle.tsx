@@ -31,13 +31,13 @@ export function BrandMark({ size = 28, tile = true, color = BRAND_CLIP.green }: 
   );
 }
 
-/** Бош экран сарлавҳаси: белги + Obmen Tovar (сайт сарлавҳаси каби). */
+/** Бош экран сарлавҳаси: белги + Almashaman (сайт сарлавҳаси каби). */
 export function BrandTitle() {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }} accessibilityRole="header" accessibilityLabel="Obmen Tovar">
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }} accessibilityRole="header" accessibilityLabel="Almashaman">
       <BrandMark size={28} />
       <Text style={{ fontSize: 19, fontWeight: "800", color: colors.text }}>
-        Obmen <Text style={{ color: colors.brand }}>Tovar</Text>
+        Almash<Text style={{ color: colors.brand }}>aman</Text>
       </Text>
     </View>
   );

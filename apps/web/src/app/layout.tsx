@@ -15,8 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // Ўзбек (кирилл) ва рус тилида номи кириллча: одамлар «обмен товар» деб қидиради.
     title: { default: t(lang, "seo.homeTitle"), template: `%s | ${t(lang, "seo.brand")}` },
     description: t(lang, "seo.homeDescription"),
-    applicationName: "Obmen Tovar",
-    openGraph: { siteName: "Obmen Tovar", type: "website", locale: HTML_LANG[lang].replace("-", "_"), images: DEFAULT_OG_IMAGES },
+    applicationName: "Almashaman",
+    openGraph: { siteName: "Almashaman", type: "website", locale: HTML_LANG[lang].replace("-", "_"), images: DEFAULT_OG_IMAGES },
     twitter: { card: "summary_large_image" },
     // Қидирув тизимларида сайтни тасдиқлаш: Render → obmen-tovar-web → Environment'га берилган код қўйилади.
     verification: {

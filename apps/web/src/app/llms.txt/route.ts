@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 /** llms.txt — AI ассистентлари учун сайт ҳақида қисқа маълумот (https://llmstxt.org). */
 export function GET() {
   const cat = (id: string, l: "uz" | "ru" | "en") => translate(l, `cat.${id}` as TKey);
-  const body = `# Obmen Tovar
+  const body = `# Almashaman
 
-> Obmen Tovar (${SITE_URL}) — free barter platform in Uzbekistan: people swap things they don't need for things they want, without money. Обмен вещей в Узбекистане без денег. Ўзбекистонда буюмни буюмга пулсиз алмаштириш платформаси.
+> Almashaman (${SITE_URL}) — free barter platform in Uzbekistan: people swap things they don't need for things they want, without money. Обмен вещей в Узбекистане без денег. Ўзбекистонда буюмни буюмга пулсиз алмаштириш платформаси.
 
 - Posting a listing is free. Users publish an item (photos, description, region, what they want in return) and send each other swap offers; after both sides agree they chat and meet in person.
 - Languages: Uzbek (Cyrillic and Latin), Russian, English, Chinese. Add ?lang=ru, ?lang=en, ?lang=oz or ?lang=zh to any page URL.

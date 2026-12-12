@@ -86,7 +86,7 @@ export function Header() {
         <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-bold">
           <BrandMark size={32} />
           <span className="hidden whitespace-nowrap min-[400px]:inline">
-            Obmen <span className="text-brand">Tovar</span>
+            Almash<span className="text-brand">aman</span>
           </span>
         </Link>
         {user && (
@@ -226,7 +226,7 @@ export function Footer() {
     <footer className="mt-10 border-t border-stone-200/70">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-8 text-sm text-stone-500 sm:flex-row sm:justify-between">
         <span className="flex items-center gap-2 font-semibold text-stone-700">
-          <BrandMark size={24} /> Obmen <span className="-ml-1 text-brand">Tovar</span>
+          <BrandMark size={24} /> <span>Almash<span className="text-brand">aman</span></span>
         </span>
         <span>{t("app.tagline")}</span>
         <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">

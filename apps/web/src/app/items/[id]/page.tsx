@@ -62,7 +62,7 @@ export default async function ItemPage({ params }: Props) {
         datePublished: item.createdAt,
         dateModified: item.updatedAt,
         ...(item.photos[0] ? { primaryImageOfPage: { "@type": "ImageObject", url: item.photos[0] } } : {}),
-        isPartOf: { "@type": "WebSite", name: "Obmen Tovar" },
+        isPartOf: { "@type": "WebSite", name: "Almashaman" },
       },
     ],
   };

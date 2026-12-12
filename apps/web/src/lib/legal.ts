@@ -16,7 +16,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   uz: {
     title: "Махфийлик сиёсати",
     updated: "Охирги янгиланиш",
-    intro: "Obmen Tovar — буюмларни пулсиз алмашиш платформаси (сайт, мобил илова ва Telegram бот). Бу ерда қайси маълумотларингизни йиғишимиз ва улардан қандай фойдаланишимиз ёзилган.",
+    intro: "Almashaman — буюмларни пулсиз алмашиш платформаси (сайт, мобил илова ва Telegram бот). Бу ерда қайси маълумотларингизни йиғишимиз ва улардан қандай фойдаланишимиз ёзилган.",
     sections: [
       { h: "Қандай маълумот йиғамиз", items: [
         "Telegram орқали кирсангиз: Telegram ID, исм, username ва профиль расми.",
@@ -50,7 +50,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   oz: {
     title: "Maxfiylik siyosati",
     updated: "Oxirgi yangilanish",
-    intro: "Obmen Tovar — buyumlarni pulsiz almashish platformasi (sayt, mobil ilova va Telegram bot). Bu yerda qaysi maʼlumotlaringizni yigʻishimiz va ulardan qanday foydalanishimiz yozilgan.",
+    intro: "Almashaman — buyumlarni pulsiz almashish platformasi (sayt, mobil ilova va Telegram bot). Bu yerda qaysi maʼlumotlaringizni yigʻishimiz va ulardan qanday foydalanishimiz yozilgan.",
     sections: [
       { h: "Qanday maʼlumot yigʻamiz", items: [
         "Telegram orqali kirsangiz: Telegram ID, ism, username va profil rasmi.",
@@ -84,7 +84,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   ru: {
     title: "Политика конфиденциальности",
     updated: "Последнее обновление",
-    intro: "Obmen Tovar — платформа бесплатного обмена вещами (сайт, мобильное приложение и Telegram-бот). Здесь описано, какие данные мы собираем и как их используем.",
+    intro: "Almashaman — платформа бесплатного обмена вещами (сайт, мобильное приложение и Telegram-бот). Здесь описано, какие данные мы собираем и как их используем.",
     sections: [
       { h: "Какие данные мы собираем", items: [
         "При входе через Telegram: Telegram ID, имя, username и фото профиля.",
@@ -118,7 +118,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   en: {
     title: "Privacy Policy",
     updated: "Last updated",
-    intro: "Obmen Tovar is a free item-swapping platform (website, mobile app and Telegram bot). This page explains what data we collect and how we use it.",
+    intro: "Almashaman is a free item-swapping platform (website, mobile app and Telegram bot). This page explains what data we collect and how we use it.",
     sections: [
       { h: "What we collect", items: [
         "If you log in with Telegram: Telegram ID, name, username and profile photo.",
@@ -152,7 +152,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   zh: {
     title: "隐私政策",
     updated: "最后更新",
-    intro: "Obmen Tovar 是一个免费以物换物平台（网站、手机应用和 Telegram 机器人）。本页说明我们收集哪些数据以及如何使用。",
+    intro: "Almashaman 是一个免费以物换物平台（网站、手机应用和 Telegram 机器人）。本页说明我们收集哪些数据以及如何使用。",
     sections: [
       { h: "我们收集的数据", items: [
         "通过 Telegram 登录：Telegram ID、姓名、用户名和头像。",
@@ -189,15 +189,15 @@ export const TERMS: Record<Lang, LegalDoc> = {
   uz: {
     title: "Фойдаланиш шартлари",
     updated: "Охирги янгиланиш",
-    intro: "Obmen Tovar'дан фойдаланиш орқали сиз қуйидаги шартларга розилик билдирасиз.",
+    intro: "Almashaman'дан фойдаланиш орқали сиз қуйидаги шартларга розилик билдирасиз.",
     sections: [
       { h: "Платформа ҳақида", items: [
-        "Obmen Tovar одамларга буюмларини бир-бирига алмашишда ёрдам беради. Биз алмашувнинг томони эмасмиз ва буюмлар сифати учун жавоб бермаймиз.",
+        "Almashaman одамларга буюмларини бир-бирига алмашишда ёрдам беради. Биз алмашувнинг томони эмасмиз ва буюмлар сифати учун жавоб бермаймиз.",
         "Алмашув шартларини, учрашув жойи ва вақтини томонлар ўзаро келишади.",
         "Алмашув иккала томон «Ҳа, алмашув бўлди» деб тасдиқлагач якунланади. Бир томон тасдиқлаб, иккинчиси 3 кун ичида на тасдиқласа, на бекор қилса, алмашув ўзи якунланади (олдин Telegram орқали эслатма юборилади).",
       ]},
       { h: "Ёш чегараси", items: [
-        "Obmen Tovar'дан 16 ёшдан катталар фойдаланади. Биринчи киришда «Мен 16 ёшдан каттаман ва шартларга розиман» деб тасдиқлайсиз.",
+        "Almashaman'дан 16 ёшдан катталар фойдаланади. Биринчи киришда «Мен 16 ёшдан каттаман ва шартларга розиман» деб тасдиқлайсиз.",
         "16 ёшга тўлмаган фойдаланувчининг ҳисоби аниқланса, у ўчирилади.",
       ]},
       { h: "Тақиқланади", items: [
@@ -224,15 +224,15 @@ export const TERMS: Record<Lang, LegalDoc> = {
   oz: {
     title: "Foydalanish shartlari",
     updated: "Oxirgi yangilanish",
-    intro: "Obmen Tovar'dan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz.",
+    intro: "Almashaman'dan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz.",
     sections: [
       { h: "Platforma haqida", items: [
-        "Obmen Tovar odamlarga buyumlarini bir-biriga almashishda yordam beradi. Biz almashuvning tomoni emasmiz va buyumlar sifati uchun javob bermaymiz.",
+        "Almashaman odamlarga buyumlarini bir-biriga almashishda yordam beradi. Biz almashuvning tomoni emasmiz va buyumlar sifati uchun javob bermaymiz.",
         "Almashuv shartlarini, uchrashuv joyi va vaqtini tomonlar oʻzaro kelishadi.",
         "Almashuv ikkala tomon «Ha, almashuv boʻldi» deb tasdiqlagach yakunlanadi. Bir tomon tasdiqlab, ikkinchisi 3 kun ichida na tasdiqlasa, na bekor qilsa, almashuv oʻzi yakunlanadi (oldin Telegram orqali eslatma yuboriladi).",
       ]},
       { h: "Yosh chegarasi", items: [
-        "Obmen Tovar'dan 16 yoshdan kattalar foydalanadi. Birinchi kirishda «Men 16 yoshdan kattaman va shartlarga roziman» deb tasdiqlaysiz.",
+        "Almashaman'dan 16 yoshdan kattalar foydalanadi. Birinchi kirishda «Men 16 yoshdan kattaman va shartlarga roziman» deb tasdiqlaysiz.",
         "16 yoshga toʻlmagan foydalanuvchining hisobi aniqlansa, u oʻchiriladi.",
       ]},
       { h: "Taqiqlanadi", items: [
@@ -259,15 +259,15 @@ export const TERMS: Record<Lang, LegalDoc> = {
   ru: {
     title: "Условия использования",
     updated: "Последнее обновление",
-    intro: "Пользуясь Obmen Tovar, вы соглашаетесь со следующими условиями.",
+    intro: "Пользуясь Almashaman, вы соглашаетесь со следующими условиями.",
     sections: [
       { h: "О платформе", items: [
-        "Obmen Tovar помогает людям обмениваться вещами. Мы не являемся стороной обмена и не отвечаем за качество вещей.",
+        "Almashaman помогает людям обмениваться вещами. Мы не являемся стороной обмена и не отвечаем за качество вещей.",
         "Условия обмена, место и время встречи стороны согласуют между собой.",
         "Обмен завершается, когда обе стороны подтвердят «Да, обмен состоялся». Если одна сторона подтвердила, а другая в течение 3 дней не подтвердила и не отменила обмен, он завершается автоматически (перед этим приходят напоминания в Telegram).",
       ]},
       { h: "Возрастное ограничение", items: [
-        "Obmen Tovar — для пользователей старше 16 лет. При первом входе вы подтверждаете: «Мне больше 16 лет, и я согласен(на) с условиями».",
+        "Almashaman — для пользователей старше 16 лет. При первом входе вы подтверждаете: «Мне больше 16 лет, и я согласен(на) с условиями».",
         "Если выяснится, что пользователю нет 16 лет, аккаунт будет удалён.",
       ]},
       { h: "Запрещено", items: [
@@ -294,15 +294,15 @@ export const TERMS: Record<Lang, LegalDoc> = {
   en: {
     title: "Terms of Use",
     updated: "Last updated",
-    intro: "By using Obmen Tovar you agree to the following terms.",
+    intro: "By using Almashaman you agree to the following terms.",
     sections: [
       { h: "About the platform", items: [
-        "Obmen Tovar helps people swap items with each other. We are not a party to any swap and are not responsible for the quality of items.",
+        "Almashaman helps people swap items with each other. We are not a party to any swap and are not responsible for the quality of items.",
         "The parties agree on the swap terms, meeting place and time between themselves.",
         "A swap is completed when both parties confirm \"Yes, the swap happened\". If one party confirms and the other neither confirms nor cancels within 3 days, the swap is completed automatically (reminders are sent via Telegram first).",
       ]},
       { h: "Age limit", items: [
-        "Obmen Tovar is for people aged 16 and over. On first sign-in you confirm: “I am 16 or older and I agree to the Terms of Use”.",
+        "Almashaman is for people aged 16 and over. On first sign-in you confirm: “I am 16 or older and I agree to the Terms of Use”.",
         "If we find that a user is under 16, the account will be deleted.",
       ]},
       { h: "Not allowed", items: [
@@ -329,15 +329,15 @@ export const TERMS: Record<Lang, LegalDoc> = {
   zh: {
     title: "使用条款",
     updated: "最后更新",
-    intro: "使用 Obmen Tovar 即表示您同意以下条款。",
+    intro: "使用 Almashaman 即表示您同意以下条款。",
     sections: [
       { h: "关于平台", items: [
-        "Obmen Tovar 帮助人们互相交换物品。我们不是交换的任何一方，也不对物品质量负责。",
+        "Almashaman 帮助人们互相交换物品。我们不是交换的任何一方，也不对物品质量负责。",
         "交换条件、见面地点和时间由双方自行商定。",
         "双方都确认“是的，已完成交换”后，交换即完成。如果一方已确认，另一方在 3 天内既未确认也未取消，交换将自动完成（此前会通过 Telegram 发送提醒）。",
       ]},
       { h: "年龄限制", items: [
-        "Obmen Tovar 仅供16岁及以上用户使用。首次登录时，您需要确认“我已年满16岁，并同意使用条款”。",
+        "Almashaman 仅供16岁及以上用户使用。首次登录时，您需要确认“我已年满16岁，并同意使用条款”。",
         "如发现用户未满16岁，其账号将被删除。",
       ]},
       { h: "禁止行为", items: [

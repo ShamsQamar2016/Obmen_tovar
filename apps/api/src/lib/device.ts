@@ -1,9 +1,9 @@
-/** User-Agent'дан қисқа қурилма номи: «Android · Chrome», «iPhone · Safari», «Obmen Tovar иловаси (Android)». */
+/** User-Agent'дан қисқа қурилма номи: «Android · Chrome», «iPhone · Safari», «Almashaman иловаси (Android)». */
 export function deviceOf(ua: string | undefined): string {
   if (!ua) return "?";
   // React Native (илова) Android'да okhttp, iOS'да CFNetwork/Darwin орқали сўрайди.
-  if (/okhttp/i.test(ua)) return "Obmen Tovar app (Android)";
-  if (/CFNetwork|Darwin/i.test(ua) && !/Mozilla/i.test(ua)) return "Obmen Tovar app (iOS)";
+  if (/okhttp/i.test(ua)) return "Almashaman app (Android)";
+  if (/CFNetwork|Darwin/i.test(ua) && !/Mozilla/i.test(ua)) return "Almashaman app (iOS)";
   const os = /Android/i.test(ua)
     ? "Android"
     : /iPhone|iPad|iPod/i.test(ua)

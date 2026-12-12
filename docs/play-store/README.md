@@ -18,7 +18,7 @@ Play Console'даги ҳамма шакллар учун тайёр матнла
 
 | Майдон | Қиймат |
 |---|---|
-| App name | `Obmen Tovar — buyum almashish` (ru: `Obmen Tovar — обмен вещами`) |
+| App name | `Almashaman — buyum almashish` (ru: `Almashaman — обмен вещами`) |
 | Package | `uz.obmentovar.app` |
 | App or game | App |
 | Free or paid | Free |
@@ -44,7 +44,7 @@ Keraksiz buyumni keraklisiga almashtiring yoki tekinga bering. Pulsiz va oson.
 **Full description** (4000 белгигача):
 
 ```text
-Obmen Tovar — buyumni buyumga almashish va tekinga hadya qilish platformasi. Uyingizda turgan keraksiz narsani sizga kerakli narsaga almashtiring: pul shart emas.
+Almashaman — buyumni buyumga almashish va tekinga hadya qilish platformasi. Uyingizda turgan keraksiz narsani sizga kerakli narsaga almashtiring: pul shart emas.
 
 Qanday ishlaydi:
 • Buyumni rasmga oling — sun'iy intellekt sarlavha, toifa va tavsifni o'zi yozib beradi.
@@ -80,7 +80,7 @@ Ilova 16 yoshdan kattalar uchun. Sayt: almashaman.uz · Telegram kanal: @almasha
 **Full description:**
 
 ```text
-Obmen Tovar — площадка для обмена вещами и бесплатной отдачи. Поменяйте то, что пылится дома, на то, что вам действительно нужно: деньги не нужны.
+Almashaman — площадка для обмена вещами и бесплатной отдачи. Поменяйте то, что пылится дома, на то, что вам действительно нужно: деньги не нужны.
 
 Как это работает:
 • Сфотографируйте вещь — искусственный интеллект сам заполнит заголовок, категорию и описание.
@@ -127,7 +127,7 @@ Google текширувчиси Telegram'сиз ҳам кира олиши ке�
    - Any other information (инглизча):
 
 ```text
-Obmen Tovar is a barter and giveaway marketplace in Uzbekistan. Browsing works without signing in; signing in is needed to post a listing, make an offer, chat and save searches.
+Almashaman is a barter and giveaway marketplace in Uzbekistan. Browsing works without signing in; signing in is needed to post a listing, make an offer, chat and save searches.
 The interface language can be switched to English: tap the "🌐 UZ" button at the top of the home screen and choose "English".
 Sign in with the test account (no Telegram needed):
 1. Open the "Profile" tab and tap "Sign in with Google or email". The website opens in the browser.
@@ -154,7 +154,7 @@ Account deletion: "Profile" tab → "Delete account", or https://almashaman.uz/d
 | Can users request that some data is deleted without deleting the account? | Yes (эълонлар, расмлар, сақланган қидирувлар, сараланганлар ўчирилади) |
 
 **Data shared — ҳамма турлар учун No.** Anthropic (AI: эълон матни ва расмини текшириш, расмдан тўлдириш,
-таржима), Telegram (хабарномалар), Resend (хизмат хатлари) ва Render (сервер) маълумотни Obmen Tovar номидан
+таржима), Telegram (хабарномалар), Resend (хизмат хатлари) ва Render (сервер) маълумотни Almashaman номидан
 қайта ишлайди — Google қоидасида бу «service provider», «sharing» эмас. Таклифда бошқа одамга исм ва Telegram
 username кўриниши фойдаланувчининг ўзи бошлаган ҳаракат — бу ҳам «sharing» эмас.
 
