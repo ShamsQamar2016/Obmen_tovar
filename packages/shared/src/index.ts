@@ -6,3 +6,4 @@ export * from "./offers";
 export * from "./links";
 export * from "./brand";
 export * from "./channel";
+export * from "./safety";

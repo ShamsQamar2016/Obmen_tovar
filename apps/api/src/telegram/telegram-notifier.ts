@@ -1,7 +1,7 @@
 import type { Api, InlineKeyboard as KB } from "grammy";
 import { InlineKeyboard } from "grammy";
 import type { User } from "@prisma/client";
-import { AUTO_COMPLETE_DAYS, categoryLabel, regionLabel, searchLabel, tashkentDay, type TKey } from "@obmen/shared";
+import { AUTO_COMPLETE_DAYS, categoryLabel, isRisky, regionLabel, searchLabel, tashkentDay, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import { absUrl } from "../lib/serialize";
 import type { FullOffer, Notifier, NotifyEvent } from "./notifier";
@@ -127,6 +127,22 @@ export class TelegramNotifier implements Notifier {
       const photo = url && /^https:\/\//.test(url) && !/localhost/.test(url) ? url : null;
       return [{ to: ev.user, keyboard: kb, photo, text: lines.join("\n") }];
     }
+    if (ev.type === "wants_match") {
+      const { t, lang } = tFor(ev.user);
+      const it = ev.item;
+      const kb = new InlineKeyboard();
+      this.link(kb, t("bot.btnDetails"), `/items/${it.id}`);
+      const cut = (x: string, n: number) => (x.length > n ? `${x.slice(0, n - 1)}…` : x);
+      const lines = [
+        t("bot.wantsMatch", { mine: esc(cut(ev.mine.title, 60)), wants: esc(cut(ev.mine.wants ?? "", 80)) }),
+        "",
+        `${it.free ? `${esc(t("free.badge"))} · ` : ""}<b>${esc(it.title)}</b>`,
+        `📍 ${esc(regionLabel(it.city, lang))} · ${esc(categoryLabel(it.category, lang))}`,
+      ];
+      const url = absUrl(this.cfg.publicApiUrl, it.photos[0] ?? null);
+      const photo = url && /^https:\/\//.test(url) && !/localhost/.test(url) ? url : null;
+      return [{ to: ev.user, keyboard: kb, photo, text: lines.join("\n") }];
+    }
     if (ev.type === "item_pending" || ev.type === "item_approved") {
       const { t, lang } = tFor(ev.item.owner);
       const kb = new InlineKeyboard();
@@ -203,7 +219,7 @@ export class TelegramNotifier implements Notifier {
           .row()
           .text(t("bot.btnReply"), `rep:${o.id}`);
         this.link(kb, t("bot.btnDetails"), offerPath);
-        const msg = o.message ? `\n💬 <i>${esc(o.message)}</i>` : "";
+        const msg = o.message ? `\n💬 <i>${esc(o.message)}</i>${isRisky(o.message) ? `\n\n${esc(t("chat.riskWarning"))}` : ""}` : "";
         return [
           {
             to: o.toUser,
@@ -334,7 +350,7 @@ export class TelegramNotifier implements Notifier {
               offered: offeredQ(o, lang),
               target: q(o.targetItem.title, lang),
               text: esc(ev.message.text),
-            }),
+            }) + (isRisky(ev.message.text) ? `\n\n${esc(t("chat.riskWarning"))}` : ""),
           },
         ];
       }

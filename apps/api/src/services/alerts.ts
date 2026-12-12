@@ -28,8 +28,45 @@ export function matchesSearch(s: Filters, it: ItemText): boolean {
   return scriptVariants(q).some((v) => hay.includes(v));
 }
 
+/** «Нимага алмашаман» бўйича бир эълон эгасига 24 соатда юбориладиган хабарлар. */
+const PER_WANTS_DAILY = 3;
+
+/** Номдан маъно бермайдиган сўзлар (ҳолат, ранг, сотиш ҳақида) — улар бўйича мослик қидирмаймиз. */
+const STOP = new Set([
+  "янги", "эски", "яхши", "ҳолати", "ҳолатда", "аъло", "бепул", "текин", "текинга", "сотилади", "сотаман", "алмашаман",
+  "алмашиш", "алмашув", "учун", "билан", "катта", "кичик", "жуда", "оригинал", "комплект",
+  "yangi", "eski", "yaxshi", "holati", "holatda", "bepul", "tekin", "tekinga", "sotiladi", "almashaman", "almashish", "uchun", "bilan",
+  "новый", "новая", "новое", "новые", "старый", "хороший", "хорошее", "состояние", "состоянии", "отличное", "отличном",
+  "продаю", "продам", "меняю", "обмен", "отдам", "отдаю", "даром", "бесплатно", "срочно", "оригинал", "комплект",
+  "чёрный", "черный", "белый", "красный", "синий", "серый", "розовый", "зелёный", "зеленый", "детский", "детская", "детские",
+  "with", "used", "good", "size", "free", "black", "white", "kids",
+]);
+
+/** Эълон номидаги маъноли сўзлар илдизи (кирилл ва лотинда): «Велосипед Stels» → велоси, velosi, stels, стелс. */
+export function titleStems(titles: string[]): string[] {
+  const out = new Set<string>();
+  for (const title of titles) {
+    for (const raw of title.toLowerCase().match(/[\p{L}ʻ'‘]+/gu) ?? []) {
+      const w = raw.replace(/[ʻ'‘]/g, "'");
+      if ([...w.replace(/'/g, "")].length < 4 || STOP.has(w)) continue;
+      // Қўшимчалар фарқ қилмасин: «китоблар» ва «китоб», «велосипеди» ва «велосипедга», «коляска» ва «коляску».
+      const ch = [...w];
+      const stem = ch.length >= 6 ? ch.slice(0, Math.max(5, ch.length - 3)).join("") : w;
+      for (const v of scriptVariants(stem)) if ([...v].length >= 4) out.add(v);
+    }
+  }
+  return [...out];
+}
+
+/** Эълоннинг асл номи ва AI таржималари (бошқа тилда ёзилган «нимага алмашаман» билан ҳам солиштириш учун). */
+function allTitles(it: Pick<Item, "title" | "translations">): string[] {
+  const tr = (it.translations ?? {}) as Record<string, { title?: string } | undefined>;
+  return [it.title, ...Object.values(tr).map((v) => v?.title ?? "")].filter(Boolean);
+}
+
 /**
- * «Хабар бер»: янги эълонларни сақланган қидирувлар билан солиштиради ва мос келганларга хабар беради.
+ * «Хабар бер»: янги эълонларни сақланган қидирувлар ва бошқаларнинг «нимага алмашаман» майдони билан
+ * солиштиради ва мос келганларга Telegram'да хабар беради.
  * Фонда ҳар 2 дақиқада ишлайди.
  */
 export class SearchAlerts {
@@ -71,6 +108,32 @@ export class SearchAlerts {
         });
         notified.add(s.userId);
         events.push({ type: "search_match", user: s.user as User, item, search: s });
+      }
+      // «Нимага алмашаман» майдонида шу буюмни сўраган эълонлар эгаларига ҳам (алоҳида созламасиз).
+      const stems = titleStems(allTitles(item));
+      if (stems.length) {
+        const wanting = await db.item.findMany({
+          where: {
+            status: "ACTIVE",
+            ownerId: { not: item.ownerId },
+            owner: { isBlocked: false, telegramId: { not: null }, notifyTelegram: true },
+            OR: stems.map((st) => ({ wants: { contains: st, mode: "insensitive" as const } })),
+          },
+          include: { owner: true },
+          orderBy: { createdAt: "desc" },
+          take: 100,
+        });
+        for (const mine of wanting) {
+          if (notified.has(mine.ownerId) || !mine.wants) continue;
+          const fresh = !mine.wantsAlertAt || now - mine.wantsAlertAt.getTime() > DAY_MS;
+          if (!fresh && mine.wantsAlertCount >= PER_WANTS_DAILY) continue;
+          await db.item.update({
+            where: { id: mine.id },
+            data: fresh ? { wantsAlertAt: new Date(now), wantsAlertCount: 1 } : { wantsAlertCount: { increment: 1 } },
+          });
+          notified.add(mine.ownerId);
+          events.push({ type: "wants_match", user: mine.owner, item, mine });
+        }
       }
       await db.item.update({ where: { id: item.id }, data: { alertState: 1 } });
     }

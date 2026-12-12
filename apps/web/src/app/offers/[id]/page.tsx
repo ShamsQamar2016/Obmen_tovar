@@ -1,6 +1,6 @@
 "use client";
 
-import { describeCash, type Message, type Offer, tashkentDay } from "@obmen/shared";
+import { describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -110,14 +110,19 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
             </div>
           </div>
         )}
+        {offer.message && offer.fromUser.id !== meId && isRisky(offer.message) && <RiskWarning text={t("chat.riskWarning")} />}
         {messages.map((m) => (
-          <div key={m.id} className={`flex ${m.senderId === meId ? "justify-end" : "justify-start"}`}>
+          <div key={m.id}>
+          <div className={`flex ${m.senderId === meId ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[80%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm ${m.senderId === meId ? "rounded-br-sm bg-brand text-white" : "rounded-bl-sm bg-stone-100"}`}>
               {m.text}
               <div className={`mt-0.5 text-right text-[10px] ${m.senderId === meId ? "text-white/70" : "text-stone-400"}`}>
                 {new Date(m.createdAt).toLocaleTimeString(lang === "zh" ? "zh-CN" : "ru-RU", { hour: "2-digit", minute: "2-digit" })}
               </div>
             </div>
+          </div>
+          {/* Суҳбатдош олдиндан тўлов, карта, SMS код ёки бегона ҳавола ҳақида ёзса — огоҳлантириш. */}
+          {m.senderId !== meId && isRisky(m.text) && <RiskWarning text={t("chat.riskWarning")} />}
           </div>
         ))}
         {!messages.length && !offer.message && <p className="py-6 text-center text-sm text-stone-400">{t("chat.empty")}</p>}
@@ -277,5 +282,13 @@ export default function OfferPage() {
 
       <Chat offer={offer} meId={user.id} />
     </div>
+  );
+}
+
+function RiskWarning({ text }: { text: string }) {
+  return (
+    <p role="alert" className="mr-auto mt-1 max-w-[80%] rounded-xl bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900 ring-1 ring-amber-300">
+      {text}
+    </p>
   );
 }

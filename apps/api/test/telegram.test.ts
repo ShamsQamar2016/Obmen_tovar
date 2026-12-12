@@ -53,6 +53,8 @@ const item = (id: string, title: string, owner: ReturnType<typeof user>) => ({
   channelTries: 0,
   channelFmt: 2,
   alertState: 1,
+  wantsAlertAt: null,
+  wantsAlertCount: 0,
   channelGroupId: null,
   channelThreadId: null,
   ownerId: owner.id,
@@ -125,6 +127,14 @@ describe("Telegram хабарлари", () => {
     expect(out.to.id).toBe("b");
     expect(out.text).toContain("Ali &lt;b&gt;");
     expect(out.text).toContain("&lt;script&gt;");
+  });
+
+  it("хабарда олдиндан тўлов ёки карта сўралса — огоҳлантириш қўшилади", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const msg = (text: string) =>
+      n.build({ type: "message", offer: offer(), message: { id: "m", offerId: "o1", senderId: "a", text, createdAt: new Date() } })[0].text;
+    expect(msg("Олдиндан пул ташланг: 8600 1234 5678 9012")).toContain("⚠️");
+    expect(msg("Эртага соат 5 да учрашамиз")).not.toContain("⚠️");
   });
 
   it("алмашув якунланганда иккала томонга хабар", () => {

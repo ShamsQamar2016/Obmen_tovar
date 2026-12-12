@@ -118,6 +118,9 @@ model Item {
   channelThreadId Int?
   /// «Хабар бер» (сақланган қидирувлар) учун текширилганми: 0 — навбатда, 1 — текширилди, 2 — ўтказиб юборилди.
   alertState      Int        @default(0)
+  /// «Нимага алмашаман» бўйича хабарлар: шу эълон эгасига 24 соатда юборилгани (кўп бўлса — безовта қилмаймиз).
+  wantsAlertAt    DateTime?
+  wantsAlertCount Int        @default(0)
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 

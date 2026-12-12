@@ -38,6 +38,8 @@ export type NotifyEvent =
   | { type: "channel_comment"; item: Item & { owner: User }; author: string; text: string; url: string | null }
   /** «Хабар бер»: сақланган қидирувга мос янги эълон чиқди — қидирув эгасига. */
   | { type: "search_match"; user: User; item: Item & { owner: User }; search: SavedSearch }
+  /** Бошқа одам эълонида «нимага алмашаман» га шу буюмни ёзган (mine — ўша одамнинг эълони). */
+  | { type: "wants_match"; user: User; item: Item & { owner: User }; mine: Item }
   /** Янги шикоят — админларга. */
   | { type: "report_new"; admins: User[]; report: ReportFull }
   /** Админга янги мурожаат (сайт/илова шаклидан). */

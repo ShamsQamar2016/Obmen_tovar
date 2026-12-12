@@ -1,4 +1,4 @@
-import { HTML_LANG, describeCash, type Message, type Offer, tashkentDay } from "@obmen/shared";
+import { HTML_LANG, describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -82,11 +82,20 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
     }
   }
 
-  const bubble = (mine: boolean, body: React.ReactNode, key: string, tint?: string) => (
+  // warn: суҳбатдош олдиндан тўлов, карта, SMS код ёки бегона ҳавола ҳақида ёзди — остида огоҳлантириш.
+  const bubble = (mine: boolean, body: React.ReactNode, key: string, tint?: string, warn?: boolean) => (
     <View key={key} style={{ alignItems: mine ? "flex-end" : "flex-start" }}>
       <View style={{ maxWidth: "82%", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: tint ?? (mine ? colors.brand : "#f0efee") }}>
         {body}
       </View>
+      {warn && !mine ? (
+        <Text
+          accessibilityRole="alert"
+          style={{ maxWidth: "82%", marginTop: 4, backgroundColor: "#fffbeb", borderColor: "#fcd34d", borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, lineHeight: 17, color: "#78350f" }}
+        >
+          {t("chat.riskWarning")}
+        </Text>
+      ) : null}
     </View>
   );
 
@@ -102,6 +111,7 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
             </>,
             "intro",
             colors.amberSoft,
+            isRisky(offer.message),
           )
         : null}
       {messages.map((m) =>
@@ -114,6 +124,8 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
             </Text>
           </>,
           m.id,
+          undefined,
+          isRisky(m.text),
         ),
       )}
       {!messages.length && !offer.message && <Text style={[s.muted, { textAlign: "center", paddingVertical: 12 }]}>{t("chat.empty")}</Text>}

@@ -851,4 +851,6 @@ export const oz: Dict = {
   "share.copied": "Havola nusxalandi",
   "share.text": "Almashaman'da shu eʼlonni koʻring:",
   "alerts.tip": "🔔 Kerakli buyumni qidiring, masalan «velosiped». Yangisi chiqsa, Telegram'ga xabar beramiz.",
+  "chat.riskWarning": "⚠️ Ehtiyot boʻling: oldindan pul oʻtkazmang, karta maʼlumoti va SMS kodni hech kimga aytmang, begona havolalarni ochmang. Buyumni uchrashib, koʻrib oling.",
+  "bot.wantsMatch": "🔔 «{mine}» eʼloningizda «{wants}» ga almashaman deb yozgansiz. Shunga mos eʼlon chiqdi:",
 };

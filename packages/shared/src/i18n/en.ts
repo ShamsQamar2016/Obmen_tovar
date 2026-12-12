@@ -844,4 +844,6 @@ export const en: Dict = {
   "share.copied": "Link copied",
   "share.text": "Check out this listing on Almashaman:",
   "alerts.tip": "🔔 Search for what you need, e.g. “bicycle”. When a new one appears, we'll message you on Telegram.",
+  "chat.riskWarning": "⚠️ Be careful: don't send money in advance, never share card details or SMS codes, and don't open unknown links. Meet in person and check the item first.",
+  "bot.wantsMatch": "🔔 In your listing «{mine}» you said you'd swap it for «{wants}». A matching listing has appeared:",
 };
