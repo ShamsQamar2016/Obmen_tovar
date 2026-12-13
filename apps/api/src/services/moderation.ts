@@ -33,22 +33,29 @@ export async function withdrawItems(
   for (const o of accepted) {
     await tx.offer.update({ where: { id: o.id }, data: { status: "CANCELLED", fromConfirmed: false, toConfirmed: false } });
     await releaseReserved(tx, o, itemIds);
-    events.push({ type: "offer_moderated", offer: await tx.offer.findUniqueOrThrow({ where: { id: o.id }, include: offerInclude }), leftUserId });
+    events.push({
+      type: "offer_moderated",
+      offer: await tx.offer.findUniqueOrThrow({ where: { id: o.id }, include: offerInclude }),
+      leftUserId,
+      withdrawnIds: itemIds,
+    });
   }
   await tx.item.updateMany({ where: { id: { in: itemIds } }, data: { status } });
   return events;
 }
 
-export async function removeItem(db: Db, adminId: string, itemId: string): Promise<NotifyEvent[]> {
+export async function removeItem(db: Db, adminId: string, itemId: string, reason?: string): Promise<NotifyEvent[]> {
   return db.$transaction(async (tx) => {
     const item = await tx.item.findUnique({ where: { id: itemId } });
     if (!item || item.status === "DELETED") throw notFound("err.itemNotFound");
     if (item.status === "REMOVED") return [];
+    // Сабаб берилмаса (админ олиб ташлади) — очиқ шикоятдаги сабаб, эгасига айтилади.
+    reason ??= (await tx.report.findFirst({ where: { itemId, status: "OPEN" }, orderBy: { createdAt: "asc" } }))?.reason;
     const events = await withdrawItems(tx, [itemId], "REMOVED", adminId);
     // Ҳал бўлган шикоятлар ёпилади.
     await tx.report.updateMany({ where: { itemId, status: "OPEN" }, data: { status: "RESOLVED", resolvedAt: new Date() } });
     const updated = await tx.item.findUniqueOrThrow({ where: { id: itemId }, include: { owner: true } });
-    events.push({ type: "item_removed", item: updated });
+    events.push({ type: "item_removed", item: updated, reason });
     return events;
   });
 }

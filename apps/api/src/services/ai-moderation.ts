@@ -68,7 +68,7 @@ export class AiModeration {
     const events: NotifyEvent[] = [];
 
     if (verdict.decision === "remove") {
-      events.push(...(await removeItem(db, item.ownerId, item.id)));
+      events.push(...(await removeItem(db, item.ownerId, item.id, verdict.reason)));
     } else if (verdict.religious && item.status !== "PENDING" && !item.approvedAt) {
       const admins = await findAdmins(db, cfg);
       events.push(...(await holdForApproval(db, admins, item.id, `🕌 AI: ${verdict.note}`)));

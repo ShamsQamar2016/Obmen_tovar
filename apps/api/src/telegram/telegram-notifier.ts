@@ -100,7 +100,10 @@ export class TelegramNotifier implements Notifier {
       const { t, lang } = tFor(ev.item.owner);
       const kb = new InlineKeyboard();
       this.link(kb, t("bot.btnTerms"), "/terms");
-      return [{ to: ev.item.owner, force: true, keyboard: kb, text: t("bot.itemRemoved", { title: q(ev.item.title, lang) }) }];
+      // «Бошқа» сабаби ҳеч нарса демайди — ёзилмайди.
+      const why = ev.reason && ev.reason !== "OTHER" ? ` ${t("bot.itemRemovedReason", { reason: t(`report.reason.${ev.reason}` as TKey) })}` : "";
+      const text = `${t("bot.itemRemoved", { title: q(ev.item.title, lang) })}${why}\n\n${t("bot.itemRemovedAppeal")}`;
+      return [{ to: ev.item.owner, force: true, keyboard: kb, text }];
     }
     if (ev.type === "channel_comment") {
       const { t, lang } = tFor(ev.item.owner);
@@ -206,7 +209,9 @@ export class TelegramNotifier implements Notifier {
         .filter((u) => u.id !== left)
         .map((u) => {
           const { t, lang } = tFor(u);
-          const key = left ? "bot.tradePartnerLeft" : "bot.tradeModerated";
+          // Кимнинг буюми олиб ташланган бўлса — ўзига «эълонингиз кўринмайди», шеригига «буюмингиз ўзингизда».
+          const own = u.id === o.fromUserId ? o.offeredItemId : o.targetItemId;
+          const key = left ? "bot.tradePartnerLeft" : own && ev.withdrawnIds?.includes(own) ? "bot.tradeModeratedOwn" : "bot.tradeModerated";
           return { to: u, text: t(key, { offered: offeredQ(o, lang), target: q(o.targetItem.title, lang) }) };
         });
     }

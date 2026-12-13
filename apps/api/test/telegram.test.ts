@@ -252,9 +252,16 @@ describe("Telegram хабарлари", () => {
     expect(removed.to.id).toBe(o.targetItem.owner.id);
     expect(removed.force).toBe(true);
     expect(removed.text).toContain("олиб ташланди");
+    expect(removed.text).toContain("админ қайта кўриб чиқади");
+    expect(removed.text).not.toContain("Сабаб");
+    const [why] = n.build({ type: "item_removed", item: o.targetItem, reason: "PROHIBITED" });
+    expect(why.text).toContain("Сабаб: Тақиқланган буюм.");
 
-    const outs = n.build({ type: "offer_moderated", offer: o });
+    const outs = n.build({ type: "offer_moderated", offer: o, withdrawnIds: [o.targetItemId] });
     expect(outs.map((x) => x.to.id).sort()).toEqual([o.fromUser.id, o.toUser.id].sort());
+    // Эълони олиб ташланган эгасига — ўз хабари, шеригига — «буюмингиз ўзингизда».
+    expect(outs.find((x) => x.to.id === o.toUser.id)!.text).toContain("эълонингиз ҳозир сайтда кўринмайди");
+    expect(outs.find((x) => x.to.id === o.fromUser.id)!.text).toContain("Буюмингиз ўзингизда");
 
     const admin = { ...user("adm", "Админ", 42, null, "uz") };
     const report = { id: "r1", reporterId: o.fromUser.id, targetId: o.toUser.id, itemId: o.targetItem.id, reviewId: null, reason: "FRAUD" as const, text: "<b>пул сўради</b>", status: "OPEN" as const, createdAt: new Date(), resolvedAt: null, reporter: o.fromUser, target: o.toUser, item: o.targetItem, review: null };

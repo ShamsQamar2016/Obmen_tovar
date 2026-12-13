@@ -34,9 +34,11 @@ export type NotifyEvent =
   | { type: "review_new"; offer: FullOffer; review: Review & { author: User } }
   /** Модератор келишилган алмашувни бекор қилди (буюм олиб ташланди ёки томон блокланди). */
   /** leftUserId — шерик ҳисобини ўчирган: хабар фақат иккинчи томонга боради. */
-  | { type: "offer_moderated"; offer: FullOffer; leftUserId?: string }
+  /** withdrawnIds — муомаладан чиқарилган буюмлар (эгасига бошқача хабар). */
+  | { type: "offer_moderated"; offer: FullOffer; leftUserId?: string; withdrawnIds?: string[] }
   /** Модератор эълонни олиб ташлади — эгасига. */
-  | { type: "item_removed"; item: Item & { owner: User } }
+  /** reason — шикоят/AI тоифаси (SPAM, PROHIBITED…), эгасига «Сабаб:» қатори учун. */
+  | { type: "item_removed"; item: Item & { owner: User }; reason?: string }
   /** Эълон админ рухсатини кутяпти (диний адабиёт) — эгасига. */
   | { type: "item_pending"; item: Item & { owner: User } }
   /** Админ эълонни тасдиқлади — эгасига. */
