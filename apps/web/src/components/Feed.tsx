@@ -10,6 +10,7 @@ import { RegionPicker } from "@/components/RegionPicker";
 import { SearchSuggest } from "@/components/SearchSuggest";
 import { Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
+import { TILT_CLASS, tiltHandlers } from "@/lib/tilt";
 import { useI18n } from "@/lib/i18n";
 import { landingHref } from "@/lib/links";
 
@@ -247,15 +248,17 @@ function CategoryTiles({
               aria-current={active ? "true" : undefined}
               className="group flex flex-col items-center gap-1.5 text-center"
             >
+              {/* 3D «тугма»: остида қалинлик, босганда ботади; танлангани кўтарилиб, яшил нур билан ажралиб туради. */}
               <span
-                className={`flex aspect-square w-full max-w-[76px] items-center justify-center rounded-2xl text-[32px] transition duration-200 ${
+                {...tiltHandlers(14)}
+                className={`flex aspect-square w-full max-w-[76px] items-center justify-center rounded-2xl text-[32px] transition-[translate,scale,box-shadow,background-color,transform] duration-200 ease-out ${TILT_CLASS} ${
                   active
-                    ? "bg-emerald-50 shadow-md shadow-emerald-900/10 ring-2 ring-brand"
-                    : "bg-white shadow-sm ring-1 ring-stone-200 group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:ring-stone-300"
+                    ? "-translate-y-1 scale-[1.06] bg-gradient-to-b from-emerald-50 to-emerald-100 shadow-[0_4px_0_#15803d,0_14px_22px_-8px_rgba(22,163,74,0.55)] ring-2 ring-brand group-active:translate-y-0 group-active:shadow-[0_1px_0_#15803d]"
+                    : "bg-white shadow-[0_3px_0_#e7e5e4,0_6px_12px_-6px_rgba(0,0,0,0.12)] ring-1 ring-stone-200 group-hover:-translate-y-0.5 group-hover:ring-stone-300 group-active:translate-y-[2px] group-active:scale-95 group-active:shadow-[0_1px_0_#e7e5e4]"
                 }`}
               >
                 {c.id ? (
-                  <span className="transition-transform duration-200 group-hover:scale-110">{c.icon}</span>
+                  <span className={`transition-transform duration-200 [transform:translateZ(18px)] ${active ? "scale-115" : "group-hover:scale-110"}`}>{c.icon}</span>
                 ) : (
                   <svg viewBox="0 0 24 24" className="h-8 w-8 text-stone-800" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" aria-hidden>
                     <rect x="3.5" y="3.5" width="7" height="7" rx="2" />

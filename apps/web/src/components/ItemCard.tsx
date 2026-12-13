@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/lib/auth";
 import { HeartButton } from "@/lib/favorites";
 import { useI18n } from "@/lib/i18n";
+import { TILT_CLASS, tiltHandlers } from "@/lib/tilt";
 import { ItemBadge } from "./ui";
 
 export function ItemPhoto({ item, className = "" }: { item: Item; className?: string }) {
@@ -41,7 +42,10 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
   const { user } = useAuth();
   const mine = user?.id === item.owner.id;
   return (
-    <div className="card group relative overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10">
+    <div
+      {...tiltHandlers(6)}
+      className={`card group relative overflow-hidden transition-[translate,scale,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10 active:scale-[0.98] ${TILT_CLASS}`}
+    >
       <Link href={`/items/${item.id}`} className="block">
         <div className="relative aspect-[4/3] overflow-hidden">
           <ItemPhoto item={item} className="h-full w-full transition group-hover:scale-105" />

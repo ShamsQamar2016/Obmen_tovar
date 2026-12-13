@@ -1,12 +1,13 @@
 import { districtName, itemText, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { Animated, Text, View } from "react-native";
 import { Pressable } from "./Pressable";
 import { BrandMark } from "./BrandTitle";
 import { useAuth } from "../lib/auth";
 import { HeartButton } from "../lib/favorites";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
+import { usePress3D } from "../lib/press3d";
 import { ItemBadge, ItemPhoto, s } from "./ui";
 
 /** Расмнинг пастки чап бурчагидаги кичик, оч белги: 🎁 — текинга берилади, скрепка (бренд белгиси) — алмашиш учун. */
@@ -27,8 +28,16 @@ export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolea
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const mine = user?.id === item.owner.id;
+  // Босганда карточка бироз ботади (3D), қўйиб юборилганда қайтади.
+  const press = usePress3D(0.5);
   return (
-    <Pressable onPress={() => router.push(`/items/${item.id}`)} style={({ pressed }) => [s.card, { flex: 1, overflow: "hidden", opacity: pressed ? 0.9 : 1 }]}>
+    <Animated.View style={[{ flex: 1 }, press.style]}>
+    <Pressable
+      onPress={() => router.push(`/items/${item.id}`)}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      style={[s.card, { flex: 1, overflow: "hidden" }]}
+    >
       <View>
         <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 4 / 3 }} />
         <View pointerEvents="none" style={{ position: "absolute", left: 6, bottom: 6 }}>
@@ -49,5 +58,6 @@ export function ItemCard({ item, showStatus }: { item: Item; showStatus?: boolea
         </View>
       </View>
     </Pressable>
+    </Animated.View>
   );
 }
