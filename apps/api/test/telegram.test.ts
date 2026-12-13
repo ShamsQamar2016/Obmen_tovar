@@ -76,6 +76,7 @@ function offer(langA = "uz", langB = "uz"): FullOffer {
     cashTopUp: 50000,
     message: "Салом",
     status: "PENDING",
+    closeReason: null,
     fromConfirmed: false,
     toConfirmed: false,
     fromHidden: false,

@@ -1,4 +1,4 @@
-import { HTML_LANG, describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
+import { HTML_LANG, closedReasonText, describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, ScrollView, Text, TextInput, View } from "react-native";
@@ -201,7 +201,7 @@ function OfferView() {
     <KeyboardSafe>
       <ScrollView contentContainerStyle={{ padding: 14, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: "flex-end" }}>
-          <OfferBadge status={offer.status} />
+          <OfferBadge status={offer.status} closeReason={offer.closeReason} />
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Side offer={offer} which="offered" caption={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} />
@@ -268,7 +268,7 @@ function OfferView() {
               )}
             </View>
           )}
-          {(offer.status === "REJECTED" || offer.status === "CANCELLED") && <Text style={[s.muted, { textAlign: "center" }]}>{t("offer.closed")}</Text>}
+          {(offer.status === "REJECTED" || offer.status === "CANCELLED") && <Text style={[s.muted, { textAlign: "center" }]}>{closedReasonText(offer, lang) ?? t("offer.closed")}</Text>}
         </View>
 
         {offer.status === "COMPLETED" && <TradeReview offer={offer} meId={user.id} onSaved={(r) => setData({ ...offer, myReview: r })} />}

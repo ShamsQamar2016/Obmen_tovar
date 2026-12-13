@@ -307,7 +307,7 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
               <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{o.offeredItem ? o.offeredItem.title : o.fromUser.name}</Text>
               <Text numberOfLines={1} style={s.muted}>{o.offeredItem ? o.fromUser.name : t("free.request")} · {timeAgo(o.createdAt, lang)}</Text>
             </View>
-            <OfferBadge status={o.status} />
+            <OfferBadge status={o.status} closeReason={o.closeReason} />
           </Pressable>
         ))
       ) : (

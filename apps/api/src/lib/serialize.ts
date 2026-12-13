@@ -88,6 +88,7 @@ export class Serializer {
     return {
       id: o.id,
       status: o.status,
+      closeReason: (o.closeReason as Offer["closeReason"]) ?? null,
       cashTopUp: o.cashTopUp,
       message: o.message,
       fromConfirmed: o.fromConfirmed,

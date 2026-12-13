@@ -73,9 +73,18 @@ export interface ItemDeal {
   partnerConfirmed: boolean;
 }
 
+/**
+ * Таклиф ўзи ёпилганининг сабаби: traded — буюм бошқа алмашувга кетди; withdrawn — эгаси эълонни яширди/ўчирди
+ * (ёки ҳисобини ўчирди); removed — эълон сайтда йўқ (админ/AI, текширув); changed — эгаси эълонни ўзгартирди
+ * (уй ҳайвонлари тоифаси); notFree — буюм энди текин эмас.
+ */
+export type CloseReason = "traded" | "withdrawn" | "removed" | "changed" | "notFree";
+
 export interface Offer {
   id: string;
   status: OfferStatus;
+  /** Тизим ўзи ёпган бўлса (эгаси рад этмаган) — сабаби. */
+  closeReason?: CloseReason | null;
   cashTopUp: number;
   message: string | null;
   fromConfirmed: boolean;

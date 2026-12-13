@@ -26,12 +26,13 @@ export async function withdrawItems(
 ): Promise<NotifyEvent[]> {
   if (!itemIds.length) return [];
   // Эгаси ўзи ҳисобини ўчирса — «олиб қўйди»; админ/AI ёки текширув — «сайтда йўқ».
-  const events = await closeOpenOffersForItems(tx, itemIds, null, actorId, leftUserId ? "withdrawn" : "removed");
+  const reason = leftUserId ? "withdrawn" : "removed";
+  const events = await closeOpenOffersForItems(tx, itemIds, null, actorId, reason);
   const accepted = await tx.offer.findMany({
     where: { status: "ACCEPTED", OR: [{ targetItemId: { in: itemIds } }, { offeredItemId: { in: itemIds } }] },
   });
   for (const o of accepted) {
-    await tx.offer.update({ where: { id: o.id }, data: { status: "CANCELLED", fromConfirmed: false, toConfirmed: false } });
+    await tx.offer.update({ where: { id: o.id }, data: { status: "CANCELLED", fromConfirmed: false, toConfirmed: false, closeReason: reason } });
     await releaseReserved(tx, o, itemIds);
     events.push({
       type: "offer_moderated",

@@ -181,7 +181,7 @@ function Row({
           <Text numberOfLines={1} style={s.muted}>{incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}</Text>
           {cash && <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>💰 {cash}</Text>}
           <View style={{ marginTop: 4 }}>
-            <OfferBadge status={o.status} />
+            <OfferBadge status={o.status} closeReason={o.closeReason} />
           </View>
           {progress && <Text style={{ marginTop: 4, fontSize: 12, fontWeight: "600", color: colors.brand }}>{progress}</Text>}
         </View>

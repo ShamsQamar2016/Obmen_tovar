@@ -167,6 +167,8 @@ model Offer {
   cashTopUp        Int         @default(0)
   message          String?
   status           OfferStatus @default(PENDING)
+  /// Тизим ўзи ёпган бўлса — сабаби (CloseReason: traded, withdrawn, removed, changed, notFree).
+  closeReason      String?
   fromConfirmed    Boolean     @default(false)
   toConfirmed      Boolean     @default(false)
   /// Архивдаги таклифни томонлардан бири ўз рўйхатидан ўчирган (иккинчи томонда қолади).

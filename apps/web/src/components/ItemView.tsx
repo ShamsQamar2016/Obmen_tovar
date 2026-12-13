@@ -482,7 +482,7 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
                   <div className="truncate font-medium">{o.offeredItem ? o.offeredItem.title : o.fromUser.name}</div>
                   <div className="text-xs text-stone-500">{o.offeredItem ? o.fromUser.name : t("free.request")} · {timeAgo(o.createdAt, lang)}</div>
                 </div>
-                <OfferBadge status={o.status} />
+                <OfferBadge status={o.status} closeReason={o.closeReason} />
               </Link>
             ))}
           </div>

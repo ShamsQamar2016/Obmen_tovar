@@ -63,10 +63,10 @@ export async function closeOpenOffersForItems(
   const events: NotifyEvent[] = [];
   for (const o of others) {
     if (itemIds.includes(o.targetItemId)) {
-      const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "REJECTED" }, include: offerInclude });
+      const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "REJECTED", closeReason: reason }, include: offerInclude });
       events.push({ type: "offer_rejected", offer: upd, auto: true, reason });
     } else {
-      const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "CANCELLED" }, include: offerInclude });
+      const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "CANCELLED", closeReason: reason }, include: offerInclude });
       events.push({ type: "offer_cancelled", offer: upd, by: actorId, auto: true, reason });
     }
   }
@@ -298,7 +298,7 @@ export async function rejectFreeRequests(db: Db, itemId: string): Promise<Notify
   const open = await db.offer.findMany({ where: { targetItemId: itemId, offeredItemId: null, status: "PENDING" } });
   const events: NotifyEvent[] = [];
   for (const o of open) {
-    const upd = await db.offer.update({ where: { id: o.id }, data: { status: "REJECTED" }, include: offerInclude });
+    const upd = await db.offer.update({ where: { id: o.id }, data: { status: "REJECTED", closeReason: "notFree" }, include: offerInclude });
     events.push({ type: "offer_rejected", offer: upd, auto: true, reason: "notFree" });
   }
   return events;
@@ -321,7 +321,7 @@ export async function closeOffersForWithdrawnItem(db: Db, userId: string, itemId
       const asTarget = await tx.offer.findMany({ where: { status: "PENDING", targetItemId: itemId } });
       events = [];
       for (const o of asTarget) {
-        const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "REJECTED" }, include: offerInclude });
+        const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "REJECTED", closeReason: "withdrawn" }, include: offerInclude });
         events.push({ type: "offer_rejected", offer: upd, auto: true, reason: "withdrawn" });
       }
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
+import { closedReasonText, describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -177,7 +177,7 @@ export default function OfferPage() {
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between gap-3">
         <Link href="/offers" className="text-sm text-stone-500 hover:underline">{t("offer.back")}</Link>
-        <OfferBadge status={offer.status} />
+        <OfferBadge status={offer.status} closeReason={offer.closeReason} />
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
@@ -272,7 +272,7 @@ export default function OfferPage() {
           </div>
         )}
         {(offer.status === "REJECTED" || offer.status === "CANCELLED") && (
-          <p className="text-center text-stone-500">{t("offer.closed")}</p>
+          <p className="text-center text-stone-500">{closedReasonText(offer, lang) ?? t("offer.closed")}</p>
         )}
       </section>
 

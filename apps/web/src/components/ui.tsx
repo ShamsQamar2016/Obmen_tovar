@@ -1,6 +1,6 @@
 "use client";
 
-import type { ItemDeal, ItemStatus, OfferStatus } from "@obmen/shared";
+import { offerStatusKey, type CloseReason, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { useI18n } from "@/lib/i18n";
@@ -63,11 +63,12 @@ const offerColors: Record<OfferStatus, string> = {
   COMPLETED: "bg-emerald-100 text-emerald-800",
 };
 
-export function OfferBadge({ status }: { status: OfferStatus }) {
+/** closeReason бор бўлса (тизим ўзи ёпган) — «Рад этилган» эмас, «Ёпилган». */
+export function OfferBadge({ status, closeReason }: { status: OfferStatus; closeReason?: CloseReason | null }) {
   const { t } = useI18n();
   return (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${offerColors[status]}`}>
-      {t(`offerStatus.${status}`)}
+      {t(offerStatusKey({ status, closeReason }))}
     </span>
   );
 }

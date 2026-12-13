@@ -1,4 +1,4 @@
-import { LANGS, LANG_NAMES, categoryIcon, type Item, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
+import { LANGS, LANG_NAMES, categoryIcon, offerStatusKey, type CloseReason, type Item, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
 import { router } from "expo-router";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { Pressable } from "./Pressable";
@@ -106,9 +106,10 @@ function Badge({ label, pair }: { label: string; pair: [string, string] }) {
     </View>
   );
 }
-export function OfferBadge({ status }: { status: OfferStatus }) {
+/** closeReason бор бўлса (тизим ўзи ёпган) — «Рад этилган» эмас, «Ёпилган». */
+export function OfferBadge({ status, closeReason }: { status: OfferStatus; closeReason?: CloseReason | null }) {
   const { t } = useI18n();
-  return <Badge label={t(`offerStatus.${status}`)} pair={offerColors[status]} />;
+  return <Badge label={t(offerStatusKey({ status, closeReason }))} pair={offerColors[status]} />;
 }
 export function ItemBadge({ status, deal }: { status: ItemStatus; deal?: ItemDeal | null }) {
   const { t } = useI18n();

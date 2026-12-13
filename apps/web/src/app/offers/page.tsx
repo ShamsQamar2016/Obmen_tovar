@@ -116,11 +116,11 @@ function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: bool
         {confirmProgress(o, incoming, t) && <div className="mt-0.5 text-xs font-semibold text-brand">{confirmProgress(o, incoming, t)}</div>}
         {/* Телефонда ҳолат ном остида: ном қисилиб қолмасин. */}
         <div className="mt-1 sm:hidden">
-          <OfferBadge status={o.status} />
+          <OfferBadge status={o.status} closeReason={o.closeReason} />
         </div>
       </div>
       <div className="hidden shrink-0 sm:block">
-        <OfferBadge status={o.status} />
+        <OfferBadge status={o.status} closeReason={o.closeReason} />
       </div>
     </>
   );

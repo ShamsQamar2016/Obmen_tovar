@@ -1,4 +1,5 @@
 import type { Feedback, Item, Message, Offer, Report, Review, SavedSearch, User } from "@prisma/client";
+import type { CloseReason } from "@obmen/shared";
 
 export type FullOffer = Offer & {
   fromUser: User;
@@ -9,12 +10,7 @@ export type FullOffer = Offer & {
 
 export type ReportFull = Report & { reporter: User | null; target: User; item: Item | null; review: Review | null };
 
-/**
- * Таклиф ўзи ёпилганининг сабаби: traded — буюм бошқа алмашувга кетди; withdrawn — эгаси эълонни яширди/ўчирди
- * (ёки ҳисобини ўчирди); removed — эълон сайтда йўқ (админ/AI, текширув); changed — эгаси эълонни ўзгартирди
- * (уй ҳайвонлари тоифаси); notFree — буюм энди текин эмас.
- */
-export type CloseReason = "traded" | "withdrawn" | "removed" | "changed" | "notFree";
+export type { CloseReason };
 
 export type NotifyEvent =
   | { type: "offer_new"; offer: FullOffer }
