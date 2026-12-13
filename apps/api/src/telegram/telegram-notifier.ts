@@ -260,18 +260,19 @@ export class TelegramNotifier implements Notifier {
       case "offer_rejected": {
         const { t, lang } = tFor(o.fromUser);
         const params = { to: who(o.toUser), target: q(o.targetItem.title, lang), offered: offeredQ(o, lang) };
-        const key = o.offeredItem ? (ev.auto ? "bot.rejectedAuto" : "bot.rejected") : ev.auto ? "bot.freeRejectedAuto" : "bot.freeRejected";
-        return [{ to: o.fromUser, text: t(key, params) }];
+        if (ev.auto) {
+          // Тизим ўзи ёпди: аниқ сабаб ва буюм ўзида қолгани ёзилади (қўрқитмасин).
+          const why = t(`bot.why.${ev.reason ?? "withdrawn"}` as TKey, { name: params.target });
+          const tail = o.offeredItem ? t("bot.closedOffer", { offered: params.offered }) : t("bot.closedRequest");
+          return [{ to: o.fromUser, text: `${why}\n\n${tail}` }];
+        }
+        return [{ to: o.fromUser, text: t(o.offeredItem ? "bot.rejected" : "bot.freeRejected", params) }];
       }
       case "offer_cancelled": {
         if (ev.auto) {
           const { t, lang } = tFor(o.toUser);
-          return [
-            {
-              to: o.toUser,
-              text: t("bot.cancelledAuto", { offered: offeredQ(o, lang), target: q(o.targetItem.title, lang) }),
-            },
-          ];
+          const why = t(`bot.why.${ev.reason ?? "withdrawn"}` as TKey, { name: offeredQ(o, lang) });
+          return [{ to: o.toUser, text: `${why}\n\n${t("bot.closedIncoming", { target: q(o.targetItem.title, lang) })}` }];
         }
         const other = ev.by === o.fromUserId ? o.toUser : o.fromUser;
         const actor = ev.by === o.fromUserId ? o.fromUser : o.toUser;

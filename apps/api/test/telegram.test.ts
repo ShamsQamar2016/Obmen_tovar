@@ -130,6 +130,24 @@ describe("Telegram хабарлари", () => {
     expect(out.text).toContain("&lt;script&gt;");
   });
 
+  it("таклиф ўзи ёпилса — аниқ сабаб ва буюм ўзида қолгани ёзилади", () => {
+    const n = new TelegramNotifier({} as never, cfg);
+    const rej = (reason: "traded" | "withdrawn" | "removed") => n.build({ type: "offer_rejected", offer: offer(), auto: true, reason })[0];
+    const traded = rej("traded");
+    expect(traded.to.id).toBe("b");
+    expect(traded.text).toContain("«Скрепка» эгаси уни бошқа одам билан алмашишга келишди");
+    expect(traded.text).toContain("«Ручка» билан берган таклифингиз ёпилди");
+    expect(traded.text).toContain("Буюмингиз ўзингизда");
+    expect(rej("withdrawn").text).toContain("эълонни олиб қўйди");
+    expect(rej("removed").text).toContain("сайтда кўринмайди");
+    for (const r of ["traded", "withdrawn", "removed"] as const) expect(rej(r).text).not.toContain("ёки");
+
+    const [inc] = n.build({ type: "offer_cancelled", offer: offer(), by: "b", auto: true, reason: "traded" });
+    expect(inc.to.id).toBe("a");
+    expect(inc.text).toContain("«Ручка» эгаси уни бошқа одам билан алмашишга келишди");
+    expect(inc.text).toContain("«Скрепка» эълонингизга келган бу таклиф ёпилди");
+  });
+
   it("хабарда олдиндан тўлов ёки карта сўралса — огоҳлантириш қўшилади", () => {
     const n = new TelegramNotifier({} as never, cfg);
     const msg = (text: string) =>

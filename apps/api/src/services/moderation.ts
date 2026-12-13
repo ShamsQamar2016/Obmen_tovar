@@ -25,7 +25,8 @@ export async function withdrawItems(
   leftUserId?: string,
 ): Promise<NotifyEvent[]> {
   if (!itemIds.length) return [];
-  const events = await closeOpenOffersForItems(tx, itemIds, null, actorId);
+  // Эгаси ўзи ҳисобини ўчирса — «олиб қўйди»; админ/AI ёки текширув — «сайтда йўқ».
+  const events = await closeOpenOffersForItems(tx, itemIds, null, actorId, leftUserId ? "withdrawn" : "removed");
   const accepted = await tx.offer.findMany({
     where: { status: "ACCEPTED", OR: [{ targetItemId: { in: itemIds } }, { offeredItemId: { in: itemIds } }] },
   });

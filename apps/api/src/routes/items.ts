@@ -267,7 +267,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       fields.free = true;
       fields.wants = null;
       if (!item.free && item.status !== "PENDING") {
-        emit(await db.$transaction((tx) => closeOpenOffersForItems(tx, [id], null, userId(req))));
+        emit(await db.$transaction((tx) => closeOpenOffersForItems(tx, [id], null, userId(req), "changed")));
       }
     }
     if (status && item.status === "PENDING") throw conflict("err.itemPending", "item_pending");

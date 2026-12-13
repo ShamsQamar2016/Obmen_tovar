@@ -398,9 +398,7 @@ export const en: Dict = {
   "bot.accepted": "🎉 <b>Your offer was accepted!</b>\n\n{to} agreed to swap {target} for your {offered}.",
   "bot.acceptedTail": "Agree on a time and place to meet. After the swap, don't forget to confirm «Swap done».",
   "bot.rejected": "😕 {to} declined your offer for {target}.\n\nDon't worry — make offers on other items!",
-  "bot.rejectedAuto": "ℹ️ {target} went to another swap or was withdrawn, so your offer with {offered} was closed.",
   "bot.cancelledByOther": "🚫 {actor} cancelled the swap {offered} ↔ {target}.",
-  "bot.cancelledAuto": "ℹ️ {offered} went to another swap, so it was removed from the offer for your {target}.",
   "bot.confirmedByOne":
     "🤝 {actor} confirmed that the swap {offered} ↔ {target} happened.\n\nIf you've received the item too, please confirm.",
   "bot.completed":
@@ -741,7 +739,6 @@ export const en: Dict = {
   "bot.freeRequest": "🎁 <b>New request!</b>\n\n{from} would like to take your {target} for free.",
   "bot.freeAccepted": "🎉 <b>Your request was accepted!</b>\n\n{to} agreed to give you {target} for free.",
   "bot.freeRejected": "😕 {to} declined your request for {target}.\n\nDon't worry — there are more items in «Giving away»!",
-  "bot.freeRejectedAuto": "ℹ️ {target} was given to someone else or withdrawn, so your request was closed.",
   "bot.freeGot": "🎁 <b>It's yours!</b>\n\nYou got {got} for free. If you like, you can later list it for swapping.",
   "bot.freeGave": "🎁 <b>Thank you for your kindness!</b>\n\nYou gave away {gave} for free.",
   "free.badge": "🎁 Free",
@@ -850,4 +847,12 @@ export const en: Dict = {
   "form.districtNone": "Not specified",
   "home.allDistricts": "All districts",
   "profile.haptics": "Light vibration on tap",
+  "bot.why.traded": "ℹ️ The owner of {name} agreed to swap it with someone else.",
+  "bot.why.withdrawn": "ℹ️ The owner of {name} took this listing down.",
+  "bot.why.removed": "ℹ️ The listing {name} is not shown on the site right now.",
+  "bot.why.changed": "ℹ️ The owner of {name} changed the listing.",
+  "bot.why.notFree": "ℹ️ The owner of {name} now offers it for a swap, not for free.",
+  "bot.closedOffer": "So your offer with {offered} was closed. Your item stays with you — you can offer it to other listings.",
+  "bot.closedRequest": "So your request was closed. Have a look at other free items.",
+  "bot.closedIncoming": "So this offer for your listing {target} was closed. Your listing stays up, and other offers can still come.",
 };

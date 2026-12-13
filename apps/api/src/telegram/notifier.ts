@@ -9,12 +9,19 @@ export type FullOffer = Offer & {
 
 export type ReportFull = Report & { reporter: User | null; target: User; item: Item | null; review: Review | null };
 
+/**
+ * Таклиф ўзи ёпилганининг сабаби: traded — буюм бошқа алмашувга кетди; withdrawn — эгаси эълонни яширди/ўчирди
+ * (ёки ҳисобини ўчирди); removed — эълон сайтда йўқ (админ/AI, текширув); changed — эгаси эълонни ўзгартирди
+ * (уй ҳайвонлари тоифаси); notFree — буюм энди текин эмас.
+ */
+export type CloseReason = "traded" | "withdrawn" | "removed" | "changed" | "notFree";
+
 export type NotifyEvent =
   | { type: "offer_new"; offer: FullOffer }
   | { type: "offer_accepted"; offer: FullOffer }
-  /** auto: буюм бошқа алмашувга кетгани учун тизим ўзи рад этди */
-  | { type: "offer_rejected"; offer: FullOffer; auto?: boolean }
-  | { type: "offer_cancelled"; offer: FullOffer; by: string; auto?: boolean }
+  /** auto: тизим ўзи ёпди (эгаси эмас); reason — нима сабабдан (хабар матни шунга қараб). */
+  | { type: "offer_rejected"; offer: FullOffer; auto?: boolean; reason?: CloseReason }
+  | { type: "offer_cancelled"; offer: FullOffer; by: string; auto?: boolean; reason?: CloseReason }
   | { type: "offer_confirmed_by_one"; offer: FullOffer; by: string }
   /** auto: бир томон тасдиқлаб, иккинчиси AUTO_COMPLETE_DAYS кун жим тургани учун ўзи якунланди. */
   | { type: "trade_completed"; offer: FullOffer; auto?: boolean }

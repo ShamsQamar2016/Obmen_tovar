@@ -3,7 +3,7 @@ import { isFreeOnlyCategory } from "@obmen/shared";
 import type { Db } from "../lib/db";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { offerInclude } from "../lib/serialize";
-import type { FullOffer, NotifyEvent } from "../telegram/notifier";
+import type { CloseReason, FullOffer, NotifyEvent } from "../telegram/notifier";
 
 type Tx = Prisma.TransactionClient;
 
@@ -50,6 +50,7 @@ export async function closeOpenOffersForItems(
   itemIds: string[],
   exceptOfferId: string | null,
   actorId: string,
+  reason: CloseReason,
 ): Promise<NotifyEvent[]> {
   const others = await tx.offer.findMany({
     where: {
@@ -63,10 +64,10 @@ export async function closeOpenOffersForItems(
   for (const o of others) {
     if (itemIds.includes(o.targetItemId)) {
       const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "REJECTED" }, include: offerInclude });
-      events.push({ type: "offer_rejected", offer: upd, auto: true });
+      events.push({ type: "offer_rejected", offer: upd, auto: true, reason });
     } else {
       const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "CANCELLED" }, include: offerInclude });
-      events.push({ type: "offer_cancelled", offer: upd, by: actorId, auto: true });
+      events.push({ type: "offer_cancelled", offer: upd, by: actorId, auto: true, reason });
     }
   }
   return events;
@@ -179,7 +180,7 @@ export async function acceptOffer(db: Db, userId: string, offerId: string): Prom
     });
     const events: NotifyEvent[] = [{ type: "offer_accepted", offer: updated }];
     const busy = o.offeredItemId ? [o.targetItemId, o.offeredItemId] : [o.targetItemId];
-    events.push(...(await closeOpenOffersForItems(tx, busy, o.id, userId)));
+    events.push(...(await closeOpenOffersForItems(tx, busy, o.id, userId, "traded")));
     return { value: updated, events };
   });
 }
@@ -298,7 +299,7 @@ export async function rejectFreeRequests(db: Db, itemId: string): Promise<Notify
   const events: NotifyEvent[] = [];
   for (const o of open) {
     const upd = await db.offer.update({ where: { id: o.id }, data: { status: "REJECTED" }, include: offerInclude });
-    events.push({ type: "offer_rejected", offer: upd, auto: true });
+    events.push({ type: "offer_rejected", offer: upd, auto: true, reason: "notFree" });
   }
   return events;
 }
@@ -314,14 +315,14 @@ export async function closeOffersForWithdrawnItem(db: Db, userId: string, itemId
     }
     let events: NotifyEvent[];
     if (deleting) {
-      events = await closeOpenOffersForItems(tx, [itemId], null, userId);
+      events = await closeOpenOffersForItems(tx, [itemId], null, userId, "withdrawn");
     } else {
       // Яширилган буюмга келган таклифлар рад этилади, лекин у ўзи таклиф қилинган жойларда қолади.
       const asTarget = await tx.offer.findMany({ where: { status: "PENDING", targetItemId: itemId } });
       events = [];
       for (const o of asTarget) {
         const upd = await tx.offer.update({ where: { id: o.id }, data: { status: "REJECTED" }, include: offerInclude });
-        events.push({ type: "offer_rejected", offer: upd, auto: true });
+        events.push({ type: "offer_rejected", offer: upd, auto: true, reason: "withdrawn" });
       }
     }
     const updated = await tx.item.update({

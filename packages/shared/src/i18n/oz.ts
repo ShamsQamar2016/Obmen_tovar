@@ -403,11 +403,7 @@ export const oz: Dict = {
     "🎉 <b>Taklifingiz qabul qilindi!</b>\n\n{to} sizning {offered} buyumingizni {target}ga almashishga rozi.",
   "bot.acceptedTail": "Uchrashuv vaqti va joyini kelishib oling. Almashgandan keyin «Almashuv boʻldi» deb tasdiqlashni unutmang.",
   "bot.rejected": "😕 {to} {target} uchun bergan taklifingizni rad etdi.\n\nXafa boʻlmang — boshqa buyumlarga taklif bering!",
-  "bot.rejectedAuto":
-    "ℹ️ {target} buyumi boshqa almashuvga ketdi yoki olib qoʻyildi, shuning uchun sizning {offered} bilan bergan taklifingiz yopildi.",
   "bot.cancelledByOther": "🚫 {actor} {offered} ↔ {target} almashuvini bekor qildi.",
-  "bot.cancelledAuto":
-    "ℹ️ {offered} boshqa almashuvga ketdi, shuning uchun u sizning {target} uchun berilgan taklifdan chiqarildi.",
   "bot.confirmedByOne":
     "🤝 {actor} {offered} ↔ {target} almashuvi boʻlganini tasdiqladi.\n\nSiz ham buyumni olgan boʻlsangiz, tasdiqlang.",
   "bot.completed":
@@ -748,7 +744,6 @@ export const oz: Dict = {
   "bot.freeRequest": "🎁 <b>Yangi soʻrov!</b>\n\n{from} sizning {target} buyumingizni tekinga olmoqchi.",
   "bot.freeAccepted": "🎉 <b>Soʻrovingiz qabul qilindi!</b>\n\n{to} sizga {target} buyumini tekinga berishga rozi.",
   "bot.freeRejected": "😕 {to} {target} boʻyicha soʻrovingizni rad etdi.\n\nXafa boʻlmang — «Tekinga beraman» boʻlimida boshqa buyumlar ham bor!",
-  "bot.freeRejectedAuto": "ℹ️ {target} boshqa odamga berildi yoki olib qoʻyildi, shuning uchun soʻrovingiz yopildi.",
   "bot.freeGot": "🎁 <b>Buyum sizniki!</b>\n\nSiz {got}ni tekinga oldingiz. Xohlasangiz, uni keyin almashuvga qoʻyishingiz mumkin.",
   "bot.freeGave": "🎁 <b>Rahmat, yaxshilik qildingiz!</b>\n\nSiz {gave}ni tekinga berdingiz.",
   "free.badge": "🎁 Tekin",
@@ -857,4 +852,12 @@ export const oz: Dict = {
   "form.districtNone": "Koʻrsatmayman",
   "home.allDistricts": "Hamma tumanlar",
   "profile.haptics": "Tugma bosilganda yengil titrash",
+  "bot.why.traded": "ℹ️ {name} egasi uni boshqa odam bilan almashishga kelishdi.",
+  "bot.why.withdrawn": "ℹ️ {name} egasi bu eʼlonni olib qoʻydi.",
+  "bot.why.removed": "ℹ️ {name} eʼloni hozir saytda koʻrinmaydi.",
+  "bot.why.changed": "ℹ️ {name} egasi eʼlonni oʻzgartirdi.",
+  "bot.why.notFree": "ℹ️ {name} egasi uni endi tekinga emas, almashuvga qoʻydi.",
+  "bot.closedOffer": "Shu sababli {offered} bilan bergan taklifingiz yopildi. Buyumingiz oʻzingizda — uni boshqa eʼlonlarga taklif qilishingiz mumkin.",
+  "bot.closedRequest": "Shu sababli soʻrovingiz yopildi. Boshqa tekin buyumlarni koʻrib chiqing.",
+  "bot.closedIncoming": "Shu sababli {target} eʼloningizga kelgan bu taklif yopildi. Eʼloningiz oʻz joyida, boshqa takliflar kelaveradi.",
 };
