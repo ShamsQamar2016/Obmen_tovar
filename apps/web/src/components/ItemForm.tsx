@@ -32,13 +32,14 @@ export function ItemForm({
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [aiOn, setAiOn] = useState(false);
+  // Тугма доим кўринади; фақат сервер аниқ «AI ўчиқ» деса яширинади (интернет узилса ҳам йўқолиб қолмасин).
+  const [aiOn, setAiOn] = useState(true);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiResult, setAiResult] = useState<AiDescribeResult | null>(null);
 
   useEffect(() => {
-    api.config().then((c) => setAiOn(!!c.ai)).catch(() => {});
+    api.config().then((c) => setAiOn(c.ai !== false)).catch(() => {});
   }, []);
 
   /** Расмдан AI ёзиб беради: ном, тоифа, тавсиф. */
