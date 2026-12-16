@@ -861,4 +861,7 @@ export const zh: Dict = {
   "offer.closedWhy.changed": "此交换已自动关闭：{name} 的信息已修改。",
   "offer.closedWhy.notFree": "此请求已自动关闭：{name} 现在改为交换，不再免费赠送。",
   "offer.closedTail": "没有人拒绝，您的物品仍归您所有。",
+  "home.heroGift": "或互相赠送 🎁",
+  "seo.freeTitle": "免费赠送 — 免费物品，{place}",
+  "seo.freeDescription": "免费物品（{place}）：大家互相免费赠送衣服、儿童用品、家具、书籍和电子产品。免费领取所需，或把闲置送给别人 — Almashaman。",
 };

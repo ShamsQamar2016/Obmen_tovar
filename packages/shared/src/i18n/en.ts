@@ -865,4 +865,7 @@ export const en: Dict = {
   "offer.closedWhy.changed": "This offer closed by itself: the listing {name} was changed.",
   "offer.closedWhy.notFree": "This request closed by itself: {name} is now offered for a swap, not for free.",
   "offer.closedTail": "Nobody declined it, and your item stays with you.",
+  "home.heroGift": "or give things to each other for free 🎁",
+  "seo.freeTitle": "Free stuff — giveaways, {place}",
+  "seo.freeDescription": "Free items ({place}): people give each other clothes, kids' things, furniture, books and electronics for free. Pick up what you need or give away what you don't — Almashaman.",
 };

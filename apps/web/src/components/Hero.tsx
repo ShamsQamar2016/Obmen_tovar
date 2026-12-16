@@ -2,6 +2,7 @@
 
 import { BRAND_CLIP } from "@obmen/shared";
 import Link from "next/link";
+import { freeHref } from "@/lib/links";
 import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -241,6 +242,10 @@ export function Hero() {
               {after}
             </span>
           </h1>
+          {/* «...ёки бир-бирингизга совға қилинг»: текин буюмлар саҳифасига ҳавола (Google ҳам шу орқали топади). */}
+          <Link href={freeHref("")} className="mt-3 inline-block text-xl font-bold text-[#facc15] hover:underline sm:text-2xl">
+            {t("home.heroGift")}
+          </Link>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">{p1}</p>
         </div>
         <div className="md:col-start-2 md:row-span-2 md:row-start-1">

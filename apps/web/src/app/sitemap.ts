@@ -1,6 +1,6 @@
 import { CATEGORY_IDS } from "@obmen/shared";
 import type { MetadataRoute } from "next";
-import { landingHref } from "@/lib/links";
+import { freeHref, landingHref } from "@/lib/links";
 import { langAlternates, serverApi, SITE_URL } from "@/lib/seo";
 
 /** Ҳар сафар сўралганда тайёрланади: сайт манзили (SITE_URL) ва эълонлар доим янги бўлсин. API жавоби 1 соат кешланади. */
@@ -10,6 +10,8 @@ export const dynamic = "force-dynamic";
 interface SitemapData {
   items: { id: string; updatedAt: string }[];
   groups: { category: string; city: string; count: number; updatedAt: string | null }[];
+  /** Текин буюми бор вилоятлар (эски API'да бўлмаслиги мумкин). */
+  free?: { city: string; count: number; updatedAt: string | null }[];
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -24,6 +26,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const c of CATEGORY_IDS) {
     const groups = data?.groups.filter((g) => g.category === c) ?? [];
     entries.push({ url: url(landingHref(c, "")), changeFrequency: "daily", priority: 0.8, lastModified: latest(groups.map((g) => g.updatedAt)) });
+  }
+  // «Текинга» (даром) саҳифаси доим бор; вилоятлари — фақат текин буюми борлари.
+  entries.push({ url: url(freeHref("")), changeFrequency: "daily", priority: 0.8, lastModified: latest(data?.free?.map((g) => g.updatedAt) ?? []) });
+  for (const g of data?.free ?? []) {
+    entries.push({ url: url(freeHref(g.city)), changeFrequency: "daily", priority: 0.6, lastModified: g.updatedAt ?? undefined });
   }
   if (data) {
     // Эълони бор «тоифа + вилоят» ва «вилоят» саҳифалари (бўш саҳифаларни бермаймиз).

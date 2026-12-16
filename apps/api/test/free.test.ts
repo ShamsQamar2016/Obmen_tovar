@@ -30,6 +30,18 @@ describe("«Текинга бераман»", () => {
     expect(free.items.map((i: { id: string }) => i.id)).toEqual([gift.id]);
   });
 
+  it("/sitemap текин буюми бор вилоятларни беради («Даром» саҳифалари учун)", async () => {
+    const a = await t.login("Ali");
+    await t.createItem(a.auth, "Болалар кийими", { free: true, city: "tashkent_city" });
+    await t.createItem(a.auth, "Китоблар", { free: true, city: "tashkent_city" });
+    await t.createItem(a.auth, "Велосипед", { city: "samarkand" });
+    const hidden = await t.createItem(a.auth, "Стол", { free: true, city: "bukhara" });
+    await t.app.inject({ method: "PATCH", url: `/items/${hidden.id}`, headers: a.auth, payload: { status: "HIDDEN" } });
+
+    const r = (await t.app.inject({ url: "/sitemap" })).json();
+    expect(r.free).toEqual([expect.objectContaining({ city: "tashkent_city", count: 2 })]);
+  });
+
   it("буюмсиз сўров: қабул, тасдиқ ва буюм янги эгасига ўтади", async () => {
     const a = await t.login("Ali");
     const b = await t.login("Vali");

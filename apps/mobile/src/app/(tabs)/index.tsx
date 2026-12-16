@@ -85,6 +85,7 @@ export default function FeedScreen() {
     <View style={{ paddingBottom: 8 }}>
       <View style={{ backgroundColor: "#1e1b4b", borderRadius: 16, padding: 16, marginBottom: 12 }}>
         <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>{t("home.heroShortTitle")}</Text>
+        <Text style={{ color: "#facc15", fontSize: 16, fontWeight: "700", marginTop: 2 }}>{t("home.heroGift")}</Text>
         <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("home.heroShortText")}</Text>
         {channel && (
           <Pressable
