@@ -12,7 +12,7 @@ import { Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { TILT_CLASS, tiltHandlers } from "@/lib/tilt";
 import { useI18n } from "@/lib/i18n";
-import { landingHref } from "@/lib/links";
+import { freeHref, landingHref } from "@/lib/links";
 
 /** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
 const REGIONS_KEY = "obmen_regions";
@@ -39,18 +39,21 @@ function FeedSkeleton() {
  * Эълонлар тасмаси: қидирув, вилоят, тоифалар ва карточкалар.
  * `initial` — сайт серверида олдиндан олинган биринчи саҳифа (Google ва AI'лар учун HTML'да тайёр туради).
  * `landing` — тоифа/вилоят саҳифасида: тоифа ёки вилоят танланса, ўша саҳифага ўтади.
+ * `free` — «Текинга» саҳифасида (/free): фақат текин буюмлар.
  */
 export function Feed({
   initial = null,
   category: fixedCategory = "",
   city: fixedCity = "",
   landing = false,
+  free: fixedFree = false,
   title,
 }: {
   initial?: Page<Item> | null;
   category?: string;
   city?: string;
   landing?: boolean;
+  free?: boolean;
   /** Эълонлар рўйхати сарлавҳаси: қидирув ва тоифалардан кейин, эълонлар олдидан чиқади. */
   title?: string;
 }) {
@@ -61,7 +64,7 @@ export function Feed({
   const [category, setCategory] = useState(fixedCategory);
   const [cities, setCities] = useState<string[]>(fixedCity ? [fixedCity] : []);
   /** «🎁 Текинга» плиткаси: фақат текин буюмлар. */
-  const [free, setFree] = useState(false);
+  const [free, setFree] = useState(fixedFree);
   /** Битта ҳудуд танланган бўлса — ўша (тоифа саҳифаси ҳаволалари учун). */
   const city = cities.length === 1 ? cities[0] : "";
   const citiesKey = cities.join(",");
@@ -127,12 +130,14 @@ export function Feed({
   };
   const pickFree = () => {
     const on = !free;
+    // Тоифа/вилоят саҳифасида — «Текинга» саҳифасига (ёки ундан чиқиб, вилоят саҳифасига) ўтилади.
+    if (landing && cities.length <= 1) return router.push(on ? freeHref(city) : landingHref("", city));
     setFree(on);
     if (on) setCategory("");
   };
   const pickCities = (next: string[], ds: string[] = []) => {
     // Тоифа/вилоят саҳифасида ҳудуд ўзгарса — ўша саҳифага ўтилади; фақат туман ўзгарса — шу ерда филтрланади.
-    if (landing && next.length <= 1 && next.join(",") !== citiesKey) return router.push(landingHref(category, next[0] ?? ""));
+    if (landing && next.length <= 1 && next.join(",") !== citiesKey) return router.push(free ? freeHref(next[0] ?? "") : landingHref(category, next[0] ?? ""));
     setCities(next);
     setDistricts(ds);
     if (saveRegions) {
@@ -158,7 +163,8 @@ export function Feed({
 
       <CategoryTiles value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
 
-      {free ? (
+      {/* «Текинга» саҳифасида сарлавҳа (h1) юқорида бор — бу ерда такрорламаймиз. */}
+      {free && !landing ? (
         <div className="mb-4">
           <h2 className="text-2xl font-bold tracking-tight">{t("free.section")}</h2>
           <p className="mt-1 text-sm text-stone-500">{t("free.sectionHint")}</p>
@@ -238,7 +244,7 @@ function CategoryTiles({
             // Ҳавола (қидирув тизимлари тоифа саҳифаларини топсин), лекин босилганда жойида фильтрлайди.
             <a
               key={c.id || "all"}
-              href={isFree ? "/?free=1#feed" : landingHref(active ? "" : c.id, city)}
+              href={isFree ? (active ? landingHref("", city) : freeHref(city)) : landingHref(active ? "" : c.id, city)}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                 e.preventDefault();

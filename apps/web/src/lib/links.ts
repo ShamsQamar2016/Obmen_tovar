@@ -4,6 +4,11 @@ export function landingHref(category: string, city: string): string {
   return city ? `/c/${category || "all"}/${city}` : `/c/${category}`;
 }
 
+/** «Текинга» (даром) буюмлар саҳифаси: /free, /free/tashkent_city. Google «отдам даром» деб қидирганда шу саҳифа чиқади. */
+export function freeHref(city: string): string {
+  return city ? `/free/${city}` : "/free";
+}
+
 /** Android иловасининг охирги версияси: APK GitHub Releases'да, ҳавола ҳар доим энг янгисига олиб боради. */
 export const APP_RELEASE = {
   version: "0.6.1",

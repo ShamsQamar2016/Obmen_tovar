@@ -870,4 +870,7 @@ export const oz: Dict = {
   "offer.closedWhy.changed": "{name} eʼloni oʻzgartirilgani uchun bu taklif oʻzi yopildi.",
   "offer.closedWhy.notFree": "{name} endi tekinga emas, almashuvga qoʻyilgani uchun bu soʻrov oʻzi yopildi.",
   "offer.closedTail": "Hech kim rad etmadi, buyumingiz oʻzingizda.",
+  "home.heroGift": "yoki bir-biringizga sovgʻa qiling 🎁",
+  "seo.freeTitle": "Tekinga beraman — bepul buyumlar, {place}",
+  "seo.freeDescription": "Tekinga beriladigan buyumlar ({place}): odamlar bir-biriga kiyim, bolalar buyumlari, mebel, kitob va texnikani bepul sovgʻa qiladi. Keraklisini tekinga oling yoki keraksizini sovgʻa qiling — Almashaman.",
 };
