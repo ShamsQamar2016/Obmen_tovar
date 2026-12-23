@@ -28,6 +28,29 @@ export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [CategoryId, ...Categ
 export const FREE_ONLY_CATEGORIES: readonly string[] = ["pets"];
 export const isFreeOnlyCategory = (id: string | null | undefined) => !!id && FREE_ONLY_CATEGORIES.includes(id);
 
+/**
+ * Эълон тури: swap — алмашаман, sale — сотаман, rent — ижарага бераман, free — текинга бераман.
+ * Сотув ва ижарада харидор эгасига ёзади (сайт ичидаги суҳбат), пул сайт орқали ўтмайди.
+ */
+export const ITEM_KINDS = ["swap", "sale", "rent", "free"] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+/** Нархли турлар. */
+export const isPricedKind = (k: string | null | undefined): k is "sale" | "rent" => k === "sale" || k === "rent";
+
+export const CURRENCIES = ["UZS", "USD"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+/** Ижара муддати: нарх шу муддат учун. */
+export const RENT_PERIODS = ["hour", "day", "week", "month"] as const;
+export type RentPeriod = (typeof RENT_PERIODS)[number];
+/** Буюм ҳолати (ихтиёрий). */
+export const CONDITIONS = ["new", "used"] as const;
+export type Condition = (typeof CONDITIONS)[number];
+/** Нархнинг энг катта қиймати (сўмда ҳам, долларда ҳам): 100 млрд. */
+export const MAX_PRICE = 100_000_000_000;
+/** Эълонлар тартиби: янгилари, арзонлари ёки қимматлари олдин. */
+export const ITEM_SORTS = ["new", "cheap", "expensive"] as const;
+export type ItemSort = (typeof ITEM_SORTS)[number];
+
 /** Ҳудудлар базада шу калитлар билан сақланади, номи эса таржимадан олинади (region.<id>). */
 export const REGIONS = [
   "tashkent_city",

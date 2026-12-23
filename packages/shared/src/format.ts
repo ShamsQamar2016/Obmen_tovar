@@ -9,6 +9,38 @@ export function formatSum(amount: number, lang: Lang): string {
   return `${s} ${translate(lang, "money.currency")}`;
 }
 
+function groupDigits(n: number, lang: Lang): string {
+  const sep = lang === "en" || lang === "zh" ? "," : " ";
+  return Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+}
+
+/**
+ * Эълон нархи одамга тушунарли қилиб: «1 500 000 сўм», «$300», «$300 / ойига», «Келишилади».
+ * Нархсиз турлар (алмашув, текин) учун null.
+ */
+export function formatPrice(
+  it: { kind: string; price: number | null; currency: string | null; negotiable: boolean; rentPeriod: string | null },
+  lang: Lang,
+): string | null {
+  if (it.kind !== "sale" && it.kind !== "rent") return null;
+  let s: string;
+  if (it.price == null) s = translate(lang, "price.negotiable");
+  else if (it.currency === "USD") s = `$${groupDigits(it.price, lang)}`;
+  else s = `${groupDigits(it.price, lang)} ${translate(lang, "money.currency")}`;
+  if (it.kind === "rent" && it.rentPeriod && it.price != null) s += ` / ${translate(lang, `rent.per.${it.rentPeriod}` as TKey)}`;
+  return s;
+}
+
+/** Нарх ёнидаги кичик ёзув: «савдолашса бўлади» (нарх бор, лекин келишиш мумкин). */
+export function priceNote(it: { price: number | null; negotiable: boolean }, lang: Lang): string | null {
+  return it.price != null && it.negotiable ? translate(lang, "price.bargain") : null;
+}
+
+/** Эълон тури белгиси: «💰 Сотилади», «🔑 Ижара», «🎁 Текин», «🔄 Алмашув». */
+export function kindLabel(kind: string, lang: Lang): string {
+  return translate(lang, `kind.${kind}` as TKey);
+}
+
 /** Таклифдаги пул қўшимчасини одамга тушунарли қилиб ёзади. */
 export function describeCash(cashTopUp: number, fromName: string, toName: string, lang: Lang): string | null {
   if (!cashTopUp) return null;
@@ -79,10 +111,11 @@ export function sourceLangKey(from: string | null | undefined): "tr.lang.uz" | "
 }
 
 /** Сақланган қидирув («Хабар бер») қисқа номи: «велосипед» · 🚗 Транспорт · Тошкент шаҳри. */
-export function searchLabel(s: { q: string; category: string | null; cities: string[]; free: boolean }, lang: Lang): string {
+export function searchLabel(s: { q: string; category: string | null; cities: string[]; free: boolean; kind?: string | null }, lang: Lang): string {
   const parts: string[] = [];
   if (s.q.trim()) parts.push(`«${s.q.trim()}»`);
   if (s.free) parts.push(translate(lang, "free.tile" as TKey));
+  else if (s.kind && s.kind !== "free") parts.push(kindLabel(s.kind, lang));
   if (s.category) parts.push(categoryLabel(s.category, lang));
   if (s.cities.length) parts.push(s.cities.map((c) => regionLabel(c, lang)).join(", "));
   return parts.length ? parts.join(" · ") : translate(lang, "alerts.everything" as TKey);

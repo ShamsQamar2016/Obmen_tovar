@@ -22,6 +22,8 @@ const updateMe = z.object({
     .or(z.literal("").transform(() => null)),
   bio: z.string().trim().max(500).nullable().optional(),
   notifyTelegram: z.boolean().optional(),
+  /** Телефон рақами эълонларда бошқаларга кўринсинми. */
+  showPhone: z.boolean().optional(),
   lang: z.enum(LANGS).optional(),
   /** «16 ёшдан каттаман ва шартларга розиман». Фақат true юборилади, қайтариб бўлмайди. */
   ageConfirmed: z.literal(true).optional(),

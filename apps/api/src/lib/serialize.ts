@@ -23,6 +23,8 @@ export class Serializer {
       city: u.city,
       avatarUrl: absUrl(this.baseUrl, u.avatarUrl),
       telegramUsername: u.telegramUsername,
+      // Рақам фақат эгаси рухсат берса кўринади.
+      phone: u.showPhone && u.phone ? u.phone : null,
       createdAt: u.createdAt.toISOString(),
     };
   }
@@ -31,6 +33,7 @@ export class Serializer {
     return {
       ...this.user(u),
       phone: u.phone,
+      showPhone: u.showPhone,
       bio: u.bio,
       notifyTelegram: u.notifyTelegram,
       lang: isLang(u.lang) ? u.lang : DEFAULT_LANG,
@@ -56,6 +59,12 @@ export class Serializer {
       district: i.district ?? null,
       wants: i.wants,
       free: i.free,
+      kind: (i.kind as Item["kind"]) ?? "swap",
+      price: i.price === null ? null : Number(i.price),
+      currency: (i.currency as Item["currency"]) ?? null,
+      negotiable: i.negotiable,
+      rentPeriod: (i.rentPeriod as Item["rentPeriod"]) ?? null,
+      condition: (i.condition as Item["condition"]) ?? null,
       photos: i.photos.map((p) => absUrl(this.baseUrl, p)!),
       status: i.status,
       views: i.views,

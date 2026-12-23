@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, categoryLabel, placeLabel, translate, type Lang } from "@obmen/shared";
+import { DEFAULT_LANG, categoryLabel, formatPrice, isPricedKind, kindLabel, placeLabel, translate, type Lang } from "@obmen/shared";
 import type { Prisma } from "@prisma/client";
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
@@ -181,6 +181,11 @@ interface PostItem {
   district?: string | null;
   wants: string | null;
   free: boolean;
+  kind?: string;
+  price?: bigint | null;
+  currency?: string | null;
+  negotiable?: boolean;
+  rentPeriod?: string | null;
   photos: string[];
 }
 
@@ -194,10 +199,16 @@ export function channelCaption(it: PostItem, lang: Lang, webUrl: string): string
   const t = (k: Parameters<typeof translate>[1], p?: Record<string, string | number>) => translate(lang, k, p);
   const lines: string[] = [];
   if (it.free) lines.push(`<b>${esc(t("free.badge"))}</b>`);
+  // Сотув ва ижара: тури ва нархи биринчи қаторда («💰 Сотилади · 1 500 000 сўм»).
+  const price = formatPrice(
+    { kind: it.kind ?? "swap", price: it.price == null ? null : Number(it.price), currency: it.currency ?? null, negotiable: !!it.negotiable, rentPeriod: it.rentPeriod ?? null },
+    lang,
+  );
+  if (price) lines.push(`${esc(kindLabel(it.kind!, lang))} · <b>${esc(price)}</b>`);
   lines.push(`<b>${esc(cut(it.title, 100))}</b>`);
   if (it.description.trim()) lines.push("", esc(cut(it.description, 500)));
   lines.push("");
-  if (!it.free && it.wants?.trim()) lines.push(`🔄 ${esc(t("item.wants"))}: ${esc(cut(it.wants, 150))}`);
+  if (!it.free && (it.kind ?? "swap") === "swap" && it.wants?.trim()) lines.push(`🔄 ${esc(t("item.wants"))}: ${esc(cut(it.wants, 150))}`);
   // categoryLabel белгини ўзи қўшади («📦 Бошқа»).
   lines.push(`📍 ${esc(placeLabel(it.city, it.district, lang))} · ${esc(categoryLabel(it.category, lang))}`);
   const path = `/items/${it.id}`;
@@ -205,7 +216,8 @@ export function channelCaption(it: PostItem, lang: Lang, webUrl: string): string
   lines.push("");
   if (link) {
     // Тугмалар эмас, ҳаволалар: тугмали постда Telegram изоҳ ёзиш тугмасини яширади.
-    lines.push(`<a href="${esc(link)}">${esc(t("channel.btnOffer"))}</a>`);
+    const btn = isPricedKind(it.kind) ? (it.kind === "rent" ? "rent.contact" : "sale.contact") : "channel.btnOffer";
+    lines.push(`<a href="${esc(link)}">${esc(t(btn))}</a>`);
     lines.push(`<a href="${esc(`${webUrl}/open?to=${encodeURIComponent(path)}`)}">${esc(t("bot.btnApp"))}</a>`);
   } else {
     // Сайт манзили маҳаллий (тест): оддий матн.
