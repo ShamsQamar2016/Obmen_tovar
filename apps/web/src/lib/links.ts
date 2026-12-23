@@ -9,6 +9,11 @@ export function freeHref(city: string): string {
   return city ? `/free/${city}` : "/free";
 }
 
+/** Сотув ва ижара бўлимлари: /sale, /rent. */
+export function kindHref(kind: "sale" | "rent"): string {
+  return `/${kind}`;
+}
+
 /** Android иловасининг охирги версияси: APK GitHub Releases'да, ҳавола ҳар доим энг янгисига олиб боради. */
 export const APP_RELEASE = {
   version: "0.6.1",

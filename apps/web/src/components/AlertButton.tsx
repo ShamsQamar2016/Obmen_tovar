@@ -11,14 +11,14 @@ import { useI18n } from "@/lib/i18n";
  * «🔔 Янгиси чиқса хабар бер»: жорий қидирувни сақлайди — мос янги эълон чиқса, Telegram'да хабар келади.
  * Кирмаган одамни кириш саҳифасига юборади.
  */
-export function AlertButton({ q, category, cities, free }: { q: string; category: string; cities: string[]; free: boolean }) {
+export function AlertButton({ q, category, cities, free, kind = "" }: { q: string; category: string; cities: string[]; free: boolean; kind?: "" | "swap" | "sale" | "rent" }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const router = useRouter();
   const path = usePathname();
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState<string | null>(null);
-  const key = `${q}|${category}|${cities.join()}|${free}`;
+  const key = `${q}|${category}|${cities.join()}|${free}|${kind}`;
   const [savedKey, setSavedKey] = useState("");
   const saved = state === "saved" && savedKey === key;
 
@@ -27,7 +27,7 @@ export function AlertButton({ q, category, cities, free }: { q: string; category
     setState("saving");
     setError(null);
     try {
-      await api.saveSearch({ q, category: category || null, cities, free });
+      await api.saveSearch({ q, category: category || null, cities, free, kind: kind || null });
       setSavedKey(key);
       setState("saved");
     } catch (e) {

@@ -7,10 +7,10 @@ import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 
 /** «🔔 Янгиси чиқса хабар бер»: жорий қидирувни сақлайди — мос янги эълон чиқса, Telegram'да хабар келади. */
-export function AlertButton({ q, category, cities, free }: { q: string; category: string; cities: string[]; free: boolean }) {
+export function AlertButton({ q, category, cities, free, kind = "" }: { q: string; category: string; cities: string[]; free: boolean; kind?: "" | "swap" | "sale" | "rent" }) {
   const { t } = useI18n();
   const { user } = useAuth();
-  const key = `${q}|${category}|${cities.join()}|${free}`;
+  const key = `${q}|${category}|${cities.join()}|${free}|${kind}`;
   const [savedKey, setSavedKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export function AlertButton({ q, category, cities, free }: { q: string; category
     setBusy(true);
     setError(null);
     try {
-      await api.saveSearch({ q, category: category || null, cities, free });
+      await api.saveSearch({ q, category: category || null, cities, free, kind: kind || null });
       setSavedKey(key);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("common.error"));

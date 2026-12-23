@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/Feed";
-import { freeHref, landingHref } from "@/lib/links";
+import { freeHref, kindHref, landingHref } from "@/lib/links";
 import { alternates, currentLang, DEFAULT_OG_IMAGES, jsonLd, langUrl, serverApi, t } from "@/lib/seo";
 
 /** Тоифа/вилоят саҳифалари: /c/electronics, /c/electronics/samarkand, /c/all/samarkand; текин буюмлар: /free, /free/samarkand. */
@@ -12,19 +12,23 @@ export interface LandingParams {
   region?: string;
   /** «Текинга» (даром) буюмлар саҳифаси. */
   free?: boolean;
+  /** «Сотув» ёки «Ижара» саҳифаси (/sale, /rent). */
+  kind?: "sale" | "rent";
 }
 
-function validate({ category, region, free }: LandingParams): { category: CategoryId | ""; city: string } {
+function validate({ category, region, free, kind }: LandingParams): { category: CategoryId | ""; city: string } {
   const isCat = (CATEGORY_IDS as readonly string[]).includes(category);
-  if (!free && !isCat && !(category === "all" && region)) notFound();
+  if (!free && !kind && !isCat && !(category === "all" && region)) notFound();
   if (region && !(REGIONS as readonly string[]).includes(region)) notFound();
   return { category: isCat ? (category as CategoryId) : "", city: region ?? "" };
 }
 
 const catName = (id: string, lang: Lang) => t(lang, `cat.${id}` as TKey);
 
-function texts(category: string, city: string, lang: Lang, free = false) {
+function texts(category: string, city: string, lang: Lang, free = false, kind?: "sale" | "rent") {
   const place = city ? regionLabel(city, lang) : t(lang, "seo.allUzbekistan");
+  if (kind === "sale") return { title: t(lang, "seo.saleTitle", { place }), description: t(lang, "seo.saleDescription", { place }) };
+  if (kind === "rent") return { title: t(lang, "seo.rentTitle", { place }), description: t(lang, "seo.rentDescription", { place }) };
   if (free) {
     return { title: t(lang, "seo.freeTitle", { place }), description: t(lang, "seo.freeDescription", { place }) };
   }
@@ -38,8 +42,8 @@ function texts(category: string, city: string, lang: Lang, free = false) {
 export async function landingMetadata(params: LandingParams): Promise<Metadata> {
   const { category, city } = validate(params);
   const lang = await currentLang();
-  const { title, description } = texts(category, city, lang, params.free);
-  const path = params.free ? freeHref(city) : landingHref(category, city);
+  const { title, description } = texts(category, city, lang, params.free, params.kind);
+  const path = params.kind ? kindHref(params.kind) : params.free ? freeHref(city) : landingHref(category, city);
   return { title, description, alternates: alternates(path, lang), openGraph: { title, description, url: path, images: DEFAULT_OG_IMAGES } };
 }
 
@@ -47,13 +51,21 @@ export async function Landing(params: LandingParams) {
   const { category, city } = validate(params);
   const lang = await currentLang();
   const free = !!params.free;
-  const { title, description } = texts(category, city, lang, free);
-  const qs = new URLSearchParams({ limit: "24", ...(category ? { category } : {}), ...(city ? { city } : {}), ...(free ? { free: "1" } : {}) });
+  const kind = params.kind;
+  const { title, description } = texts(category, city, lang, free, kind);
+  const qs = new URLSearchParams({
+    limit: "24",
+    ...(category ? { category } : {}),
+    ...(city ? { city } : {}),
+    ...(free ? { free: "1" } : {}),
+    ...(kind ? { kind } : {}),
+  });
   const initial = await serverApi<Page<Item>>(`/items?${qs}`);
 
   const crumbs = [
     { name: t(lang, "nav.home"), path: "/" },
     ...(free ? [{ name: t(lang, "free.tile"), path: freeHref("") }] : []),
+    ...(kind ? [{ name: t(lang, kind === "rent" ? "tab.rent" : "tab.sale"), path: kindHref(kind) }] : []),
     ...(category ? [{ name: catName(category, lang), path: landingHref(category, "") }] : []),
     ...(city ? [{ name: regionLabel(city, lang), path: free ? freeHref(city) : landingHref(category, city) }] : []),
   ];
@@ -81,7 +93,7 @@ export async function Landing(params: LandingParams) {
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
       <p className="mb-6 mt-2 max-w-3xl text-stone-600">{description}</p>
 
-      <Feed key={`${free ? "free" : category}/${city}`} initial={initial} category={category} city={city} free={free} landing />
+      <Feed key={`${kind ?? (free ? "free" : category)}/${city}`} initial={initial} category={category} city={city} free={free} kind={kind ?? ""} landing />
 
       {/* Ички ҳаволалар: одамлар учун қулай, қидирув тизимлари эса бошқа саҳифаларни шу орқали топади. */}
       <section className="mt-12 grid gap-8 md:grid-cols-2">

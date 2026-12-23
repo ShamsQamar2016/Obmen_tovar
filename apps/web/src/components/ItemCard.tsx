@@ -1,6 +1,6 @@
 "use client";
 
-import { categoryIcon, districtName, itemText, regionLabel, timeAgo, type Item } from "@obmen/shared";
+import { categoryIcon, districtName, formatPrice, itemText, kindLabel, priceNote, regionLabel, timeAgo, type Item } from "@obmen/shared";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/lib/auth";
@@ -21,8 +21,15 @@ export function ItemPhoto({ item, className = "" }: { item: Item; className?: st
   );
 }
 
-/** Расмнинг пастки чап бурчагидаги кичик, оч белги: 🎁 — текинга берилади, скрепка — алмашиш учун. */
-export function KindMark({ free, label, className = "" }: { free: boolean; label: string; className?: string }) {
+/** Расмнинг пастки чап бурчагидаги кичик, оч белги: 🎁 — текин, 💰 — сотув, 🔑 — ижара, скрепка — алмашиш учун. */
+export function KindMark({ free, kind, label, className = "" }: { free: boolean; kind?: string; label: string; className?: string }) {
+  if (kind === "sale" || kind === "rent") {
+    return (
+      <span title={label} aria-label={label} className={`flex h-6 w-6 items-center justify-center rounded-[7px] bg-white/85 text-[13px] opacity-90 ${className}`}>
+        {kind === "sale" ? "💰" : "🔑"}
+      </span>
+    );
+  }
   return free ? (
     <span title={label} aria-label={label} className={`flex h-6 w-6 items-center justify-center rounded-[7px] bg-white/85 text-[13px] opacity-90 ${className}`}>🎁</span>
   ) : (
@@ -41,6 +48,9 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const mine = user?.id === item.owner.id;
+  // Эски сервер жавобида kind бўлмаслиги мумкин.
+  const price = item.kind ? formatPrice(item, lang) : null;
+  const note = price ? priceNote(item, lang) : null;
   return (
     <div
       {...tiltHandlers(6)}
@@ -54,10 +64,21 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
               <ItemBadge status={item.status} deal={item.deal} />
             </div>
           )}
-          <KindMark free={item.free} label={t(item.free ? "item.kindFree" : "item.kindSwap")} className="absolute bottom-1.5 left-1.5" />
+          <KindMark
+            free={item.free}
+            kind={item.kind}
+            label={item.kind === "sale" || item.kind === "rent" ? kindLabel(item.kind, lang) : t(item.free ? "item.kindFree" : "item.kindSwap")}
+            className="absolute bottom-1.5 left-1.5"
+          />
         </div>
         <div className="p-3.5">
           <h3 className="line-clamp-1 font-semibold">{itemText(item, user?.id).title}</h3>
+          {price && (
+            <p className="mt-1 line-clamp-1 text-[15px] font-bold text-stone-900">
+              {price}
+              {note && <span className="ml-1.5 text-xs font-normal text-stone-500">{note}</span>}
+            </p>
+          )}
           <div className="mt-2 flex items-center justify-between gap-2 text-xs text-stone-500">
             <span className="truncate">📍 {regionLabel(item.city, lang)}
               {item.district ? `, ${districtName(item.city, item.district, lang)}` : ""}

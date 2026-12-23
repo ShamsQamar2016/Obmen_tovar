@@ -1,4 +1,23 @@
-import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, districtOptions, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
+import {
+  CATEGORIES,
+  CONDITIONS,
+  CURRENCIES,
+  MAX_PHOTOS,
+  MAX_PRICE,
+  REGIONS,
+  RENT_PERIODS,
+  categoryIcon,
+  districtOptions,
+  isFreeOnlyCategory,
+  isPricedKind,
+  regionLabel,
+  type Condition,
+  type Currency,
+  type Item,
+  type ItemKind,
+  type RentPeriod,
+  type TKey,
+} from "@obmen/shared";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { shrinkPhoto } from "../lib/image";
@@ -13,10 +32,13 @@ import { Button, Chips, Field, s } from "./ui";
 
 export function ItemForm({
   initial,
+  initialKind,
   submitLabel,
   onSubmit,
 }: {
   initial?: Item;
+  /** Янги эълонда олдиндан танланган тур (масалан, «Сотув» бўлимидан келганда). */
+  initialKind?: ItemKind;
   submitLabel: string;
   onSubmit: (data: ItemInput) => Promise<void>;
 }) {
@@ -32,10 +54,17 @@ export function ItemForm({
     setDistrict("");
   };
   const districts = districtOptions(city, lang);
-  const [freeChoice, setFree] = useState(initial?.free ?? false);
+  const [kindSel, setKindSel] = useState<ItemKind>(initial?.kind ?? (initial?.free ? "free" : (initialKind ?? "swap")));
   // Уй ҳайвонлари фақат текинга ҳадя қилинади.
   const freeOnly = isFreeOnlyCategory(category);
-  const free = freeChoice || freeOnly;
+  const kind: ItemKind = freeOnly ? "free" : kindSel;
+  const free = kind === "free";
+  const priced = isPricedKind(kind);
+  const [price, setPrice] = useState(initial?.price != null ? String(initial.price) : "");
+  const [currency, setCurrency] = useState<Currency>(initial?.currency ?? "UZS");
+  const [negotiable, setNegotiable] = useState(initial?.negotiable ?? false);
+  const [rentPeriod, setRentPeriod] = useState<RentPeriod>(initial?.rentPeriod ?? "month");
+  const [condition, setCondition] = useState<Condition | "">(initial?.condition ?? "");
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -100,9 +129,27 @@ export function ItemForm({
   async function submit() {
     if (title.trim().length < 3) return Alert.alert(t("form.titleTooShort"));
     if (!category || !city) return Alert.alert(t("form.needCategoryRegion"));
+    const digits = price.replace(/\D/g, "");
+    const priceNum = digits ? Number(digits) : null;
+    if (priced && priceNum === null && !negotiable) return Alert.alert(t("form.needPrice"));
     setSaving(true);
     try {
-      await onSubmit({ title: title.trim(), description, category, city, district: district || null, wants: null, free, photos });
+      await onSubmit({
+        title: title.trim(),
+        description,
+        category,
+        city,
+        district: district || null,
+        wants: null,
+        free,
+        kind,
+        price: priced ? priceNum : null,
+        currency,
+        negotiable: priced && negotiable,
+        rentPeriod: kind === "rent" ? rentPeriod : null,
+        condition: condition || null,
+        photos,
+      });
     } catch (e) {
       Alert.alert(t("form.saveFailed"), e instanceof Error ? e.message : "");
       setSaving(false);
@@ -168,25 +215,92 @@ export function ItemForm({
         <Chips label={t("form.district")} value={district} onChange={setDistrict} options={districts.map((d) => ({ value: d.id, label: d.label }))} />
       )}
       <Field label={t("form.description")} value={description} onChangeText={setDescription} multiline maxLength={3000} placeholder={t("form.descriptionPlaceholder")} />
-      <Pressable
-        onPress={() => !freeOnly && setFree((v) => !v)}
-        disabled={freeOnly}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: free }}
-        style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", padding: 14, marginBottom: 14, borderRadius: 14, borderWidth: free ? 2 : 1, borderColor: free ? "#fb7185" : colors.border, backgroundColor: free ? "#fff1f2" : "#fff" }}
-      >
-        <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: free ? "#f43f5e" : "#a8a29e", backgroundColor: free ? "#f43f5e" : "#fff", alignItems: "center", justifyContent: "center", marginTop: 1 }}>
-          {free && <Text style={{ color: "#fff", fontWeight: "900", fontSize: 15, lineHeight: 17 }}>✓</Text>}
+      <Chips
+        label={t("form.condition")}
+        value={condition}
+        onChange={(v) => setCondition(v)}
+        options={CONDITIONS.map((c) => ({ value: c, label: t(`cond.${c}` as TKey) }))}
+      />
+
+      <Text style={s.label}>{t("form.kind")}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+        {(["swap", "sale", "rent", "free"] as const).map((k) => {
+          const on = kind === k;
+          const off = freeOnly && k !== "free";
+          return (
+            <Pressable
+              key={k}
+              onPress={() => !off && setKindSel(k)}
+              disabled={off}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on, disabled: off }}
+              style={[kindStyle.box, on && { borderColor: KIND_COLOR[k].border, backgroundColor: KIND_COLOR[k].bg, borderWidth: 2 }, off && { opacity: 0.4 }]}
+            >
+              <Text style={{ fontWeight: "700", fontSize: 14, color: on ? KIND_COLOR[k].text : colors.text }}>{t(KIND_LABEL[k])}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={[s.muted, { marginBottom: 14, lineHeight: 19 }]}>{t(freeOnly ? "form.petsFreeOnly" : KIND_HINT[kind])}</Text>
+
+      {priced && (
+        <View style={kindStyle.pricePanel}>
+          <Field
+            label={t(kind === "rent" ? "form.rentPrice" : "form.price")}
+            value={price ? Number(price).toLocaleString("ru-RU") : ""}
+            onChangeText={(v) => setPrice(v.replace(/\D/g, "").slice(0, String(MAX_PRICE).length))}
+            keyboardType="number-pad"
+            placeholder={t("form.pricePlaceholder")}
+          />
+          <Chips
+            label={t("form.currency")}
+            value={currency}
+            onChange={(v) => v && setCurrency(v)}
+            options={CURRENCIES.map((c) => ({ value: c, label: t(c === "USD" ? "form.currencyUSD" : "form.currencyUZS") }))}
+          />
+          {kind === "rent" && (
+            <Chips
+              label={t("form.rentPeriod")}
+              value={rentPeriod}
+              onChange={(v) => v && setRentPeriod(v)}
+              options={RENT_PERIODS.map((p) => ({ value: p, label: t(`rent.opt.${p}` as TKey) }))}
+            />
+          )}
+          <Pressable
+            onPress={() => setNegotiable((v) => !v)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: negotiable }}
+            style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}
+          >
+            <View style={[kindStyle.check, negotiable && { backgroundColor: "#f59e0b", borderColor: "#f59e0b" }]}>
+              {negotiable && <Text style={{ color: "#fff", fontWeight: "900", fontSize: 15, lineHeight: 17 }}>✓</Text>}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontWeight: "600", fontSize: 15, color: colors.text }}>{t("form.negotiable")}</Text>
+              <Text style={{ color: "#57534e", marginTop: 2, lineHeight: 19 }}>{t("form.negotiableHint")}</Text>
+            </View>
+          </Pressable>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontWeight: "700", fontSize: 15, color: colors.text }}>{t("form.free")}</Text>
-          <Text style={{ color: "#57534e", marginTop: 2, lineHeight: 19 }}>{t(freeOnly ? "form.petsFreeOnly" : "form.freeHint")}</Text>
-        </View>
-      </Pressable>
+      )}
       <Button title={submitLabel} onPress={submit} loading={saving} disabled={uploading} style={{ marginTop: 4, backgroundColor: colors.brand }} />
     </View>
   );
 }
+
+const KIND_LABEL = { swap: "form.kindSwap", sale: "form.kindSale", rent: "form.kindRent", free: "form.kindFree" } as const;
+const KIND_HINT = { swap: "form.kindSwapHint", sale: "form.kindSaleHint", rent: "form.kindRentHint", free: "form.freeHint" } as const;
+const KIND_COLOR = {
+  swap: { border: colors.brand, bg: "#ecfdf5", text: colors.brand },
+  sale: { border: "#f59e0b", bg: "#fffbeb", text: "#92400e" },
+  rent: { border: "#0284c7", bg: "#f0f9ff", text: "#075985" },
+  free: { border: "#fb7185", bg: "#fff1f2", text: "#be123c" },
+} as const;
+
+const kindStyle = StyleSheet.create({
+  box: { flexBasis: "47%", flexGrow: 1, alignItems: "center", paddingVertical: 12, paddingHorizontal: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
+  pricePanel: { padding: 14, marginBottom: 14, borderRadius: 14, borderWidth: 1, borderColor: "#fcd34d", backgroundColor: "#fffbeb" },
+  check: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: "#a8a29e", backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginTop: 1 },
+});
 
 /** AI таклифлари: сайтдаги мос эълонлар. Эълон очилса, орқага қайтганда форма сақланиб қолади. */
 function AiMatches({ result }: { result: AiDescribeResult }) {
