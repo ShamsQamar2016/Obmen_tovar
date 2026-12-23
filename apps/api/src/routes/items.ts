@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { Prisma } from "@prisma/client";
-import { CATEGORY_IDS, isDistrictOf, isFreeOnlyCategory, LANGS, MAX_PHOTOS, REGIONS, translate, type TKey } from "@obmen/shared";
+import { CATEGORY_IDS, CONDITIONS, CURRENCIES, isDistrictOf, isFreeOnlyCategory, ITEM_KINDS, ITEM_SORTS, LANGS, MAX_PHOTOS, MAX_PRICE, REGIONS, translate, type TKey } from "@obmen/shared";
 import { z } from "zod";
 import { optionalAuth, requireAuth, userId } from "../lib/auth";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
@@ -8,7 +8,8 @@ import { parse } from "../lib/validate";
 import { absUrl } from "../lib/serialize";
 import { escapeLike, scriptVariants } from "../lib/translit";
 import { rankSimilar } from "../services/similar";
-import { closeOffersForWithdrawnItem, closeOpenOffersForItems, rejectFreeRequests } from "../services/offers";
+import { closeOffersForWithdrawnItem, closeOpenOffersForItems, rejectIncomingOffers } from "../services/offers";
+import { kindFields, normalizeKind } from "../services/listing-kind";
 import { findAdmins, isAdmin } from "../lib/admin";
 import { looksLikeLiveAnimal, looksLikeMedicine } from "../lib/banned";
 import { dealsOf } from "../services/deals";
@@ -35,8 +36,17 @@ const listQuery = z.object({
     .optional()
     .transform((s) => [...new Set((s ?? "").split(",").map((x) => x.trim()).filter(Boolean))]),
   owner: z.string().optional(),
-  /** free=1 — фақат «Текинга бераман» буюмлари. */
+  /** free=1 — фақат «Текинга бераман» буюмлари (kind=free билан бир хил). */
   free: z.enum(["1"]).optional(),
+  /** Эълон тури: swap | sale | rent | free. */
+  kind: z.enum(ITEM_KINDS).optional(),
+  /** Нарх оралиғи (currency бирлигида; берилмаса — сўм). Фақат нархи кўрсатилган эълонлар чиқади. */
+  priceMin: z.coerce.number().int().min(0).max(MAX_PRICE).optional(),
+  priceMax: z.coerce.number().int().min(0).max(MAX_PRICE).optional(),
+  currency: z.enum(CURRENCIES).optional(),
+  condition: z.enum(CONDITIONS).optional(),
+  /** new — янгилари олдин (одатий), cheap — арзонлари, expensive — қимматлари олдин. */
+  sort: z.enum(ITEM_SORTS).default("new"),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(24),
 });
@@ -66,8 +76,9 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     city: z.enum(REGIONS),
     district: z.string().trim().max(40).nullable().optional(),
     wants: z.string().trim().max(300).nullable().optional(),
-    /** «Текинга бераман». */
+    /** «Текинга бераман» (эски илова; янгиси kind юборади). */
     free: z.boolean().optional(),
+    ...kindFields,
     photos: photoList(cfg.publicApiUrl, storage).default([]),
   });
   const itemPatch = itemBody.partial().extend({
@@ -85,7 +96,16 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
       } else where.city = q.city.length === 1 ? q.city[0] : { in: q.city };
     }
     if (q.owner) where.ownerId = q.owner;
-    if (q.free) where.free = true;
+    if (q.free || q.kind === "free") where.free = true;
+    else if (q.kind) where.kind = q.kind;
+    if (q.condition) where.condition = q.condition;
+    if (q.priceMin !== undefined || q.priceMax !== undefined) {
+      where.currency = q.currency ?? "UZS";
+      where.price = {
+        ...(q.priceMin !== undefined ? { gte: BigInt(q.priceMin) } : {}),
+        ...(q.priceMax !== undefined ? { lte: BigInt(q.priceMax) } : {}),
+      };
+    } else if (q.currency) where.currency = q.currency;
     if (q.q) {
       // Кирилл/лотин фарқсиз: «telefon» ҳам «телефон»ни топади.
       where.OR = scriptVariants(q.q)
@@ -99,7 +119,11 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     const rows = await db.item.findMany({
       where,
       include: { owner: true },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      orderBy:
+        q.sort === "new"
+          ? [{ createdAt: "desc" }, { id: "desc" }]
+          : // Нархи йўқлари («келишилади») охирида.
+            [{ price: { sort: q.sort === "cheap" ? "asc" : "desc", nulls: "last" } }, { id: "desc" }],
       take: q.limit + 1,
       ...(q.cursor ? { cursor: { id: q.cursor }, skip: 1 } : {}),
     });
@@ -218,12 +242,12 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     await requireAgeConfirmed(db, userId(req));
     // Тирик жониворлар ва дорилар тақиқланган (админлар учун ҳам).
     checkBanned(body.title, body.description, body.category);
-    // Уй ҳайвонлари фақат текинга: эвазига ҳеч нарса сўралмайди.
-    const freeOnly = isFreeOnlyCategory(body.category);
     if (body.district && !isDistrictOf(body.city, body.district)) throw badRequest("err.validation", "bad_district", { field: "district" });
-    body.district = body.district || null;
+    // Тури ва нархи: уй ҳайвонлари фақат текинга, сотув/ижарада нарх ёки «келишилади» шарт.
+    const { kind, free, price, currency, negotiable, rentPeriod, condition, ...rest } = body;
+    const kd = normalizeKind({ kind, free, price, currency, negotiable, rentPeriod, condition, wants: rest.wants }, body.category);
     const item = await db.item.create({
-      data: { ...body, ...(freeOnly ? { free: true } : {}), wants: (!freeOnly && body.wants) || null, ownerId: userId(req) },
+      data: { ...rest, district: rest.district || null, ...kd, ownerId: userId(req) },
       include: { owner: true },
     });
     let out = item;
@@ -262,33 +286,33 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     if (fields.title !== undefined || fields.description !== undefined || fields.category !== undefined) {
       checkBanned(fields.title ?? item.title, fields.description ?? item.description, category);
     }
+    const { kind, free, price, currency, negotiable, rentPeriod, condition, ...plain } = fields;
+    const kd = normalizeKind({ kind, free, price, currency, negotiable, rentPeriod, condition, wants: plain.wants }, category, item);
     if (isFreeOnlyCategory(category)) {
       // Уй ҳайвонлари фақат текинга. Аввал алмашувга қўйилган бўлса, алмашув таклифлари ёпилади.
-      fields.free = true;
-      fields.wants = null;
       if (!item.free && item.status !== "PENDING") {
         emit(await db.$transaction((tx) => closeOpenOffersForItems(tx, [id], null, userId(req), "changed")));
       }
+    } else if (kd.kind !== item.kind && item.status !== "PENDING") {
+      // Тури ўзгарди (масалан, алмашувдан сотувга): аввалги турга келган кутилаётган таклиф ва сўровлар ёпилади.
+      emit(await rejectIncomingOffers(db, id, item.kind === "free" ? "notFree" : "changed"));
     }
     if (status && item.status === "PENDING") throw conflict("err.itemPending", "item_pending");
     if (status === "HIDDEN" && item.status === "ACTIVE") {
       const r = await closeOffersForWithdrawnItem(db, userId(req), id, false);
       emit(r.events);
     }
-    if (fields.free === false && item.free) {
-      // Энди текин эмас: эвазисиз сўровлар ёпилади.
-      emit(await rejectFreeRequests(db, id));
-    }
     // Матн ёки расмлар ўзгарган бўлса — AI қайта текширади, аввалги админ тасдиғи ҳам бекор бўлади.
-    const changed = (["title", "description", "wants", "photos"] as const).some(
-      (k) => fields[k] !== undefined && JSON.stringify(fields[k] || null) !== JSON.stringify(item[k] || null),
-    );
+    const changed = (["title", "description", "photos"] as const).some(
+      (k) => plain[k] !== undefined && JSON.stringify(plain[k] || null) !== JSON.stringify(item[k] || null),
+    ) || (kd.wants || null) !== (item.wants || null);
     // Сарлавҳа ёки тавсиф ўзгарса — эски таржималар ўчади ва фонда қайта таржима қилинади.
-    const textChanged = (["title", "description"] as const).some((k) => fields[k] !== undefined && fields[k] !== item[k]);
+    const textChanged = (["title", "description"] as const).some((k) => plain[k] !== undefined && plain[k] !== item[k]);
     let updated = await db.item.update({
       where: { id },
       data: {
-        ...fields,
+        ...plain,
+        ...kd,
         ...(status ? { status } : {}),
         ...(changed ? { approvedAt: null } : {}),
         ...(textChanged ? { translations: Prisma.DbNull, srcLang: null, trFails: 0 } : {}),
@@ -317,15 +341,18 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
   /** Қидирув тизимлари учун (sitemap.xml): фаол эълонлар, эълони бор «тоифа + вилоят» жуфтлари ва текин буюми бор вилоятлар. */
   app.get("/sitemap", async () => {
     const where: Prisma.ItemWhereInput = { status: "ACTIVE", owner: { isBlocked: false } };
-    const [items, groups, freeGroups] = await Promise.all([
+    const [items, groups, freeGroups, kindGroups] = await Promise.all([
       db.item.findMany({ where, select: { id: true, updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 45000 }),
       db.item.groupBy({ by: ["category", "city"], where, _count: { _all: true }, _max: { updatedAt: true } }),
       db.item.groupBy({ by: ["city"], where: { ...where, free: true }, _count: { _all: true }, _max: { updatedAt: true } }),
+      db.item.groupBy({ by: ["kind"], where: { ...where, kind: { in: ["sale", "rent"] } }, _count: { _all: true }, _max: { updatedAt: true } }),
     ]);
     return {
       items: items.map((i) => ({ id: i.id, updatedAt: i.updatedAt.toISOString() })),
       groups: groups.map((g) => ({ category: g.category, city: g.city, count: g._count._all, updatedAt: g._max.updatedAt?.toISOString() ?? null })),
       free: freeGroups.map((g) => ({ city: g.city, count: g._count._all, updatedAt: g._max.updatedAt?.toISOString() ?? null })),
+      /** Сотув ва ижара бўлимлари (/sale, /rent). */
+      kinds: kindGroups.map((g) => ({ kind: g.kind, count: g._count._all, updatedAt: g._max.updatedAt?.toISOString() ?? null })),
     };
   });
 

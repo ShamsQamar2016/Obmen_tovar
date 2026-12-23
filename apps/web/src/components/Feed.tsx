@@ -1,6 +1,6 @@
 "use client";
 
-import { CATEGORIES, REGIONS, regionLabel, type Item, type Page, type TKey } from "@obmen/shared";
+import { CATEGORIES, CURRENCIES, ITEM_SORTS, REGIONS, regionLabel, type Currency, type Item, type ItemSort, type Page, type TKey } from "@obmen/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -47,6 +47,7 @@ export function Feed({
   city: fixedCity = "",
   landing = false,
   free: fixedFree = false,
+  kind: fixedKind = "",
   title,
 }: {
   initial?: Page<Item> | null;
@@ -54,6 +55,8 @@ export function Feed({
   city?: string;
   landing?: boolean;
   free?: boolean;
+  /** «Сотув» ёки «Ижара» саҳифасида (/sale, /rent): фақат шу турдаги эълонлар. */
+  kind?: "" | "sale" | "rent";
   /** Эълонлар рўйхати сарлавҳаси: қидирув ва тоифалардан кейин, эълонлар олдидан чиқади. */
   title?: string;
 }) {
@@ -65,6 +68,16 @@ export function Feed({
   const [cities, setCities] = useState<string[]>(fixedCity ? [fixedCity] : []);
   /** «🎁 Текинга» плиткаси: фақат текин буюмлар. */
   const [free, setFree] = useState(fixedFree);
+  /** Эълон тури тугмалари: алмашув, сотув, ижара (текин — free орқали). */
+  const [kind, setKind] = useState<"" | "swap" | "sale" | "rent">(fixedKind);
+  const priced = kind === "sale" || kind === "rent";
+  // Нарх филтри ва тартиб (фақат сотув ва ижарада кўринади).
+  const [priceMin, setPriceMin] = useState("");
+  const [priceMax, setPriceMax] = useState("");
+  const [currency, setCurrency] = useState<Currency>("UZS");
+  const [sort, setSort] = useState<ItemSort>("new");
+  /** Филтр «Қўллаш» босилгандагина ишлайди (ҳар ҳарфда сўров кетмасин). */
+  const [priceKey, setPriceKey] = useState("");
   /** Битта ҳудуд танланган бўлса — ўша (тоифа саҳифаси ҳаволалари учун). */
   const city = cities.length === 1 ? cities[0] : "";
   const citiesKey = cities.join(",");
@@ -87,7 +100,20 @@ export function Feed({
     setLoading(true);
     setError(null);
     try {
-      const page = await api.items({ q: query, category, free: free ? "1" : undefined, city: citiesKey || undefined, district: districtsKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
+      const [pMin, pMax] = priceKey ? priceKey.split("-") : ["", ""];
+      const page = await api.items({
+        q: query,
+        category,
+        free: free ? "1" : undefined,
+        kind: !free && kind ? kind : undefined,
+        priceMin: priced && pMin ? pMin : undefined,
+        priceMax: priced && pMax ? pMax : undefined,
+        currency: priced && (pMin || pMax || sort !== "new") ? currency : undefined,
+        sort: priced && sort !== "new" ? sort : undefined,
+        city: citiesKey || undefined,
+        district: districtsKey || undefined,
+        cursor: reset ? undefined : (cursor ?? undefined),
+      });
       setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
       setCursor(page.nextCursor);
     } catch (e) {
@@ -106,12 +132,29 @@ export function Feed({
     }
     void load(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, citiesKey, districtsKey, free]);
+  }, [query, category, citiesKey, districtsKey, free, kind, priceKey, sort, currency]);
 
-  // Ҳавола орқали (?free=1) кирилса — дарров текин буюмлар.
+  // Ҳавола орқали (?free=1, ?kind=sale) кирилса — дарров шу бўлим.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("free") === "1") setFree(true);
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get("free") === "1") setFree(true);
+    const k = sp.get("kind");
+    if (k === "swap" || k === "sale" || k === "rent") setKind(k);
   }, []);
+
+  const pickKind = (k: "" | "swap" | "sale" | "rent" | "free") => {
+    if (k === "free") {
+      setKind("");
+      if (!free) pickFree();
+      return;
+    }
+    if (free) setFree(false);
+    setKind(k);
+    if (k !== "sale" && k !== "rent") {
+      setPriceKey("");
+      setSort("new");
+    }
+  };
 
   // Бош саҳифада танланган ҳудудлар эслаб қолинади (кейинги киришда ҳам шулар чиқади).
   const saveRegions = !landing && !fixedCity;
@@ -161,13 +204,56 @@ export function Feed({
         <button className="btn-primary shrink-0 !px-6">{t("home.search")}</button>
       </form>
 
+      <KindTabs value={free ? "free" : kind} onChange={pickKind} />
+
       <CategoryTiles value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
 
-      {/* «Текинга» саҳифасида сарлавҳа (h1) юқорида бор — бу ерда такрорламаймиз. */}
+      {priced && !free && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const clean = (s: string) => s.replace(/\D/g, "");
+            setPriceKey(clean(priceMin) || clean(priceMax) ? `${clean(priceMin)}-${clean(priceMax)}` : "");
+          }}
+          className="mb-5 flex flex-wrap items-end gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-stone-200"
+        >
+          <div className="flex items-end gap-2">
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-stone-500">{t("filter.price")}, {t("filter.priceFrom")}</span>
+              <input className="input !w-32 !py-2" inputMode="numeric" value={priceMin} onChange={(e) => setPriceMin(e.target.value)} placeholder="0" />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-stone-500">{t("filter.priceTo")}</span>
+              <input className="input !w-32 !py-2" inputMode="numeric" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} placeholder="∞" />
+            </label>
+            <select className="input !w-auto !py-2" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} aria-label={t("form.currency")}>
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>{c === "USD" ? "$" : t("form.currencyUZS")}</option>
+              ))}
+            </select>
+            <button className="btn-ghost !py-2">OK</button>
+          </div>
+          <label className="block sm:ml-auto">
+            <span className="mb-1 block text-xs font-medium text-stone-500">{t("filter.sort")}</span>
+            <select className="input !w-auto !py-2" value={sort} onChange={(e) => setSort(e.target.value as ItemSort)}>
+              {ITEM_SORTS.map((s) => (
+                <option key={s} value={s}>{t(`sort.${s}` as TKey)}</option>
+              ))}
+            </select>
+          </label>
+        </form>
+      )}
+
+      {/* «Текинга», «Сотув», «Ижара» саҳифаларида сарлавҳа (h1) юқорида бор — бу ерда такрорламаймиз. */}
       {free && !landing ? (
         <div className="mb-4">
           <h2 className="text-2xl font-bold tracking-tight">{t("free.section")}</h2>
           <p className="mt-1 text-sm text-stone-500">{t("free.sectionHint")}</p>
+        </div>
+      ) : priced && !landing ? (
+        <div className="mb-4">
+          <h2 className="text-2xl font-bold tracking-tight">{t(kind === "rent" ? "rent.section" : "sale.section")}</h2>
+          <p className="mt-1 text-sm text-stone-500">{t(kind === "rent" ? "rent.sectionHint" : "sale.sectionHint")}</p>
         </div>
       ) : (
         title && <h2 className="mb-4 text-2xl font-bold tracking-tight">{title}</h2>
@@ -175,8 +261,8 @@ export function Feed({
 
       {error && <ErrorBox message={error} onRetry={() => load(true)} />}
       {/* Қидирув ёки фильтр бор бўлса: «Янгиси чиқса хабар бер». */}
-      {!error && !loading && (query || category || free || cities.length > 0) && (
-        <AlertButton q={query} category={category} cities={cities} free={free} />
+      {!error && !loading && (query || category || free || kind || cities.length > 0) && (
+        <AlertButton q={query} category={category} cities={cities} free={free} kind={free ? "" : kind} />
       )}
       {loading && slow && (
         <p className="mb-4 flex rounded-xl bg-emerald-50/70 py-2.5 items-center justify-center gap-2 text-sm text-stone-500" role="status">
@@ -189,13 +275,15 @@ export function Feed({
           text={
             free
               ? t("free.empty")
+              : priced && !query && !category && !priceKey
+              ? t(kind === "rent" ? "rent.empty" : "sale.empty")
               : cities.length && !query && !category
               ? t("home.emptyRegion", { region: cities.map((r) => regionLabel(r, lang)).join(", ") })
               : query || category || cities.length
                 ? t("home.tryFilters")
                 : t("home.beFirst")
           }
-          action={<Link href="/items/new" className="btn-primary">{t("nav.addItem")}</Link>}
+          action={<Link href={priced ? `/items/new?kind=${kind}` : "/items/new"} className="btn-primary">{t("nav.addItem")}</Link>}
         />
       )}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -211,6 +299,39 @@ export function Feed({
         </div>
       )}
     </>
+  );
+}
+
+/** Эълон тури бўйича бўлимлар (OLX'даги каби): барчаси, алмашув, сотув, ижара, текин. */
+function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | "swap" | "sale" | "rent" | "free") => void }) {
+  const { t } = useI18n();
+  const tabs = [
+    { id: "", label: t("kind.all") },
+    { id: "swap", label: t("tab.swap") },
+    { id: "sale", label: t("tab.sale") },
+    { id: "rent", label: t("tab.rent") },
+    { id: "free", label: t("tab.free") },
+  ] as const;
+  return (
+    <div role="tablist" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      {tabs.map((tab) => {
+        const on = value === tab.id;
+        return (
+          <button
+            key={tab.id || "all"}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(tab.id)}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              on ? "bg-stone-900 text-white shadow-md" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300"
+            }`}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

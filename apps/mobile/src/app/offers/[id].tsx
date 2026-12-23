@@ -1,4 +1,4 @@
-import { HTML_LANG, closedReasonText, describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
+import { HTML_LANG, closedReasonText, describeCash, formatPrice, isPricedKind, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, ScrollView, Text, TextInput, View } from "react-native";
@@ -167,6 +167,9 @@ function OfferView() {
   const cash = describeCash(offer.cashTopUp, offer.fromUser.name, offer.toUser.name, lang);
   /** Текин буюмга сўров: сўровчи эвазига ҳеч нарса бермайди. */
   const free = !offer.offeredItem;
+  /** Сотув ёки ижара бўйича ёзишма: қабул/тасдиқ йўқ, фақат суҳбат. */
+  const chat = free && isPricedKind(offer.targetItem.kind);
+  const listingPrice = chat ? formatPrice(offer.targetItem, lang) : null;
 
   const run = async (action: "accept" | "reject" | "cancel" | "confirm") => {
     setBusy(true);
@@ -203,15 +206,35 @@ function OfferView() {
         <View style={{ alignItems: "flex-end" }}>
           <OfferBadge status={offer.status} closeReason={offer.closeReason} />
         </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Side offer={offer} which="offered" caption={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} />
-          <Text style={{ fontSize: 24, color: colors.brand }}>⇄</Text>
-          <Side offer={offer} which="target" caption={isTo ? t("offer.youGive") : t("offer.theyGive", { name: offer.toUser.name })} />
-        </View>
+        {chat ? (
+          <Pressable onPress={() => router.push(`/items/${offer.targetItem.id}`)} style={[s.card, { flexDirection: "row", gap: 12, padding: 10, alignItems: "center" }]}>
+            <ItemPhoto item={offer.targetItem} style={{ width: 96, height: 80, borderRadius: 12 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={[s.muted, { fontSize: 11, fontWeight: "700" }]}>{t(offer.targetItem.kind === "rent" ? "rent.chatTitle" : "sale.chatTitle")}</Text>
+              <Text numberOfLines={2} style={{ fontWeight: "600", fontSize: 16, color: colors.text }}>{offer.targetItem.title}</Text>
+              {listingPrice && <Text style={{ fontWeight: "800", color: colors.text, marginTop: 2 }}>{listingPrice}</Text>}
+              <Text style={s.muted}>{(isTo ? offer.fromUser : offer.toUser).name}</Text>
+            </View>
+          </Pressable>
+        ) : (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Side offer={offer} which="offered" caption={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} />
+            <Text style={{ fontSize: 24, color: colors.brand }}>⇄</Text>
+            <Side offer={offer} which="target" caption={isTo ? t("offer.youGive") : t("offer.theyGive", { name: offer.toUser.name })} />
+          </View>
+        )}
         {cash && <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10, textAlign: "center" }}>💰 {cash}</Text>}
 
         <View style={[s.card, { padding: 14, gap: 10 }]}>
-          {offer.status === "PENDING" && isTo && (
+          {chat && offer.status === "PENDING" && (
+            <>
+              {isTo && <Text style={{ color: colors.text }}>{t("sale.incomingText", { name: offer.fromUser.name })}</Text>}
+              <Text style={s.muted}>{t("sale.chatHint")}</Text>
+              <Text style={{ backgroundColor: "#fffbeb", color: "#78350f", borderRadius: 10, padding: 10, lineHeight: 19 }}>⚠️ {t("sale.note")}</Text>
+              <Button title={t("sale.close")} variant="ghost" onPress={() => ask(t("sale.closeConfirm"), isTo ? "reject" : "cancel")} disabled={busy} />
+            </>
+          )}
+          {!chat && offer.status === "PENDING" && isTo && (
             <>
               <Text style={{ color: colors.text }}>{t(free ? "free.incomingText" : "offer.incomingText", { name: offer.fromUser.name })}</Text>
               <Text style={s.muted}>{t(free ? "free.acceptNote" : "offer.acceptNote")}</Text>
@@ -219,7 +242,7 @@ function OfferView() {
               <Button title={t("offer.reject")} variant="ghost" onPress={() => ask(t("offer.rejectConfirm"), "reject")} disabled={busy} />
             </>
           )}
-          {offer.status === "PENDING" && isFrom && (
+          {!chat && offer.status === "PENDING" && isFrom && (
             <>
               <Text style={{ color: colors.text }}>{t("offer.waiting", { name: offer.toUser.name })}</Text>
               <Button

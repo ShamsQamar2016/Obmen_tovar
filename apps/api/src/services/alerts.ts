@@ -14,14 +14,15 @@ const DELAY_MS = 5 * 60_000;
 const MAX_AGE_MS = 3 * DAY_MS;
 const PER_SWEEP = 20;
 
-type Filters = Pick<SavedSearch, "q" | "category" | "cities" | "free">;
-type ItemText = Pick<Item, "title" | "description" | "wants" | "category" | "city" | "free">;
+type Filters = Pick<SavedSearch, "q" | "category" | "cities" | "free"> & { kind?: string | null };
+type ItemText = Pick<Item, "title" | "description" | "wants" | "category" | "city" | "free"> & { kind?: string };
 
 /** Сайтдаги қидирув билан бир хил қоида: сўз (кирилл/лотин фарқсиз) номида, тавсифида ёки «нимага алмашади»да бор. */
 export function matchesSearch(s: Filters, it: ItemText): boolean {
   if (s.category && s.category !== it.category) return false;
   if (s.cities.length && !s.cities.includes(it.city)) return false;
   if (s.free && !it.free) return false;
+  if (s.kind && s.kind !== (it.kind ?? (it.free ? "free" : "swap"))) return false;
   const q = s.q.trim();
   if (!q) return true;
   const hay = [it.title, it.description, it.wants ?? ""].join("\n").toLowerCase();
@@ -90,6 +91,7 @@ export class SearchAlerts {
           user: { isBlocked: false, telegramId: { not: null }, notifyTelegram: true },
           OR: [{ category: null }, { category: item.category }],
           ...(item.free ? {} : { free: false }),
+          AND: [{ OR: [{ kind: null }, { kind: item.kind }] }],
         },
         include: { user: true },
         orderBy: { createdAt: "asc" },

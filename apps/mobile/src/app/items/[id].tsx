@@ -1,7 +1,7 @@
-import { categoryLabel, isFreeOnlyCategory, itemText, placeLabel, sourceLangKey, timeAgo, type Item } from "@obmen/shared";
+import { categoryLabel, formatPrice, isFreeOnlyCategory, isPricedKind, itemText, kindLabel, placeLabel, priceNote, sourceLangKey, timeAgo, type Item, type TKey } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, Modal, ScrollView, Share, Text, TextInput, View } from "react-native";
+import { Alert, Dimensions, FlatList, Image, Linking, Modal, ScrollView, Share, Text, TextInput, View } from "react-native";
 import { Pressable } from "../../components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ItemCard } from "../../components/ItemCard";
@@ -245,6 +245,64 @@ function FreeRequestForm({ target }: { target: ItemDetail }) {
   );
 }
 
+/** Сотув ва ижара: харидор эгасига ёзади. Аввал ёзган бўлса, ўша суҳбат очилади. Пул сайт орқали ўтмайди. */
+function ContactSellerForm({ target }: { target: ItemDetail }) {
+  const { t } = useI18n();
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  async function submit() {
+    setSending(true);
+    try {
+      const offer = await api.createOffer({ targetItemId: target.id, offeredItemId: null, cashTopUp: 0, message: message.trim() || null });
+      router.replace(`/offers/${offer.id}`);
+    } catch (e) {
+      Alert.alert(t("offerForm.sendFailed"), e instanceof Error ? e.message : "");
+      setSending(false);
+    }
+  }
+  return (
+    <View>
+      <Field label="" value={message} onChangeText={setMessage} multiline maxLength={1000} placeholder={t("sale.messagePlaceholder")} />
+      <Text style={{ backgroundColor: "#fffbeb", color: "#78350f", borderRadius: 12, padding: 10, marginBottom: 12, lineHeight: 19 }}>⚠️ {t("sale.note")}</Text>
+      <Button title={t(target.kind === "rent" ? "rent.contact" : "sale.contact")} onPress={submit} loading={sending} style={{ backgroundColor: colors.brand }} />
+    </View>
+  );
+}
+
+/** Сотувчининг телефони (фақат у рухсат берган бўлса): аввал яширин, босилгач кўринади ва қўнғироқ қилса бўлади. */
+function PhoneReveal({ phone }: { phone: string }) {
+  const { t } = useI18n();
+  const [shown, setShown] = useState(false);
+  return shown ? (
+    <Button title={`${t("item.call")}: ${phone}`} variant="ghost" onPress={() => void Linking.openURL(`tel:${phone.replace(/[^+\d]/g, "")}`)} />
+  ) : (
+    <Button title={t("item.showPhone")} variant="ghost" onPress={() => setShown(true)} />
+  );
+}
+
+/** Нарх ва ҳолат: сарлавҳа тагида. */
+function PriceBlock({ item }: { item: Item }) {
+  const { t, lang } = useI18n();
+  const price = item.kind ? formatPrice(item, lang) : null;
+  const note = priceNote(item, lang);
+  if (!price && !item.condition) return null;
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 }}>
+      {price && (
+        <Text style={{ fontSize: 24, fontWeight: "800", color: colors.text }}>
+          {price}
+          {note ? <Text style={{ fontSize: 13, fontWeight: "500", color: "#78716c" }}>{`  ${note}`}</Text> : null}
+        </Text>
+      )}
+      {item.condition && (
+        <Text style={{ backgroundColor: "#f5f5f4", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, color: "#44403c" }}>
+          {t("item.condition")}: {t(`cond.${item.condition}` as TKey)}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) {
   const { t, lang } = useI18n();
   const offers = useFocusLoad(() => api.offers("incoming", item.id), [item.id]);
@@ -289,12 +347,12 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
         <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10 }}>{t("owner.pendingNote")}</Text>
       )}
       {item.status === "HIDDEN" && <Button title={t("owner.relist")} onPress={() => setStatus("ACTIVE")} />}
-      {!item.free && (item.status === "ACTIVE" || item.status === "HIDDEN") && <Button title={`🔁 ${t("owner.swap")}`} onPress={() => router.push(`/items/swap/${item.id}`)} />}
+      {!item.free && !isPricedKind(item.kind) && (item.status === "ACTIVE" || item.status === "HIDDEN") && <Button title={`🔁 ${t("owner.swap")}`} onPress={() => router.push(`/items/swap/${item.id}`)} />}
       {item.status !== "RESERVED" && <Button title={t("owner.edit")} variant="ghost" onPress={() => router.push(`/items/edit/${item.id}`)} />}
       {item.status === "ACTIVE" && <Button title={t("owner.hide")} variant="ghost" onPress={() => setStatus("HIDDEN")} />}
       {item.status !== "RESERVED" && <Button title={t("owner.delete")} variant="danger" onPress={remove} />}
 
-      <Text style={[s.h2, { marginTop: 10 }]}>{t(item.free ? "free.requests" : "owner.incoming")}</Text>
+      <Text style={[s.h2, { marginTop: 10 }]}>{t(item.free ? "free.requests" : isPricedKind(item.kind) ? (item.kind === "rent" ? "rent.request" : "sale.request") : "owner.incoming")}</Text>
       {open.length ? (
         open.map((o) => (
           <Pressable key={o.id} onPress={() => router.push(`/offers/${o.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 }]}>
@@ -305,7 +363,7 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
             )}
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{o.offeredItem ? o.offeredItem.title : o.fromUser.name}</Text>
-              <Text numberOfLines={1} style={s.muted}>{o.offeredItem ? o.fromUser.name : t("free.request")} · {timeAgo(o.createdAt, lang)}</Text>
+              <Text numberOfLines={1} style={s.muted}>{o.offeredItem ? o.fromUser.name : t(isPricedKind(item.kind) ? (item.kind === "rent" ? "rent.request" : "sale.request") : "free.request")} · {timeAgo(o.createdAt, lang)}</Text>
             </View>
             <OfferBadge status={o.status} closeReason={o.closeReason} />
           </Pressable>
@@ -379,6 +437,11 @@ export default function ItemScreen() {
         <View style={{ padding: 16, gap: 14 }}>
           <View>
             {item.free && <FreeBadge label={t("free.badge")} style={{ alignSelf: "flex-start", marginBottom: 6 }} />}
+            {isPricedKind(item.kind) && (
+              <Text style={{ alignSelf: "flex-start", marginBottom: 6, overflow: "hidden", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, fontWeight: "700", color: "#fff", backgroundColor: item.kind === "rent" ? "#0284c7" : "#f59e0b" }}>
+                {kindLabel(item.kind, lang)}
+              </Text>
+            )}
             <Text style={s.muted}>{categoryLabel(item.category, lang)} · 📍 {placeLabel(item.city, item.district, lang)}</Text>
             <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 4 }}>
               <Text style={[s.h1, { flex: 1 }]}>{text.title}</Text>
@@ -389,6 +452,7 @@ export default function ItemScreen() {
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}
               {item.offersCount > 0 ? ` · ${t("item.offersCount", { n: item.offersCount })}` : ""}
             </Text>
+            <PriceBlock item={item} />
             {item.status === "ACTIVE" && (
               <Pressable
                 onPress={() => void Share.share({ message: `${t("share.text")} ${text.title}\n${WEB_URL}/items/${item.id}` }).catch(() => {})}
@@ -419,6 +483,7 @@ export default function ItemScreen() {
             </View>
           </Pressable>
 
+          {!isOwner && item.status === "ACTIVE" && item.owner.phone ? <PhoneReveal phone={item.owner.phone} /> : null}
           <View style={[s.card, { padding: 14 }]}>
             {isOwner ? (
               <OwnerPanel item={item} reload={reload} />
@@ -427,11 +492,11 @@ export default function ItemScreen() {
             ) : user ? (
               <>
                 {item.free && <Text style={[s.h2, { marginBottom: 12 }]}>{t("free.title")}</Text>}
-                {item.free ? <FreeRequestForm target={item} /> : <OfferForm target={item} />}
+                {item.free ? <FreeRequestForm target={item} /> : isPricedKind(item.kind) ? <ContactSellerForm target={item} /> : <OfferForm target={item} />}
               </>
             ) : (
               <View style={{ alignItems: "center", gap: 10 }}>
-                <Text style={s.muted}>{t(item.free ? "free.loginToWant" : "item.loginToOffer")}</Text>
+                <Text style={s.muted}>{t(item.free ? "free.loginToWant" : isPricedKind(item.kind) ? "sale.loginToContact" : "item.loginToOffer")}</Text>
                 <Button title={t("login.telegram")} variant="telegram" onPress={() => router.push("/login")} />
               </View>
             )}

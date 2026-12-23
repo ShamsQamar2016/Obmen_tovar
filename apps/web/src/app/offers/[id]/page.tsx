@@ -1,6 +1,6 @@
 "use client";
 
-import { closedReasonText, describeCash, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
+import { closedReasonText, describeCash, formatPrice, isPricedKind, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -23,6 +23,26 @@ function Side({ title, offer, which }: { title: string; offer: Offer; which: "of
         <div className="truncate font-semibold">{item.title}</div>
         <div className="mt-1 flex items-center gap-1.5 text-sm text-stone-600">
           <Avatar name={owner.name} url={owner.avatarUrl} size={20} /> {owner.name}
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/** Сотув/ижара суҳбатида: битта эълон карточкаси (нархи билан) ва ким билан ёзишаётганингиз. */
+function ListingSide({ offer, other }: { offer: Offer; other: Offer["fromUser"] }) {
+  const { t, lang } = useI18n();
+  const item = offer.targetItem;
+  const price = formatPrice(item, lang);
+  return (
+    <Link href={`/items/${item.id}`} className="card flex items-center gap-4 overflow-hidden p-3 hover:shadow-md">
+      <ItemPhoto item={item} className="h-24 w-28 shrink-0 rounded-xl" />
+      <div className="min-w-0">
+        <div className="text-xs font-semibold uppercase tracking-wide text-stone-500">{t(item.kind === "rent" ? "rent.chatTitle" : "sale.chatTitle")}</div>
+        <div className="truncate text-lg font-semibold">{item.title}</div>
+        {price && <div className="font-bold text-stone-900">{price}</div>}
+        <div className="mt-1 flex items-center gap-1.5 text-sm text-stone-600">
+          <Avatar name={other.name} url={other.avatarUrl} size={20} /> {other.name}
         </div>
       </div>
     </Link>
@@ -159,6 +179,8 @@ export default function OfferPage() {
   const cash = describeCash(offer.cashTopUp, offer.fromUser.name, offer.toUser.name, lang);
   /** Текин буюмга сўров: сўровчи эвазига ҳеч нарса бермайди. */
   const free = !offer.offeredItem;
+  /** Сотув ёки ижара бўйича ёзишма: қабул/тасдиқ йўқ, фақат суҳбат. */
+  const chat = free && isPricedKind(offer.targetItem.kind);
 
   async function act(action: "accept" | "reject" | "cancel" | "confirm", ask?: string) {
     if (ask && !confirm(ask)) return;
@@ -180,16 +202,34 @@ export default function OfferPage() {
         <OfferBadge status={offer.status} closeReason={offer.closeReason} />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
-        <Side title={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} offer={offer} which="offered" />
-        <div className="text-2xl text-brand sm:text-3xl">⇄</div>
-        <Side title={isTo ? t("offer.youGive") : t("offer.theyGive", { name: offer.toUser.name })} offer={offer} which="target" />
-      </div>
+      {chat ? (
+        <ListingSide offer={offer} other={other} />
+      ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+          <Side title={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} offer={offer} which="offered" />
+          <div className="text-2xl text-brand sm:text-3xl">⇄</div>
+          <Side title={isTo ? t("offer.youGive") : t("offer.theyGive", { name: offer.toUser.name })} offer={offer} which="target" />
+        </div>
+      )}
 
       {cash && <div className="rounded-xl bg-amber-50 p-3 text-center text-sm text-amber-900">💰 {cash}</div>}
 
       <section className="card space-y-3 p-5">
-        {offer.status === "PENDING" && isTo && (
+        {chat && offer.status === "PENDING" && (
+          <>
+            {isTo && <p className="text-stone-700">{t("sale.incomingText", { name: offer.fromUser.name })}</p>}
+            <p className="text-sm text-stone-600">{t("sale.chatHint")}</p>
+            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">⚠️ {t("sale.note")}</p>
+            <button
+              className="btn-ghost"
+              disabled={busy}
+              onClick={() => act(isTo ? "reject" : "cancel", t("sale.closeConfirm"))}
+            >
+              {t("sale.close")}
+            </button>
+          </>
+        )}
+        {!chat && offer.status === "PENDING" && isTo && (
           <>
             <p className="text-stone-700">{t(free ? "free.incomingText" : "offer.incomingText", { name: offer.fromUser.name })}</p>
             <div className="flex flex-wrap gap-2">
@@ -199,7 +239,7 @@ export default function OfferPage() {
             <p className="text-xs text-stone-500">{t(free ? "free.acceptNote" : "offer.acceptNote")}</p>
           </>
         )}
-        {offer.status === "PENDING" && isFrom && (
+        {!chat && offer.status === "PENDING" && isFrom && (
           <>
             <p className="text-stone-700">{t("offer.waiting", { name: offer.toUser.name })}</p>
             <button className="btn-ghost" disabled={busy} onClick={() => act("cancel", t(free ? "free.withdrawConfirm" : "offer.withdrawConfirm"))}>

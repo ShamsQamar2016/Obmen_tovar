@@ -24,6 +24,8 @@ model User {
   blockedAt        DateTime?
   name             String
   phone            String?
+  /// Телефон рақами эълонларда бошқаларга кўринсинми (OLX'даги каби). Одатда — йўқ.
+  showPhone        Boolean   @default(false)
   city             String?
   bio              String?
   avatarUrl        String?
@@ -95,6 +97,19 @@ model Item {
   wants           String?
   /// «Текинга бераман»: эгаси буюмни эвазига ҳеч нарса сўрамай беради.
   free            Boolean    @default(false)
+  /// Эълон тури: swap (алмашаман), sale (сотаман), rent (ижарага бераман), free (текинга бераман).
+  /// free майдони kind == "free" билан доим бир хил (эски илова версиялари учун).
+  kind            String     @default("swap")
+  /// Сотув ва ижарада нарх (бутун сон, currency бирлигида). «Келишилади» бўлса null.
+  price           BigInt?
+  /// UZS ёки USD.
+  currency        String?
+  /// Нархи келишилади (савдолашиш мумкин).
+  negotiable      Boolean    @default(false)
+  /// Ижара муддати: hour | day | week | month.
+  rentPeriod      String?
+  /// Буюм ҳолати: new | used (ихтиёрий).
+  condition       String?
   photos          String[]
   status          ItemStatus @default(ACTIVE)
   views           Int        @default(0)
@@ -135,6 +150,8 @@ model Item {
 
   @@index([status, createdAt])
   @@index([free, status, createdAt])
+  @@index([kind, status, createdAt])
+  @@index([kind, status, currency, price])
   @@index([ownerId])
   @@index([category])
   @@index([channelState, status])
@@ -337,6 +354,8 @@ model SavedSearch {
   cities    String[]
   /// Фақат «Текинга бераман» эълонлари.
   free      Boolean   @default(false)
+  /// Фақат шу турдаги эълонлар (swap | sale | rent); null — барчаси. Текин учун free ишлатилади.
+  kind      String?
   /// Охирги 24 соатда юборилган хабарлар (кўп эълон чиқса, одамни безовта қилмаслик учун).
   sentCount Int       @default(0)
   windowAt  DateTime?

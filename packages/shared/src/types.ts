@@ -1,4 +1,4 @@
-import type { CategoryId } from "./constants";
+import type { CategoryId, Condition, Currency, ItemKind, RentPeriod } from "./constants";
 
 /** REMOVED — модератор олиб ташлаган. */
 export type ItemStatus = "ACTIVE" | "RESERVED" | "HIDDEN" | "DELETED" | "REMOVED" | "PENDING";
@@ -10,12 +10,16 @@ export interface UserPublic {
   city: string | null;
   avatarUrl: string | null;
   telegramUsername: string | null;
+  /** Телефон рақами: фақат эгаси «рақамим кўринсин»ни ёққан бўлса, акс ҳолда null. */
+  phone?: string | null;
   createdAt: string;
 }
 
 export interface Me extends UserPublic {
   lang: import("./i18n").Lang;
   phone: string | null;
+  /** Телефон рақами эълонларда бошқаларга кўринсинми. */
+  showPhone: boolean;
   bio: string | null;
   notifyTelegram: boolean;
   telegramLinked: boolean;
@@ -41,8 +45,19 @@ export interface Item {
   /** Туман ёки шаҳар id (districts.ts), бўлмаса null. */
   district?: string | null;
   wants: string | null;
-  /** «Текинга бераман»: эвазига ҳеч нарса сўралмайди. */
+  /** «Текинга бераман»: эвазига ҳеч нарса сўралмайди (kind === "free" билан бир хил, эски илова учун). */
   free: boolean;
+  /** Эълон тури: алмашув, сотув, ижара ёки текин. */
+  kind: ItemKind;
+  /** Сотув ва ижарада нарх (бутун сон, currency бирлигида). «Келишилади» бўлса null бўлиши мумкин. */
+  price: number | null;
+  currency: Currency | null;
+  /** Нархи келишилади (савдолашиш мумкин). */
+  negotiable: boolean;
+  /** Ижарада нарх қайси муддат учун. */
+  rentPeriod: RentPeriod | null;
+  /** Янги ёки ишлатилган (ихтиёрий). */
+  condition: Condition | null;
   photos: string[];
   status: ItemStatus;
   views: number;
@@ -161,5 +176,7 @@ export interface SavedSearch {
   category: string | null;
   cities: string[];
   free: boolean;
+  /** Фақат шу турдаги эълонлар (null — барчаси). */
+  kind?: ItemKind | null;
   createdAt: string;
 }

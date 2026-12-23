@@ -1,6 +1,6 @@
 "use client";
 
-import { describeCash, groupOffers, offerShelf, timeAgo, type Item, type Offer, type OfferShelf } from "@obmen/shared";
+import { describeCash, groupOffers, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, isPricedKind } from "@obmen/shared";
 import Link from "next/link";
 import { useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
@@ -48,7 +48,11 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
   let yes: { label: string; go: () => void } | null = null;
   let no: { label: string; go: () => void } | null = null;
   const free = !o.offeredItem;
-  if (o.status === "PENDING" && incoming) {
+  // Сотув ва ижара бўйича ёзишмада «қабул қилиш» йўқ: фақат ёпиш.
+  const chat = free && isPricedKind(o.targetItem.kind);
+  if (chat) {
+    if (o.status === "PENDING") no = { label: t("sale.close"), go: () => run(t("sale.closeConfirm"), incoming ? "reject" : "cancel") };
+  } else if (o.status === "PENDING" && incoming) {
     const label = free ? t("free.give") : t("offer.accept");
     yes = { label, go: () => run(`${label}?\n\n${t(free ? "free.acceptNote" : "offer.acceptNote")}`, "accept") };
     no = { label: t("offer.reject"), go: () => run(t("offer.rejectConfirm"), "reject") };
@@ -90,12 +94,18 @@ function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: bool
   const other = incoming ? o.fromUser : o.toUser;
   const cash = describeCash(o.cashTopUp, o.fromUser.name, o.toUser.name, lang);
   // Текин буюмга сўровда бир томонда буюм йўқ: ўрнида 🎁.
-  const label = mine && theirs ? `${mine.title} ⇄ ${theirs.title}` : `${o.targetItem.title} · ${t("free.request")}`;
+  const chatKind = !o.offeredItem && isPricedKind(o.targetItem.kind) ? o.targetItem.kind : null;
+  const label =
+    mine && theirs
+      ? `${mine.title} ⇄ ${theirs.title}`
+      : `${o.targetItem.title} · ${t(chatKind ? (chatKind === "rent" ? "rent.request" : "sale.request") : "free.request")}`;
   const photo = (i: Item | null) =>
     i ? (
       <ItemPhoto item={i} className="h-14 w-14 rounded-xl ring-2 ring-white sm:h-16 sm:w-16" />
     ) : (
-      <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-rose-100 text-2xl ring-2 ring-white sm:h-16 sm:w-16">🎁</span>
+      <span className={`flex h-14 w-14 items-center justify-center rounded-xl text-2xl ring-2 ring-white sm:h-16 sm:w-16 ${chatKind ? "bg-amber-100" : "bg-rose-100"}`}>
+        {chatKind ? "✉️" : "🎁"}
+      </span>
     );
   const body = (
     <>

@@ -45,6 +45,7 @@ function Profile() {
   const [phone, setPhone] = useState("");
   const [bio, setBio] = useState("");
   const [notify, setNotify] = useState(true);
+  const [showPhone, setShowPhone] = useState(false);
   const [haptics, setHaptics] = useState(hapticsEnabled());
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -113,6 +114,7 @@ function Profile() {
     setPhone(user.phone ?? "");
     setBio(user.bio ?? "");
     setNotify(user.notifyTelegram);
+    setShowPhone(!!user.showPhone);
   }, [user]);
 
   if (!user) return null;
@@ -120,7 +122,7 @@ function Profile() {
   async function save() {
     setSaving(true);
     try {
-      const u = await api.updateMe({ name, city: city || null, phone: phone || null, bio: bio || null, notifyTelegram: notify });
+      const u = await api.updateMe({ name, city: city || null, phone: phone || null, showPhone, bio: bio || null, notifyTelegram: notify });
       setUser(u);
       Alert.alert(t("profile.saved"));
     } catch (e) {
@@ -185,6 +187,13 @@ function Profile() {
         <Field label={t("profile.name")} value={name} onChangeText={setName} maxLength={60} />
         <Chips label={t("profile.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
         <Field label={t("profile.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+998 90 123 45 67" hint={t("profile.phoneHint")} />
+        <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 12, marginBottom: 16 }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: "600", color: colors.text }}>{t("profile.showPhone")}</Text>
+            <Text style={s.muted}>{t("profile.showPhoneHint")}</Text>
+          </View>
+          <Switch value={showPhone} onValueChange={setShowPhone} trackColor={{ true: colors.brand }} />
+        </View>
         <Field label={t("profile.bio")} value={bio} onChangeText={setBio} multiline maxLength={500} />
         <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 12, marginBottom: 16 }]}>
           <View style={{ flex: 1 }}>

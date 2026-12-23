@@ -23,6 +23,7 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState("");
   const [bio, setBio] = useState("");
   const [notify, setNotify] = useState(true);
+  const [showPhone, setShowPhone] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -36,6 +37,7 @@ export default function ProfilePage() {
     setPhone(user.phone ?? "");
     setBio(user.bio ?? "");
     setNotify(user.notifyTelegram);
+    setShowPhone(!!user.showPhone);
   }, [user]);
 
   if (!user) return <Spinner />;
@@ -45,7 +47,7 @@ export default function ProfilePage() {
     setSaving(true);
     setMsg(null);
     try {
-      const u = await api.updateMe({ name, city: city || null, phone: phone || null, bio: bio || null, notifyTelegram: notify });
+      const u = await api.updateMe({ name, city: city || null, phone: phone || null, showPhone, bio: bio || null, notifyTelegram: notify });
       setUser(u);
       setMsg({ ok: true, text: t("profile.saved") });
     } catch (err) {
@@ -142,6 +144,13 @@ export default function ProfilePage() {
           <label className="label" htmlFor="phone">{t("profile.phone")}</label>
           <input id="phone" className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+998 90 123 45 67" />
           <p className="mt-1 text-xs text-stone-500">{t("profile.phoneHint")}</p>
+          <label className="mt-2 flex items-start gap-3 rounded-xl bg-stone-50 p-3">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 accent-brand" checked={showPhone} onChange={(e) => setShowPhone(e.target.checked)} />
+            <span>
+              <span className="font-medium">{t("profile.showPhone")}</span>
+              <span className="block text-sm text-stone-500">{t("profile.showPhoneHint")}</span>
+            </span>
+          </label>
         </div>
         <div>
           <label className="label" htmlFor="bio">{t("profile.bio")}</label>

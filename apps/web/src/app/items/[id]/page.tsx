@@ -64,6 +64,25 @@ export default async function ItemPage({ params }: Props) {
         ...(item.photos[0] ? { primaryImageOfPage: { "@type": "ImageObject", url: item.photos[0] } } : {}),
         isPartOf: { "@type": "WebSite", name: "Almashaman" },
       },
+      // Сотиладиган буюм: Google нархини қидирув натижасида кўрсатиши учун Product + Offer.
+      ...(item.kind === "sale" && item.price != null
+        ? [
+            {
+              "@type": "Product",
+              name: text.title,
+              description: snippet(text.description || text.title, 300),
+              ...(item.photos[0] ? { image: item.photos.slice(0, 3) } : {}),
+              offers: {
+                "@type": "Offer",
+                url: langUrl(`/items/${id}`, lang),
+                price: item.price,
+                priceCurrency: item.currency ?? "UZS",
+                availability: item.status === "ACTIVE" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+                itemCondition: item.condition === "new" ? "https://schema.org/NewCondition" : item.condition === "used" ? "https://schema.org/UsedCondition" : undefined,
+              },
+            },
+          ]
+        : []),
     ],
   };
   return (

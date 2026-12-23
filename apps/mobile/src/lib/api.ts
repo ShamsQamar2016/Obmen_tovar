@@ -1,4 +1,4 @@
-import { translate, type ChainLink, type ChannelPostsPage, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type SavedSearch, type UserPublic } from "@obmen/shared";
+import { translate, type ChainLink, type ChannelPostsPage, type Item, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type SavedSearch, type UserPublic, type ItemKind, type Currency, type RentPeriod, type Condition } from "@obmen/shared";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
@@ -112,6 +112,13 @@ export interface ItemInput {
   district?: string | null;
   wants: string | null;
   free: boolean;
+  /** Эълон тури ва нархи (сотув ва ижарада). */
+  kind: ItemKind;
+  price: number | null;
+  currency: Currency;
+  negotiable: boolean;
+  rentPeriod: RentPeriod | null;
+  condition: Condition | null;
   photos: string[];
 }
 
@@ -141,12 +148,12 @@ export const api = {
 
   me: () => request<Me>("/me"),
   deleteAccount: () => request<void>("/me", { method: "DELETE", body: JSON.stringify({ confirm: true }) }),
-  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "bio" | "notifyTelegram" | "lang" | "avatarUrl">> & { ageConfirmed?: true }) => patch<Me>("/me", data),
+  updateMe: (data: Partial<Pick<Me, "name" | "city" | "phone" | "showPhone" | "bio" | "notifyTelegram" | "lang" | "avatarUrl">> & { ageConfirmed?: true }) => patch<Me>("/me", data),
   summary: () => request<{ incomingPending: number; activeTrades: number }>("/me/summary"),
   myItems: () => request<Item[]>("/me/items"),
   favorites: () => request<Item[]>("/me/favorites"),
   searches: () => request<SavedSearch[]>("/me/searches"),
-  saveSearch: (body: { q: string; category: string | null; cities: string[]; free: boolean }) =>
+  saveSearch: (body: { q: string; category: string | null; cities: string[]; free: boolean; kind?: ItemKind | null }) =>
     request<SavedSearch>("/me/searches", { method: "POST", body: JSON.stringify(body) }),
   deleteSearch: (id: string) => request<void>(`/me/searches/${id}`, { method: "DELETE" }),
   favoriteIds: () => request<string[]>("/me/favorites/ids"),

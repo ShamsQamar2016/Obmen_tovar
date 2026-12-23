@@ -1,4 +1,4 @@
-import { describeCash, groupOffers, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
+import { describeCash, groupOffers, isPricedKind, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, BackHandler, FlatList, Vibration, RefreshControl, Text, View } from "react-native";
@@ -91,7 +91,14 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
   let noLabel = "";
   // Текин буюмга сўров: эвазига буюм йўқ.
   const free = !o.offeredItem;
-  if (o.status === "PENDING" && incoming) {
+  // Сотув ва ижара бўйича ёзишмада «қабул қилиш» йўқ: фақат ёпиш.
+  const chat = free && isPricedKind(o.targetItem.kind);
+  if (chat) {
+    if (o.status === "PENDING") {
+      noLabel = t("sale.close");
+      no = () => ask(t("sale.closeConfirm"), "", incoming ? "reject" : "cancel");
+    }
+  } else if (o.status === "PENDING" && incoming) {
     yesLabel = t(free ? "free.give" : "offer.accept");
     noLabel = t("offer.reject");
     yes = () => ask(yesLabel, t(free ? "free.acceptNote" : "offer.acceptNote"), "accept");
@@ -176,7 +183,9 @@ function Row({
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>
-            {mine && theirs ? `${mine.title} ⇄ ${theirs.title}` : `${o.targetItem.title} · ${t("free.request")}`}
+            {mine && theirs
+              ? `${mine.title} ⇄ ${theirs.title}`
+              : `${o.targetItem.title} · ${t(isPricedKind(o.targetItem.kind) ? (o.targetItem.kind === "rent" ? "rent.request" : "sale.request") : "free.request")}`}
           </Text>
           <Text numberOfLines={1} style={s.muted}>{incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}</Text>
           {cash && <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>💰 {cash}</Text>}

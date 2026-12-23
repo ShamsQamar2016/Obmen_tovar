@@ -1,6 +1,6 @@
 "use client";
 
-import { categoryLabel, districtLabel, formatDate, isFreeOnlyCategory, itemText, regionLabel, sourceLangKey, timeAgo, type Item, type Offer } from "@obmen/shared";
+import { categoryLabel, districtLabel, formatDate, formatPrice, isFreeOnlyCategory, isPricedKind, itemText, kindLabel, priceNote, regionLabel, sourceLangKey, timeAgo, type Item, type Offer, type TKey } from "@obmen/shared";
 import Link from "next/link";
 import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
@@ -411,6 +411,83 @@ function FreeRequestForm({ target }: { target: ItemDetail }) {
   );
 }
 
+/**
+ * Сотув ва ижара: харидор эгасига ёзади (OLX'даги каби). Аввал ёзган бўлса, ўша суҳбат очилади.
+ * Пул сайт орқали ўтмайди: учрашиб, буюмни кўриб тўланади.
+ */
+function ContactSellerForm({ target }: { target: ItemDetail }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const rent = target.kind === "rent";
+
+  async function submit() {
+    setSending(true);
+    setError(null);
+    try {
+      const offer = await api.createOffer({ targetItemId: target.id, offeredItemId: null, cashTopUp: 0, message: message.trim() || null });
+      router.push(`/offers/${offer.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("offerForm.sendFailed"));
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <textarea className="input min-h-24" maxLength={1000} placeholder={t("sale.messagePlaceholder")} value={message} onChange={(e) => setMessage(e.target.value)} />
+      <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">⚠️ {t("sale.note")}</p>
+      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <button className="btn-primary w-full py-3 text-base" onClick={submit} disabled={sending}>
+        {sending ? t("offerForm.sending") : t(rent ? "rent.contact" : "sale.contact")}
+      </button>
+    </div>
+  );
+}
+
+/** Сотувчининг телефони (фақат у рухсат берган бўлса): аввал яширин, босилгач кўринади. */
+function PhoneReveal({ phone }: { phone: string }) {
+  const { t } = useI18n();
+  const [shown, setShown] = useState(false);
+  if (!shown) {
+    return (
+      <button type="button" className="btn-ghost w-full justify-center" onClick={() => setShown(true)}>
+        {t("item.showPhone")}
+      </button>
+    );
+  }
+  return (
+    <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="btn-ghost w-full justify-center font-semibold">
+      {t("item.call")}: {phone}
+    </a>
+  );
+}
+
+/** Нарх, тури ва ҳолати: эълон саҳифасида сарлавҳа тагида. */
+function PriceBlock({ item }: { item: Item }) {
+  const { t, lang } = useI18n();
+  const price = item.kind ? formatPrice(item, lang) : null;
+  const note = priceNote(item, lang);
+  if (!price && !item.condition) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {price && (
+        <span className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+          {price}
+          {note && <span className="ml-2 align-middle text-sm font-medium text-stone-500">{note}</span>}
+        </span>
+      )}
+      {item.condition && (
+        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-700">
+          {t("item.condition")}: {t(`cond.${item.condition}` as TKey)}
+        </span>
+      )}
+    </div>
+  );
+}
+
 function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void }) {
   const router = useRouter();
   const { t, lang } = useI18n();
@@ -454,7 +531,7 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
       )}
       {item.status === "REMOVED" && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{t("item.removedBanner")}</p>}
       {item.status === "PENDING" && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("owner.pendingNote")}</p>}
-      {!item.free && (item.status === "ACTIVE" || item.status === "HIDDEN") && (
+      {!item.free && !isPricedKind(item.kind) && (item.status === "ACTIVE" || item.status === "HIDDEN") && (
         <Link href={`/items/${item.id}/swap`} className="btn-primary w-full justify-center py-3 text-base">
           🔁 {t("owner.swap")}
         </Link>
@@ -466,7 +543,7 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
         {item.status !== "RESERVED" && <button className="btn-danger" onClick={remove}>{t("owner.delete")}</button>}
       </div>
       <div>
-        <h3 className="mb-2 font-semibold">{t(item.free ? "free.requests" : "owner.incoming")}</h3>
+        <h3 className="mb-2 font-semibold">{t(item.free ? "free.requests" : isPricedKind(item.kind) ? (item.kind === "rent" ? "rent.request" : "sale.request") : "owner.incoming")}</h3>
         {offers.loading ? (
           <Spinner />
         ) : pending.length ? (
@@ -480,7 +557,7 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{o.offeredItem ? o.offeredItem.title : o.fromUser.name}</div>
-                  <div className="text-xs text-stone-500">{o.offeredItem ? o.fromUser.name : t("free.request")} · {timeAgo(o.createdAt, lang)}</div>
+                  <div className="text-xs text-stone-500">{o.offeredItem ? o.fromUser.name : t(isPricedKind(item.kind) ? (item.kind === "rent" ? "rent.request" : "sale.request") : "free.request")} · {timeAgo(o.createdAt, lang)}</div>
                 </div>
                 <OfferBadge status={o.status} closeReason={o.closeReason} />
               </Link>
@@ -588,6 +665,11 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
         <div className="space-y-5">
           <div>
             {item.free && <FreeBadge label={t("free.badge")} className="mb-2 inline-block text-sm" />}
+            {isPricedKind(item.kind) && (
+              <span className={`mb-2 inline-block rounded-full px-2.5 py-1 text-sm font-bold text-white shadow-sm ${item.kind === "rent" ? "bg-sky-600" : "bg-amber-500"}`}>
+                {kindLabel(item.kind, lang)}
+              </span>
+            )}
             <div className="text-sm text-stone-500">
               <Link href={landingHref(item.category, "")} className="hover:text-stone-800 hover:underline">{categoryLabel(item.category, lang)}</Link>
               {" · "}
@@ -604,6 +686,9 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
             <div className="mt-1 text-sm text-stone-400">
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}
               {item.offersCount > 0 && ` · ${t("item.offersCount", { n: item.offersCount })}`}
+            </div>
+            <div className="mt-3">
+              <PriceBlock item={item} />
             </div>
             {item.status === "ACTIVE" && <ShareButtons path={`/items/${item.id}`} title={text.title} />}
           </div>
@@ -626,6 +711,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               <div className="text-xs text-stone-500">{t("item.memberSince", { date: formatDate(item.owner.createdAt, lang) })}</div>
             </div>
           </Link>
+          {!isOwner && item.status === "ACTIVE" && item.owner.phone && <PhoneReveal phone={item.owner.phone} />}
           {!isOwner && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <ReportButton target={{ itemId: item.id }} ownerId={item.owner.id} />
@@ -641,11 +727,11 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
             ) : user ? (
               <>
                 {item.free && <h2 className="mb-4 text-lg font-semibold">{t("free.title")}</h2>}
-                {item.free ? <FreeRequestForm target={item} /> : <OfferForm target={item} />}
+                {item.free ? <FreeRequestForm target={item} /> : isPricedKind(item.kind) ? <ContactSellerForm target={item} /> : <OfferForm target={item} />}
               </>
             ) : !authLoading ? (
               <div className="text-center">
-                <p className="mb-3 text-stone-600">{t(item.free ? "free.loginToWant" : "item.loginToOffer")}</p>
+                <p className="mb-3 text-stone-600">{t(item.free ? "free.loginToWant" : isPricedKind(item.kind) ? "sale.loginToContact" : "item.loginToOffer")}</p>
                 <Link href={`/login?next=/items/${item.id}`} className="btn-primary">{t("login.telegram")}</Link>
               </div>
             ) : null}

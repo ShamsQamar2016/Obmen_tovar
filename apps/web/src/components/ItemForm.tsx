@@ -1,6 +1,25 @@
 "use client";
 
-import { CATEGORIES, MAX_PHOTOS, REGIONS, categoryIcon, districtOptions, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
+import {
+  CATEGORIES,
+  CONDITIONS,
+  CURRENCIES,
+  MAX_PHOTOS,
+  MAX_PRICE,
+  REGIONS,
+  RENT_PERIODS,
+  categoryIcon,
+  districtOptions,
+  isFreeOnlyCategory,
+  isPricedKind,
+  regionLabel,
+  type Condition,
+  type Currency,
+  type Item,
+  type ItemKind,
+  type RentPeriod,
+  type TKey,
+} from "@obmen/shared";
 import { useEffect, useState } from "react";
 import { api, type AiDescribeResult, type ItemInput } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -24,10 +43,23 @@ export function ItemForm({
   const [city, setCity] = useState<string>(initial?.city ?? user?.city ?? "");
   const [district, setDistrict] = useState<string>(initial?.district ?? "");
   const districts = districtOptions(city, lang);
-  const [free, setFree] = useState(initial?.free ?? false);
+  // Эълон тури: янги эълонда ҳавола орқали (?kind=sale) танланган бўлиши мумкин.
+  const [kindSel, setKindSel] = useState<ItemKind>(initial?.kind ?? (initial?.free ? "free" : "swap"));
+  useEffect(() => {
+    if (initial) return;
+    const k = new URLSearchParams(window.location.search).get("kind");
+    if (k === "sale" || k === "rent" || k === "free" || k === "swap") setKindSel(k);
+  }, [initial]);
   // Уй ҳайвонлари фақат текинга ҳадя қилинади.
   const freeOnly = isFreeOnlyCategory(category);
-  const isFree = free || freeOnly;
+  const kind: ItemKind = freeOnly ? "free" : kindSel;
+  const isFree = kind === "free";
+  const priced = isPricedKind(kind);
+  const [price, setPrice] = useState(initial?.price != null ? String(initial.price) : "");
+  const [currency, setCurrency] = useState<Currency>(initial?.currency ?? "UZS");
+  const [negotiable, setNegotiable] = useState(initial?.negotiable ?? false);
+  const [rentPeriod, setRentPeriod] = useState<RentPeriod>(initial?.rentPeriod ?? "month");
+  const [condition, setCondition] = useState<Condition | "">(initial?.condition ?? "");
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -83,10 +115,31 @@ export function ItemForm({
       setError(t("form.needCategoryRegion"));
       return;
     }
+    // Нарх: фақат рақамлар (бўшлиқ ва вергулсиз).
+    const priceNum = price.replace(/\D/g, "") ? Number(price.replace(/\D/g, "")) : null;
+    if (priced && priceNum === null && !negotiable) {
+      setError(t("form.needPrice"));
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
-      await onSubmit({ title, description, category, city, district: district || null, wants: null, free: isFree, photos });
+      await onSubmit({
+        title,
+        description,
+        category,
+        city,
+        district: district || null,
+        wants: null,
+        free: isFree,
+        kind,
+        price: priced ? priceNum : null,
+        currency,
+        negotiable: priced && negotiable,
+        rentPeriod: kind === "rent" ? rentPeriod : null,
+        condition: condition || null,
+        photos,
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : t("form.saveFailed"));
       setSaving(false);
@@ -204,13 +257,82 @@ export function ItemForm({
         <textarea id="description" className="input min-h-28" maxLength={3000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("form.descriptionPlaceholder")} />
       </div>
 
-      <label className={`flex items-start gap-3 rounded-2xl border p-4 transition ${freeOnly ? "" : "cursor-pointer"} ${isFree ? "border-rose-400 bg-rose-50" : "border-stone-200 bg-white hover:bg-stone-50"}`}>
-        <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-rose-500" checked={isFree} disabled={freeOnly} onChange={(e) => setFree(e.target.checked)} />
-        <span>
-          <span className="block font-semibold">{t("form.free")}</span>
-          <span className="mt-0.5 block text-sm text-stone-600">{t(freeOnly ? "form.petsFreeOnly" : "form.freeHint")}</span>
-        </span>
-      </label>
+      <div>
+        <div>
+          <label className="label" htmlFor="condition">{t("form.condition")}</label>
+          <select id="condition" className="input sm:max-w-xs" value={condition} onChange={(e) => setCondition(e.target.value as Condition | "")}>
+            <option value="">{t("form.conditionNone")}</option>
+            {CONDITIONS.map((c) => (
+              <option key={c} value={c}>{t(`cond.${c}` as TKey)}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend className="label">{t("form.kind")}</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {(["swap", "sale", "rent", "free"] as const).map((k) => {
+            const on = kind === k;
+            const off = freeOnly && k !== "free";
+            return (
+              <label
+                key={k}
+                className={`flex items-center justify-center rounded-2xl border px-3 py-3 text-center text-sm font-semibold transition ${off ? "cursor-not-allowed opacity-40" : "cursor-pointer"} ${
+                  on ? KIND_ON[k] : "border-stone-200 bg-white hover:bg-stone-50"
+                }`}
+              >
+                <input type="radio" name="kind" value={k} className="sr-only" checked={on} disabled={off} onChange={() => setKindSel(k)} />
+                {t(KIND_LABEL[k])}
+              </label>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-sm text-stone-600">{t(freeOnly ? "form.petsFreeOnly" : KIND_HINT[kind])}</p>
+      </fieldset>
+
+      {priced && (
+        <div className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50/60 p-4">
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+            <div>
+              <label className="label" htmlFor="price">{t(kind === "rent" ? "form.rentPrice" : "form.price")}</label>
+              <input
+                id="price"
+                className="input"
+                inputMode="numeric"
+                value={price ? Number(price.replace(/\D/g, "") || 0).toLocaleString("ru-RU") : ""}
+                onChange={(e) => setPrice(e.target.value.replace(/\D/g, "").slice(0, String(MAX_PRICE).length))}
+                placeholder={t("form.pricePlaceholder")}
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="currency">{t("form.currency")}</label>
+              <select id="currency" className="input" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}>
+                {CURRENCIES.map((c) => (
+                  <option key={c} value={c}>{t(c === "USD" ? "form.currencyUSD" : "form.currencyUZS")}</option>
+                ))}
+              </select>
+            </div>
+            {kind === "rent" && (
+              <div>
+                <label className="label" htmlFor="rentPeriod">{t("form.rentPeriod")}</label>
+                <select id="rentPeriod" className="input" value={rentPeriod} onChange={(e) => setRentPeriod(e.target.value as RentPeriod)}>
+                  {RENT_PERIODS.map((p) => (
+                    <option key={p} value={p}>{t(`rent.opt.${p}` as TKey)}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+          <label className="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-amber-500" checked={negotiable} onChange={(e) => setNegotiable(e.target.checked)} />
+            <span>
+              <span className="block font-medium">{t("form.negotiable")}</span>
+              <span className="mt-0.5 block text-sm text-stone-600">{t("form.negotiableHint")}</span>
+            </span>
+          </label>
+        </div>
+      )}
 
       {!initial && <SafetyTips compact />}
 
@@ -222,6 +344,15 @@ export function ItemForm({
     </form>
   );
 }
+
+const KIND_LABEL = { swap: "form.kindSwap", sale: "form.kindSale", rent: "form.kindRent", free: "form.kindFree" } as const;
+const KIND_HINT = { swap: "form.kindSwapHint", sale: "form.kindSaleHint", rent: "form.kindRentHint", free: "form.freeHint" } as const;
+const KIND_ON = {
+  swap: "border-brand bg-emerald-50 text-brand ring-1 ring-brand",
+  sale: "border-amber-500 bg-amber-50 text-amber-800 ring-1 ring-amber-500",
+  rent: "border-sky-500 bg-sky-50 text-sky-800 ring-1 ring-sky-500",
+  free: "border-rose-400 bg-rose-50 text-rose-700 ring-1 ring-rose-400",
+} as const;
 
 /** AI таклифлари: сайтдаги мос эълонлар (янги варақда очилади — форма йўқолмайди). */
 function AiMatches({ result }: { result: AiDescribeResult }) {

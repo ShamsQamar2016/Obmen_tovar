@@ -1,7 +1,7 @@
 import type { Api, InlineKeyboard as KB } from "grammy";
 import { InlineKeyboard } from "grammy";
 import type { User } from "@prisma/client";
-import { AUTO_COMPLETE_DAYS, categoryLabel, isRisky, placeLabel, searchLabel, tashkentDay, type TKey } from "@obmen/shared";
+import { AUTO_COMPLETE_DAYS, categoryLabel, formatPrice, isPricedKind, isRisky, kindLabel, placeLabel, searchLabel, tashkentDay, type Lang, type TKey } from "@obmen/shared";
 import type { Config } from "../config";
 import { absUrl } from "../lib/serialize";
 import type { FullOffer, Notifier, NotifyEvent } from "./notifier";
@@ -124,6 +124,7 @@ export class TelegramNotifier implements Notifier {
         t("bot.searchMatch", { search: esc(label) }),
         "",
         `${it.free ? `${esc(t("free.badge"))} · ` : ""}<b>${esc(it.title)}</b>`,
+        ...priceLine(it, lang),
         `📍 ${esc(placeLabel(it.city, it.district, lang))} · ${esc(categoryLabel(it.category, lang))}`,
       ];
       const url = absUrl(this.cfg.publicApiUrl, it.photos[0] ?? null);
@@ -140,6 +141,7 @@ export class TelegramNotifier implements Notifier {
         t("bot.wantsMatch", { mine: esc(cut(ev.mine.title, 60)), wants: esc(cut(ev.mine.wants ?? "", 80)) }),
         "",
         `${it.free ? `${esc(t("free.badge"))} · ` : ""}<b>${esc(it.title)}</b>`,
+        ...priceLine(it, lang),
         `📍 ${esc(placeLabel(it.city, it.district, lang))} · ${esc(categoryLabel(it.category, lang))}`,
       ];
       const url = absUrl(this.cfg.publicApiUrl, it.photos[0] ?? null);
@@ -218,11 +220,15 @@ export class TelegramNotifier implements Notifier {
     switch (ev.type) {
       case "offer_new": {
         const { t, lang } = tFor(o.toUser);
-        const kb = new InlineKeyboard()
-          .text(t("bot.btnAccept"), `acc:${o.id}`)
-          .text(t("bot.btnReject"), `rej:${o.id}`)
-          .row()
-          .text(t("bot.btnReply"), `rep:${o.id}`);
+        // Сотув ва ижарада «қабул қилиш» йўқ: фақат жавоб ёзиш (OLX'даги каби суҳбат).
+        const priced = !o.offeredItem && isPricedKind(o.targetItem.kind);
+        const kb = priced
+          ? new InlineKeyboard().text(t("bot.btnReply"), `rep:${o.id}`)
+          : new InlineKeyboard()
+              .text(t("bot.btnAccept"), `acc:${o.id}`)
+              .text(t("bot.btnReject"), `rej:${o.id}`)
+              .row()
+              .text(t("bot.btnReply"), `rep:${o.id}`);
         this.link(kb, t("bot.btnDetails"), offerPath);
         const msg = o.message ? `\n💬 <i>${esc(o.message)}</i>${isRisky(o.message) ? `\n\n${esc(t("chat.riskWarning"))}` : ""}` : "";
         return [
@@ -233,7 +239,9 @@ export class TelegramNotifier implements Notifier {
             text:
               (o.offeredItem
                 ? t("bot.newOffer", { from: who(o.fromUser), target: q(o.targetItem.title, lang), offered: offeredQ(o, lang) })
-                : t("bot.freeRequest", { from: who(o.fromUser), target: q(o.targetItem.title, lang) })) +
+                : priced
+                  ? t(o.targetItem.kind === "rent" ? "bot.rentRequest" : "bot.saleRequest", { from: who(o.fromUser), target: q(o.targetItem.title, lang) })
+                  : t("bot.freeRequest", { from: who(o.fromUser), target: q(o.targetItem.title, lang) })) +
               cashLine(o, lang) +
               msg,
           },
@@ -271,7 +279,8 @@ export class TelegramNotifier implements Notifier {
           const tail = o.offeredItem ? t("bot.closedOffer", { offered: params.offered }) : t("bot.closedRequest");
           return [{ to: o.fromUser, text: `${why}\n\n${tail}` }];
         }
-        return [{ to: o.fromUser, text: t(o.offeredItem ? "bot.rejected" : "bot.freeRejected", params) }];
+        const key = o.offeredItem ? "bot.rejected" : isPricedKind(o.targetItem.kind) ? "bot.saleRejected" : "bot.freeRejected";
+        return [{ to: o.fromUser, text: t(key, params) }];
       }
       case "offer_cancelled": {
         if (ev.auto) {
@@ -379,4 +388,10 @@ export class TelegramNotifier implements Notifier {
       await this.api.sendMessage(chatId, out.text, { ...extra, link_preview_options: { is_disabled: true } });
     }
   }
+}
+
+/** Сотув ва ижара эълонининг нархи: «💰 Сотилади · 1 500 000 сўм». Бошқа турларда бўш. */
+function priceLine(it: { kind: string; price: bigint | null; currency: string | null; negotiable: boolean; rentPeriod: string | null }, lang: Lang): string[] {
+  const p = formatPrice({ ...it, price: it.price === null ? null : Number(it.price) }, lang);
+  return p ? [`${esc(kindLabel(it.kind, lang))} · <b>${esc(p)}</b>`] : [];
 }

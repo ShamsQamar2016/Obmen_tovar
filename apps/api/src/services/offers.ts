@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { isFreeOnlyCategory } from "@obmen/shared";
+import { isFreeOnlyCategory, isPricedKind } from "@obmen/shared";
 import type { Db } from "../lib/db";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { offerInclude } from "../lib/serialize";
@@ -86,6 +86,8 @@ export async function createOffer(db: Db, userId: string, input: CreateOfferInpu
   if (!target || target.status === "DELETED") throw notFound("err.itemNotFound");
   if (target.ownerId === userId) throw badRequest("err.ownItem");
   if (target.free) return requestFreeItem(db, userId, target, input.message);
+  // Сотув ва ижара: харидор эгасига ёзади (OLX'даги каби). Буюм таклиф қилинмайди.
+  if (isPricedKind(target.kind)) return contactSeller(db, userId, target, input.message);
   if (!input.offeredItemId) throw badRequest("err.offeredItemNotFound");
 
   const cash = Math.round(input.cashTopUp ?? 0);
@@ -152,11 +154,48 @@ async function requestFreeItem(
   return { value: offer, events: [{ type: "offer_new", offer }] };
 }
 
+/**
+ * Сотув ёки ижара эълонининг эгасига ёзиш: харидор билан эгаси ўртасида суҳбат очилади.
+ * Бир одам бир эълон бўйича битта суҳбат очади: қайта ёзса, аввалгиси қайтади (хато эмас).
+ */
+async function contactSeller(
+  db: Db,
+  userId: string,
+  target: { id: string; ownerId: string; status: string },
+  message: string | null | undefined,
+): Promise<Result<FullOffer>> {
+  if (target.status !== "ACTIVE") throw conflict("err.itemUnavailable", "item_unavailable");
+  const open = await db.offer.findFirst({
+    where: { targetItemId: target.id, fromUserId: userId, offeredItemId: null, status: { in: ["PENDING", "ACCEPTED"] } },
+    include: offerInclude,
+  });
+  if (open) {
+    const text = message?.trim();
+    if (!text) return { value: open, events: [] };
+    const msg = await db.message.create({ data: { offerId: open.id, senderId: userId, text: text.slice(0, 2000) } });
+    return { value: open, events: [{ type: "message", offer: open, message: msg }] };
+  }
+  const offer = await db.offer.create({
+    data: {
+      targetItemId: target.id,
+      offeredItemId: null,
+      fromUserId: userId,
+      toUserId: target.ownerId,
+      cashTopUp: 0,
+      message: message?.trim() || null,
+    },
+    include: offerInclude,
+  });
+  return { value: offer, events: [{ type: "offer_new", offer }] };
+}
+
 export async function acceptOffer(db: Db, userId: string, offerId: string): Promise<Result<FullOffer>> {
   return db.$transaction(async (tx) => {
     const o = await loadOffer(tx, offerId);
     if (o.toUserId !== userId) throw forbidden("err.onlyOwnerAccepts");
     if (o.status !== "PENDING") throw conflict("err.alreadyAnswered", "not_pending");
+    // Сотув ва ижарада «қабул қилиш» йўқ: томонлар суҳбатда келишади, эгаси сотилгач эълонни ёпади.
+    if (!o.offeredItemId && isPricedKind(o.targetItem.kind)) throw conflict("err.chatOnly", "chat_only");
 
     // Иккала буюм ҳам ҳали бўш эканини текшириб, банд қиламиз (бир вақтдаги сўровлардан ҳимоя).
     const t = await tx.item.updateMany({
@@ -291,6 +330,20 @@ export async function sendMessage(db: Db, userId: string, offerId: string, text:
   if (!clean) throw badRequest("err.emptyMessage");
   const message = await db.message.create({ data: { offerId, senderId: userId, text: clean.slice(0, 2000) } });
   return { value: message, events: [{ type: "message", offer: o, message }] as NotifyEvent[] };
+}
+
+/**
+ * Эълон тури ўзгарди: унга келган барча кутилаётган таклиф ва сўровлар рад этилади
+ * (алмашув таклифи сотув эълонига, сотув суҳбати алмашув эълонига мос эмас).
+ */
+export async function rejectIncomingOffers(db: Db, itemId: string, reason: "notFree" | "changed"): Promise<NotifyEvent[]> {
+  const open = await db.offer.findMany({ where: { targetItemId: itemId, status: "PENDING" } });
+  const events: NotifyEvent[] = [];
+  for (const o of open) {
+    const upd = await db.offer.update({ where: { id: o.id }, data: { status: "REJECTED", closeReason: reason }, include: offerInclude });
+    events.push({ type: "offer_rejected", offer: upd, auto: true, reason });
+  }
+  return events;
 }
 
 /** Буюм энди текин эмас: унга келган эвазисиз (буюмсиз) кутилаётган сўровлар рад этилади. */

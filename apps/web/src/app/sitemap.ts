@@ -1,6 +1,6 @@
 import { CATEGORY_IDS } from "@obmen/shared";
 import type { MetadataRoute } from "next";
-import { freeHref, landingHref } from "@/lib/links";
+import { freeHref, kindHref, landingHref } from "@/lib/links";
 import { langAlternates, serverApi, SITE_URL } from "@/lib/seo";
 
 /** Ҳар сафар сўралганда тайёрланади: сайт манзили (SITE_URL) ва эълонлар доим янги бўлсин. API жавоби 1 соат кешланади. */
@@ -12,6 +12,7 @@ interface SitemapData {
   groups: { category: string; city: string; count: number; updatedAt: string | null }[];
   /** Текин буюми бор вилоятлар (эски API'да бўлмаслиги мумкин). */
   free?: { city: string; count: number; updatedAt: string | null }[];
+  kinds?: { kind: string; count: number; updatedAt: string | null }[];
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -29,6 +30,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   // «Текинга» (даром) саҳифаси доим бор; вилоятлари — фақат текин буюми борлари.
   entries.push({ url: url(freeHref("")), changeFrequency: "daily", priority: 0.8, lastModified: latest(data?.free?.map((g) => g.updatedAt) ?? []) });
+  for (const k of ["sale", "rent"] as const) {
+    const g = data?.kinds?.find((x) => x.kind === k);
+    entries.push({ url: url(kindHref(k)), changeFrequency: "daily", priority: 0.8, lastModified: g?.updatedAt ?? undefined });
+  }
   for (const g of data?.free ?? []) {
     entries.push({ url: url(freeHref(g.city)), changeFrequency: "daily", priority: 0.6, lastModified: g.updatedAt ?? undefined });
   }
