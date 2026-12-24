@@ -167,6 +167,16 @@ body {
     mask-composite: intersect;
   }
 
+  /* Видео орқасидаги осмон: уч қисм (тепадаги ўтиш, видео билан бир хил ранг, пасти). */
+  .film-stage > i, .film-stage > i::before, .film-stage > i::after { position: absolute; left: -100vw; right: -100vw; pointer-events: none; }
+  .film-stage > i { top: 0; bottom: 0; background: linear-gradient(180deg, var(--f0), var(--f1) 55%, var(--f2)); }
+  .film-stage > i::before, .film-stage > i::after { content: ""; left: 0; right: 0; }
+  .film-stage > i::before { bottom: 100%; height: var(--ramp); background: linear-gradient(180deg, var(--color-sky-top), var(--f0)); }
+  .film-stage > i::after { top: 100%; height: 600px; background: var(--f2); }
+  .film-hero { --f0: #7db7da; --f1: #bcd8e6; --f2: #f1f5f7; --ramp: 175px; }
+  .film-clip { --f0: #9bc9e2; --f1: #c0dae8; --f2: #e3ecf0; --ramp: 260px; }
+  @media (min-width: 1024px) { .film-hero { --ramp: 56px; } .film-clip { --ramp: 90px; } }
+
   /* Саҳифа сурилганда расм секин яқинлашади (браузер билса; билмаса, оддий расм). */
   @supports (animation-timeline: view()) {
     .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }

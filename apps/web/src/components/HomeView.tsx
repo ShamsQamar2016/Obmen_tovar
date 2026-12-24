@@ -20,7 +20,7 @@ import { freeHref } from "@/lib/links";
 function Hero() {
   const { t } = useI18n();
   return (
-    <section className="bleed daylight -mt-6 pb-10 sm:-mt-8 lg:pb-20">
+    <section className="bleed overflow-hidden bg-sky-top -mt-6 pb-10 sm:-mt-8 lg:pb-20">
       <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:px-4">
         <div className="relative z-10 px-4 pt-5 text-center sm:pt-12 lg:px-0 lg:pt-0 lg:text-left">
           <h1 className="display text-balance text-[clamp(2.1rem,10.4vw,3rem)] sm:text-6xl xl:text-[4.1rem]">{t("home.heroTitle")}</h1>
@@ -34,7 +34,7 @@ function Hero() {
             </Link>
           </div>
         </div>
-        <div className="relative -mt-3 lg:mt-0">
+        <div className="relative -mt-3 lg:mt-14">
           <LoopFilm name="hero" poster={heroPoster.src} width={720} height={600} label={t("scene.hero")} />
           <div className="relative z-10 -mt-9 px-4 text-center lg:hidden">
             <Link href="/items/new" className="btn-primary h-[52px] w-full text-[16px] sm:w-auto sm:px-8">
@@ -81,8 +81,8 @@ function Story() {
   const { user } = useAuth();
   const [story, ...rest] = t("home.heroText").split(/(?<=[.。])\s*/);
   return (
-    <section className="mt-20 overflow-hidden rounded-[32px] bg-[linear-gradient(180deg,#5ba6d4_0,#a9cfe4_55%,#e3ecf0_100%)] sm:mt-28 lg:grid lg:grid-cols-2 lg:items-center">
-      <div className="px-6 pt-10 sm:px-12 lg:py-16">
+    <section className="mt-20 overflow-hidden rounded-[32px] bg-sky-top sm:mt-28 lg:grid lg:grid-cols-2 lg:items-center">
+      <div className="relative z-10 px-6 pt-10 sm:px-12 lg:py-16">
         <h2 className="display text-[2rem] sm:text-5xl">{t("home.pathTitle")}</h2>
         <p className="mt-4 max-w-lg leading-relaxed text-ink/90 sm:text-lg">{story}</p>
         <p className="mt-2 max-w-lg leading-relaxed text-ink/80">{rest.join(" ")}</p>
