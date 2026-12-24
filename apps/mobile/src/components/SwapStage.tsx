@@ -129,7 +129,13 @@ export function SwapStage({
       onStep(step + 1);
       setStep(step + 1);
     } else if (ready === step) run(0);
-    else queued.current = true; // кадрлар ҳали очилмоқда: тайёр бўлиши билан айланади
+    else if (!queued.current) queued.current = true; // кадрлар ҳали очилмоқда: тайёр бўлиши билан айланади
+    else {
+      // Кадрлар очилмаяпти (масалан, хотира етмади): кейинги тайёр расмга ўтамиз.
+      queued.current = false;
+      onStep(step + 1);
+      setStep(step + 1);
+    }
   }, [onStep, ready, reduced, run, step]);
 
   const next = useCallback(() => {
