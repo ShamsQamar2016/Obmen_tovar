@@ -7,7 +7,6 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { Pressable } from "./Pressable";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import { plain } from "../lib/plain";
 import { colors } from "../lib/theme";
 import { Art } from "./Art";
 import { s } from "./ui";
