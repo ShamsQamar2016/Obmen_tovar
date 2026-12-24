@@ -81,6 +81,8 @@ export function Header() {
     : [];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+  // Янги кўриниш намуналарининг ўз сарлавҳаси бор.
+  if (pathname.startsWith("/namuna")) return null;
   // Тўлиқ оқ (шаффоф эмас): iPhone Safari тепадаги панелни шу ранг билан тўлдиради.
   return (
     <>
@@ -226,6 +228,7 @@ function NavCount({ n, floating = false }: { n?: number; floating?: boolean }) {
 export function Footer() {
   const { t, lang } = useI18n();
   const channel = useTelegramChannel();
+  if (usePathname().startsWith("/namuna")) return null;
   return (
     <footer className="mt-16 bg-ink text-white">
       <div className="mx-auto max-w-6xl px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-10">

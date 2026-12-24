@@ -1,0 +1,93 @@
+/* Янги кўриниш намуналари. Иккаласи ҳам сайтнинг ўша бўлакларидан йиғилган, фақат ранг ва шакл бошқа. */
+
+/* ---------- 1. Тунги ---------- */
+body:has(.u-night) {
+  --color-ground: #0a1113;
+  --color-white: #131d20;
+  --color-ink: #eff4f3;
+  --color-pad: #1b282b;
+  --color-brand: #eff4f3;
+  --color-brand-dark: #ffffff;
+  --color-sky: #8fd8ca;
+  --color-stone-50: #182326;
+  --color-stone-100: #1b282b;
+  --color-stone-200: #26363a;
+  --color-stone-300: #34474b;
+  --color-stone-400: #6d8286;
+  --color-stone-500: #92a5a7;
+  --color-stone-600: #a9b9ba;
+  --color-stone-700: #c4d0d0;
+  --color-stone-900: #eff4f3;
+  --color-emerald-50: #16262a;
+  --color-emerald-100: #24393c;
+  --u-accent: #f0a765;
+  --font-sans: "Geologica Variable", "Onest Variable", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
+  --u-weight: 300;
+  background: #0a1113;
+  color-scheme: dark;
+}
+/* ---------- 2. Кундузги ---------- */
+body:has(.u-day) {
+  --color-ground: #f1f5f7;
+  --color-ink: #0c1a24;
+  --color-pad: #dfe8ed;
+  --color-brand: #0b6b3a;
+  --color-brand-dark: #08532d;
+  --color-sky: #1f6fd6;
+  --u-accent: #0b6b3a;
+  --font-sans: "Onest Variable", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
+  --u-weight: 600;
+  background: #f1f5f7;
+}
+body:has(.u-night), body:has(.u-day) { font-family: var(--font-sans); }
+.u-night, .u-day { font-variant-numeric: tabular-nums; }
+
+.u-title { font-weight: var(--u-weight); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+.u-day .u-title { letter-spacing: -0.022em; }
+.u-scroll { overflow-x: auto; scrollbar-width: none; }
+.u-scroll::-webkit-scrollbar { display: none; }
+
+.u-btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; font-weight: 500; font-size: 16px; white-space: nowrap; transition: background-color .2s, color .2s, border-color .2s; }
+.u-night .u-btn { border-radius: 4px; }
+.u-day .u-btn { border-radius: 999px; font-weight: 600; }
+.u-night .u-btn-main { background: linear-gradient(180deg, #ffffff, #cfd9da); color: #0a1113; }
+.u-night .u-btn-main:hover { background: #fff; }
+.u-night .u-btn-line { border: 1px solid rgb(255 255 255 / .32); color: #fff; }
+.u-night .u-btn-line:hover { border-color: #fff; }
+.u-day .u-btn-main { background: #0c1a24; color: #fff; }
+.u-day .u-btn-main:hover { background: #0b6b3a; }
+.u-day .u-btn-line { background: rgb(255 255 255 / .72); color: #0c1a24; }
+.u-day .u-btn-line:hover { background: #fff; }
+
+/* Қидирув панели */
+.u-search { position: relative; z-index: 20; }
+.u-night .u-search { background: #131d20; border-radius: 6px; padding: 8px; box-shadow: 0 0 0 1px #223135, 0 24px 60px -20px #000; }
+.u-night .u-search input[role="combobox"], .u-night .u-search button { border-radius: 4px; }
+.u-night .btn-primary, .u-night .btn-ghost, .u-night .input { border-radius: 4px; }
+.u-day .u-search { background: #fff; border-radius: 26px; padding: 8px; box-shadow: 0 24px 50px -28px rgb(20 60 90 / .55); }
+.u-day .u-search input[role="combobox"], .u-day .u-search form button { border-radius: 18px; }
+
+/* Биринчи намуна саҳнаси: уфқ чизиғи буюм турган полга айнан тушади. */
+.u-dusk {
+  --hz: 76%;
+  background:
+    radial-gradient(70% 26% at 50% var(--hz), rgb(240 160 90 / .55), transparent 70%),
+    linear-gradient(180deg, #06141a 0, #0a3b3a calc(var(--hz) * .5), #3f6a55 calc(var(--hz) * .86), #e39a58 var(--hz), #1b1712 var(--hz), #0a1113 100%);
+}
+.u-wire { container-type: size; }
+.u-still { --s: min(62cqh, 80.8cqw); position: absolute; left: 50%; height: calc(var(--s) / .62); bottom: calc(24cqh - .3 * var(--s) / .62); translate: -50% 0; max-width: none; transition: opacity .5s; }
+.u-still-b { opacity: 0; }
+.u-wire[data-still="true"] .u-still-a { animation: u-swap 12s ease-in-out infinite; }
+.u-wire[data-still="true"] .u-still-b { animation: u-swap 12s ease-in-out -6s infinite; }
+.u-wire[data-on="true"] .u-still { opacity: 0; }
+@keyframes u-swap { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .u-wire .u-still { animation: none !important; } }
+
+/* Иккинчи намуна саҳнаси */
+.u-daylight { background: linear-gradient(180deg, #4d9ccd 0, #86bcdc 34%, #c3dce8 62%, #f1f5f7 100%); }
+.u-film { -webkit-mask: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
+@media (min-width: 1024px) {
+  .u-film { -webkit-mask: radial-gradient(closest-side, #000 74%, transparent 100%); mask: radial-gradient(closest-side, #000 74%, transparent 100%); }
+}

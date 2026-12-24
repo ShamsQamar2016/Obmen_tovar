@@ -14,6 +14,8 @@ import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { freeHref, landingHref } from "@/lib/links";
 import { plain } from "@/lib/art";
+import { UltraCard, UltraCategories, ultraGrid, UltraKinds } from "@/components/ultra/FeedParts";
+import type { Skin } from "@/components/ultra/Shell";
 
 /** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
 const REGIONS_KEY = "obmen_regions";
@@ -50,6 +52,7 @@ export function Feed({
   free: fixedFree = false,
   kind: fixedKind = "",
   title,
+  skin,
 }: {
   initial?: Page<Item> | null;
   category?: string;
@@ -60,6 +63,8 @@ export function Feed({
   kind?: "" | "sale" | "rent";
   /** Эълонлар рўйхати сарлавҳаси: қидирув ва тоифалардан кейин, эълонлар олдидан чиқади. */
   title?: string;
+  /** Янги кўриниш намунаси: мантиқ ўша, фақат кўриниши бошқа. */
+  skin?: Skin;
 }) {
   const { t, lang } = useI18n();
   const router = useRouter();
@@ -193,7 +198,7 @@ export function Feed({
   return (
     <>
       {/* Қидирув панели: бош саҳифада ва тоифа саҳифаларида яшил тасманинг пастки четига чиқиб туради. */}
-      <div className="relative z-20 rounded-2xl bg-white p-2.5 shadow-[0_10px_30px_-12px_rgba(5,60,15,0.35)] sm:p-3">
+      <div className={skin ? "u-search" : "relative z-20 rounded-2xl bg-white p-2.5 shadow-[0_10px_30px_-12px_rgba(5,60,15,0.35)] sm:p-3"}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -211,11 +216,15 @@ export function Feed({
           </button>
           <RegionPicker value={cities} onChange={pickCities} districts={districts} className="col-span-2 sm:order-2 sm:col-span-1" />
         </form>
-        <KindTabs value={free ? "free" : kind} onChange={pickKind} />
+        {skin ? <UltraKinds skin={skin} value={free ? "free" : kind} onChange={pickKind} /> : <KindTabs value={free ? "free" : kind} onChange={pickKind} />}
       </div>
-      <p className="mb-5 mt-3 px-1 text-sm leading-snug text-ink/75">{t("alerts.tip")}</p>
+      {!skin && <p className="mb-5 mt-3 px-1 text-sm leading-snug text-ink/75">{t("alerts.tip")}</p>}
 
-      <CategoryTiles value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
+      {skin ? (
+        <UltraCategories skin={skin} value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
+      ) : (
+        <CategoryTiles value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
+      )}
 
       {priced && !free && (
         <form
@@ -265,7 +274,7 @@ export function Feed({
           <p className="mt-1 text-sm text-stone-500">{t(kind === "rent" ? "rent.sectionHint" : "sale.sectionHint")}</p>
         </div>
       ) : (
-        title && <h2 className="display mb-4 text-[1.75rem] sm:text-4xl">{title}</h2>
+        title && !skin && <h2 className="display mb-4 text-[1.75rem] sm:text-4xl">{title}</h2>
       )}
 
       {error && <ErrorBox message={error} onRetry={() => load(true)} />}
@@ -295,10 +304,8 @@ export function Feed({
           action={<Link href={priced ? `/items/new?kind=${kind}` : "/items/new"} className="btn-primary">{t("nav.addItem")}</Link>}
         />
       )}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {items.map((i) => (
-          <ItemCard key={i.id} item={i} />
-        ))}
+      <div className={skin ? ultraGrid(skin) : "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"}>
+        {items.map((i) => (skin ? <UltraCard key={i.id} item={i} skin={skin} /> : <ItemCard key={i.id} item={i} />))}
       </div>
       {loading && items.length === 0 && !error && <FeedSkeleton />}
       {loading && items.length > 0 && <Spinner />}
