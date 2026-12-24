@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -34,7 +35,7 @@ function VerifyInner() {
   return (
     <div className="mx-auto max-w-md">
       <div className="card p-6 text-center sm:p-8">
-        <div className="text-5xl">✉️</div>
+        <Icon name="mail" className="mx-auto h-12 w-12" />
         <h1 className="mt-3 text-2xl font-bold">{t("verify.title")}</h1>
         {state === "checking" && <p className="mt-4 text-stone-500">{t("verify.checking")}</p>}
         {state === "ok" && <p className="mt-4 rounded-xl bg-green-50 p-3 text-green-800">{t("verify.ok")}</p>}

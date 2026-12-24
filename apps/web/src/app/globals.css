@@ -1,24 +1,22 @@
 @import "tailwindcss";
-@import "@fontsource/nunito/900.css";
+@import "@fontsource-variable/onest/wght.css";
 
 /*
- * Кўриниш асоси — алмашув саҳнаси: яшил студия, сариқ супа, устида буюмлар.
- * Шу «супа» тоифа белгилари тагида, шу «ёрлиқ» эса эълон карточкаларида такрорланади.
+ * Кўриниш асоси: кундузги студия. Осмон рангидаги тепа қисм, оқиш саҳифа, тўқ ёзув, ҳақиқийдек буюмлар.
+ * Пўлат фақат тоифа тугмаларида.
  */
 @theme {
-  --color-brand: #0a8217;
-  --color-brand-dark: #07640f;
-  --color-stage: #0a8a1a;
-  --color-stage-deep: #05570f;
-  --color-ink: #0c2411;
-  --color-ground: #f3f7ef;
-  --color-pad: #dfead6;
-  --color-sun: #ffcf12;
-  --color-sun-deep: #d9a400;
-  --color-clip: #e0241b;
-  --color-sky: #1c5bff;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Nunito", ui-rounded, "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #0b6b3a;
+  --color-brand-dark: #08532d;
+  --color-sky-top: #5ba6d4;
+  --color-ink: #0c1a24;
+  --color-ground: #f1f5f7;
+  --color-pad: #dfe8ed;
+  --color-line: #cfdbe2;
+  --color-sky: #1f6fd6;
+  --color-clip: #b3261e;
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
 }
 
 html { color-scheme: only light; scroll-padding-top: var(--header-h, 0px); }
@@ -35,13 +33,14 @@ body {
 :focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; }
 
 @layer components {
-  /* Сарлавҳалар: учи юмалоқ, силлиқ қалин ҳарфлар — эгилган скрепка симидек. */
+  /* Сарлавҳалар: текис, зич, лекин ҳарфлар бир-бирига тегмайди. */
   .display {
     font-family: var(--font-display);
-    font-weight: 900;
-    line-height: 1.08;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
-  :lang(zh-Hans) .display { line-height: 1.16; }
+  :lang(zh-Hans) .display { line-height: 1.2; letter-spacing: 0; }
 
   /* Экраннинг бутун энини эгаллайдиган тасма (main ичидан чиқади). */
   .bleed {
@@ -49,75 +48,84 @@ body {
     margin-right: calc(50% - 50vw);
   }
 
-  .stage {
-    background:
-      radial-gradient(60% 70% at 66% 38%, #14a52a 0%, transparent 70%),
-      linear-gradient(180deg, var(--color-stage) 0%, #077516 62%, var(--color-stage-deep) 100%);
-  }
+  /* Кундузги осмон: сарлавҳа панелининг рангидан бошланиб, саҳифа рангига ўтади. */
+  .daylight { background: linear-gradient(180deg, var(--color-sky-top) 0, #8cc0de 30%, #c3dce8 64%, var(--color-ground) 100%); }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 font-semibold text-white transition hover:bg-brand-dark active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 font-semibold text-white transition hover:bg-brand disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 font-medium text-ink transition hover:border-stone-400 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 font-medium text-ink transition hover:border-stone-400 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-4 py-2.5 font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50;
   }
-  .btn-sun {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-sun px-5 py-3 font-bold text-ink transition active:translate-y-[3px];
-    box-shadow: 0 4px 0 var(--color-sun-deep);
-  }
-  .btn-sun:hover { background: #ffd93f; }
-  .btn-sun:active { box-shadow: 0 1px 0 var(--color-sun-deep); }
   .input {
-    @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
+    @apply w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-stone-700;
   }
-  .card {
-    @apply rounded-2xl bg-white;
-    box-shadow: 0 1px 0 #d5e0cc, 0 0 0 1px #e3ebdc;
+  .card { @apply rounded-[22px] bg-white; }
+
+  /* Эълон тури ёзилган ихчам ёрлиқ. */
+  .tag {
+    @apply inline-flex items-center rounded-full bg-white font-semibold;
+    padding: 0.3em 0.85em;
+    color: var(--tag, var(--color-brand));
   }
 
-  /* Буюм остидаги супа: саҳнадаги айланма супанинг кичиги. */
-  .podium { position: relative; }
-  .podium::before {
+  /* Тоифа тугмаси: жилоланган пўлат. Расмнинг ўзи пўлат устида чизилган, четида ингичка ялтироқ қирра. */
+  .steel {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #b9c1c7;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.75), inset 0 0 0 1.5px rgb(60 80 95 / 0.28), 0 12px 22px -14px rgb(20 60 90 / 0.55);
+    transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
+  }
+  .steel::after {
     content: "";
     position: absolute;
-    left: 6%;
-    right: 6%;
-    bottom: 0;
-    height: 38%;
-    border-radius: 50%;
-    background: var(--podium, var(--color-pad));
-    box-shadow: 0 4px 0 var(--podium-side, #c3d3b8);
-    transition: background-color 0.18s, box-shadow 0.18s;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.5);
   }
-  .podium > * { position: relative; }
-  .podium-sun { --podium: var(--color-sun); --podium-side: var(--color-sun-deep); }
+  .steel:active { transform: scale(0.97); }
+  .steel[aria-current="true"] { box-shadow: 0 0 0 2.5px var(--color-ground), 0 0 0 5px var(--color-ink); }
+  .steel img { transition: transform 0.6s ease-out; }
+  @media (hover: hover) { .steel:hover img { transform: scale(1.045); } }
 
-  /* Нарх ёрлиғи: чап учи ипга осиладиган, тешикчали. */
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.9em;
-    padding: 0.16em 0.62em 0.2em 1.28em;
-    color: var(--tag-ink, #fff);
-    background: radial-gradient(circle at 0.78em 50%, #fff 0.19em, transparent 0.22em) no-repeat, var(--tag, var(--color-brand));
-    clip-path: polygon(0.62em 0, 100% 0, 100% 100%, 0.62em 100%, 0 72%, 0 28%);
+  /* Видео четлари саҳифа рангига сингиб кетади: буюмлар доим четдан ичкарида туради, шунинг учун улар кесилмайди. */
+  .film {
+    -webkit-mask: linear-gradient(180deg, transparent, #000 12%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask: linear-gradient(180deg, transparent, #000 12%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
+
+  /* Саҳифа сурилганда расм секин яқинлашади (браузер билса; билмаса, оддий расм). */
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+  }
+
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
 }
 
-.kind-swap { --tag: var(--color-brand); --tag-ink: #fff; }
-.kind-sale { --tag: var(--color-sun); --tag-ink: var(--color-ink); }
-.kind-rent { --tag: var(--color-sky); --tag-ink: #fff; }
-.kind-free { --tag: var(--color-clip); --tag-ink: #fff; }
+.kind-swap { --tag: var(--color-brand); }
+.kind-sale { --tag: var(--color-ink); }
+.kind-rent { --tag: #1257b0; }
+.kind-free { --tag: var(--color-clip); }
 
-.scene-canvas { opacity: 0; transition: opacity 0.35s; }
-.scene-canvas[data-on="true"] { opacity: 1; }
+@keyframes rise {
+  from { transform: translateY(14%) scale(0.9); }
+  to { transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
+  .rise { animation: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

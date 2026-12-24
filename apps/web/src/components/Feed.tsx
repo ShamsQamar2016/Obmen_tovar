@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AlertButton } from "@/components/AlertButton";
-import { Art } from "@/components/Art";
 import { ItemCard } from "@/components/ItemCard";
 import { RegionPicker } from "@/components/RegionPicker";
 import { SearchSuggest } from "@/components/SearchSuggest";
@@ -13,9 +12,9 @@ import { Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { freeHref, landingHref } from "@/lib/links";
-import { plain } from "@/lib/art";
-import { UltraCard, UltraCategories, ultraGrid, UltraKinds } from "@/components/ultra/FeedParts";
-import type { Skin } from "@/components/ultra/Shell";
+import { plain, TILES } from "@/lib/art";
+
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 md:grid-cols-3 lg:grid-cols-4";
 
 /** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
 const REGIONS_KEY = "obmen_regions";
@@ -23,11 +22,11 @@ const DISTRICTS_KEY = "obmen_districts";
 
 function FeedSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
+    <div className={GRID} aria-hidden>
       {Array.from({ length: 8 }, (_, i) => (
-        <div key={i} className="card overflow-hidden">
-          <div className="aspect-[4/3] animate-pulse bg-stone-200/70" />
-          <div className="space-y-2 p-3.5">
+        <div key={i}>
+          <div className="aspect-square animate-pulse rounded-[22px] bg-pad" />
+          <div className="space-y-2 py-3">
             <div className="h-4 w-3/4 animate-pulse rounded bg-stone-200/80" />
             <div className="h-3 w-1/2 animate-pulse rounded bg-stone-100" />
             <div className="h-3 w-2/3 animate-pulse rounded bg-stone-100" />
@@ -52,7 +51,6 @@ export function Feed({
   free: fixedFree = false,
   kind: fixedKind = "",
   title,
-  skin,
 }: {
   initial?: Page<Item> | null;
   category?: string;
@@ -63,8 +61,6 @@ export function Feed({
   kind?: "" | "sale" | "rent";
   /** Эълонлар рўйхати сарлавҳаси: қидирув ва тоифалардан кейин, эълонлар олдидан чиқади. */
   title?: string;
-  /** Янги кўриниш намунаси: мантиқ ўша, фақат кўриниши бошқа. */
-  skin?: Skin;
 }) {
   const { t, lang } = useI18n();
   const router = useRouter();
@@ -198,7 +194,7 @@ export function Feed({
   return (
     <>
       {/* Қидирув панели: бош саҳифада ва тоифа саҳифаларида яшил тасманинг пастки четига чиқиб туради. */}
-      <div className={skin ? "u-search" : "relative z-20 rounded-2xl bg-white p-2.5 shadow-[0_10px_30px_-12px_rgba(5,60,15,0.35)] sm:p-3"}>
+      <div className="relative z-20 rounded-[26px] bg-white p-2 shadow-[0_24px_50px_-28px_rgb(20_60_90/.55)]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -207,7 +203,7 @@ export function Feed({
           className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_15rem_auto]"
         >
           <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} className="min-w-0" />
-          <button className="btn-primary h-12 w-14 shrink-0 !px-0 sm:order-3 sm:w-auto sm:!px-7" aria-label={t("home.search")}>
+          <button className="btn-primary h-12 w-14 shrink-0 !rounded-[18px] !bg-brand !px-0 hover:!bg-brand-dark sm:order-3 sm:w-auto sm:!px-7" aria-label={t("home.search")}>
             <svg viewBox="0 0 24 24" className="h-6 w-6 sm:hidden" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" aria-hidden>
               <circle cx="10.5" cy="10.5" r="6.5" />
               <path d="m20 20-4.6-4.6" />
@@ -216,15 +212,10 @@ export function Feed({
           </button>
           <RegionPicker value={cities} onChange={pickCities} districts={districts} className="col-span-2 sm:order-2 sm:col-span-1" />
         </form>
-        {skin ? <UltraKinds skin={skin} value={free ? "free" : kind} onChange={pickKind} /> : <KindTabs value={free ? "free" : kind} onChange={pickKind} />}
+        <KindTabs value={free ? "free" : kind} onChange={pickKind} />
       </div>
-      {!skin && <p className="mb-5 mt-3 px-1 text-sm leading-snug text-ink/75">{t("alerts.tip")}</p>}
 
-      {skin ? (
-        <UltraCategories skin={skin} value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
-      ) : (
-        <CategoryTiles value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
-      )}
+      <CategoryTiles value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
 
       {priced && !free && (
         <form
@@ -274,7 +265,7 @@ export function Feed({
           <p className="mt-1 text-sm text-stone-500">{t(kind === "rent" ? "rent.sectionHint" : "sale.sectionHint")}</p>
         </div>
       ) : (
-        title && !skin && <h2 className="display mb-4 text-[1.75rem] sm:text-4xl">{title}</h2>
+        title && <h2 className="display mb-4 text-[1.75rem] sm:text-4xl">{title}</h2>
       )}
 
       {error && <ErrorBox message={error} onRetry={() => load(true)} />}
@@ -283,8 +274,8 @@ export function Feed({
         <AlertButton q={query} category={category} cities={cities} free={free} kind={free ? "" : kind} />
       )}
       {loading && slow && (
-        <p className="mb-4 flex rounded-xl bg-emerald-50/70 py-2.5 items-center justify-center gap-2 text-sm text-stone-500" role="status">
-          <span className="h-2 w-2 animate-ping rounded-full bg-[#0d9511]" /> {t("home.wakeUp")}
+        <p className="mb-4 flex rounded-2xl bg-white py-2.5 items-center justify-center gap-2 text-sm text-stone-500" role="status">
+          <span className="h-2 w-2 animate-ping rounded-full bg-brand" /> {t("home.wakeUp")}
         </p>
       )}
       {!error && !loading && items.length === 0 && (
@@ -304,8 +295,10 @@ export function Feed({
           action={<Link href={priced ? `/items/new?kind=${kind}` : "/items/new"} className="btn-primary">{t("nav.addItem")}</Link>}
         />
       )}
-      <div className={skin ? ultraGrid(skin) : "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"}>
-        {items.map((i) => (skin ? <UltraCard key={i.id} item={i} skin={skin} /> : <ItemCard key={i.id} item={i} />))}
+      <div className={GRID}>
+        {items.map((i) => (
+          <ItemCard key={i.id} item={i} />
+        ))}
       </div>
       {loading && items.length === 0 && !error && <FeedSkeleton />}
       {loading && items.length > 0 && <Spinner />}
@@ -318,45 +311,39 @@ export function Feed({
   );
 }
 
-/** Эълон тури бўйича бўлимлар (OLX'даги каби): барчаси, алмашув, сотув, ижара, текин. Ҳар бирининг ўз ранги ва 3D белгиси бор. */
+/** Эълон тури бўйича бўлимлар: барчаси, алмашув, сотув, ижара, текин. */
 function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | "swap" | "sale" | "rent" | "free") => void }) {
   const { t } = useI18n();
   const tabs = [
-    { id: "", art: "other", label: t("kind.all"), on: "bg-ink text-white" },
-    { id: "swap", art: "swap", label: t("tab.swap"), on: "bg-brand text-white" },
-    { id: "sale", art: "sale", label: t("tab.sale"), on: "bg-sun text-ink" },
-    { id: "rent", art: "rent", label: t("tab.rent"), on: "bg-sky text-white" },
-    { id: "free", art: "free", label: t("tab.free"), on: "bg-clip text-white" },
+    { id: "", label: t("kind.all") },
+    { id: "swap", label: t("tab.swap") },
+    { id: "sale", label: t("tab.sale") },
+    { id: "rent", label: t("tab.rent") },
+    { id: "free", label: t("tab.free") },
   ] as const;
   return (
-    <div role="tablist" className="mt-2.5 flex gap-0.5 sm:gap-2">
-      {tabs.map((tab) => {
-        const on = value === tab.id;
-        return (
-          <button
-            key={tab.id || "all"}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            onClick={() => onChange(tab.id)}
-            className={`group flex min-w-0 flex-auto flex-col items-center gap-1 px-0.5 sm:flex-1 rounded-xl pb-2 pt-1.5 text-xs font-semibold leading-tight tracking-tight min-[400px]:text-[13px] sm:tracking-normal transition-colors sm:flex-row sm:justify-center sm:gap-2 sm:py-1.5 sm:text-[15px] ${
-              on ? tab.on : "text-ink hover:bg-ground"
-            }`}
-          >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${on ? "bg-white" : ""}`}>
-              <Art id={tab.art} eager className="h-9 w-9 transition-transform duration-200 group-hover:-translate-y-0.5" />
-            </span>
-            <span className="max-w-full truncate">{plain(tab.label)}</span>
-          </button>
-        );
-      })}
+    <div role="tablist" className="mt-1.5 flex justify-between sm:gap-1">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id || "all"}
+          type="button"
+          role="tab"
+          aria-selected={value === tab.id}
+          onClick={() => onChange(tab.id)}
+          className={`h-11 min-w-0 flex-auto truncate rounded-full px-1.5 text-[13.5px] font-medium transition-colors min-[400px]:text-[14.5px] sm:flex-1 sm:text-base ${
+            value === tab.id ? "bg-pad text-ink" : "text-ink/70 hover:text-ink"
+          }`}
+        >
+          {plain(tab.label)}
+        </button>
+      ))}
     </div>
   );
 }
 
 /**
- * Тоифалар: ҳар бири супада турган 3D буюм. Танланганининг супаси сариқ бўлади. Телефонда икки қатор бўлиб
- * ёнга сурилади, катта экранда ҳаммаси бир кўринишда туради.
+ * Тоифалар: жилоланган пўлат тугмалар, ҳар бирининг устида ўша тоифанинг буюми турибди (расмлар Blender'да чизилган).
+ * Телефонда икки қатор бўлиб ёнга сурилади, катта экранда ҳаммаси бир кўринишда туради.
  */
 function CategoryTiles({
   value,
@@ -372,51 +359,37 @@ function CategoryTiles({
   onFree: () => void;
 }) {
   const { t } = useI18n();
-  const tiles = [{ id: "" }, { id: "free" }, ...CATEGORIES.map((c) => ({ id: c.id as string }))];
+  const tiles = ["", "free", ...CATEGORIES.map((c) => c.id as string)];
   return (
-    <div className="-mx-4 mb-8 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-      <div className="grid w-max grid-cols-[repeat(8,84px)] gap-x-1.5 gap-y-4 sm:w-auto sm:grid-cols-8 sm:gap-x-3 sm:gap-y-6">
-        {tiles.map((c) => {
-          const isFree = c.id === "free";
-          const active = isFree ? free : !free && c.id === value;
-          const label = isFree ? t("free.tile") : c.id ? t(`cat.${c.id}` as TKey) : t("home.allCategories");
+    <div className="no-bar -mx-4 mb-9 mt-5 overflow-x-auto px-4 py-1.5 lg:mx-0 lg:overflow-visible lg:px-0">
+      <div className="grid w-max grid-flow-col grid-rows-2 gap-2.5 lg:w-auto lg:grid-flow-row lg:grid-cols-8 lg:grid-rows-none lg:gap-3.5">
+        {tiles.map((id, i) => {
+          const isFree = id === "free";
+          const active = isFree ? free : !free && id === value;
+          const label = isFree ? t("free.tile") : id ? t(`cat.${id}` as TKey) : t("home.allCategories");
           return (
             // Ҳавола (қидирув тизимлари тоифа саҳифаларини топсин), лекин босилганда жойида фильтрлайди.
             <a
-              key={c.id || "all"}
-              href={isFree ? (active ? landingHref("", city) : freeHref(city)) : landingHref(active ? "" : c.id, city)}
+              key={id || "all"}
+              href={isFree ? (active ? landingHref("", city) : freeHref(city)) : landingHref(active ? "" : id, city)}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                 e.preventDefault();
                 if (isFree) onFree();
-                else onChange(active ? "" : c.id);
+                else onChange(active ? "" : id);
               }}
               aria-current={active ? "true" : undefined}
-              className="group flex flex-col items-center gap-2.5 text-center"
+              className="steel aspect-[4/5] w-[112px] lg:w-auto"
             >
-              <span className={`podium flex w-[76px] justify-center pb-2 sm:w-[104px] sm:pb-3 ${active ? "podium-sun" : ""}`}>
-                {c.id ? (
-                  <Art id={c.id} className={`h-[62px] w-[62px] transition-transform duration-200 ease-out group-hover:-translate-y-1.5 group-active:translate-y-0.5 sm:h-[84px] sm:w-[84px] ${active ? "-translate-y-1" : ""}`} />
-                ) : (
-                  <AllMark active={active} />
-                )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={TILES[id || "all"]} alt="" width={320} height={400} loading={i < 8 ? "eager" : "lazy"} decoding="async" draggable={false} className="h-full w-full object-cover" />
+              <span className="absolute inset-x-0 bottom-0 flex min-h-[34%] items-end bg-[linear-gradient(0deg,rgb(238_243_246/.92)_30%,transparent)] px-2.5 pb-2.5 text-[13px] font-semibold leading-[1.15] sm:text-sm">
+                <span className="line-clamp-2">{label}</span>
               </span>
-              <span className={`line-clamp-2 text-[13px] leading-tight sm:text-sm ${active ? "font-bold text-ink" : "font-medium text-ink/85"}`}>{label}</span>
             </a>
           );
         })}
       </div>
     </div>
-  );
-}
-
-/** «Барча тоифалар»: тўртта буюм бирга. */
-function AllMark({ active }: { active: boolean }) {
-  return (
-    <span className={`grid h-[62px] w-[62px] grid-cols-2 transition-transform duration-200 group-hover:-translate-y-1.5 sm:h-[84px] sm:w-[84px] ${active ? "-translate-y-1" : ""}`}>
-      {["electronics", "sport", "kids", "transport"].map((id) => (
-        <Art key={id} id={id} className="h-full w-full scale-115" />
-      ))}
-    </span>
   );
 }

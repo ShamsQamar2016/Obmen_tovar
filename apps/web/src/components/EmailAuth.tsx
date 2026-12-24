@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import type { LoginStatus, Me } from "@obmen/shared";
 import Link from "next/link";
 import { useState } from "react";
@@ -129,7 +130,7 @@ export function EmailAuth({
                   required
                 />
                 <button type="button" onClick={() => setShow((v) => !v)} aria-label={t("login.showPassword")} title={t("login.showPassword")} className="absolute inset-y-0 right-0 px-3 text-stone-400 hover:text-stone-700">
-                  {show ? "🙈" : "👁"}
+                  <Icon name={show ? "eyeOff" : "eye"} className="h-5 w-5" />
                 </button>
               </div>
               {mode === "register" && <p className="mt-1 text-xs text-stone-500">{t("login.passwordHint")}</p>}

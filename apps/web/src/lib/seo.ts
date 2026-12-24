@@ -1,6 +1,7 @@
 import { DEFAULT_LANG, isLang, LANGS, translate, type Item, type Lang } from "@obmen/shared";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
+import { calm } from "./calm";
 import { LANG_COOKIE, LANG_HEADER } from "./lang-cookie";
 
 const rawApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim().replace(/\/$/, "");
@@ -56,7 +57,7 @@ export async function serverApi<T>(path: string, revalidate = 60, lang?: Lang): 
   }
 }
 
-export const t = translate;
+export const t: typeof translate = (...args) => calm(translate(...args));
 
 /** Ҳавола юборилганда (Telegram, Facebook...) чиқадиган умумий расм. */
 export const DEFAULT_OG_IMAGES = [{ url: "/og-v3.jpg", width: 1200, height: 630, alt: "Almashaman" }];

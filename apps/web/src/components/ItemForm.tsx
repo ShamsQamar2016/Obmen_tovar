@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import {
   CATEGORIES,
   CONDITIONS,
@@ -168,7 +169,7 @@ export function ItemForm({
           ))}
           {photos.length < MAX_PHOTOS && (
             <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 text-stone-500 hover:border-brand hover:text-brand">
-              <span className="text-2xl">{uploading ? "⏳" : "📷"}</span>
+              <Icon name={uploading ? "clock" : "camera"} className="h-7 w-7" />
               <span className="text-xs">{uploading ? t("form.uploading") : t("form.addPhoto")}</span>
               <input
                 type="file"
