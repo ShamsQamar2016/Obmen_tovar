@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AgeGate } from "@/components/AgeGate";
+import { Haptics } from "@/components/Haptics";
 import { Footer, Header } from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
 import { FavoritesProvider } from "@/lib/favorites";
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">{children}</main>
               <Footer />
               <AgeGate />
+              <Haptics />
             </FavoritesProvider>
           </AuthProvider>
         </I18nProvider>
