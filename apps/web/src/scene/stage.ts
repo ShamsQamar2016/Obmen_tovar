@@ -77,7 +77,7 @@ function brandShapes(): Shape[] {
 export function emblem(color = "#ffffff") {
   const g = new Group();
   const m = gloss(color, 0.3);
-  for (const s of brandShapes()) g.add(slab(s, 0.075, 0.018, m, undefined, undefined, 10, 4));
+  for (const s of brandShapes()) g.add(slab(s, 0.075, 0.013, m, undefined, undefined, 10, 4));
   g.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });

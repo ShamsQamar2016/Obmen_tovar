@@ -1,8 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import still from "@/art/stage.webp";
+import s0 from "@/art/stage-0.webp";
+import s1 from "@/art/stage-1.webp";
+import s2 from "@/art/stage-2.webp";
+import s3 from "@/art/stage-3.webp";
+import s4 from "@/art/stage-4.webp";
+import s5 from "@/art/stage-5.webp";
+import s6 from "@/art/stage-6.webp";
+import s7 from "@/art/stage-7.webp";
 import type { SwapScene } from "@/scene/stage";
+
+/** Ҳар қадамнинг тайёр расми: 3D юклангунча ёки 3D ишламайдиган қурилмада алмашув шулар билан кўрсатилади. */
+const STILLS = [s0, s1, s2, s3, s4, s5, s6, s7];
 
 /** Саҳна кадрининг нисбати: тайёр расм ҳам, 3D ҳам шу кадрга тушади (scene/stage.ts → FRAME). */
 const FRAME = 1.12;
@@ -12,20 +22,18 @@ const EVERY = 4200;
 
 export interface SwapStageApi {
   step: number;
-  live: boolean;
   busy: boolean;
-  next: () => void;
 }
 
 /** Секин интернет, маълумот тежаш, камайтирилган ҳаракат ёки WebGL йўқ бўлса — тайёр расм қолади. */
-function canRun3d(): boolean {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+function why3d(): string {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return "motion";
   const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? "")) return false;
+  if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? "")) return "net";
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    return document.createElement("canvas").getContext("webgl2") ? "" : "webgl";
   } catch {
-    return false;
+    return "webgl";
   }
 }
 
@@ -34,23 +42,35 @@ function canRun3d(): boolean {
  * three.js алоҳида бўлак бўлиб келади ва расм устига айнан мос тушади.
  * `area` — саҳна чизиладиган катта юза (баннер), `frame` қисми эса унинг ичидаги кадр.
  */
-export function SwapStage({ area, alt, onState }: { area: React.RefObject<HTMLElement | null>; alt: string; onState: (s: SwapStageApi) => void }) {
+export function SwapStage({ area, alt, onState, nextRef }: { area: React.RefObject<HTMLElement | null>; alt: string; onState: (s: SwapStageApi) => void; nextRef: React.RefObject<() => void> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<SwapScene | null>(null);
   const wake = useRef<() => void>(() => {});
   const touched = useRef(false);
   const [on, setOn] = useState(false);
+  const [why, setWhy] = useState("");
+  const [still, setStill] = useState(0);
+  const stillRef = useRef(0);
   const report = useRef(onState);
   report.current = onState;
 
   const next = useCallback(() => {
     touched.current = true;
     const s = sceneRef.current;
-    if (!s) return;
+    if (!s) {
+      // 3D йўқ: кейинги тайёр расм.
+      stillRef.current = (stillRef.current + 1) % STILLS.length;
+      setStill(stillRef.current);
+      report.current({ step: stillRef.current, busy: false });
+      return;
+    }
     if (!s.swap() && !s.state.busy) s.restart();
     wake.current();
   }, []);
+  useEffect(() => {
+    nextRef.current = next;
+  }, [next, nextRef]);
 
   useEffect(() => {
     let dead = false;
@@ -61,7 +81,10 @@ export function SwapStage({ area, alt, onState }: { area: React.RefObject<HTMLEl
       const canvas = canvasRef.current;
       const frame = frameRef.current;
       const host = area.current;
-      if (dead || !canvas || !frame || !host || !canRun3d()) return;
+      if (dead || !canvas || !frame || !host) return;
+      const no = why3d();
+      setWhy(no);
+      if (no) return;
       const [{ WebGLRenderer }, { SwapScene }] = await Promise.all([import("three"), import("@/scene/stage")]);
       if (dead) return;
       const small = Math.min(innerWidth, innerHeight) < 700;
@@ -71,7 +94,7 @@ export function SwapStage({ area, alt, onState }: { area: React.RefObject<HTMLEl
       } catch {
         return;
       }
-      const scene = new SwapScene(renderer, 0, small ? 1024 : 2048);
+      const scene = new SwapScene(renderer, stillRef.current, small ? 1024 : 2048);
       sceneRef.current = scene;
 
       let quality = 1;
@@ -88,7 +111,7 @@ export function SwapStage({ area, alt, onState }: { area: React.RefObject<HTMLEl
         scene.render();
       };
 
-      const send = () => report.current({ ...scene.state, live: true, next });
+      const send = () => report.current(scene.state);
       scene.onChange = send;
 
       // Кўринмаса ёки анча вақт тегилмаса — чизиш тўхтайди (батарея тежалади).
@@ -201,8 +224,11 @@ export function SwapStage({ area, alt, onState }: { area: React.RefObject<HTMLEl
         e.preventDefault();
         dead = true;
         cancelAnimationFrame(raf);
+        stillRef.current = scene.state.step;
+        sceneRef.current = null;
+        setStill(stillRef.current);
         setOn(false);
-        report.current({ step: 0, busy: false, live: false, next });
+        report.current({ step: stillRef.current, busy: false });
       };
       canvas.addEventListener("webglcontextlost", onLost);
 
@@ -245,9 +271,10 @@ export function SwapStage({ area, alt, onState }: { area: React.RefObject<HTMLEl
   return (
     <>
       <canvas ref={canvasRef} data-on={on} aria-hidden className="scene-canvas pointer-events-none absolute inset-0 h-full w-full" />
-      <div ref={frameRef} className="relative w-full touch-pan-y select-none" style={{ aspectRatio: FRAME, cursor: on ? "grab" : undefined }}>
+      <div ref={frameRef} onClick={() => !sceneRef.current && next()} className="relative w-full cursor-pointer touch-pan-y select-none" style={{ aspectRatio: FRAME, cursor: on ? "grab" : undefined }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={still.src} alt={alt} width={still.width} height={still.height} fetchPriority="high" draggable={false} className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${on ? "opacity-0" : ""}`} />
+        <img src={STILLS[still].src} alt={alt} width={1120} height={1000} fetchPriority="high" draggable={false} className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${on ? "opacity-0" : ""}`} />
+        {why && <span className="absolute left-0 top-0 text-xs text-white">{why}</span>}
       </div>
     </>
   );

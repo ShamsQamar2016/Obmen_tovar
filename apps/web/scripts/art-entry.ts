@@ -1,7 +1,7 @@
 import { Box3, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Vector3, WebGLRenderer, type Object3D } from "three";
 import * as goods from "../src/scene/goods";
 import * as icons from "../src/scene/icons";
-import { emblem, FRAME, SwapScene } from "../src/scene/stage";
+import { CHAIN, emblem, SwapScene } from "../src/scene/stage";
 import { addLights, setupRenderer, studioEnvironment } from "../src/scene/studio";
 
 /* scripts/render-art.mjs учун: саҳна ва белгиларни чизиб, нуқталарини қайтаради. */
@@ -69,12 +69,13 @@ export function drawIcons(canvas: HTMLCanvasElement, size: number, list: { name:
   });
 }
 
-export function drawStage(canvas: HTMLCanvasElement, w: number, step = 0) {
-  const h = Math.round(w / FRAME);
+export function drawStages(canvas: HTMLCanvasElement, w: number, h: number) {
   const r = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(w, h, false);
-  const s = new SwapScene(r, step, 2048);
-  s.fit(w, h, 0, 0, w, h);
-  s.render();
-  return pixels(r, w, h);
+  return CHAIN.map((_, step) => {
+    const s = new SwapScene(r, step, 2048);
+    s.fit(w, h, 0, 0, w, h);
+    s.render();
+    return pixels(r, w, h);
+  });
 }

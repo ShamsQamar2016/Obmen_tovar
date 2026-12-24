@@ -59,5 +59,6 @@ const chain = [["paperclip", -0.35], ["teapot", -0.35], ["headphones", -0.5], ["
 const cp = mod.exports.drawIcons(canvas(S, S), S, chain.map(([name, yaw]) => ({ name, yaw })));
 for (let i = 0; i < chain.length; i++) await save(cp[i], S, S, 320, `chain-${chain[i][0]}`);
 
-const W = 2240;
-await save(mod.exports.drawStage(canvas(W, 2000), W), W, 2000, 1120, "stage", 82);
+const [W, H] = [2240, 2000];
+const stages = mod.exports.drawStages(canvas(W, H), W, H);
+for (let i = 0; i < stages.length; i++) await save(stages[i], W, H, 960, `stage-${i}`, 78);
