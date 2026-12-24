@@ -296,7 +296,7 @@ function PriceBlock({ item }: { item: Item }) {
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
       {/* Ёрлиқ расмнинг пастки четига илиниб туради: нарх ёки эълон тури. */}
-      <KindTag kind={kind} label={price ?? plain(kindLabel(kind, lang))} size={30} />
+      <KindTag kind={kind} label={price ?? plain(kindLabel(kind, lang))} size={24} />
       {price && <Text style={{ fontWeight: "700", color: colors.body }}>{plain(kindLabel(kind, lang))}{note ? `, ${note}` : ""}</Text>}
       {item.condition && (
         <Text style={{ backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, color: colors.body, overflow: "hidden" }}>
@@ -444,7 +444,7 @@ export default function ItemScreen() {
               <PriceBlock item={item} />
             </View>
             <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
-              <Display size={32} accessibilityRole="header" style={{ flex: 1 }}>{text.title}</Display>
+              <Display size={25} accessibilityRole="header" style={{ flex: 1 }}>{text.title}</Display>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" />}
               {isOwner && item.status === "ACTIVE" && <ListedMark label={t("item.listedMark")} />}
             </View>

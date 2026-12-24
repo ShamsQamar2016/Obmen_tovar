@@ -51,7 +51,7 @@ export default function FavoritesScreen() {
       <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
         <HeartIcon filled size={48} />
       </View>
-      <Display size={30} style={{ textAlign: "center" }}>{t("fav.promptTitle")}</Display>
+      <Display size={24} style={{ textAlign: "center" }}>{t("fav.promptTitle")}</Display>
       <Text style={{ fontSize: 15, color: colors.muted, textAlign: "center", marginTop: 8, lineHeight: 21 }}>{t("fav.promptText")}</Text>
       <Button title={t("fav.promptLogin")} onPress={() => router.push("/login")} style={{ alignSelf: "stretch", marginTop: 22 }} />
     </View>

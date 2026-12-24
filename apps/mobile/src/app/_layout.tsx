@@ -43,7 +43,7 @@ function AppStack() {
         headerTintColor: colors.brand,
         headerStyle: { backgroundColor: "#fff" },
         headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: DISPLAY_FONT, fontSize: 25, color: colors.text },
+        headerTitleStyle: { fontFamily: DISPLAY_FONT, fontSize: 20, color: colors.text },
         contentStyle: { backgroundColor: colors.bg, paddingBottom: insets.bottom },
         headerBackTitle: t("common.back"),
       }}
@@ -66,7 +66,7 @@ function AppStack() {
 
 export default function RootLayout() {
   // Сарлавҳа шрифти илованинг ўз файлидан очилади; очилмаса, илова тизим шрифти билан ишлайверади.
-  const [fontReady, fontError] = useFonts({ [DISPLAY_FONT]: require("../../assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf") });
+  const [fontReady, fontError] = useFonts({ [DISPLAY_FONT]: require("../../assets/fonts/Nunito-Black.ttf") });
   if (!fontReady && !fontError) return null;
   return (
     <I18nProvider>

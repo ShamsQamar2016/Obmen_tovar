@@ -101,7 +101,7 @@ export default function LoginScreen() {
         <Podium width={150} sun>
           <Art id="swap" size={112} />
         </Podium>
-        <Display size={40} color="#fff" style={{ marginTop: 14 }}>Almashaman</Display>
+        <Display size={31} color="#fff" style={{ marginTop: 14 }}>Almashaman</Display>
         <Text style={{ color: "#fff", textAlign: "center", marginTop: 4, fontSize: 15, lineHeight: 21 }}>{t("login.text")}</Text>
       </Stage>
 

@@ -102,7 +102,7 @@ export function RegionPicker({
       <Modal visible={open} transparent animationType="slide" onRequestClose={apply} statusBarTranslucent>
         <Pressable onPress={apply} style={{ flex: 1, backgroundColor: "rgba(5,40,12,0.5)", justifyContent: "flex-end" }}>
           <Pressable onPress={() => {}} haptic={false} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 20 + insets.bottom, maxHeight: "88%" }}>
-            <Display size={26}>{t("profile.region")}</Display>
+            <Display size={21}>{t("profile.region")}</Display>
             <Text style={{ color: colors.muted, marginTop: 4, marginBottom: 8 }}>{t("home.regionsHint")}</Text>
             <Pressable
               onPress={() => {

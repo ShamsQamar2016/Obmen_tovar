@@ -13,7 +13,7 @@ import { Confetti, LAST_STEP, SwapStage, type SwapStageApi } from "./SwapStage";
  * ҳар алмашувда буюм каттароғига айланади: скрепкадан уйгача.
  */
 export const Hero = memo(function Hero({ active, onGift }: { active: boolean; onGift: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { width } = useWindowDimensions();
   const reduced = useReducedMotion();
   const stage = useRef<SwapStageApi>(null);
@@ -29,7 +29,7 @@ export const Hero = memo(function Hero({ active, onGift }: { active: boolean; on
   return (
     <Stage style={{ paddingTop: 16, paddingBottom: 46 }}>
       <View style={{ paddingHorizontal: 16 }}>
-        <Display accessibilityRole="header" size={Math.min(60, width * 0.12)} color="#fff">
+        <Display accessibilityRole="header" size={Math.min(50, width * (lang === "oz" ? 0.1 : 0.108))} color="#fff">
           {t("home.heroTitle")}
         </Display>
         {/* «...ёки бир-бирингизга совға қилинг»: текин буюмлар бўлимини очади. */}
@@ -79,7 +79,7 @@ function Side({ caption, name, sun }: { caption?: string; name: string; sun?: bo
   return (
     <View style={{ flex: 1, minWidth: 0, alignItems: "center" }}>
       {caption ? <Text style={{ color: "rgba(255,255,255,0.88)", fontSize: 13 }}>{caption}</Text> : null}
-      <Display size={sun ? 19 : 22} color={sun ? colors.sun : "#fff"} numberOfLines={sun ? 3 : 1} adjustsFontSizeToFit={!sun} style={{ textAlign: "center" }}>
+      <Display size={sun ? 15 : 17} color={sun ? colors.sun : "#fff"} numberOfLines={sun ? 3 : 1} adjustsFontSizeToFit={!sun} style={{ textAlign: "center" }}>
         {name}
       </Display>
     </View>

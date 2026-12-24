@@ -208,13 +208,13 @@ export default function FeedScreen() {
       )}
       {priced && !free && (
         <View style={{ marginBottom: 8 }}>
-          <Display size={34}>{plain(t(kind === "rent" ? "rent.section" : "sale.section"))}</Display>
+          <Display size={27}>{plain(t(kind === "rent" ? "rent.section" : "sale.section"))}</Display>
           <Text style={{ color: colors.muted, marginTop: 2 }}>{t(kind === "rent" ? "rent.sectionHint" : "sale.sectionHint")}</Text>
         </View>
       )}
       {free && (
         <View style={{ marginBottom: 8 }}>
-          <Display size={34}>{plain(t("free.section"))}</Display>
+          <Display size={27}>{plain(t("free.section"))}</Display>
           <Text style={{ color: colors.muted, marginTop: 2 }}>{t("free.sectionHint")}</Text>
         </View>
       )}

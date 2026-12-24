@@ -31,7 +31,7 @@ export function AgeGate() {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => {}}>
       <View style={{ flex: 1, backgroundColor: "rgba(5,40,12,0.65)", justifyContent: "center", padding: 20 }}>
         <View style={{ backgroundColor: colors.card, borderRadius: 18, padding: 20, gap: 12 }}>
-          <Display size={27}>{t("age.title")}</Display>
+          <Display size={21}>{t("age.title")}</Display>
           <Text style={{ color: colors.text, lineHeight: 21 }}>{t("age.text")}</Text>
           <Pressable
             onPress={() => setChecked((c) => !c)}

@@ -145,7 +145,7 @@ export default function NewsScreen() {
 
   const header = (
     <View style={{ backgroundColor: SKY, borderRadius: 16, padding: 16, marginBottom: 2 }}>
-      <Display size={32} color="#fff">{t("news.title")}</Display>
+      <Display size={25} color="#fff">{t("news.title")}</Display>
       <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("news.subtitle")}</Text>
       {channel && (
         <Pressable

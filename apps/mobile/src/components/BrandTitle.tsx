@@ -36,7 +36,7 @@ export function BrandTitle() {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }} accessibilityRole="header" accessibilityLabel="Almashaman">
       <BrandMark size={32} />
-      <Text style={{ fontFamily: DISPLAY_FONT, fontSize: 26, lineHeight: 30, color: colors.text }}>
+      <Text style={{ fontFamily: DISPLAY_FONT, fontSize: 20, lineHeight: 26, color: colors.text }}>
         Almash<Text style={{ color: colors.brand }}>aman</Text>
       </Text>
     </View>

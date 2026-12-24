@@ -161,7 +161,7 @@ function Profile() {
             </View>
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Display size={32} color="#fff" numberOfLines={2}>{user.name}</Display>
+            <Display size={25} color="#fff" numberOfLines={2}>{user.name}</Display>
             <Text style={{ color: "rgba(255,255,255,0.9)", fontSize: 13 }}>
               {user.telegramLinked ? `${plain(t("profile.tgLinked"))}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
             </Text>

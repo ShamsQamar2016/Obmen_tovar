@@ -71,7 +71,7 @@ export function NotFoundView({ title, text }: { title?: string; text?: string })
       <Podium width={112} sun>
         <Art id="other" size={86} />
       </Podium>
-      <Display size={26} style={s.emptyTitle}>{title ?? t("notFound.title")}</Display>
+      <Display size={21} style={s.emptyTitle}>{title ?? t("notFound.title")}</Display>
       <Text style={s.emptyText}>{text ?? t("notFound.text")}</Text>
       <View style={{ marginTop: 16 }}>
         <Button title={t("notFound.home")} onPress={() => router.replace("/")} />
@@ -86,7 +86,7 @@ export function Empty({ title, text, children }: { title: string; text?: string;
       <Podium width={112} sun>
         <Art id="swap" size={86} />
       </Podium>
-      <Display size={26} style={s.emptyTitle}>{title}</Display>
+      <Display size={21} style={s.emptyTitle}>{title}</Display>
       {text && <Text style={s.emptyText}>{text}</Text>}
       {children && <View style={{ marginTop: 16 }}>{children}</View>}
     </View>
@@ -251,7 +251,7 @@ export const s = StyleSheet.create({
   chipArt: { paddingLeft: 7, paddingVertical: 4 },
   chipActive: { backgroundColor: colors.brand, borderColor: colors.brand },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderBottomWidth: 2, borderColor: colors.border, borderBottomColor: colors.borderDeep },
-  h1: { fontFamily: DISPLAY_FONT, fontSize: 30, lineHeight: 34, color: colors.text },
-  h2: { fontFamily: DISPLAY_FONT, fontSize: 24, lineHeight: 28, color: colors.text },
+  h1: { fontFamily: DISPLAY_FONT, fontSize: 24, lineHeight: 30, color: colors.text },
+  h2: { fontFamily: DISPLAY_FONT, fontSize: 19, lineHeight: 24, color: colors.text },
   muted: { color: colors.muted, fontSize: 13 },
 });

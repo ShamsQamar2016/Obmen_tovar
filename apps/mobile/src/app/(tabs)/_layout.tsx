@@ -73,7 +73,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brand,
         headerStyle: { backgroundColor: "#fff" },
         headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: DISPLAY_FONT, fontSize: 25, color: colors.text },
+        headerTitleStyle: { fontFamily: DISPLAY_FONT, fontSize: 20, color: colors.text },
         sceneStyle: { backgroundColor: colors.bg },
         headerRight: () => (
           <View style={{ flexDirection: "row", alignItems: "center" }}>

@@ -157,7 +157,7 @@ function FavLoginPrompt({ visible, onClose, onLogin }: { visible: boolean; onClo
           <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
             <HeartIcon filled size={40} />
           </View>
-          <Display size={28} style={{ textAlign: "center" }}>{t("fav.promptTitle")}</Display>
+          <Display size={22} style={{ textAlign: "center" }}>{t("fav.promptTitle")}</Display>
           <Text style={{ fontSize: 15, color: colors.muted, textAlign: "center", marginTop: 8, lineHeight: 21 }}>{t("fav.promptText")}</Text>
           <Button title={t("fav.promptLogin")} onPress={onLogin} style={{ alignSelf: "stretch", marginTop: 22 }} />
           <Button title={t("fav.promptLater")} variant="ghost" onPress={onClose} style={{ alignSelf: "stretch", marginTop: 8 }} />
