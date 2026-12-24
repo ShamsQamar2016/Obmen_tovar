@@ -1,5 +1,4 @@
-# $1=папка $2=ном $3=W $4=H $5=кадр $6=ҳисса(неча марта)
-
+# $1=папка $2=ном $3=W $4=H $5=кадр $6=ҳисса(неча марта) $7=кадр/сония
 python3 - "$@" <<'P'
 import cv2,numpy as np,os,sys,shutil
 d,name,W,H,N,K=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:7]); O=f'out/f_{name}'; shutil.rmtree(O,ignore_errors=True); os.makedirs(O)
@@ -20,7 +19,7 @@ for n in range(N):
     for j in range(1,K): cv2.imwrite(f'{O}/{n*K+j:04d}.png',warp(None,a,b,f,r,j/K))
 P
 P=../../public/film; mkdir -p $P
-ffmpeg -y -loglevel error -framerate 30 -i out/f_$2/%04d.png -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf "scale=out_color_matrix=bt709" -movflags +faststart -an $P/$2.mp4
-ffmpeg -y -loglevel error -framerate 30 -i out/f_$2/%04d.png -c:v libvpx-vp9 -b:v 0 -crf 43 -row-mt 1 -cpu-used 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf "scale=out_color_matrix=bt709" -an $P/$2.webm
+ffmpeg -y -loglevel error -framerate ${7:-30} -i out/f_$2/%04d.png -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf "scale=out_color_matrix=bt709" -movflags +faststart -an $P/$2.mp4
+ffmpeg -y -loglevel error -framerate ${7:-30} -i out/f_$2/%04d.png -c:v libvpx-vp9 -b:v 0 -crf 43 -row-mt 1 -cpu-used 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf "scale=out_color_matrix=bt709" -an $P/$2.webm
 node -e "require('sharp')('out/f_$2/0000.png').webp({quality:84}).toFile('../../src/art/film-$2.webp')"
 ls -la $P
