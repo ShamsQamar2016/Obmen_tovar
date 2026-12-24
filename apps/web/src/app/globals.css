@@ -103,6 +103,30 @@ body {
   }
   :lang(zh-Hans) .display { line-height: 1.2; letter-spacing: 0; }
 
+  /* Бўртма сарлавҳа: ўлчами энг узун қаторга қараб экранни тўлдиради. Расм чегараси: чап .12, тепа 1.02, ўнг .34, паст .62 em. */
+  .relief {
+    font-family: var(--font-sans);
+    font-weight: 750;
+    letter-spacing: 0.008em;
+    line-height: 1.1;
+    font-size: min(calc((100vw - 2.1rem) / var(--w)), 4.4rem);
+  }
+  @media (min-width: 640px) { .relief { font-size: min(calc(36rem / var(--w)), 5.6rem); } }
+  @media (min-width: 1024px) { .relief { font-size: min(calc(46vw / var(--w)), calc(34rem / var(--w)), 5.6rem); } }
+  .relief-line { position: relative; display: block; margin-inline: auto; white-space: nowrap; }
+  .relief-line img { position: absolute; left: -0.12em; top: -0.1375em; width: calc(100% + 0.46em); max-width: none; height: 1.64em; pointer-events: none; animation: relief-up .8s cubic-bezier(.2,.8,.2,1) calc(.1s + var(--i) * .12s) both; }
+  /* Очилганда ҳарфлар устидан бир марта ёруғлик ўтади. */
+  .relief-line::after {
+    content: attr(data-t); position: absolute; inset: 0; pointer-events: none; color: transparent;
+    background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .75) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text;
+    animation: relief-light 1.5s ease-in-out calc(.9s + var(--i) * .18s) both;
+  }
+  :lang(zh-Hans) .relief-line { color: transparent; }
+  :lang(zh-Hans) .relief-line::after { content: none; }
+  @media (min-width: 1024px) { .relief-line { margin-inline: 0; } }
+  @media (prefers-reduced-motion: reduce) { .relief-line img { animation: none; } .relief-line::after { content: none; } }
+
   /* Экраннинг бутун энини эгаллайдиган тасма (main ичидан чиқади). */
   .bleed {
     margin-left: calc(50% - 50vw);
@@ -191,6 +215,8 @@ body {
 .kind-rent { --tag: #1257b0; }
 .kind-free { --tag: var(--color-clip); }
 
+@keyframes relief-up { from { opacity: 0; transform: translateY(.05em); } }
+@keyframes relief-light { from { background-position: 130% 0; } to { background-position: -30% 0; } }
 @keyframes rise {
   from { transform: translateY(14%) scale(0.9); }
   to { transform: none; }

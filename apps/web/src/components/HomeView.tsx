@@ -9,6 +9,7 @@ import heroPoster from "@/art/film-hero.webp";
 import clipPoster from "@/art/film-clip.webp";
 import { Feed } from "@/components/Feed";
 import { LoopFilm } from "@/components/LoopFilm";
+import { ReliefTitle } from "@/components/ReliefTitle";
 import { SafetyTips } from "@/components/SafetyTips";
 import { plain } from "@/lib/art";
 import { useAuth } from "@/lib/auth";
@@ -23,7 +24,7 @@ function Hero() {
     <section className="bleed overflow-hidden bg-sky-top -mt-6 pb-10 sm:-mt-8 lg:pb-20">
       <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:px-4">
         <div className="relative z-10 px-4 pt-5 text-center sm:pt-12 lg:px-0 lg:pt-0 lg:text-left">
-          <h1 className="display text-balance text-[clamp(2.1rem,10.4vw,3rem)] sm:text-6xl xl:text-[4.1rem]">{t("home.heroTitle")}</h1>
+          <ReliefTitle />
           {/* «...ёки бир-бирингизга совға қилинг»: текин буюмлар саҳифасига ҳавола (Google ҳам шу орқали топади). */}
           <Link href={freeHref("")} className="mt-2.5 inline-block text-[1.02rem] underline decoration-ink/35 underline-offset-4 hover:decoration-ink sm:mt-4 sm:text-xl">
             {plain(t("home.heroGift"))}
