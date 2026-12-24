@@ -25,6 +25,8 @@ const PAD = 1.42; // супа марказидан буюмгача
 const TOP = 0.3; // супа баландлиги
 const TURN = 1.15; // алмашув давомийлиги, сония
 const SWAPOUT = 0.55;
+/** Буюмлар тўхтамай, секин айланиб туради: тўлиқ айланиш 11 сония. */
+const SPIN = (Math.PI * 2) / 11;
 
 /** Саҳна кадри шу тўртбурчакка мўлжалланган (эни / бўйи). Тайёр расм ҳам шу кадрда олинган. */
 export const FRAME = 1.12;
@@ -244,7 +246,7 @@ export class SwapScene {
     this.onChange?.(this.state);
   }
 
-  /** Ҳаракат тугаб, фақат секин тебраниш қолганми. */
+  /** Алмашув ва пайдо бўлиш тугаб, фақат секин айланиш қолганми. */
   get calm() {
     return this.turn < 0 && this.party <= 0 && !this.leaving.length && this.left.born >= 1 && (!this.right || this.right.born >= 1);
   }
@@ -280,6 +282,9 @@ export class SwapScene {
       }
     }
     for (const s of [this.left, this.right]) if (s && s.born < 1) s.born = Math.min(1, s.born + dt / SWAPOUT);
+    // Тайёр расмдан 3D'га ўтганда сакраб кетмасин: айланиш секин-аста бошланади.
+    const spin = SPIN * clamp(this.time / 1.5) * dt;
+    for (const s of [this.left, this.right, ...this.leaving]) if (s) s.spin += spin;
     this.dragV *= Math.exp(-dt * 3);
     this.drag += this.dragV * dt;
     this.lookNow.lerp(this.look, 1 - Math.exp(-dt * 4));
@@ -336,11 +341,10 @@ export class SwapScene {
     this.logo.rotation.z = this.logoBase - e * Math.PI;
     const hop = this.turn >= 0 ? Math.sin(Math.PI * clamp(this.turn)) : 0;
     this.logo.position.z = -2.2 - hop * 0.3;
-    const sway = Math.sin(this.time * 0.7) * 0.16;
     for (const s of [this.left, this.right, ...this.leaving]) {
       if (!s) continue;
-      // Супа айланса ҳам буюм ўз олди билан қараб туради; алмашув пайтида бир марта тўлиқ айланади.
-      s.holder.rotation.y = s.spin - a + sway + this.drag + e * Math.PI * 2;
+      // Супа айлангани буюмнинг ўз айланишига таъсир қилмайди; алмашув пайтида у қўшимча бир марта тўлиқ айланади.
+      s.holder.rotation.y = s.spin - a + this.drag + e * Math.PI * 2;
       const f = s === this.left ? ease(clamp(this.finale)) : 0;
       if (f > 0) s.holder.position.x = Math.sign(s.holder.position.x || 1) * Math.max(PAD * (1 - f), 1e-4);
       const grow = s.dying >= 0 ? 1 - clamp(s.dying) : pop(clamp(s.born));

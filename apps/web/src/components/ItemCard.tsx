@@ -57,7 +57,7 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
         <div className="relative px-3 pb-3 sm:px-3.5 sm:pb-3.5">
           {/* Ёрлиқ расмнинг пастки четига илиниб туради. */}
           <div className="relative -mt-4 mb-2">
-            <KindTag kind={kind} className="max-w-full text-[1.2rem] sm:text-[1.35rem]">
+            <KindTag kind={kind} className="max-w-full text-[0.95rem] sm:text-[1.05rem]">
               <span className="truncate">{price ?? plain(kindLabel(kind, lang))}</span>
             </KindTag>
           </div>

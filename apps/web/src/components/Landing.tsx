@@ -96,7 +96,7 @@ export async function Landing(params: LandingParams) {
             ))}
           </nav>
           <div className="min-w-0">
-            <h1 className="display text-balance text-[2.2rem] sm:text-6xl">{title}</h1>
+            <h1 className="display text-balance text-[1.7rem] sm:text-5xl">{title}</h1>
             <p className="mt-2.5 hidden max-w-2xl leading-relaxed text-white sm:block">{description}</p>
           </div>
           <span className="podium podium-sun flex w-[104px] justify-center self-end pb-2.5 sm:w-[210px] sm:pb-5">
@@ -113,7 +113,7 @@ export async function Landing(params: LandingParams) {
       {/* Ички ҳаволалар: одамлар учун қулай, қидирув тизимлари эса бошқа саҳифаларни шу орқали топади. */}
       <section className="mt-12 grid gap-8 md:grid-cols-2">
         <div>
-          <h2 className="display mb-4 text-3xl">{t(lang, "seo.otherRegions")}</h2>
+          <h2 className="display mb-4 text-2xl">{t(lang, "seo.otherRegions")}</h2>
           <ul className="flex flex-wrap gap-2">
             {REGIONS.map((r) => (
               <li key={r}>
@@ -128,7 +128,7 @@ export async function Landing(params: LandingParams) {
           </ul>
         </div>
         <div>
-          <h2 className="display mb-4 text-3xl">{t(lang, "seo.otherCategories")}</h2>
+          <h2 className="display mb-4 text-2xl">{t(lang, "seo.otherCategories")}</h2>
           <ul className="flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c.id !== category).map((c) => (
               <li key={c.id}>

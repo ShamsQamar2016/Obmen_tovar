@@ -17,19 +17,22 @@ const STILLS = [s0, s1, s2, s3, s4, s5, s6, s7];
 /** Саҳна кадрининг нисбати: тайёр расм ҳам, 3D ҳам шу кадрга тушади (scene/stage.ts → FRAME). */
 const FRAME = 1.12;
 /** Ўзи алмашиб кўрсатади: биринчиси ва кейингилари орасидаги вақт (мс). */
-const FIRST = 1500;
-const EVERY = 4200;
+const FIRST = 2600;
+const EVERY = 5200;
+/** Фақат секин айланиш қолганда кадрлар ораси (мс): кўзга силлиқ, батареяга енгил. */
+const CALM = 1000 / 30;
 
 export interface SwapStageApi {
   step: number;
   busy: boolean;
 }
 
-/** Секин интернет, маълумот тежаш, камайтирилган ҳаракат ёки WebGL йўқ бўлса — тайёр расм қолади. */
+/**
+ * Қурилмада ҳаракат камайтирилган ёки WebGL йўқ бўлса — тайёр расм қолади. Интернет секинлиги тўсиқ эмас:
+ * 3D саҳифадан кейин юкланади ва битта эълон расмича жой олади, телефонлар эса тармоқни кўп нотўғри баҳолайди.
+ */
 function canRun3d(): boolean {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? "")) return false;
   try {
     return document.createElement("canvas").getContext("webgl2") !== null;
   } catch {
@@ -111,10 +114,11 @@ export function SwapStage({ area, alt, onState, nextRef }: { area: React.RefObje
       const send = () => report.current(scene.state);
       scene.onChange = send;
 
-      // Кўринмаса ёки анча вақт тегилмаса — чизиш тўхтайди (батарея тежалади).
+      // Буюмлар доим секин айланади. Саҳна экранда кўринмаса ёки варақ очиқ турмаса — чизиш тўхтайди (батарея тежалади).
       let visible = true;
       let last = 0;
-      let idle = 0;
+      let drawn = 0;
+      let active = 0; // бармоқ ёки сичқонча тегиб турган вақт: шунда тўлиқ тезликда чизилади
       let nextAuto = performance.now() + FIRST;
       let slow = 0;
       let frames = 0;
@@ -123,14 +127,16 @@ export function SwapStage({ area, alt, onState, nextRef }: { area: React.RefObje
         if (dead || !visible || document.hidden) return;
         const raw = last ? (now - last) / 1000 : 1 / 60;
         last = now;
-        const dt = Math.min(raw, 0.05);
-        idle += dt;
+        raf = requestAnimationFrame(tick);
         if (!touched.current && now > nextAuto && scene.calm) {
-          if (scene.swap()) idle = 0;
+          scene.swap();
           nextAuto = now + EVERY;
         }
-        scene.update(dt);
-        scene.render();
+        if (!scene.calm || now < active || now - drawn >= CALM - 2) {
+          scene.update(Math.min(drawn ? (now - drawn) / 1000 : 1 / 60, 0.05));
+          scene.render();
+          drawn = now;
+        }
         // Секин телефонда аниқликни туширамиз.
         frames++;
         if (frames > 12 && raw > 0.034) slow++;
@@ -141,13 +147,11 @@ export function SwapStage({ area, alt, onState, nextRef }: { area: React.RefObje
           }
           frames = slow = 0;
         }
-        if (idle < 14 || !scene.calm) raf = requestAnimationFrame(tick);
-        else last = 0;
       };
       const go = () => {
-        idle = 0;
+        active = performance.now() + 1500;
         if (!raf && visible && !dead) {
-          last = 0;
+          last = drawn = 0;
           raf = requestAnimationFrame(tick);
         }
       };

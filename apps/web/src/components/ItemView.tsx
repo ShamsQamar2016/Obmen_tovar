@@ -660,10 +660,10 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
         <Gallery item={item} overlay={isOwner && item.status === "RESERVED" && item.deal ? <DealOverlay deal={item.deal} /> : null} />
         <div className="space-y-5">
           <div>
-            {item.free && <FreeBadge label={t("free.badge")} className="mb-3 text-2xl" />}
-            {!item.free && !isPricedKind(item.kind) && <KindTag kind="swap" className="mb-3 text-2xl">{plain(kindLabel("swap", lang))}</KindTag>}
+            {item.free && <FreeBadge label={t("free.badge")} className="mb-3 text-[1.15rem]" />}
+            {!item.free && !isPricedKind(item.kind) && <KindTag kind="swap" className="mb-3 text-[1.15rem]">{plain(kindLabel("swap", lang))}</KindTag>}
             {isPricedKind(item.kind) && (
-              <KindTag kind={item.kind} className="mb-3 max-w-full text-[2rem] sm:text-[2.6rem]">
+              <KindTag kind={item.kind} className="mb-3 max-w-full text-[1.6rem] sm:text-[2.05rem]">
                 <span className="truncate">{formatPrice(item, lang) ?? plain(kindLabel(item.kind, lang))}</span>
               </KindTag>
             )}
@@ -674,7 +674,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               {item.district && <span>, {districtLabel(item.city, item.district, lang)}</span>}
             </div>
             <div className="mt-1 flex items-start gap-3">
-              <h1 className="display min-w-0 flex-1 text-balance text-4xl sm:text-5xl">{text.title}</h1>
+              <h1 className="display min-w-0 flex-1 text-balance text-[1.75rem] sm:text-4xl">{text.title}</h1>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" className="shrink-0" />}
               {isOwner && item.status === "ACTIVE" && (
                 <span title={t("item.listedMark")} aria-label={t("item.listedMark")} className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-lg font-extrabold text-white">✓</span>
@@ -775,7 +775,7 @@ function Similar({ id }: { id: string }) {
   if (!data?.length) return null;
   return (
     <section className="mt-10">
-      <h2 className="display mb-4 text-4xl">{t("item.similar")}</h2>
+      <h2 className="display mb-4 text-[1.75rem]">{t("item.similar")}</h2>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {data.map((i) => (
           <ItemCard key={i.id} item={i} />

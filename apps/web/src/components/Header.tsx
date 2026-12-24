@@ -89,7 +89,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-2">
         <Link href="/" className="mr-auto flex items-center gap-2">
           <BrandMark size={36} className="shrink-0" />
-          <span className="display hidden whitespace-nowrap text-[1.55rem] min-[360px]:inline sm:text-[1.75rem]">
+          <span className="display hidden whitespace-nowrap text-[1.2rem] min-[360px]:inline sm:text-[1.4rem]">
             Almash<span className="text-brand">aman</span>
           </span>
         </Link>
@@ -233,7 +233,7 @@ export function Footer() {
           <div>
             <span className="flex items-center gap-3">
               <BrandMark size={52} />
-              <span className="display text-5xl sm:text-6xl">Almashaman</span>
+              <span className="display text-[2.3rem] sm:text-5xl">Almashaman</span>
             </span>
             <p className="mt-2 text-lg text-white/85">{t("app.tagline")}</p>
           </div>

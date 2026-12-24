@@ -364,6 +364,8 @@ export function house(): Group {
     return g;
   };
   parts.push(windowAt(-0.62, 1.36, 0.71), windowAt(0, 1.36, 0.71), windowAt(0.62, 1.36, 0.71), windowAt(-0.62, 0.66, 0.71), windowAt(0.66, 0.66, 0.71), windowAt(1.01, 1.36, 0, Math.PI / 2), windowAt(1.01, 0.66, 0.3, Math.PI / 2), windowAt(-1.01, 1.36, 0, -Math.PI / 2), windowAt(-1.01, 0.66, 0.3, -Math.PI / 2));
+  // Уй айланиб туради: орқа девори ҳам бўш қолмасин.
+  for (const x of [-0.62, 0, 0.62]) parts.push(windowAt(x, 1.36, -0.71, Math.PI), windowAt(x, 0.66, -0.71, Math.PI));
   parts.push(
     box(0.42, 0.78, 0.05, 0.02, door, [0, 0.6, 0.71]),
     box(0.52, 0.86, 0.03, 0.01, frame, [0, 0.63, 0.7]),

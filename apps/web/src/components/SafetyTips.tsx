@@ -30,7 +30,7 @@ export function SafetyTips({ compact = false }: { compact?: boolean }) {
   }
   return (
     <section className="mb-4">
-      <h2 className="display flex items-center gap-3 text-4xl sm:text-5xl">
+      <h2 className="display flex items-center gap-3 text-[1.75rem] sm:text-4xl">
         <ShieldIcon className="h-9 w-9 text-brand sm:h-11 sm:w-11" />
         {t("safety.title")}
       </h2>
