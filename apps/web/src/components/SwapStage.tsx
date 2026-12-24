@@ -26,14 +26,14 @@ export interface SwapStageApi {
 }
 
 /** Секин интернет, маълумот тежаш, камайтирилган ҳаракат ёки WebGL йўқ бўлса — тайёр расм қолади. */
-function why3d(): string {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return "motion";
+function canRun3d(): boolean {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? "")) return "net";
+  if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? "")) return false;
   try {
-    return document.createElement("canvas").getContext("webgl2") ? "" : "webgl";
+    return document.createElement("canvas").getContext("webgl2") !== null;
   } catch {
-    return "webgl";
+    return false;
   }
 }
 
@@ -49,7 +49,6 @@ export function SwapStage({ area, alt, onState, nextRef }: { area: React.RefObje
   const wake = useRef<() => void>(() => {});
   const touched = useRef(false);
   const [on, setOn] = useState(false);
-  const [why, setWhy] = useState("");
   const [still, setStill] = useState(0);
   const stillRef = useRef(0);
   const report = useRef(onState);
@@ -82,9 +81,7 @@ export function SwapStage({ area, alt, onState, nextRef }: { area: React.RefObje
       const frame = frameRef.current;
       const host = area.current;
       if (dead || !canvas || !frame || !host) return;
-      const no = why3d();
-      setWhy(no);
-      if (no) return;
+      if (!canRun3d()) return;
       const [{ WebGLRenderer }, { SwapScene }] = await Promise.all([import("three"), import("@/scene/stage")]);
       if (dead) return;
       const small = Math.min(innerWidth, innerHeight) < 700;
@@ -274,7 +271,6 @@ export function SwapStage({ area, alt, onState, nextRef }: { area: React.RefObje
       <div ref={frameRef} onClick={() => !sceneRef.current && next()} className="relative w-full cursor-pointer touch-pan-y select-none" style={{ aspectRatio: FRAME, cursor: on ? "grab" : undefined }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={STILLS[still].src} alt={alt} width={1120} height={1000} fetchPriority="high" draggable={false} className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${on ? "opacity-0" : ""}`} />
-        {why && <span className="absolute left-0 top-0 text-xs text-white">{why}</span>}
       </div>
     </>
   );

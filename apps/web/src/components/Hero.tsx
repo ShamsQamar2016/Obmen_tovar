@@ -26,7 +26,7 @@ export function Hero() {
         <div className="relative z-10 min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
           <h1 className="display text-balance text-[clamp(3.1rem,14.5vw,4.6rem)] sm:text-[5.5rem] lg:text-[6.6rem]">{t("home.heroTitle")}</h1>
           {/* «...ёки бир-бирингизга совға қилинг»: текин буюмлар саҳифасига ҳавола (Google ҳам шу орқали топади). */}
-          <Link href={freeHref("")} className="mt-2 inline-block text-lg font-bold text-sun underline decoration-sun/40 decoration-2 underline-offset-4 hover:decoration-sun sm:mt-4 sm:text-2xl">
+          <Link href={freeHref("")} className="mt-2 inline-block text-[1.05rem] font-bold min-[380px]:text-lg text-sun underline decoration-sun/40 decoration-2 underline-offset-4 hover:decoration-sun sm:mt-4 sm:text-2xl">
             {t("home.heroGift")}
           </Link>
         </div>
@@ -35,16 +35,16 @@ export function Hero() {
           <div className="mx-auto max-w-[400px] sm:max-w-[520px] lg:max-w-none">
             <SwapStage area={area} alt={t("scene.alt")} onState={setStage} nextRef={next} />
             {/* Чапда — сизники, ўнгда — эвазига; ўртадаги тугма супанинг олдида туради. */}
-            <div className="relative z-10 -mt-[13%] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:-mt-[12%]">
+            <div className="relative z-10 -mt-[13%] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-1 sm:-mt-[12%] sm:gap-2">
               <p className="min-w-0 text-center" aria-live="polite">
                 <span className="block text-sm text-white/85">{t("scene.mine")}</span>
-                <span className="display block text-[1.6rem] sm:text-3xl">{goods[stage.step]}</span>
+                <span className="display block text-2xl sm:text-3xl">{goods[stage.step]}</span>
               </p>
               <button
                 type="button"
                 onClick={() => next.current()}
                 aria-disabled={stage.busy}
-                className="mb-5 flex h-14 items-center gap-2.5 rounded-full bg-ink px-5 text-base font-bold text-white shadow-[0_4px_0_#000a03] transition active:translate-y-[3px] active:shadow-[0_1px_0_#000a03] hover:bg-[#123a1a] sm:mb-7 sm:px-6 sm:text-lg"
+                className="mb-5 flex h-[52px] items-center gap-2 rounded-full bg-ink px-4 text-[15px] min-[380px]:px-5 font-bold text-white shadow-[0_4px_0_#000a03] transition active:translate-y-[3px] active:shadow-[0_1px_0_#000a03] hover:bg-[#123a1a] sm:mb-7 sm:h-14 sm:gap-2.5 sm:px-6 sm:text-lg"
               >
                 <SwapIcon turn={stage.step * 180 + (stage.busy ? 180 : 0)} />
                 {t(done ? "scene.again" : "scene.swap")}
@@ -55,7 +55,7 @@ export function Hero() {
                 ) : (
                   <>
                     <span className="block text-sm text-white/85">{t("scene.offer")}</span>
-                    <span className="display block text-[1.6rem] sm:text-3xl">{goods[stage.step + 1]}</span>
+                    <span className="display block text-2xl sm:text-3xl">{goods[stage.step + 1]}</span>
                   </>
                 )}
               </p>

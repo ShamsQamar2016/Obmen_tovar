@@ -202,7 +202,13 @@ export function Feed({
           className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_15rem_auto]"
         >
           <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} className="min-w-0" />
-          <button className="btn-primary shrink-0 !px-5 sm:order-3 sm:!px-7">{t("home.search")}</button>
+          <button className="btn-primary h-12 w-14 shrink-0 !px-0 sm:order-3 sm:w-auto sm:!px-7" aria-label={t("home.search")}>
+            <svg viewBox="0 0 24 24" className="h-6 w-6 sm:hidden" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" aria-hidden>
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m20 20-4.6-4.6" />
+            </svg>
+            <span className="hidden sm:inline">{t("home.search")}</span>
+          </button>
           <RegionPicker value={cities} onChange={pickCities} districts={districts} className="col-span-2 sm:order-2 sm:col-span-1" />
         </form>
         <KindTabs value={free ? "free" : kind} onChange={pickKind} />

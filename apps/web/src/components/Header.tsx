@@ -16,15 +16,18 @@ import { Avatar } from "./ui";
 
 export function LangSelect({ className = "" }: { className?: string }) {
   const { lang, setLang, t } = useI18n();
+  // Телефонда фақат глобус (жой тежаш учун), катта экранда тил номи ҳам кўринади. Устида шаффоф танлагич.
   return (
-    <label className={`relative inline-flex items-center ${className}`} title={t("common.language")}>
-      <span className="pointer-events-none absolute left-2 text-sm">🌐</span>
-      <select
-        aria-label={t("common.language")}
-        value={lang}
-        onChange={(e) => setLang(e.target.value as Lang)}
-        className="appearance-none rounded-lg border border-stone-200 bg-white py-1.5 pl-7 pr-2 text-sm font-medium text-stone-700 outline-none hover:bg-stone-50 focus:border-brand"
-      >
+    <label
+      className={`relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink transition focus-within:outline-3 focus-within:outline-sky hover:bg-ground sm:ring-1 sm:ring-inset sm:ring-[#d5e0cc] ${className}`}
+      title={t("common.language")}
+    >
+      <svg viewBox="0 0 24 24" className="h-6 w-6 sm:h-5 sm:w-5" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z" />
+      </svg>
+      <span className="hidden sm:inline">{LANG_NAMES[lang]}</span>
+      <select aria-label={t("common.language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="absolute inset-0 h-full w-full cursor-pointer text-base opacity-0">
         {LANGS.map((l) => (
           <option key={l} value={l}>
             {LANG_NAMES[l]}
@@ -83,10 +86,10 @@ export function Header() {
     <>
     <div aria-hidden="true" style={height != null ? { height } : undefined} className={height == null ? "h-[65px]" : undefined} />
     <header ref={ref} className="fixed inset-x-0 top-0 z-20 border-b border-[#dfe8d8] bg-white pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-2">
         <Link href="/" className="mr-auto flex items-center gap-2">
-          <BrandMark size={36} />
-          <span className="display hidden whitespace-nowrap text-[1.75rem] min-[380px]:inline">
+          <BrandMark size={36} className="shrink-0" />
+          <span className="display hidden whitespace-nowrap text-[1.55rem] min-[360px]:inline sm:text-[1.75rem]">
             Almash<span className="text-brand">aman</span>
           </span>
         </Link>

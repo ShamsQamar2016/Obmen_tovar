@@ -103,7 +103,7 @@ export function SearchSuggest({
 
   return (
     <div ref={box} className={`relative min-w-0 flex-1 ${className}`}>
-      <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-brand" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden>
+      <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 text-brand sm:block" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden>
         <circle cx="10.5" cy="10.5" r="6.5" />
         <path d="m20 20-4.6-4.6" />
       </svg>
@@ -113,7 +113,7 @@ export function SearchSuggest({
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={show && active >= 0 ? `${listId}-${active}` : undefined}
-        className="h-12 w-full rounded-xl bg-ground pl-11 pr-9 text-base outline-none ring-1 ring-inset ring-transparent transition placeholder:text-stone-500 focus:bg-white focus:ring-2 focus:ring-brand"
+        className="h-12 w-full rounded-xl bg-ground pl-4 pr-9 sm:pl-11 text-base outline-none ring-1 ring-inset ring-transparent transition placeholder:text-stone-500 focus:bg-white focus:ring-2 focus:ring-brand"
         placeholder={t("search.placeholder")}
         aria-label={t("search.placeholder")}
         value={value}
