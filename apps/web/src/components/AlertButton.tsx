@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -37,9 +38,9 @@ export function AlertButton({ q, category, cities, free, kind = "" }: { q: strin
   }
 
   return (
-    <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-3 text-sm">
+    <div className="mb-6 text-sm">
       {saved ? (
-        <p className="text-amber-900">
+        <p className="rounded-2xl bg-white px-4 py-3">
           {t("alerts.saved")}{" "}
           {user && !user.telegramLinked && (
             <Link href="/profile" className="font-semibold underline">{t("alerts.needTelegram")}</Link>
@@ -48,8 +49,8 @@ export function AlertButton({ q, category, cities, free, kind = "" }: { q: strin
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <button onClick={save} disabled={state === "saving"} className="btn-primary !bg-amber-500 !py-2 hover:!bg-amber-600">
-            {t("alerts.button")}
+          <button onClick={save} disabled={state === "saving"} className="btn-ghost !border-0 !py-2.5">
+            <Icon name="bell" className="h-5 w-5" /> {t("alerts.button")}
           </button>
           {error && <span className="text-red-700">{error}</span>}
         </div>

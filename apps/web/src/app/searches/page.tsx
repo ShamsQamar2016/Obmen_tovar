@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { searchLabel } from "@obmen/shared";
 import Link from "next/link";
 import { Empty, ErrorBox, Spinner } from "@/components/ui";
@@ -48,7 +49,7 @@ export default function SearchesPage() {
         <ul className="space-y-2">
           {data.map((s) => (
             <li key={s.id} className="card flex items-center gap-3 p-4">
-              <span className="text-xl">🔔</span>
+              <Icon name="bell" />
               <span className="min-w-0 flex-1 break-words font-medium">{searchLabel(s, lang)}</span>
               <button className="btn-ghost !px-3 !py-1.5 text-sm text-red-700" onClick={() => void remove(s.id)}>
                 {t("alerts.delete")}

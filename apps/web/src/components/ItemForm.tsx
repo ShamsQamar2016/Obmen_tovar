@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import {
   CATEGORIES,
   CONDITIONS,
@@ -168,7 +169,7 @@ export function ItemForm({
           ))}
           {photos.length < MAX_PHOTOS && (
             <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 text-stone-500 hover:border-brand hover:text-brand">
-              <span className="text-2xl">{uploading ? "⏳" : "📷"}</span>
+              <Icon name={uploading ? "clock" : "camera"} className="h-7 w-7" />
               <span className="text-xs">{uploading ? t("form.uploading") : t("form.addPhoto")}</span>
               <input
                 type="file"
@@ -217,7 +218,7 @@ export function ItemForm({
           <select id="category" className="input" value={category} onChange={(e) => setCategory(e.target.value)} required>
             <option value="">{t("form.choose")}</option>
             {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>{c.icon} {t(`cat.${c.id}`)}</option>
+              <option key={c.id} value={c.id}>{t(`cat.${c.id}`)}</option>
             ))}
           </select>
         </div>
@@ -292,7 +293,7 @@ export function ItemForm({
       </fieldset>
 
       {priced && (
-        <div className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50/60 p-4">
+        <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
           <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
             <div>
               <label className="label" htmlFor="price">{t(kind === "rent" ? "form.rentPrice" : "form.price")}</label>
@@ -349,8 +350,8 @@ const KIND_LABEL = { swap: "form.kindSwap", sale: "form.kindSale", rent: "form.k
 const KIND_HINT = { swap: "form.kindSwapHint", sale: "form.kindSaleHint", rent: "form.kindRentHint", free: "form.freeHint" } as const;
 const KIND_ON = {
   swap: "border-brand bg-emerald-50 text-brand ring-1 ring-brand",
-  sale: "border-amber-500 bg-amber-50 text-amber-800 ring-1 ring-amber-500",
-  rent: "border-sky-500 bg-sky-50 text-sky-800 ring-1 ring-sky-500",
+  sale: "border-ink bg-pad text-ink ring-1 ring-ink",
+  rent: "border-[#1257b0] bg-violet-50 text-[#1257b0] ring-1 ring-[#1257b0]",
   free: "border-rose-400 bg-rose-50 text-rose-700 ring-1 ring-rose-400",
 } as const;
 

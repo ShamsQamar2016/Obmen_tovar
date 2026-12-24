@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { describeCash, groupOffers, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, isPricedKind } from "@obmen/shared";
 import Link from "next/link";
 import { useState } from "react";
@@ -104,7 +105,7 @@ function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: bool
       <ItemPhoto item={i} className="h-14 w-14 rounded-xl ring-2 ring-white sm:h-16 sm:w-16" />
     ) : (
       <span className={`flex h-14 w-14 items-center justify-center rounded-xl text-2xl ring-2 ring-white sm:h-16 sm:w-16 ${chatKind ? "bg-amber-100" : "bg-rose-100"}`}>
-        {chatKind ? "✉️" : "🎁"}
+        <Icon name={chatKind ? "mail" : "gift"} />
       </span>
     );
   const body = (
@@ -122,7 +123,7 @@ function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: bool
         <div className="truncate text-sm text-stone-500">
           {incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}
         </div>
-        {cash && <div className="truncate text-xs text-stone-500">💰 {cash}</div>}
+        {cash && <div className="truncate text-xs text-stone-500">{cash}</div>}
         {confirmProgress(o, incoming, t) && <div className="mt-0.5 text-xs font-semibold text-brand">{confirmProgress(o, incoming, t)}</div>}
         {/* Телефонда ҳолат ном остида: ном қисилиб қолмасин. */}
         <div className="mt-1 sm:hidden">

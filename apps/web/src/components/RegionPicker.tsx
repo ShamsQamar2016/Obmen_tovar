@@ -2,6 +2,7 @@
 
 import { REGIONS, districtName, districtOptions, isDistrictOf, regionLabel } from "@obmen/shared";
 import { useEffect, useId, useRef, useState } from "react";
+import { plain } from "@/lib/art";
 import { useI18n } from "@/lib/i18n";
 
 /** Ҳудудлар номини қисқа ёзади: «Барча ҳудудлар», «Самарқанд», «Тошкент шаҳри +1», «Юнусобод +2». */
@@ -63,14 +64,18 @@ export function RegionPicker({
         aria-controls={panelId}
         aria-label={t("profile.region")}
         onClick={() => setOpen((o) => !o)}
-        className={`flex h-12 w-full items-center gap-2 rounded-xl px-3.5 text-left text-[15px] font-medium outline-none transition ${
+        className={`flex h-12 w-full items-center gap-2 rounded-[18px] px-3.5 text-left text-[15px] font-medium outline-none transition ${
           value.length ? "bg-pad text-ink ring-2 ring-inset ring-brand" : "bg-ground text-ink hover:bg-pad"
         }`}
       >
-        {/* «Барча ҳудудлар» матнида 📍 белгиси бор, шунинг учун белги фақат танланганда қўшилади. */}
-        {value.length > 0 && <span>📍</span>}
-        <span className="min-w-0 flex-1 truncate">{regionsSummary(value, lang, t("home.allRegions"), ds)}</span>
-        <span className={`text-xs text-stone-500 transition ${open ? "rotate-180" : ""}`}>▼</span>
+        <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round" aria-hidden>
+          <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+          <circle cx="12" cy="9.5" r="2.5" />
+        </svg>
+        <span className="min-w-0 flex-1 truncate">{regionsSummary(value, lang, plain(t("home.allRegions")), ds)}</span>
+        <svg viewBox="0 0 24 24" className={`h-5 w-5 shrink-0 text-stone-500 transition ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m6 9.5 6 6 6-6" />
+        </svg>
       </button>
       {open && (
         <div
@@ -80,7 +85,7 @@ export function RegionPicker({
           <p className="px-2 pb-1.5 pt-1 text-xs text-stone-500">{t("home.regionsHint")}</p>
           <label className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 hover:bg-stone-50">
             <input type="checkbox" className="h-4.5 w-4.5 accent-brand" checked={!value.length} onChange={() => onChange([], [])} />
-            <span className="font-semibold">{t("home.allRegions")}</span>
+            <span className="font-semibold">{plain(t("home.allRegions"))}</span>
           </label>
           <div className="my-1 border-t border-stone-100" />
           <div className="max-h-72 overflow-y-auto">
@@ -95,7 +100,7 @@ export function RegionPicker({
                     <span className={opts.length ? "font-semibold" : ""}>{regionLabel(r, lang)}</span>
                   </label>
                   {opts.length > 0 && (
-                    <div className="mb-1 ml-4 border-l-2 border-emerald-100 pl-2">
+                    <div className="mb-1 ml-4 border-l-2 border-pad pl-2">
                       <label className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-sm hover:bg-stone-50">
                         <input type="checkbox" className="h-4 w-4 accent-brand" checked={!anyD} onChange={() => onChange(value, ds.filter((d) => !isDistrictOf(r, d)))} />
                         <span className="font-medium">{t("home.allDistricts")}</span>

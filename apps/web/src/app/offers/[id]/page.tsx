@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { closedReasonText, describeCash, formatPrice, isPricedKind, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -54,7 +55,7 @@ function GiftSide({ offer }: { offer: Offer }) {
   const { t } = useI18n();
   return (
     <div className="card overflow-hidden">
-      <div className="flex aspect-[4/3] w-full items-center justify-center bg-rose-50 text-6xl">🎁</div>
+      <div className="flex aspect-[4/3] w-full items-center justify-center bg-pad"><Icon name="gift" className="h-14 w-14" /></div>
       <div className="p-3">
         <div className="text-xs text-stone-500">{t("free.tile")}</div>
         <div className="font-semibold leading-tight">{t("free.nothing")}</div>
@@ -150,7 +151,7 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
       {!closed && (
         <form onSubmit={send} className="flex gap-2 border-t border-stone-100 p-3">
           <input className="input" placeholder={t("chat.placeholder")} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
-          <button className="btn-primary shrink-0" disabled={sending || !text.trim()}>➤</button>
+          <button className="btn-primary shrink-0" disabled={sending || !text.trim()}><Icon name="send" className="h-5 w-5" /></button>
         </form>
       )}
     </section>
@@ -212,14 +213,14 @@ export default function OfferPage() {
         </div>
       )}
 
-      {cash && <div className="rounded-xl bg-amber-50 p-3 text-center text-sm text-amber-900">💰 {cash}</div>}
+      {cash && <div className="rounded-xl bg-amber-50 p-3 text-center text-sm text-amber-900">{cash}</div>}
 
       <section className="card space-y-3 p-5">
         {chat && offer.status === "PENDING" && (
           <>
             {isTo && <p className="text-stone-700">{t("sale.incomingText", { name: offer.fromUser.name })}</p>}
             <p className="text-sm text-stone-600">{t("sale.chatHint")}</p>
-            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">⚠️ {t("sale.note")}</p>
+            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t("sale.note")}</p>
             <button
               className="btn-ghost"
               disabled={busy}
@@ -300,7 +301,7 @@ export default function OfferPage() {
         )}
         {offer.status === "COMPLETED" && (
           <div className="text-center">
-            <div className="text-4xl">{free ? "🎁" : "🏆"}</div>
+            <Icon name={free ? "gift" : "check"} className="h-10 w-10 text-brand" />
             <p className="mt-2 font-semibold">{t(free ? "free.completed" : "offer.completed")}</p>
             <p className="text-sm text-stone-600">{t(free ? "free.completedText" : "offer.completedText")}</p>
             {offer.offeredItem && (

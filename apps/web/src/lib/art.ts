@@ -1,27 +1,24 @@
 import type { StaticImageData } from "next/image";
-import books from "@/art/books.webp";
-import camera from "@/art/camera.webp";
-import clothes from "@/art/clothes.webp";
-import electronics from "@/art/electronics.webp";
-import free from "@/art/free.webp";
-import furniture from "@/art/furniture.webp";
-import hobby from "@/art/hobby.webp";
-import home from "@/art/home.webp";
-import kids from "@/art/kids.webp";
-import other from "@/art/other.webp";
-import pets from "@/art/pets.webp";
-import phones from "@/art/phones.webp";
-import rent from "@/art/rent.webp";
-import sale from "@/art/sale.webp";
-import sport from "@/art/sport.webp";
-import swap from "@/art/swap.webp";
-import tools from "@/art/tools.webp";
-import transport from "@/art/transport.webp";
+import all from "@/art/tile-all.webp";
+import books from "@/art/tile-books.webp";
+import clothes from "@/art/tile-clothes.webp";
+import electronics from "@/art/tile-electronics.webp";
+import free from "@/art/tile-free.webp";
+import furniture from "@/art/tile-furniture.webp";
+import hobby from "@/art/tile-hobby.webp";
+import home from "@/art/tile-home.webp";
+import kids from "@/art/tile-kids.webp";
+import other from "@/art/tile-other.webp";
+import pets from "@/art/tile-pets.webp";
+import phones from "@/art/tile-phones.webp";
+import sport from "@/art/tile-sport.webp";
+import tools from "@/art/tile-tools.webp";
+import transport from "@/art/tile-transport.webp";
 
-/** 3D буюмларнинг тайёр расмлари (scripts/render-art.mjs чизган): тоифалар ва эълон турлари учун. */
-const ART: Record<string, StaticImageData> = { books, camera, clothes, electronics, free, furniture, hobby, home, kids, other, pets, phones, rent, sale, sport, swap, tools, transport };
+/** Тоифа буюмларининг пўлат устидаги расмлари (scripts/blender/tiles.py чизган). */
+const IMAGES: Record<string, StaticImageData> = { all, books, clothes, electronics, free, furniture, hobby, home, kids, other, pets, phones, sport, tools, transport };
 
-export const artSrc = (id: string): string => (ART[id] ?? ART.other).src;
+export const TILES: Record<string, string> = Object.fromEntries(Object.entries(IMAGES).map(([id, img]) => [id, img.src]));
 
-/** «🔄 Алмашув» → «Алмашув»: ёнида 3D белги турган жойда матндаги белги такрорланмасин. */
+/** «🔄 Алмашув» → «Алмашув»: матн олдидаги белгини олиб ташлайди. */
 export const plain = (s: string): string => s.replace(/^[^\p{L}\p{N}«“"]+/u, "").replace(/[^\p{L}\p{N}»”".!?)…]+$/u, "");
