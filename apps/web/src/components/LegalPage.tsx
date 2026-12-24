@@ -10,7 +10,7 @@ export function LegalPage({ docs }: { docs: Record<Lang, LegalDoc> }) {
   const d = docs[lang];
   return (
     <article className="card mx-auto max-w-3xl p-6 sm:p-10">
-      <h1 className="text-3xl font-bold">{d.title}</h1>
+      <h1 className="text-[1.6rem] font-bold leading-tight [overflow-wrap:anywhere] sm:text-3xl">{d.title}</h1>
       <p className="mt-1 text-sm text-stone-500">
         {d.updated}: {formatDate(`${LEGAL_UPDATED}T00:00:00Z`, lang)}
       </p>

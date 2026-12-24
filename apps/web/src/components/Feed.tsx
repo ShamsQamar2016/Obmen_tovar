@@ -226,21 +226,21 @@ export function Feed({
           }}
           className="card mb-5 flex flex-wrap items-end gap-2 p-3"
         >
-          <div className="flex items-end gap-2">
-            <label className="block">
+          <div className="flex w-full min-w-0 items-end gap-2 sm:w-auto">
+            <label className="block min-w-0 flex-1">
               <span className="mb-1 block text-xs font-medium text-stone-500">{t("filter.price")}, {t("filter.priceFrom")}</span>
-              <input className="input !w-32 !py-2" inputMode="numeric" value={priceMin} onChange={(e) => setPriceMin(e.target.value)} placeholder="0" />
+              <input className="input !py-2 sm:!w-32" inputMode="numeric" value={priceMin} onChange={(e) => setPriceMin(e.target.value)} placeholder="0" />
             </label>
-            <label className="block">
+            <label className="block min-w-0 flex-1">
               <span className="mb-1 block text-xs font-medium text-stone-500">{t("filter.priceTo")}</span>
-              <input className="input !w-32 !py-2" inputMode="numeric" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} placeholder="∞" />
+              <input className="input !py-2 sm:!w-32" inputMode="numeric" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} placeholder="∞" />
             </label>
-            <select className="input !w-auto !py-2" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} aria-label={t("form.currency")}>
+            <select className="input !w-auto shrink-0 !px-2.5 !py-2" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} aria-label={t("form.currency")}>
               {CURRENCIES.map((c) => (
                 <option key={c} value={c}>{c === "USD" ? "$" : t("form.currencyUZS")}</option>
               ))}
             </select>
-            <button className="btn-ghost !py-2">OK</button>
+            <button className="btn-ghost shrink-0 !px-3.5 !py-2">OK</button>
           </div>
           <label className="block sm:ml-auto">
             <span className="mb-1 block text-xs font-medium text-stone-500">{t("filter.sort")}</span>
