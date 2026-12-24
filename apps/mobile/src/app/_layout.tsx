@@ -50,7 +50,7 @@ function AppStack() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       <Stack.Screen name="login" options={{ title: t("nav.login"), presentation: "modal" }} />
-      <Stack.Screen name="language" options={{ title: `🌐 ${t("common.language")}`, presentation: "modal" }} />
+      <Stack.Screen name="language" options={{ title: t("common.language"), presentation: "modal" }} />
       <Stack.Screen name="items/[id]" options={{ title: t("nav.item") }} />
       <Stack.Screen name="items/edit/[id]" options={{ title: t("nav.edit") }} />
       <Stack.Screen name="items/swap/[id]" options={{ title: t("owner.swap") }} />

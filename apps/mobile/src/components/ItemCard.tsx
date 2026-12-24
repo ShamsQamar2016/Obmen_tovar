@@ -5,7 +5,7 @@ import { Pressable } from "./Pressable";
 import { useAuth } from "../lib/auth";
 import { HeartButton } from "../lib/favorites";
 import { useI18n } from "../lib/i18n";
-import { plain } from "../lib/motion";
+import { plain } from "../lib/plain";
 import { colors } from "../lib/theme";
 import { usePress3D } from "../lib/press3d";
 import { KindTag } from "./KindTag";

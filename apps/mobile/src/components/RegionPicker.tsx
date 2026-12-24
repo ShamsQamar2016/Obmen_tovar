@@ -4,6 +4,7 @@ import { Modal, ScrollView, Text, View } from "react-native";
 import { Pressable } from "./Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useI18n } from "../lib/i18n";
+import { plain } from "../lib/plain";
 import { colors } from "../lib/theme";
 import { Display } from "./Display";
 import { Button } from "./ui";
@@ -55,7 +56,7 @@ export function RegionPicker({
     const ds = (districts ?? []).filter((d) => isDistrictOf(r, d));
     return ds.length ? ds.map((d) => districtName(r, d, lang)) : [regionLabel(r, lang)];
   });
-  const label = !parts.length ? t("home.allRegions") : parts.length === 1 ? `📍 ${parts[0]}` : `📍 ${parts[0]} +${parts.length - 1}`;
+  const label = !parts.length ? plain(t("home.allRegions")) : parts.length === 1 ? parts[0] : `${parts[0]} +${parts.length - 1}`;
   const toggle = (r: string) => {
     if (draft.includes(r)) {
       setDraft((d) => d.filter((x) => x !== r));
@@ -111,7 +112,7 @@ export function RegionPicker({
               style={row}
             >
               <Check on={!draft.length} />
-              <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text }}>{t("home.allRegions")}</Text>
+              <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text }}>{plain(t("home.allRegions"))}</Text>
             </Pressable>
             <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
             <ScrollView style={{ flexGrow: 0, flexShrink: 1 }}>

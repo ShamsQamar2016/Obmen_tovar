@@ -13,6 +13,7 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
 import { useI18n } from "../../lib/i18n";
+import { plain } from "../../lib/plain";
 import { colors } from "../../lib/theme";
 
 function Side({ offer, which, caption }: { offer: Offer; which: "offered" | "target"; caption: string }) {
@@ -104,7 +105,7 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
 
   return (
     <View style={[s.card, { padding: 12, gap: 8 }]}>
-      <Text style={s.h2}>{t("chat.title")}</Text>
+      <Text style={s.h2}>{plain(t("chat.title"))}</Text>
       {offer.message
         ? bubble(
             offer.fromUser.id === meId,

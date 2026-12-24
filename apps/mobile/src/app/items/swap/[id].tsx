@@ -10,7 +10,7 @@ import { Button, ErrorView, ItemPhoto, Loading, s } from "../../../components/ui
 import { api, ApiError, kv, type ItemDetail } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
 import { useI18n } from "../../../lib/i18n";
-import { plain } from "../../../lib/motion";
+import { plain } from "../../../lib/plain";
 import { colors } from "../../../lib/theme";
 
 const REGIONS_KEY = "obmen_regions";
@@ -259,7 +259,7 @@ function Swap() {
             <TextInput
               value={q}
               onChangeText={setQ}
-              placeholder={t("home.searchPlaceholder")}
+              placeholder={plain(t("home.searchPlaceholder"))}
               placeholderTextColor={colors.faint}
               returnKeyType="search"
               style={[s.input, { marginBottom: 12 }]}

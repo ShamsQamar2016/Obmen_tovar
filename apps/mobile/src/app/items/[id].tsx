@@ -17,7 +17,7 @@ import { HeartButton } from "../../lib/favorites";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
 import { useI18n } from "../../lib/i18n";
-import { plain } from "../../lib/motion";
+import { plain } from "../../lib/plain";
 import { colors } from "../../lib/theme";
 
 const W = Dimensions.get("window").width;
@@ -448,7 +448,7 @@ export default function ItemScreen() {
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" />}
               {isOwner && item.status === "ACTIVE" && <ListedMark label={t("item.listedMark")} />}
             </View>
-            <Text style={[s.muted, { marginTop: 6, fontSize: 14 }]}>{categoryLabel(item.category, lang)}, {placeLabel(item.city, item.district, lang)}</Text>
+            <Text style={[s.muted, { marginTop: 6, fontSize: 14 }]}>{plain(categoryLabel(item.category, lang))}, {placeLabel(item.city, item.district, lang)}</Text>
             <Text style={[s.muted, { marginTop: 2 }]}>
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}
               {item.offersCount > 0 ? ` · ${t("item.offersCount", { n: item.offersCount })}` : ""}
@@ -458,7 +458,7 @@ export default function ItemScreen() {
                 onPress={() => void Share.share({ message: `${t("share.text")} ${text.title}\n${WEB_URL}/items/${item.id}` }).catch(() => {})}
                 style={{ alignSelf: "flex-start", marginTop: 10, backgroundColor: colors.telegram, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 7 }}
               >
-                <Text style={{ color: "#fff", fontWeight: "700" }}>{t("share.button")}</Text>
+                <Text style={{ color: "#fff", fontWeight: "700" }}>{plain(t("share.button"))}</Text>
               </Pressable>
             )}
           </View>

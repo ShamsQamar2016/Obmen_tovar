@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { plain } from "../lib/plain";
 import { colors } from "../lib/theme";
 import { Pressable } from "./Pressable";
 
@@ -21,6 +22,7 @@ const MENU = {
   chat: ["M4 5h16v11H10l-5 4v-4H4V5Z"],
 };
 
+export const BellIcon = () => <Line d={MENU.bell} size={22} color={colors.brandDark} />;
 export const Chevron = ({ color = colors.muted }: { color?: string }) => <Line d={["m9 5 7 7-7 7"]} size={18} color={color} stroke={2.4} />;
 export const GalleryIcon = () => <Line d={["M4 5h16v14H4V5Z", "m5 17 5-6 4 4 2-2 4 4", "M15.5 9h.01"]} size={32} color={colors.brand} />;
 export const CameraIcon = () => <Line d={["M4 8h3l2-3h6l2 3h3v11H4V8Z", "M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"]} size={16} color={colors.ink} />;
@@ -36,7 +38,7 @@ export function MenuRow({ icon, label, onPress, first }: { icon: keyof typeof ME
       <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.brandSoft, alignItems: "center", justifyContent: "center" }}>
         <Line d={MENU[icon]} size={20} color={colors.brandDark} />
       </View>
-      <Text style={{ flex: 1, fontSize: 16, fontWeight: "600", color: colors.text }}>{label}</Text>
+      <Text style={{ flex: 1, fontSize: 16, fontWeight: "600", color: colors.text }}>{plain(label)}</Text>
       <Chevron />
     </Pressable>
   );

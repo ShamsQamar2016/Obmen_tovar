@@ -15,6 +15,3 @@ export function useReducedMotion(): boolean {
   }, []);
   return on;
 }
-
-/** «🔄 Алмашув» → «Алмашув»: ёнида 3D белги турган жойда матндаги белги такрорланмасин. */
-export const plain = (s: string): string => s.replace(/^[^\p{L}\p{N}«“"]+/u, "").replace(/[^\p{L}\p{N}»”".!?)…]+$/u, "");

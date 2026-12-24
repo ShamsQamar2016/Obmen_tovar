@@ -2,6 +2,7 @@ import { searchLabel } from "@obmen/shared";
 import { router } from "expo-router";
 import { Alert, FlatList, Text, View } from "react-native";
 import { Pressable } from "../components/Pressable";
+import { BellIcon } from "../components/Icons";
 import { Button, Empty, ErrorView, Loading, s } from "../components/ui";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -54,7 +55,7 @@ export default function SearchesScreen() {
       ListEmptyComponent={<Empty title={t("alerts.empty")} text="" />}
       renderItem={({ item }) => (
         <View style={[s.card, { flexDirection: "row", alignItems: "center", gap: 10, padding: 14 }]}>
-          <Text style={{ fontSize: 20 }}>🔔</Text>
+          <BellIcon />
           <Text style={{ flex: 1, fontWeight: "600", color: colors.text }}>{searchLabel(item, lang)}</Text>
           <Pressable onPress={() => remove(item.id)} hitSlop={8}>
             <Text style={{ color: "#b91c1c", fontWeight: "600" }}>{t("alerts.delete")}</Text>

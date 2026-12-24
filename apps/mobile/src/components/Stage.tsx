@@ -31,9 +31,11 @@ export function Stage({ children, style, ...props }: ViewProps) {
 /** Алмашув белгиси: айланма иккита ёй. */
 export function SwapIcon({ size = 24, color = colors.sun }: { size?: number; color?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M4 9.5A8 8 0 0 1 18.5 7M19 3v4.5h-4.5" />
-      <Path d="M20 14.5A8 8 0 0 1 5.5 17M5 21v-4.5h4.5" />
-    </Svg>
+    <View style={{ width: size, height: size }}>
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M4 9.5A8 8 0 0 1 18.5 7M19 3v4.5h-4.5" />
+        <Path d="M20 14.5A8 8 0 0 1 5.5 17M5 21v-4.5h4.5" />
+      </Svg>
+    </View>
   );
 }

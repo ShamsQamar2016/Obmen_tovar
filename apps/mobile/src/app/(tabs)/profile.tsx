@@ -18,6 +18,7 @@ import { useAuth } from "../../lib/auth";
 import { useI18n } from "../../lib/i18n";
 import { shrinkPhoto } from "../../lib/image";
 import { useTelegramChannel } from "../../lib/channel";
+import { plain } from "../../lib/plain";
 import { colors } from "../../lib/theme";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -162,7 +163,7 @@ function Profile() {
           <View style={{ flex: 1 }}>
             <Display size={32} color="#fff" numberOfLines={2}>{user.name}</Display>
             <Text style={{ color: "rgba(255,255,255,0.9)", fontSize: 13 }}>
-              {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
+              {user.telegramLinked ? `${plain(t("profile.tgLinked"))}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
             </Text>
             <Pressable onPress={photoMenu} disabled={photoBusy} hitSlop={6} style={{ marginTop: 4 }}>
               <Text style={{ color: colors.sun, fontWeight: "700" }}>{t("profile.changePhoto")}</Text>

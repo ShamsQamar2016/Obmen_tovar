@@ -7,7 +7,7 @@ import { Art, Podium } from "./Art";
 import { Display } from "./Display";
 import { KindTag } from "./KindTag";
 import { useI18n } from "../lib/i18n";
-import { plain } from "../lib/motion";
+import { plain } from "../lib/plain";
 import { DISPLAY_FONT, colors, radius } from "../lib/theme";
 
 export function Button({
@@ -40,7 +40,7 @@ export function Button({
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <Text style={[s.btnText, { color: fg }]}>{title}</Text>}
+      {loading ? <ActivityIndicator color={fg} /> : <Text style={[s.btnText, { color: fg }]}>{plain(title)}</Text>}
     </Pressable>
   );
 }
@@ -218,7 +218,7 @@ export function LangPicker({ style }: { style?: ViewStyle }) {
   const { lang, setLang, t } = useI18n();
   return (
     <View style={style}>
-      <Text style={s.label}>🌐 {t("common.language")}</Text>
+      <Text style={s.label}>{t("common.language")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {LANGS.map((l) => (
           <Pressable

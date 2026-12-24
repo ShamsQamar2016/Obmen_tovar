@@ -11,7 +11,8 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useFocusLoad } from "../../lib/hooks";
 import { useI18n } from "../../lib/i18n";
-import { colors } from "../../lib/theme";
+import { plain } from "../../lib/plain";
+import { KIND_COLORS, colors } from "../../lib/theme";
 
 function Check({ on }: { on: boolean }) {
   return (
@@ -131,12 +132,12 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
   );
 }
 
-/** Буюм расми; текин сўровда буюм йўқ — ўрнида совға қутиси. */
-function Thumb({ item }: { item: Item | null }) {
+/** Буюм расми; текин сўров, сотув ва ижарада эвазига буюм йўқ — ўрнида эълон турининг белгиси. */
+function Thumb({ item, kind = "free" }: { item: Item | null; kind?: string }) {
   if (item) return <ItemPhoto item={item} style={{ width: 52, height: 52, borderRadius: 10 }} />;
   return (
-    <View style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center" }}>
-      <Art id="free" size={42} />
+    <View style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: KIND_COLORS[kind]?.soft, alignItems: "center", justifyContent: "center" }}>
+      <Art id={kind} size={42} />
     </View>
   );
 }
@@ -179,11 +180,11 @@ function Row({
         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 }}
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Thumb item={mine} />
+          <Thumb item={mine} kind={o.targetItem.kind} />
           <View style={{ marginHorizontal: 3 }}>
             <SwapIcon size={18} color={colors.brand} />
           </View>
-          <Thumb item={theirs} />
+          <Thumb item={theirs} kind={o.targetItem.kind} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>
@@ -274,7 +275,7 @@ function Offers() {
           const n = count(b, "active");
           return (
             <Pressable key={b} onPress={() => { setBox(b); stopSelecting(); }} style={{ flex: 1, flexDirection: "row", justifyContent: "center", gap: 6, paddingVertical: 9, borderRadius: 9, backgroundColor: box === b ? "#fff" : "transparent", alignItems: "center" }}>
-              <Text style={{ fontWeight: "600", color: box === b ? colors.text : colors.muted }}>{b === "incoming" ? t("offers.incoming") : t("offers.outgoing")}</Text>
+              <Text style={{ fontWeight: "600", color: box === b ? colors.text : colors.muted }}>{plain(t(b === "incoming" ? "offers.incoming" : "offers.outgoing"))}</Text>
               {n > 0 && (
                 <View style={{ backgroundColor: colors.brand, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 1 }}>
                   <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>{n}</Text>
@@ -289,7 +290,7 @@ function Offers() {
           {(["active", "archive"] as const).map((sh) => (
             <Pressable key={sh} onPress={() => { setShelf(sh); stopSelecting(); }} style={{ flex: 1, alignItems: "center", paddingVertical: 10, marginBottom: -1, borderBottomWidth: 2, borderBottomColor: shelf === sh ? colors.brand : "transparent" }}>
               <Text style={{ fontWeight: "700", color: shelf === sh ? colors.text : colors.muted }}>
-                {sh === "active" ? t("offers.active") : t("offers.archive")} ({count(box, sh)})
+                {plain(t(sh === "active" ? "offers.active" : "offers.archive"))} ({count(box, sh)})
               </Text>
             </Pressable>
           ))}
@@ -324,7 +325,7 @@ function Offers() {
           contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 24, gap: 10 }}
           renderItem={({ item: e }) =>
             e.kind === "head" ? (
-              <Text style={[s.muted, { fontWeight: "700", marginTop: 4 }]}>{t(e.key)} · {e.n}</Text>
+              <Text style={[s.muted, { fontWeight: "700", marginTop: 4 }]}>{plain(t(e.key))} ({e.n})</Text>
             ) : (
               <Row o={e.offer} incoming={box === "incoming"} select={selecting ? { checked: picked.includes(e.offer.id), toggle: () => toggle(e.offer.id) } : undefined}
                 onChanged={reload}

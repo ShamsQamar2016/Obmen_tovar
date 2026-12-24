@@ -6,6 +6,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { Pressable } from "./Pressable";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { plain } from "../lib/plain";
 import { colors } from "../lib/theme";
 import { Art } from "./Art";
 import { s } from "./ui";
@@ -90,7 +91,7 @@ export function SearchSuggest({
             close();
           }}
           returnKeyType="search"
-          placeholder={t("home.searchPlaceholder")}
+          placeholder={plain(t("home.searchPlaceholder"))}
           placeholderTextColor={colors.faint}
           style={[s.input, { height: 48, paddingRight: 40 }]}
         />

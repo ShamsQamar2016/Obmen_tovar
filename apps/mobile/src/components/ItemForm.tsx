@@ -28,7 +28,7 @@ import { Pressable } from "./Pressable";
 import { api, type AiDescribeResult, type ItemInput } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
-import { plain } from "../lib/motion";
+import { plain } from "../lib/plain";
 import { KIND_COLORS, colors } from "../lib/theme";
 import { Button, Chips, Field, s } from "./ui";
 

@@ -16,7 +16,7 @@ import { Empty, ErrorView, s } from "../../components/ui";
 import { api, kv } from "../../lib/api";
 import { useTelegramChannel } from "../../lib/channel";
 import { useI18n } from "../../lib/i18n";
-import { plain } from "../../lib/motion";
+import { plain } from "../../lib/plain";
 import { KIND_COLORS, colors } from "../../lib/theme";
 
 const REGIONS_KEY = "obmen_regions";
@@ -144,7 +144,7 @@ export default function FeedScreen() {
         <RegionPicker value={cities} onChange={pickCities} districts={districts} wide />
         <KindTabs value={free ? "free" : kind} onChange={pickKind} />
       </View>
-      <Text style={{ paddingHorizontal: 4, marginTop: 10, marginBottom: 12, color: colors.muted, fontSize: 13, lineHeight: 18 }}>{t("alerts.tip")}</Text>
+      <Text style={{ paddingHorizontal: 4, marginTop: 10, marginBottom: 12, color: colors.muted, fontSize: 13, lineHeight: 18 }}>{plain(t("alerts.tip"))}</Text>
       {channel && (
         <Pressable
           onPress={() => router.push("/news")}
