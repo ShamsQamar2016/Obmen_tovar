@@ -669,7 +669,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               </KindTag>
             )}
             <div className="text-sm text-stone-500">
-              <Link href={landingHref(item.category, "")} className="hover:text-stone-800 hover:underline">{categoryLabel(item.category, lang)}</Link>
+              <Link href={landingHref(item.category, "")} className="hover:text-stone-800 hover:underline">{plain(categoryLabel(item.category, lang))}</Link>
               {" · "}
               <Link href={landingHref(item.category, item.city)} className="hover:text-stone-800 hover:underline">{regionLabel(item.city, lang)}</Link>
               {item.district && <span>, {districtLabel(item.city, item.district, lang)}</span>}

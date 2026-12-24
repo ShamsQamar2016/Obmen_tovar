@@ -218,7 +218,7 @@ export function ItemForm({
           <select id="category" className="input" value={category} onChange={(e) => setCategory(e.target.value)} required>
             <option value="">{t("form.choose")}</option>
             {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>{c.icon} {t(`cat.${c.id}`)}</option>
+              <option key={c.id} value={c.id}>{t(`cat.${c.id}`)}</option>
             ))}
           </select>
         </div>
