@@ -53,7 +53,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
               <View style={[s.plus, focused && s.plusFocused]}>
                 <Icon name="plus" color={colors.ink} size={26} stroke={3} />
               </View>
-              <Text style={[s.label, { color: focused ? colors.brandDark : colors.muted }]} numberOfLines={1}>
+              <Text style={[s.label, { color: focused ? colors.brandDark : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.1}>
                 {label}
               </Text>
             </Pressable>
@@ -79,7 +79,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
                 </View>
               )}
             </View>
-            <Text style={[s.label, { color: focused ? colors.brandDark : colors.muted }]} numberOfLines={1}>
+            <Text style={[s.label, { color: focused ? colors.brandDark : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.1}>
               {label}
             </Text>
           </Pressable>

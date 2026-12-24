@@ -29,7 +29,7 @@ export const Hero = memo(function Hero({ active, onGift }: { active: boolean; on
   return (
     <Stage style={{ paddingTop: 16, paddingBottom: 46 }}>
       <View style={{ paddingHorizontal: 16 }}>
-        <Display accessibilityRole="header" size={Math.min(60, width * 0.127)} color="#fff">
+        <Display accessibilityRole="header" size={Math.min(60, width * 0.12)} color="#fff">
           {t("home.heroTitle")}
         </Display>
         {/* «...ёки бир-бирингизга совға қилинг»: текин буюмлар бўлимини очади. */}
