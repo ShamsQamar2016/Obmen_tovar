@@ -31,7 +31,7 @@ export function Hero() {
           </Link>
         </div>
 
-        <div className="relative -mt-2 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <div className="relative mt-1 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
           <div className="mx-auto max-w-[400px] sm:max-w-[520px] lg:max-w-none">
             <SwapStage area={area} alt={t("scene.alt")} onState={setStage} nextRef={next} />
             {/* Чапда — сизники, ўнгда — эвазига; ўртадаги тугма супанинг олдида туради. */}

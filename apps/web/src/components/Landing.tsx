@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Art } from "@/components/Art";
 import { Feed } from "@/components/Feed";
+import { plain } from "@/lib/art";
 import { freeHref, kindHref, landingHref } from "@/lib/links";
 import { alternates, currentLang, DEFAULT_OG_IMAGES, jsonLd, langUrl, serverApi, t } from "@/lib/seo";
 
@@ -66,7 +67,7 @@ export async function Landing(params: LandingParams) {
   const crumbs = [
     { name: t(lang, "nav.home"), path: "/" },
     ...(free ? [{ name: t(lang, "free.tile"), path: freeHref("") }] : []),
-    ...(kind ? [{ name: t(lang, kind === "rent" ? "tab.rent" : "tab.sale"), path: kindHref(kind) }] : []),
+    ...(kind ? [{ name: plain(t(lang, kind === "rent" ? "tab.rent" : "tab.sale")), path: kindHref(kind) }] : []),
     ...(category ? [{ name: catName(category, lang), path: landingHref(category, "") }] : []),
     ...(city ? [{ name: regionLabel(city, lang), path: free ? freeHref(city) : landingHref(category, city) }] : []),
   ];

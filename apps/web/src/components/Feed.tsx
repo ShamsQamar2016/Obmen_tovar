@@ -322,7 +322,7 @@ function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | "swap
     { id: "free", art: "free", label: t("tab.free"), on: "bg-clip text-white" },
   ] as const;
   return (
-    <div role="tablist" className="mt-2.5 grid grid-cols-5 gap-1 sm:gap-2">
+    <div role="tablist" className="mt-2.5 grid grid-cols-5 gap-0.5 sm:gap-2">
       {tabs.map((tab) => {
         const on = value === tab.id;
         return (
@@ -332,7 +332,7 @@ function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | "swap
             role="tab"
             aria-selected={on}
             onClick={() => onChange(tab.id)}
-            className={`group flex min-w-0 flex-col items-center gap-1 rounded-xl px-0.5 pb-2 pt-1.5 text-[13px] font-semibold leading-tight transition-colors sm:flex-row sm:justify-center sm:gap-2 sm:py-1.5 sm:text-[15px] ${
+            className={`group flex min-w-0 flex-col items-center gap-1 rounded-xl pb-2 pt-1.5 text-xs font-semibold leading-tight tracking-tight min-[400px]:text-[13px] sm:tracking-normal transition-colors sm:flex-row sm:justify-center sm:gap-2 sm:py-1.5 sm:text-[15px] ${
               on ? tab.on : "text-ink hover:bg-ground"
             }`}
           >
