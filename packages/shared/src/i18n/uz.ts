@@ -972,6 +972,16 @@ export const uz = {
   "seo.saleDescription": "{place} бўйича сотиладиган буюмлар: нархи, расмлари ва сотувчига ёзиш. Almashaman'да бепул эълон жойланг.",
   "seo.rentTitle": "Ижара эълонлари — {place}",
   "seo.rentDescription": "{place} бўйича ижарага бериладиган буюм ва жойлар: нархи соатига, кунига ёки ойига. Almashaman'да бепул эълон жойланг.",
+  "scene.mine": "Сизда",
+  "scene.offer": "Эвазига",
+  "scene.swap": "Алмаштириш",
+  "scene.again": "Қайтадан",
+  "scene.done": "Скрепкадан уйгача!",
+  "scene.goods": "Скрепка|Чойнак|Қулоқчин|Гитара|Велосипед|Ноутбук|Машина|Уй",
+  "scene.alt": "3D саҳна: буюмни буюмга алмаштириб, скрепкадан уйгача етиш",
+  "home.pathTitle": "Скрепкадан уйгача",
+  "item.yourItem": "Сизнинг буюмингиз",
+  "search.placeholder": "Нима қидиряпсиз?",
 } as const;
 
 export type TKey = keyof typeof uz;

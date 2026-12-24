@@ -3,6 +3,7 @@
 import { LANGS, LANG_NAMES, type Lang } from "@obmen/shared";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
+import { plain } from "@/lib/art";
 import { PRIVACY, TERMS } from "@/lib/legal";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -15,15 +16,18 @@ import { Avatar } from "./ui";
 
 export function LangSelect({ className = "" }: { className?: string }) {
   const { lang, setLang, t } = useI18n();
+  // Телефонда фақат глобус (жой тежаш учун), катта экранда тил номи ҳам кўринади. Устида шаффоф танлагич.
   return (
-    <label className={`relative inline-flex items-center ${className}`} title={t("common.language")}>
-      <span className="pointer-events-none absolute left-2 text-sm">🌐</span>
-      <select
-        aria-label={t("common.language")}
-        value={lang}
-        onChange={(e) => setLang(e.target.value as Lang)}
-        className="appearance-none rounded-lg border border-stone-200 bg-white py-1.5 pl-7 pr-2 text-sm font-medium text-stone-700 outline-none hover:bg-stone-50 focus:border-brand"
-      >
+    <label
+      className={`relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink transition focus-within:outline-3 focus-within:outline-sky hover:bg-ground sm:ring-1 sm:ring-inset sm:ring-[#d5e0cc] ${className}`}
+      title={t("common.language")}
+    >
+      <svg viewBox="0 0 24 24" className="h-6 w-6 sm:h-5 sm:w-5" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z" />
+      </svg>
+      <span className="hidden sm:inline">{LANG_NAMES[lang]}</span>
+      <select aria-label={t("common.language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="absolute inset-0 h-full w-full cursor-pointer text-base opacity-0">
         {LANGS.map((l) => (
           <option key={l} value={l}>
             {LANG_NAMES[l]}
@@ -81,11 +85,11 @@ export function Header() {
   return (
     <>
     <div aria-hidden="true" style={height != null ? { height } : undefined} className={height == null ? "h-[65px]" : undefined} />
-    <header ref={ref} className="fixed inset-x-0 top-0 z-20 border-b border-stone-200/70 bg-white pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
-        <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-bold">
-          <BrandMark size={32} />
-          <span className="hidden whitespace-nowrap min-[400px]:inline">
+    <header ref={ref} className="fixed inset-x-0 top-0 z-20 border-b border-[#dfe8d8] bg-white pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-2">
+        <Link href="/" className="mr-auto flex items-center gap-2">
+          <BrandMark size={36} className="shrink-0" />
+          <span className="display hidden whitespace-nowrap text-[1.55rem] min-[360px]:inline sm:text-[1.75rem]">
             Almash<span className="text-brand">aman</span>
           </span>
         </Link>
@@ -132,7 +136,7 @@ export function Header() {
             </Link>
           </>
         ) : (
-          <Link href="/login" className="btn-primary text-sm">
+          <Link href="/login" className="btn-primary whitespace-nowrap px-3 text-sm sm:px-4">
             <span className="sm:hidden">{t("nav.loginShort")}</span>
             <span className="hidden sm:inline">{t("nav.login")}</span>
           </Link>
@@ -147,7 +151,7 @@ export function Header() {
               aria-current={isActive(l.href) ? "page" : undefined}
               aria-label={l.iconOnly ? l.label : undefined}
               className={`relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-0.5 py-1.5 text-[11px] font-semibold tracking-tight transition ${l.iconOnly ? "w-11 shrink-0 justify-center" : "flex-1"} ${
-                isActive(l.href) ? "bg-emerald-50 text-brand-dark" : "text-stone-500 active:bg-stone-100"
+                isActive(l.href) ? "bg-pad text-ink" : "text-stone-500 active:bg-stone-100"
               }`}
             >
               <span className="relative">
@@ -193,7 +197,7 @@ function NavIcon({ name, active }: { name: IconName; active: boolean }) {
     <span
       className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-200 ${
         active
-          ? "bg-gradient-to-br from-emerald-400 to-brand text-white shadow-sm shadow-emerald-700/30"
+          ? "bg-brand text-white"
           : "bg-white text-stone-500 ring-1 ring-stone-200 group-hover:text-brand group-hover:ring-emerald-200"
       }`}
     >
@@ -210,7 +214,7 @@ function NavCount({ n, floating = false }: { n?: number; floating?: boolean }) {
   if (!n) return null;
   return (
     <span
-      className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-rose-500 px-1.5 text-[11px] font-bold leading-none text-white shadow-sm shadow-rose-500/40 ring-2 ring-white ${
+      className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-clip px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-white ${
         floating ? "absolute -right-2.5 -top-2" : ""
       }`}
     >
@@ -223,29 +227,27 @@ export function Footer() {
   const { t, lang } = useI18n();
   const channel = useTelegramChannel();
   return (
-    <footer className="mt-10 border-t border-stone-200/70">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-8 text-sm text-stone-500 sm:flex-row sm:justify-between">
-        <span className="flex items-center gap-2 font-semibold text-stone-700">
-          <BrandMark size={24} /> <span>Almash<span className="text-brand">aman</span></span>
-        </span>
-        <span>{t("app.tagline")}</span>
-        <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <Link
-            href="/download"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-brand-dark"
-          >
-            <span className="text-2xl leading-none" aria-hidden>📱</span> {t("dl.navBig")}
+    <footer className="mt-16 bg-ink text-white">
+      <div className="mx-auto max-w-6xl px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-10">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="flex items-center gap-3">
+              <BrandMark size={52} />
+              <span className="display text-5xl sm:text-6xl">Almashaman</span>
+            </span>
+            <p className="mt-2 text-lg text-white/85">{t("app.tagline")}</p>
+          </div>
+          <Link href="/download" className="btn-sun self-start sm:self-auto">
+            {t("dl.navBig")}
           </Link>
-          {channel && (
-            <Link href="/news" className="font-medium text-sky-700 hover:text-sky-900 hover:underline">
-              📢 {t("news.title")}
-            </Link>
-          )}
-          <Link href="/contact" className="font-medium text-stone-700 hover:text-stone-900 hover:underline">{t("footer.contact")}</Link>
-          <Link href="/privacy" className="hover:text-stone-800 hover:underline">{PRIVACY[lang].title}</Link>
-          <Link href="/terms" className="hover:text-stone-800 hover:underline">{TERMS[lang].title}</Link>
-          <span>© {new Date().getFullYear()}</span>
-        </span>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/20 pt-5 text-[15px] text-white/85 [&_a:hover]:text-white [&_a]:underline-offset-4 [&_a:hover]:underline">
+          {channel && <Link href="/news">{t("news.title")}</Link>}
+          <Link href="/contact">{plain(t("footer.contact"))}</Link>
+          <Link href="/privacy">{PRIVACY[lang].title}</Link>
+          <Link href="/terms">{TERMS[lang].title}</Link>
+          <span className="sm:ml-auto">© {new Date().getFullYear()}</span>
+        </div>
       </div>
     </footer>
   );

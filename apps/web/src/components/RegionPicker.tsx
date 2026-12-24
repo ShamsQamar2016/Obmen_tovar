@@ -63,8 +63,8 @@ export function RegionPicker({
         aria-controls={panelId}
         aria-label={t("profile.region")}
         onClick={() => setOpen((o) => !o)}
-        className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium outline-none transition ${
-          value.length ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-stone-100 text-stone-700 hover:bg-stone-200/70"
+        className={`flex h-12 w-full items-center gap-2 rounded-xl px-3.5 text-left text-[15px] font-medium outline-none transition ${
+          value.length ? "bg-pad text-ink ring-2 ring-inset ring-brand" : "bg-ground text-ink hover:bg-pad"
         }`}
       >
         {/* «Барча ҳудудлар» матнида 📍 белгиси бор, шунинг учун белги фақат танланганда қўшилади. */}

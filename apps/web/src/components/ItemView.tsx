@@ -6,7 +6,7 @@ import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FreeBadge, ItemCard, ItemPhoto } from "@/components/ItemCard";
+import { FreeBadge, ItemCard, ItemPhoto, KindTag } from "@/components/ItemCard";
 import { ReportButton } from "@/components/ReportButton";
 import { Avatar, DealOverlay, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { HeartButton } from "@/lib/favorites";
 import { ShareButtons } from "@/components/ShareButtons";
 import { useLoad } from "@/lib/hooks";
+import { plain } from "@/lib/art";
 import { useI18n } from "@/lib/i18n";
 
 /**
@@ -138,7 +139,7 @@ function Gallery({ item, overlay }: { item: Item; overlay?: React.ReactNode }) {
             const i = Math.round(el.scrollLeft / el.clientWidth);
             if (i !== active && i >= 0 && i < item.photos.length) setActive(i);
           }}
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-stone-100 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-pad [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {item.photos.map((p, i) => (
             <button
@@ -468,19 +469,14 @@ function PhoneReveal({ phone }: { phone: string }) {
 /** Нарх, тури ва ҳолати: эълон саҳифасида сарлавҳа тагида. */
 function PriceBlock({ item }: { item: Item }) {
   const { t, lang } = useI18n();
-  const price = item.kind ? formatPrice(item, lang) : null;
   const note = priceNote(item, lang);
-  if (!price && !item.condition) return null;
+  if (!note && !item.condition) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {price && (
-        <span className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
-          {price}
-          {note && <span className="ml-2 align-middle text-sm font-medium text-stone-500">{note}</span>}
-        </span>
-      )}
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      {isPricedKind(item.kind) && <span className="font-semibold">{plain(kindLabel(item.kind, lang))}</span>}
+      {note && <span className="text-stone-600">{note}</span>}
       {item.condition && (
-        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-700">
+        <span className="rounded-full bg-pad px-3 py-1 text-sm font-medium text-ink">
           {t("item.condition")}: {t(`cond.${item.condition}` as TKey)}
         </span>
       )}
@@ -664,11 +660,12 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
         <Gallery item={item} overlay={isOwner && item.status === "RESERVED" && item.deal ? <DealOverlay deal={item.deal} /> : null} />
         <div className="space-y-5">
           <div>
-            {item.free && <FreeBadge label={t("free.badge")} className="mb-2 inline-block text-sm" />}
+            {item.free && <FreeBadge label={t("free.badge")} className="mb-3 text-2xl" />}
+            {!item.free && !isPricedKind(item.kind) && <KindTag kind="swap" className="mb-3 text-2xl">{plain(kindLabel("swap", lang))}</KindTag>}
             {isPricedKind(item.kind) && (
-              <span className={`mb-2 inline-block rounded-full px-2.5 py-1 text-sm font-bold text-white shadow-sm ${item.kind === "rent" ? "bg-sky-600" : "bg-amber-500"}`}>
-                {kindLabel(item.kind, lang)}
-              </span>
+              <KindTag kind={item.kind} className="mb-3 max-w-full text-[2rem] sm:text-[2.6rem]">
+                <span className="truncate">{formatPrice(item, lang) ?? plain(kindLabel(item.kind, lang))}</span>
+              </KindTag>
             )}
             <div className="text-sm text-stone-500">
               <Link href={landingHref(item.category, "")} className="hover:text-stone-800 hover:underline">{categoryLabel(item.category, lang)}</Link>
@@ -677,13 +674,13 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
               {item.district && <span>, {districtLabel(item.city, item.district, lang)}</span>}
             </div>
             <div className="mt-1 flex items-start gap-3">
-              <h1 className="min-w-0 flex-1 text-2xl font-bold sm:text-3xl">{text.title}</h1>
+              <h1 className="display min-w-0 flex-1 text-balance text-4xl sm:text-5xl">{text.title}</h1>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" className="shrink-0" />}
               {isOwner && item.status === "ACTIVE" && (
                 <span title={t("item.listedMark")} aria-label={t("item.listedMark")} className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-lg font-extrabold text-white">✓</span>
               )}
             </div>
-            <div className="mt-1 text-sm text-stone-400">
+            <div className="mt-1 text-sm text-stone-500">
               {timeAgo(item.createdAt, lang)} · 👁 {item.views}
               {item.offersCount > 0 && ` · ${t("item.offersCount", { n: item.offersCount })}`}
             </div>
@@ -719,6 +716,8 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
             </div>
           )}
 
+          {/* Алмашувнинг ўзи расмда: шу буюм ва унинг ёнидаги сизнинг буюмингиз учун бўш супа. */}
+          {!isOwner && item.status === "ACTIVE" && !item.free && !isPricedKind(item.kind) && <SwapPads item={item} title={text.title} loggedIn={!!user} />}
           <div className="card p-5">
             {isOwner ? (
               <OwnerPanel item={item} onChange={reload} />
@@ -744,6 +743,31 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
   );
 }
 
+/** Иккита супа: чапда — эълондаги буюм, ўнгда — сизникига жой. Босилса, буюм қўшиш ёки кириш саҳифаси очилади. */
+function SwapPads({ item, title, loggedIn }: { item: Item; title: string; loggedIn: boolean }) {
+  const { t } = useI18n();
+  return (
+    <div className="stage grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl px-3 pb-4 pt-5 text-center text-white">
+      <span className="flex min-w-0 flex-col items-center gap-3">
+        <span className="podium podium-sun flex w-32 justify-center pb-4">
+          <ItemPhoto item={item} className="h-[88px] w-[88px] overflow-hidden rounded-xl ring-4 ring-white" />
+        </span>
+        <span className="line-clamp-2 text-sm font-semibold leading-tight">{title}</span>
+      </span>
+      <svg viewBox="0 0 24 24" className="h-9 w-9 text-sun" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M4 9.5A8 8 0 0 1 18.5 7M19 3v4.5h-4.5" />
+        <path d="M20 14.5A8 8 0 0 1 5.5 17M5 21v-4.5h4.5" />
+      </svg>
+      <Link href={loggedIn ? "/items/new" : `/login?next=/items/${item.id}`} className="group flex min-w-0 flex-col items-center gap-3">
+        <span className="podium podium-sun flex w-32 justify-center pb-4">
+          <span className="flex h-[88px] w-[88px] items-center justify-center rounded-xl border-[3px] border-dashed border-white bg-stage text-5xl font-light leading-none transition group-hover:bg-brand">+</span>
+        </span>
+        <span className="text-sm font-semibold leading-tight">{t("item.yourItem")}</span>
+      </Link>
+    </div>
+  );
+}
+
 /** Ўхшаш эълонлар: бошқа шиналарни кўриш учун орқага қайтиб, тоифани қайта танлаш шарт эмас. */
 function Similar({ id }: { id: string }) {
   const { t } = useI18n();
@@ -751,7 +775,7 @@ function Similar({ id }: { id: string }) {
   if (!data?.length) return null;
   return (
     <section className="mt-10">
-      <h2 className="mb-4 text-xl font-bold">{t("item.similar")}</h2>
+      <h2 className="display mb-4 text-4xl">{t("item.similar")}</h2>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {data.map((i) => (
           <ItemCard key={i.id} item={i} />
