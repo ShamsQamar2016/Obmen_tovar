@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { offerStatusKey, type CloseReason, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
@@ -34,7 +35,7 @@ export function NotFoundView({ title, text }: { title?: string; text?: string })
   const { t } = useI18n();
   return (
     <div className="mx-auto max-w-lg py-12 text-center">
-      <div className="text-5xl">🔍</div>
+      <Icon name="search" className="h-10 w-10 text-ink/45" />
       <h1 className="mt-4 text-2xl font-bold">{title ?? t("notFound.title")}</h1>
       <p className="mt-2 text-stone-500">{text ?? t("notFound.text")}</p>
       <Link href="/" className="btn-primary mt-6 inline-flex">
@@ -107,7 +108,7 @@ export function DealOverlay({ deal }: { deal: ItemDeal }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
       <div className={`max-w-xs rounded-2xl px-5 py-3 text-center text-base font-bold leading-snug text-white shadow-lg ${bright ? "bg-sky-600/95" : "bg-stone-700/85"}`}>
-        🤝 {t(bright ? "deal.partnerConfirmed" : deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")}
+        {t(bright ? "deal.partnerConfirmed" : deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")}
       </div>
     </div>
   );

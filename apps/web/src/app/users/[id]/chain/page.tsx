@@ -46,7 +46,7 @@ export default function ChainPage() {
           <li className="flex items-center gap-4 pb-2">
             <ItemPhoto item={links[0].gave} className="h-20 w-20 shrink-0 rounded-2xl ring-4 ring-brand/20" />
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-brand">{t("chain.start")}</div>
+              <div className="text-xs font-semibold text-brand">{t("chain.start")}</div>
               <Link href={`/items/${links[0].gave.id}`} className="text-lg font-semibold hover:underline">{links[0].gave.title}</Link>
             </div>
           </li>
@@ -58,7 +58,7 @@ export default function ChainPage() {
                   {t("chain.with", { name: l.partner.name })}
                 </Link>
                 {l.cash !== 0 && (
-                  <> · 💰 {t(l.cash > 0 ? "chain.gaveCash" : "chain.gotCash", { sum: formatSum(Math.abs(l.cash), lang) })}</>
+                  <> · {t(l.cash > 0 ? "chain.gaveCash" : "chain.gotCash", { sum: formatSum(Math.abs(l.cash), lang) })}</>
                 )}
                 {i > 0 && links[i - 1].got.id !== l.gave.id && (
                   <div className="mt-1 text-xs text-stone-400">{t("chain.otherItem", { title: l.gave.title })}</div>
@@ -67,7 +67,7 @@ export default function ChainPage() {
               <div className="flex items-center gap-4">
                 <ItemPhoto item={l.got} className={`h-20 w-20 shrink-0 rounded-2xl ${i === links.length - 1 ? "ring-4 ring-emerald-300" : ""}`} />
                 <div>
-                  {i === links.length - 1 && <div className="text-xs font-semibold uppercase tracking-wide text-emerald-600">{t("chain.now")}</div>}
+                  {i === links.length - 1 && <div className="text-xs font-semibold text-emerald-600">{t("chain.now")}</div>}
                   <Link href={`/items/${l.got.id}`} className="text-lg font-semibold hover:underline">{l.got.title}</Link>
                 </div>
               </div>

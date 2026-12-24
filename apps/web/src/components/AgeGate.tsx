@@ -32,7 +32,7 @@ export function AgeGate() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="age-title">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <h2 id="age-title" className="text-xl font-bold">🔞 {t("age.title")}</h2>
+        <h2 id="age-title" className="text-xl font-bold">{t("age.title")}</h2>
         <p className="mt-2 text-stone-700">{t("age.text")}</p>
         <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-emerald-50 p-3 ring-1 ring-emerald-200">
           <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={checked} onChange={(e) => setChecked(e.target.checked)} />

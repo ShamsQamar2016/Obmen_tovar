@@ -119,9 +119,9 @@ export function NewsView() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-br from-sky-500 to-sky-600 p-5 text-white shadow-md">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-ink p-6 text-white">
         <div>
-          <h1 className="text-2xl font-bold">{t("news.title")}</h1>
+          <h1 className="display text-[1.75rem]">{t("news.title")}</h1>
           <p className="text-sm text-white/85">{t("news.subtitle")}</p>
         </div>
         {channel && (
@@ -129,7 +129,7 @@ export function NewsView() {
             href={channelUrl(channel)}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-xl bg-white px-4 py-2 font-semibold text-sky-700 shadow transition hover:-translate-y-0.5"
+            className="rounded-full bg-white px-5 py-2.5 font-semibold text-ink transition hover:bg-pad"
           >
             {t("news.subscribe")}
           </a>

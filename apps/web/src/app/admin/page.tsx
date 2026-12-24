@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { formatDate, timeAgo, type TKey } from "@obmen/shared";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -49,7 +50,7 @@ function AdminInner() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">🛡 {t("admin.title")}</h1>
+      <h1 className="mb-4 text-2xl font-bold">{t("admin.title")}</h1>
       <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 sm:flex">
         {TABS.map((id) => (
           <button
@@ -261,7 +262,7 @@ function ReportCard({ r, reload }: { r: AdminReport; reload: () => void }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={r.item.photo} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
           ) : (
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-xl">📦</span>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-500"><Icon name="box" /></span>
           )}
           <span className="min-w-0 flex-1 truncate font-medium">{r.item.title}</span>
           <ItemBadge status={r.item.status} />
@@ -274,8 +275,8 @@ function ReportCard({ r, reload }: { r: AdminReport; reload: () => void }) {
           {r.review.text && <p className="mt-1 whitespace-pre-line text-stone-700">{r.review.text}</p>}
         </div>
       )}
-      {!r.item && !r.review && <div className="mt-2 text-sm text-stone-500">👤 {t("admin.userLabel")}</div>}
-      {r.text && <p className="mt-3 whitespace-pre-line rounded-xl bg-amber-50 p-3 text-sm text-amber-900">💬 {r.text}</p>}
+      {!r.item && !r.review && <div className="mt-2 text-sm text-stone-500">{t("admin.userLabel")}</div>}
+      {r.text && <p className="mt-3 whitespace-pre-line rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{r.text}</p>}
 
       {r.status === "OPEN" && (
         <div className="mt-3 flex flex-wrap gap-2">

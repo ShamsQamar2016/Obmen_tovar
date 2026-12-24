@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { categoryLabel, districtLabel, formatDate, formatPrice, isFreeOnlyCategory, isPricedKind, itemText, kindLabel, priceNote, regionLabel, sourceLangKey, timeAgo, type Item, type Offer, type TKey } from "@obmen/shared";
 import Link from "next/link";
 import { landingHref } from "@/lib/links";
@@ -439,7 +440,7 @@ function ContactSellerForm({ target }: { target: ItemDetail }) {
   return (
     <div className="space-y-4">
       <textarea className="input min-h-24" maxLength={1000} placeholder={t("sale.messagePlaceholder")} value={message} onChange={(e) => setMessage(e.target.value)} />
-      <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">⚠️ {t("sale.note")}</p>
+      <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t("sale.note")}</p>
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button className="btn-primary w-full py-3 text-base" onClick={submit} disabled={sending}>
         {sending ? t("offerForm.sending") : t(rent ? "rent.contact" : "sale.contact")}
@@ -529,7 +530,7 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
       {item.status === "PENDING" && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("owner.pendingNote")}</p>}
       {!item.free && !isPricedKind(item.kind) && (item.status === "ACTIVE" || item.status === "HIDDEN") && (
         <Link href={`/items/${item.id}/swap`} className="btn-primary w-full justify-center py-3 text-base">
-          🔁 {t("owner.swap")}
+          {t("owner.swap")}
         </Link>
       )}
       <div className="flex flex-wrap gap-2">
@@ -590,7 +591,7 @@ function History({ id }: { id: string }) {
                   ({t("item.exchangedFor")} <Link href={`/items/${r.exchangedFor.id}`} className="underline">{r.exchangedFor.title}</Link>)
                 </>
               ) : (
-                <>({t("free.givenAway")} 🎁)</>
+                <>({t("free.givenAway")})</>
               )}
             </span>
           </li>
@@ -648,7 +649,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
     <>
       {isOwner && justCreated && (
         <div className="mb-5 flex items-start gap-3 rounded-2xl border border-green-300 bg-green-100 p-4 text-green-800" role="status">
-          <span className="text-xl">{item.status === "PENDING" ? "⏳" : "✅"}</span>
+          <Icon name={item.status === "PENDING" ? "clock" : "check"} />
           <div className="flex-1">
             <p className="font-semibold">{t(item.status === "PENDING" ? "item.createdPending" : "item.createdOk")}</p>
             <Link href="/my" className="btn-primary mt-3 inline-flex px-4 py-2 text-sm">{t("user.toMyItems")}</Link>
@@ -660,28 +661,28 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
         <Gallery item={item} overlay={isOwner && item.status === "RESERVED" && item.deal ? <DealOverlay deal={item.deal} /> : null} />
         <div className="space-y-5">
           <div>
-            {item.free && <FreeBadge label={t("free.badge")} className="mb-3 text-2xl" />}
-            {!item.free && !isPricedKind(item.kind) && <KindTag kind="swap" className="mb-3 text-2xl">{plain(kindLabel("swap", lang))}</KindTag>}
+            {item.free && <FreeBadge label={t("free.badge")} className="mb-3 text-[1.05rem]" />}
+            {!item.free && !isPricedKind(item.kind) && <KindTag kind="swap" className="mb-3 text-[1.05rem]">{plain(kindLabel("swap", lang))}</KindTag>}
             {isPricedKind(item.kind) && (
-              <KindTag kind={item.kind} className="mb-3 max-w-full text-[2rem] sm:text-[2.6rem]">
+              <KindTag kind={item.kind} className="mb-3 max-w-full text-[1.6rem] sm:text-[2rem]">
                 <span className="truncate">{formatPrice(item, lang) ?? plain(kindLabel(item.kind, lang))}</span>
               </KindTag>
             )}
             <div className="text-sm text-stone-500">
-              <Link href={landingHref(item.category, "")} className="hover:text-stone-800 hover:underline">{categoryLabel(item.category, lang)}</Link>
+              <Link href={landingHref(item.category, "")} className="hover:text-stone-800 hover:underline">{plain(categoryLabel(item.category, lang))}</Link>
               {" · "}
-              <Link href={landingHref(item.category, item.city)} className="hover:text-stone-800 hover:underline">📍 {regionLabel(item.city, lang)}</Link>
+              <Link href={landingHref(item.category, item.city)} className="hover:text-stone-800 hover:underline">{regionLabel(item.city, lang)}</Link>
               {item.district && <span>, {districtLabel(item.city, item.district, lang)}</span>}
             </div>
             <div className="mt-1 flex items-start gap-3">
-              <h1 className="display min-w-0 flex-1 text-balance text-4xl sm:text-5xl">{text.title}</h1>
+              <h1 className="display min-w-0 flex-1 text-balance text-[1.75rem] sm:text-4xl">{text.title}</h1>
               {!isOwner && item.status === "ACTIVE" && <HeartButton itemId={item.id} variant="plain" className="shrink-0" />}
               {isOwner && item.status === "ACTIVE" && (
                 <span title={t("item.listedMark")} aria-label={t("item.listedMark")} className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-lg font-extrabold text-white">✓</span>
               )}
             </div>
             <div className="mt-1 text-sm text-stone-500">
-              {timeAgo(item.createdAt, lang)} · 👁 {item.views}
+              {timeAgo(item.createdAt, lang)} · <Icon name="eye" className="-mt-0.5 h-4 w-4" /> {item.views}
               {item.offersCount > 0 && ` · ${t("item.offersCount", { n: item.offersCount })}`}
             </div>
             <div className="mt-3">
@@ -743,26 +744,25 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
   );
 }
 
-/** Иккита супа: чапда — эълондаги буюм, ўнгда — сизникига жой. Босилса, буюм қўшиш ёки кириш саҳифаси очилади. */
+/** Алмашув: чапда — эълондаги буюм, ўнгда — сизникига жой. Босилса, буюм қўшиш ёки кириш саҳифаси очилади. */
 function SwapPads({ item, title, loggedIn }: { item: Item; title: string; loggedIn: boolean }) {
   const { t } = useI18n();
   return (
-    <div className="stage grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl px-3 pb-4 pt-5 text-center text-white">
-      <span className="flex min-w-0 flex-col items-center gap-3">
-        <span className="podium podium-sun flex w-32 justify-center pb-4">
-          <ItemPhoto item={item} className="h-[88px] w-[88px] overflow-hidden rounded-xl ring-4 ring-white" />
-        </span>
-        <span className="line-clamp-2 text-sm font-semibold leading-tight">{title}</span>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-[26px] bg-[linear-gradient(180deg,#8cc0de,#dfe8ed)] p-4 text-center sm:p-5">
+      <span className="min-w-0">
+        <ItemPhoto item={item} className="aspect-square w-full rounded-[18px]" />
+        <span className="mt-2.5 line-clamp-2 text-sm font-semibold leading-tight">{title}</span>
       </span>
-      <svg viewBox="0 0 24 24" className="h-9 w-9 text-sun" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M4 9.5A8 8 0 0 1 18.5 7M19 3v4.5h-4.5" />
-        <path d="M20 14.5A8 8 0 0 1 5.5 17M5 21v-4.5h4.5" />
+      <svg viewBox="0 0 24 24" className="-mt-8 h-8 w-8" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" />
       </svg>
-      <Link href={loggedIn ? "/items/new" : `/login?next=/items/${item.id}`} className="group flex min-w-0 flex-col items-center gap-3">
-        <span className="podium podium-sun flex w-32 justify-center pb-4">
-          <span className="flex h-[88px] w-[88px] items-center justify-center rounded-xl border-[3px] border-dashed border-white bg-stage text-5xl font-light leading-none transition group-hover:bg-brand">+</span>
+      <Link href={loggedIn ? "/items/new" : `/login?next=/items/${item.id}`} className="group min-w-0">
+        <span className="flex aspect-square w-full items-center justify-center rounded-[18px] bg-white/60 transition-colors group-hover:bg-white">
+          <svg viewBox="0 0 24 24" className="h-11 w-11" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" aria-hidden>
+            <path d="M12 4v16M4 12h16" />
+          </svg>
         </span>
-        <span className="text-sm font-semibold leading-tight">{t("item.yourItem")}</span>
+        <span className="mt-2.5 block text-sm font-semibold leading-tight">{t("item.yourItem")}</span>
       </Link>
     </div>
   );
@@ -775,8 +775,8 @@ function Similar({ id }: { id: string }) {
   if (!data?.length) return null;
   return (
     <section className="mt-10">
-      <h2 className="display mb-4 text-4xl">{t("item.similar")}</h2>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <h2 className="display mb-4 text-[1.75rem]">{t("item.similar")}</h2>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
         {data.map((i) => (
           <ItemCard key={i.id} item={i} />
         ))}
@@ -803,11 +803,11 @@ function AdminItemActions({ id, title, status, onDone }: { id: string; title: st
   }
   return status === "REMOVED" ? (
     <button className="btn-ghost !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.restoreItem(id))}>
-      🛡 {t("admin.restoreItem")}
+      {t("admin.restoreItem")}
     </button>
   ) : (
     <button className="btn-danger !py-1.5 text-sm" disabled={busy} onClick={() => run(() => api.admin.removeItem(id), t("admin.confirmRemove", { title }))}>
-      🛡 {t("admin.removeItem")}
+      {t("admin.removeItem")}
     </button>
   );
 }

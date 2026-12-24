@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Art } from "@/components/Art";
 import { Feed } from "@/components/Feed";
 import { plain } from "@/lib/art";
+import { CUTS } from "@/lib/cuts";
 import { freeHref, kindHref, landingHref } from "@/lib/links";
 import { alternates, currentLang, DEFAULT_OG_IMAGES, jsonLd, langUrl, serverApi, t } from "@/lib/seo";
 
@@ -80,29 +81,30 @@ export async function Landing(params: LandingParams) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd)} />
-      {/* Бош саҳифадаги студиянинг кичиги: супада шу бўлимнинг буюми. */}
-      <header className="bleed stage -mt-6 overflow-hidden text-white sm:-mt-8">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 pb-12 pt-4 sm:pb-16 sm:pt-6">
-          <nav aria-label="breadcrumb" className="col-span-2 mb-3 flex flex-wrap items-center gap-1.5 text-sm text-white">
+      {/* Кундузги осмон ва шу бўлимнинг буюми. */}
+      <header className="bleed daylight -mt-6 overflow-hidden sm:-mt-8">
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-4 sm:pb-20 sm:pt-6">
+          <nav aria-label="breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-sm">
             {crumbs.map((c, i) => (
               <span key={c.path} className="flex items-center gap-1.5">
                 {i > 0 && <span aria-hidden>›</span>}
                 {i < crumbs.length - 1 ? (
-                  <Link href={c.path} className="underline decoration-white/40 underline-offset-2 hover:decoration-white">{c.name}</Link>
+                  <Link href={c.path} className="underline decoration-ink/35 underline-offset-2 hover:decoration-ink">{c.name}</Link>
                 ) : (
                   <span className="font-semibold">{c.name}</span>
                 )}
               </span>
             ))}
           </nav>
-          <div className="min-w-0">
-            <h1 className="display text-balance text-[2.2rem] sm:text-6xl">{title}</h1>
-            <p className="mt-2.5 hidden max-w-2xl leading-relaxed text-white sm:block">{description}</p>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
+            <div className="min-w-0">
+              <h1 className="display text-balance text-[1.75rem] sm:text-5xl">{title}</h1>
+              <p className="mt-3 hidden max-w-2xl leading-relaxed text-ink/85 sm:block">{description}</p>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={CUTS[kind ?? (free ? "free" : category || "all")]} alt="" width={420} height={420} className="-mr-3 w-[136px] sm:w-[280px]" />
+            <p className="col-span-2 mt-3 text-[15px] leading-relaxed text-ink/85 sm:hidden">{description}</p>
           </div>
-          <span className="podium podium-sun flex w-[104px] justify-center self-end pb-2.5 sm:w-[210px] sm:pb-5">
-            <Art id={kind ?? (free ? "free" : category || "swap")} eager className="h-[92px] w-[92px] sm:h-[180px] sm:w-[180px]" />
-          </span>
-          <p className="col-span-2 mt-4 text-[15px] leading-relaxed text-white sm:hidden">{description}</p>
         </div>
       </header>
 
@@ -113,13 +115,13 @@ export async function Landing(params: LandingParams) {
       {/* Ички ҳаволалар: одамлар учун қулай, қидирув тизимлари эса бошқа саҳифаларни шу орқали топади. */}
       <section className="mt-12 grid gap-8 md:grid-cols-2">
         <div>
-          <h2 className="display mb-4 text-3xl">{t(lang, "seo.otherRegions")}</h2>
+          <h2 className="display mb-4 text-2xl">{t(lang, "seo.otherRegions")}</h2>
           <ul className="flex flex-wrap gap-2">
             {REGIONS.map((r) => (
               <li key={r}>
                 <Link
                   href={free ? freeHref(r) : landingHref(category, r)}
-                  className={`inline-block rounded-full px-3 py-1.5 text-sm ring-1 ${r === city ? "bg-ink font-semibold text-white ring-ink" : "bg-white ring-[#d5e0cc] hover:ring-brand"}`}
+                  className={`inline-block rounded-full px-3 py-1.5 text-sm ${r === city ? "bg-ink font-semibold text-white" : "bg-white hover:bg-pad"}`}
                 >
                   {regionLabel(r, lang)}
                 </Link>
@@ -128,12 +130,12 @@ export async function Landing(params: LandingParams) {
           </ul>
         </div>
         <div>
-          <h2 className="display mb-4 text-3xl">{t(lang, "seo.otherCategories")}</h2>
+          <h2 className="display mb-4 text-2xl">{t(lang, "seo.otherCategories")}</h2>
           <ul className="flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c.id !== category).map((c) => (
               <li key={c.id}>
-                <Link href={landingHref(c.id, city)} className="inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1.5 pr-3 text-sm ring-1 ring-[#d5e0cc] hover:ring-brand">
-                  <Art id={c.id} className="h-7 w-7" /> {catName(c.id, lang)}
+                <Link href={landingHref(c.id, city)} className="inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-3.5 text-sm hover:bg-pad">
+                  <Art id={c.id} className="h-8 w-8 rounded-full" /> {catName(c.id, lang)}
                 </Link>
               </li>
             ))}

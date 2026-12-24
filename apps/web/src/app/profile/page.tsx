@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { REGIONS, regionLabel } from "@obmen/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -87,7 +88,7 @@ export default function ProfilePage() {
           >
             <Avatar name={user.name} url={user.avatarUrl} size={72} />
             <span className="absolute -bottom-0.5 -right-0.5 grid h-7 w-7 place-items-center rounded-full border-2 border-white bg-brand text-sm text-white shadow group-hover:scale-110">
-              {photoBusy ? "…" : "📷"}
+              {photoBusy ? "…" : <Icon name="camera" className="h-4 w-4" />}
             </span>
           </button>
           <input

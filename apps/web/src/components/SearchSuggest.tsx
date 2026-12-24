@@ -113,7 +113,7 @@ export function SearchSuggest({
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={show && active >= 0 ? `${listId}-${active}` : undefined}
-        className="h-12 w-full rounded-xl bg-ground pl-4 pr-9 sm:pl-11 text-base outline-none ring-1 ring-inset ring-transparent transition placeholder:text-stone-500 focus:bg-white focus:ring-2 focus:ring-brand"
+        className="h-12 w-full rounded-[18px] bg-ground pl-4 pr-9 sm:pl-11 text-base outline-none ring-1 ring-inset ring-transparent transition placeholder:text-stone-500 focus:bg-white focus:ring-2 focus:ring-brand"
         placeholder={t("search.placeholder")}
         aria-label={t("search.placeholder")}
         value={value}
@@ -168,7 +168,7 @@ export function SearchSuggest({
             if (o.kind === "category") {
               return (
                 <li key={`c-${o.id}`} id={`${listId}-${idx}`} role="option" aria-selected={isActive} className={base} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}>
-                  <Art id={o.id} className="h-10 w-10 shrink-0" />
+                  <Art id={o.id} className="h-10 w-10 shrink-0 rounded-xl" />
                   <span className="min-w-0 flex-1 truncate font-medium">
                     <Highlight text={t(`cat.${o.id}` as TKey)} q={q} />
                   </span>
@@ -184,13 +184,13 @@ export function SearchSuggest({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={it.photo} alt="" className="h-10 w-10 shrink-0 rounded-xl bg-stone-100 object-cover" />
                   ) : (
-                    <Art id={it.category} className="h-10 w-10 shrink-0" />
+                    <Art id={it.category} className="h-10 w-10 shrink-0 rounded-xl" />
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-stone-700">
                       <Highlight text={it.title} q={q} />
                     </span>
-                    <span className="block truncate text-xs text-stone-400">📍 {regionLabel(it.city, lang)}</span>
+                    <span className="block truncate text-xs text-stone-400">{regionLabel(it.city, lang)}</span>
                   </span>
                 </li>
               );
@@ -205,7 +205,7 @@ export function SearchSuggest({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(o)}
               >
-                🔍 {t("search.all", { q })}
+                {t("search.all", { q })}
               </li>
             );
           })}

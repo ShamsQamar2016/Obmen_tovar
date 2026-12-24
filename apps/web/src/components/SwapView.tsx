@@ -28,8 +28,8 @@ function PickCard({ item, reason, on, onToggle }: { item: Item; reason?: string;
         </div>
         <div className="p-3">
           <div className="truncate font-semibold">{item.title}</div>
-          <div className="truncate text-xs text-stone-500">📍 {regionLabel(item.city, lang)} · {item.owner.name}</div>
-          {reason && <p className="mt-2 rounded-lg bg-violet-50 px-2 py-1.5 text-xs text-violet-800">✨ {reason}</p>}
+          <div className="truncate text-xs text-stone-500">{regionLabel(item.city, lang)} · {item.owner.name}</div>
+          {reason && <p className="mt-2 rounded-lg bg-violet-50 px-2 py-1.5 text-xs text-violet-800">{reason}</p>}
         </div>
       </button>
       <Link href={`/items/${item.id}`} target="_blank" className="block border-t border-stone-100 px-3 py-1.5 text-center text-xs text-stone-500 hover:bg-stone-50">
@@ -179,7 +179,7 @@ export function SwapView({ id }: { id: string }) {
             <div className="mb-6 rounded-2xl bg-emerald-50 p-4 text-emerald-900 ring-1 ring-emerald-200">
               {result.sent > 0 && <p className="font-semibold">{t("swap.sent", { n: String(result.sent) })}</p>}
               {result.failed.map((f) => (
-                <p key={f} className="mt-1 text-sm text-red-700">⚠️ {f}</p>
+                <p key={f} className="mt-1 text-sm text-red-700">{f}</p>
               ))}
               <Link href="/offers" className="mt-2 inline-block text-sm font-semibold text-emerald-800 underline">{t("swap.toOffers")} →</Link>
             </div>
@@ -191,7 +191,7 @@ export function SwapView({ id }: { id: string }) {
           </div>
 
           {aiState !== "off" && (
-            <section className="mb-8 rounded-3xl bg-gradient-to-br from-violet-50 to-white p-4 ring-1 ring-violet-100 sm:p-5">
+            <section className="mb-8 rounded-[22px] bg-violet-50 p-4 ring-1 ring-violet-100 sm:p-5">
               <h2 className="mb-3 text-lg font-bold">{t("swap.aiTitle")}</h2>
               {aiState === "loading" ? (
                 <div className="flex items-center gap-3 py-6 text-violet-800">
@@ -224,7 +224,7 @@ export function SwapView({ id }: { id: string }) {
                       }}
                       className="rounded-full bg-white px-3 py-1 text-sm text-violet-800 ring-1 ring-violet-200 hover:bg-violet-50"
                     >
-                      🔍 {idea}
+                      {idea}
                     </button>
                   ))}
                 </div>

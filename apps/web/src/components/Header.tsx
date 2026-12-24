@@ -19,7 +19,7 @@ export function LangSelect({ className = "" }: { className?: string }) {
   // Телефонда фақат глобус (жой тежаш учун), катта экранда тил номи ҳам кўринади. Устида шаффоф танлагич.
   return (
     <label
-      className={`relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink transition focus-within:outline-3 focus-within:outline-sky hover:bg-ground sm:ring-1 sm:ring-inset sm:ring-[#d5e0cc] ${className}`}
+      className={`relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink transition focus-within:outline-3 focus-within:outline-sky hover:bg-white/25 ${className}`}
       title={t("common.language")}
     >
       <svg viewBox="0 0 24 24" className="h-6 w-6 sm:h-5 sm:w-5" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
@@ -81,20 +81,18 @@ export function Header() {
     : [];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  // Тўлиқ оқ (шаффоф эмас): iPhone Safari тепадаги панелни шу ранг билан тўлдиради.
+  // Шаффоф эмас: iPhone Safari тепадаги панелни шу ранг билан тўлдиради. Бош саҳифада осмон шу рангдан бошланади.
   return (
     <>
-    <div aria-hidden="true" style={height != null ? { height } : undefined} className={height == null ? "h-[65px]" : undefined} />
-    <header ref={ref} className="fixed inset-x-0 top-0 z-20 border-b border-[#dfe8d8] bg-white pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <div aria-hidden="true" style={height != null ? { height } : undefined} className={height == null ? "h-16" : undefined} />
+    <header ref={ref} className="fixed inset-x-0 top-0 z-20 bg-sky-top pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-2">
         <Link href="/" className="mr-auto flex items-center gap-2">
-          <BrandMark size={36} className="shrink-0" />
-          <span className="display hidden whitespace-nowrap text-[1.55rem] min-[360px]:inline sm:text-[1.75rem]">
-            Almash<span className="text-brand">aman</span>
-          </span>
+          <BrandMark size={32} tile={false} color="#fff" className="-ml-1 shrink-0" />
+          <span className="display hidden whitespace-nowrap text-[1.25rem] text-white min-[360px]:inline sm:text-[1.4rem]">Almashaman</span>
         </Link>
         {user && (
-          <nav className="mr-1 hidden items-center gap-0.5 rounded-2xl border border-stone-200/80 bg-stone-100/70 p-1 shadow-inner shadow-stone-200/50 md:flex">
+          <nav className="mr-1 hidden items-center gap-0.5 md:flex">
             {links.map((l) => (
               <Link
                 key={l.href}
@@ -102,10 +100,10 @@ export function Header() {
                 aria-current={isActive(l.href) ? "page" : undefined}
                 title={l.label}
                 aria-label={l.iconOnly ? l.label : undefined}
-                className={`group relative flex items-center gap-2 whitespace-nowrap rounded-xl py-1.5 pl-1.5 text-sm font-semibold transition-all duration-200 ${l.iconOnly ? "pr-1.5" : "pr-3"} ${
+                className={`group relative flex items-center gap-2 whitespace-nowrap rounded-full py-1 pl-1 text-sm font-semibold transition-all duration-200 ${l.iconOnly ? "pr-1.5" : "pr-3"} ${
                   isActive(l.href)
-                    ? "bg-white text-stone-900 shadow-md shadow-emerald-900/10 ring-1 ring-stone-200/80"
-                    : "text-stone-600 hover:bg-white/70 hover:text-stone-900"
+                    ? "bg-white text-ink"
+                    : "text-ink hover:bg-white/35"
                 }`}
               >
                 <NavIcon name={l.icon} active={isActive(l.href)} />
@@ -121,7 +119,7 @@ export function Header() {
           title={t("fav.title")}
           aria-label={t("fav.title")}
           aria-current={pathname === "/favorites" ? "page" : undefined}
-          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-stone-100 ${pathname === "/favorites" ? "text-rose-500" : "text-stone-700"}`}
+          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-white/25 ${pathname === "/favorites" ? "text-white" : "text-ink"}`}
         >
           <HeartIcon filled={pathname === "/favorites"} className="h-6 w-6" />
           <NavCount n={favIds.size} floating />
@@ -143,7 +141,7 @@ export function Header() {
         )}
       </div>
       {user && (
-        <nav className="flex gap-0.5 border-t border-stone-100 px-1.5 py-1.5 md:hidden">
+        <nav className="flex gap-0.5 bg-white px-1.5 py-1.5 md:hidden">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -191,14 +189,12 @@ const ICON_PATHS: Record<IconName, string[]> = {
   shield: ["M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z", "m9 12 2 2 4-4"],
 };
 
-/** Йўналиш тугмаси белгиси: фаол бўлса — яшил градиентли «плитка». */
+/** Йўналиш тугмаси белгиси: фаол бўлса — тўқ доира. */
 function NavIcon({ name, active }: { name: IconName; active: boolean }) {
   return (
     <span
-      className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-200 ${
-        active
-          ? "bg-brand text-white"
-          : "bg-white text-stone-500 ring-1 ring-stone-200 group-hover:text-brand group-hover:ring-emerald-200"
+      className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-200 ${
+        active ? "bg-ink text-white" : "text-ink"
       }`}
     >
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -227,21 +223,18 @@ export function Footer() {
   const { t, lang } = useI18n();
   const channel = useTelegramChannel();
   return (
-    <footer className="mt-16 bg-ink text-white">
-      <div className="mx-auto max-w-6xl px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-10">
+    <footer className="mt-20 border-t border-line">
+      <div className="mx-auto max-w-6xl px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="flex items-center gap-3">
-              <BrandMark size={52} />
-              <span className="display text-5xl sm:text-6xl">Almashaman</span>
-            </span>
-            <p className="mt-2 text-lg text-white/85">{t("app.tagline")}</p>
+            <span className="display text-[2rem] sm:text-4xl">Almashaman</span>
+            <p className="mt-1.5 text-lg text-ink/75">{t("app.tagline")}</p>
           </div>
-          <Link href="/download" className="btn-sun self-start sm:self-auto">
-            {t("dl.navBig")}
+          <Link href="/download" className="btn-primary self-start sm:self-auto">
+            {plain(t("dl.navBig"))}
           </Link>
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/20 pt-5 text-[15px] text-white/85 [&_a:hover]:text-white [&_a]:underline-offset-4 [&_a:hover]:underline">
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] text-ink/75 [&_a:hover]:text-ink [&_a]:underline-offset-4 [&_a:hover]:underline">
           {channel && <Link href="/news">{t("news.title")}</Link>}
           <Link href="/contact">{plain(t("footer.contact"))}</Link>
           <Link href="/privacy">{PRIVACY[lang].title}</Link>

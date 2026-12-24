@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -29,7 +30,7 @@ export function OpenInApp() {
   if (!intent) return <div className="py-20 text-center text-stone-500">…</div>;
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-14 text-center">
-      <div className="text-6xl" aria-hidden>📱</div>
+      <Icon name="phone" className="mx-auto h-14 w-14" />
       <h1 className="text-xl font-bold">{t("openApp.title")}</h1>
       <a href={intent} className="btn-primary w-full py-3.5 text-base">{t("openApp.btn")}</a>
       <Link href={to} className="btn-ghost w-full py-3">{t("openApp.site")}</Link>
