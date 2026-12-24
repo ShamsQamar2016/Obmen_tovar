@@ -1,5 +1,6 @@
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
+import { useEffect, useRef } from "react";
 import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 import { Text } from "../components/Text";
@@ -8,6 +9,7 @@ import { AgeGate } from "../components/AgeGate";
 import { useApkUpdatePrompt } from "../lib/app-version";
 import { AuthProvider } from "../lib/auth";
 import { FavoritesProvider } from "../lib/favorites";
+import { tap } from "../lib/haptics";
 import { I18nProvider, useI18n } from "../lib/i18n";
 import { FONTS, colors } from "../lib/theme";
 import { useAutoUpdate } from "../lib/updates";
@@ -33,8 +35,20 @@ function UpdatingBanner() {
   );
 }
 
+/** Саҳифа алмашганда енгил титраш: тепадаги ва телефоннинг ўз «орқага» тугмаси ҳам сезилсин. */
+function useNavigationTap() {
+  const path = usePathname();
+  const last = useRef(path);
+  useEffect(() => {
+    if (last.current === path) return;
+    last.current = path;
+    tap();
+  }, [path]);
+}
+
 function AppStack() {
   const { t } = useI18n();
+  useNavigationTap();
   // Android экранни тўлиқ эгаллайди (edge-to-edge): ички саҳифаларнинг пастки қисми (масалан «Сақлаш»)
   // телефоннинг пастки тугмалари остида қолмасин. Пастки менюли экранлар буни менюнинг ўзида ҳисоблайди.
   const insets = useSafeAreaInsets();

@@ -99,6 +99,19 @@ const post = <T,>(path: string, body?: unknown) =>
   request<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 const patch = <T,>(path: string, body: unknown) => request<T>(path, { method: "PATCH", body: JSON.stringify(body) });
 
+let actionResult: (ok: boolean) => void = () => {};
+/** Одам бошлаган иш (таклиф, эълон, хабар…) битганда ёки хато берганда чақирилади: телефон титрайди (lib/haptics.ts). */
+export function onActionResult(fn: (ok: boolean) => void) {
+  actionResult = fn;
+}
+function act<T>(work: Promise<T>): Promise<T> {
+  work.then(
+    () => actionResult(true),
+    () => actionResult(false),
+  );
+  return work;
+}
+
 export interface ItemDetail extends Item {
   offersCount: number;
   tradesCount: number;
@@ -137,10 +150,10 @@ export const api = {
   config: () => request<{ telegramBot: string | null; telegramChannel?: string | null; devLogin: boolean; ai?: boolean }>("/config"),
   channelPosts: (before?: string | null) =>
     request<ChannelPostsPage>(`/channel/posts${before ? `?before=${encodeURIComponent(before)}` : ""}`),
-  hideChannelPost: (id: string) => request<void>(`/channel/posts/${id}`, { method: "DELETE" }),
+  hideChannelPost: (id: string) => act(request<void>(`/channel/posts/${id}`, { method: "DELETE" })),
   loginStart: () => post<LoginStart>("/auth/telegram/start"),
   /** Админга мурожаат (савол, муаммо, таклиф). */
-  feedback: (data: { kind: "QUESTION" | "PROBLEM" | "IDEA"; text: string; contact: string | null }) => post<{ ok: true }>("/feedback", data),
+  feedback: (data: { kind: "QUESTION" | "PROBLEM" | "IDEA"; text: string; contact: string | null }) => act(post<{ ok: true }>("/feedback", data)),
   /** Сайт орқали кириш (Google, почта) учун токен: сайт уни тасдиқлайди, илова loginStatus билан кутади. */
   appLoginStart: () => post<{ token: string; expiresAt: string }>("/auth/app/start"),
   loginStatus: (t: string) => request<LoginStatus>(`/auth/telegram/status?token=${encodeURIComponent(t)}`),
@@ -154,8 +167,8 @@ export const api = {
   favorites: () => request<Item[]>("/me/favorites"),
   searches: () => request<SavedSearch[]>("/me/searches"),
   saveSearch: (body: { q: string; category: string | null; cities: string[]; free: boolean; kind?: ItemKind | null }) =>
-    request<SavedSearch>("/me/searches", { method: "POST", body: JSON.stringify(body) }),
-  deleteSearch: (id: string) => request<void>(`/me/searches/${id}`, { method: "DELETE" }),
+    act(request<SavedSearch>("/me/searches", { method: "POST", body: JSON.stringify(body) })),
+  deleteSearch: (id: string) => act(request<void>(`/me/searches/${id}`, { method: "DELETE" })),
   favoriteIds: () => request<string[]>("/me/favorites/ids"),
   setFavorite: (id: string, on: boolean) =>
     request<{ favorite: boolean }>(`/items/${id}/favorite`, { method: on ? "PUT" : "DELETE" }),
@@ -174,9 +187,9 @@ export const api = {
     ),
   item: (id: string) => request<ItemDetail>(`/items/${id}`),
   similar: (id: string, limit = 12) => request<Item[]>(`/items/${id}/similar?limit=${limit}`),
-  createItem: (data: ItemInput) => post<Item>("/items", data),
-  updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => patch<Item>(`/items/${id}`, data),
-  deleteItem: (id: string) => request<void>(`/items/${id}`, { method: "DELETE" }),
+  createItem: (data: ItemInput) => act(post<Item>("/items", data)),
+  updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => act(patch<Item>(`/items/${id}`, data)),
+  deleteItem: (id: string) => act(request<void>(`/items/${id}`, { method: "DELETE" })),
 
   user: (id: string) =>
     request<{ user: UserPublic; bio: string | null; items: Item[]; tradesCount: number; rating: RatingSummary; reviews: Review[] }>(`/users/${id}`),
@@ -186,18 +199,18 @@ export const api = {
     request<Offer[]>(`/offers?box=${box}${item ? `&item=${item}` : ""}`),
   offer: (id: string) => request<Offer>(`/offers/${id}`),
   /** Архивни тозалаш: танланган ёпилган таклифлар фақат ўзининг рўйхатидан ўчади. */
-  hideOffers: (ids: string[]) => post<{ hidden: number }>("/offers/hide", { ids }),
+  hideOffers: (ids: string[]) => act(post<{ hidden: number }>("/offers/hide", { ids })),
   createOffer: (data: { targetItemId: string; offeredItemId: string | null; cashTopUp: number; message: string | null }) =>
-    post<Offer>("/offers", data),
-  offerAction: (id: string, action: "accept" | "reject" | "cancel" | "confirm") => post<Offer>(`/offers/${id}/${action}`),
+    act(post<Offer>("/offers", data)),
+  offerAction: (id: string, action: "accept" | "reject" | "cancel" | "confirm") => act(post<Offer>(`/offers/${id}/${action}`)),
   messages: (id: string, after?: string) =>
     request<Message[]>(`/offers/${id}/messages${after ? `?after=${encodeURIComponent(after)}` : ""}`),
-  sendMessage: (id: string, text: string) => post<Message>(`/offers/${id}/messages`, { text }),
-  review: (offerId: string, rating: number, text: string | null) => post<Review>(`/offers/${offerId}/review`, { rating, text }),
+  sendMessage: (id: string, text: string) => act(post<Message>(`/offers/${id}/messages`, { text })),
+  review: (offerId: string, rating: number, text: string | null) => act(post<Review>(`/offers/${offerId}/review`, { rating, text })),
 
   /** AI расмга қараб эълонни тўлдиради. */
-  aiDescribe: (photos: string[]) => post<AiDescribeResult>("/ai/describe", { photos }),
-  aiSwap: (itemId: string, cities: string[]) => post<{ picks: { item: Item; reason: string }[]; ideas: string[] }>("/ai/swap", { itemId, cities }),
+  aiDescribe: (photos: string[]) => act(post<AiDescribeResult>("/ai/describe", { photos })),
+  aiSwap: (itemId: string, cities: string[]) => act(post<{ picks: { item: Item; reason: string }[]; ideas: string[] }>("/ai/swap", { itemId, cities })),
 
   /** Телефондаги расмни серверга юклайди. */
   upload: async (file: { uri: string; name: string; type: string }) => {

@@ -16,6 +16,7 @@ import { Avatar, Button, DealOverlay, ErrorView, Field, ItemBadge, ItemPhoto, Lo
 import { api, WEB_URL, type ItemDetail } from "../../lib/api";
 import { HeartButton } from "../../lib/favorites";
 import { useAuth } from "../../lib/auth";
+import { tap } from "../../lib/haptics";
 import { useFocusLoad } from "../../lib/hooks";
 import { useI18n } from "../../lib/i18n";
 import { plain } from "../../lib/plain";
@@ -40,7 +41,11 @@ function Photos({ item }: { item: Item }) {
   if (!item.photos.length) return <ItemPhoto item={item} style={{ width: W, height: W * 0.75 }} />;
   return (
     <View>
-      <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / W))}>
+      <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(e) => {
+          const next = Math.round(e.nativeEvent.contentOffset.x / W);
+          if (next !== page) tap();
+          setPage(next);
+        }}>
         {item.photos.map((p, i) => (
           <Pressable key={p} onPress={() => setViewing(i)} accessibilityRole="imagebutton" accessibilityLabel={t("photo.open")}>
             <Image source={{ uri: p }} style={{ width: W, height: W * 0.85, backgroundColor: colors.pad }} resizeMode="contain" />

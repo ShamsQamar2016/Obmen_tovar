@@ -9,6 +9,7 @@ import { Display } from "../components/Display";
 import { Button } from "../components/ui";
 import { api } from "./api";
 import { useAuth } from "./auth";
+import { failure } from "./haptics";
 import { useI18n } from "./i18n";
 import { colors } from "./theme";
 
@@ -75,7 +76,10 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
       apply(on);
       api
         .setFavorite(id, on)
-        .catch(() => apply(!on))
+        .catch(() => {
+          failure();
+          apply(!on);
+        })
         .finally(() => busy.current.delete(id));
     },
     [user, ids],

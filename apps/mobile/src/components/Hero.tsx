@@ -3,16 +3,16 @@ import { memo } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
-import { Display } from "./Display";
 import { FILM_RATIO, Film } from "./Film";
 import { Pressable } from "./Pressable";
+import { ReliefTitle } from "./ReliefTitle";
 import { Fade } from "./Sky";
 import { Text } from "./Text";
 import { Button } from "./ui";
 
 /** Бош экран баннери: фотоаппарат, скрепка, қулоқчин ва велосипед тўхтамай, секин айланади. */
 export const Hero = memo(function Hero({ active, onGift }: { active: boolean; onGift: () => void }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 520);
   const film = w * FILM_RATIO;
@@ -26,10 +26,7 @@ export const Hero = memo(function Hero({ active, onGift }: { active: boolean; on
         <Fade stops={[[0, "#7cb6d9"], [0.5, "#b3d2e1"], [1, "#eff3f4"]]} />
       </View>
       <View style={{ paddingHorizontal: 16, paddingTop: 14, alignItems: "center", zIndex: 1 }}>
-        <Display accessibilityRole="header" size={Math.min(48, width * (lang === "oz" ? 0.093 : 0.1))} style={{ textAlign: "center" }}>
-          {/* «Меняйте вещь на вещь»: охирги сўз ёлғиз қолмасин. */}
-          {t("home.heroTitle").replace(" на ", " на\u00a0")}
-        </Display>
+        <ReliefTitle width={width} />
         {/* «...ёки бир-бирингизга совға қилинг»: текин буюмлар бўлимини очади. */}
         <Pressable onPress={onGift} accessibilityRole="link" hitSlop={10} style={{ marginTop: 8 }}>
           <Text style={{ color: colors.ink, fontSize: 16, textAlign: "center", textDecorationLine: "underline" }}>{t("home.heroGift")}</Text>

@@ -9,6 +9,7 @@ import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { channelUrl, useTelegramChannel } from "../lib/channel";
 import { useFocusLoad } from "../lib/hooks";
+import { tap } from "../lib/haptics";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 
@@ -174,6 +175,7 @@ export default function NewsScreen() {
         <RefreshControl
           refreshing={first.refreshing}
           onRefresh={() => {
+            tap();
             setMore([]);
             setNext(undefined);
             first.reload();

@@ -10,6 +10,7 @@ import { RequireAuth } from "../../components/RequireAuth";
 import { Button, Empty, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { tap } from "../../lib/haptics";
 import { useFocusLoad } from "../../lib/hooks";
 import { useI18n } from "../../lib/i18n";
 import { plain } from "../../lib/plain";
@@ -175,7 +176,16 @@ function Row({
         // Белгилаш режимида қатор босилса ҳеч нарса бўлмайди (таклиф очилмайди).
         onPress={select ? undefined : () => router.push(`/offers/${o.id}`)}
         // Бармоқ қўйиб юборилганда «босиш» ишламаслиги учун узоқ босиш доим ушланади.
-        onLongPress={onLongPress ?? (select ? () => {} : undefined)}
+        onLongPress={
+          onLongPress
+            ? () => {
+                tap();
+                onLongPress();
+              }
+            : select
+              ? () => {}
+              : undefined
+        }
         delayLongPress={700}
         accessibilityRole="button"
         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 }}

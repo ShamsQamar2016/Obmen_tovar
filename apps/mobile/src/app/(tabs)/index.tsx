@@ -14,6 +14,7 @@ import { SearchSuggest } from "../../components/SearchSuggest";
 import { ItemCard } from "../../components/ItemCard";
 import { Empty, ErrorView, s } from "../../components/ui";
 import { api, kv } from "../../lib/api";
+import { tap } from "../../lib/haptics";
 import { useTelegramChannel } from "../../lib/channel";
 import { useI18n } from "../../lib/i18n";
 import { plain } from "../../lib/plain";
@@ -252,6 +253,7 @@ export default function FeedScreen() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={() => {
+            tap();
             setRefreshing(true);
             void load(true);
           }}

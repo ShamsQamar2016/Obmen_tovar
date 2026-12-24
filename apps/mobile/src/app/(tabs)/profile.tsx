@@ -13,7 +13,7 @@ import { Sky } from "../../components/Sky";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
-import { hapticsEnabled, setHapticsEnabled } from "../../lib/haptics";
+import { failure, hapticsEnabled, setHapticsEnabled, success, tap } from "../../lib/haptics";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useI18n } from "../../lib/i18n";
@@ -129,8 +129,10 @@ function Profile() {
     try {
       const u = await api.updateMe({ name, city: city || null, phone: phone || null, showPhone, bio: bio || null, notifyTelegram: notify });
       setUser(u);
+      success();
       Alert.alert(t("profile.saved"));
     } catch (e) {
+      failure();
       Alert.alert(t("common.error"), e instanceof Error ? e.message : "");
     } finally {
       setSaving(false);
@@ -199,7 +201,10 @@ function Profile() {
             <Text style={{ fontWeight: "600", color: colors.text }}>{t("profile.showPhone")}</Text>
             <Text style={s.muted}>{t("profile.showPhoneHint")}</Text>
           </View>
-          <Switch value={showPhone} onValueChange={setShowPhone} trackColor={{ true: colors.brand }} />
+          <Switch value={showPhone} onValueChange={(on) => {
+            tap();
+            setShowPhone(on);
+          }} trackColor={{ true: colors.brand }} />
         </View>
         <Field label={t("profile.bio")} value={bio} onChangeText={setBio} multiline maxLength={500} />
         <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 12, marginBottom: 16 }]}>
@@ -207,7 +212,10 @@ function Profile() {
             <Text style={{ fontWeight: "600", color: colors.text }}>{t("profile.notify")}</Text>
             <Text style={s.muted}>{t("profile.notifyHint")}</Text>
           </View>
-          <Switch value={notify} onValueChange={setNotify} trackColor={{ true: colors.brand }} />
+          <Switch value={notify} onValueChange={(on) => {
+            tap();
+            setNotify(on);
+          }} trackColor={{ true: colors.brand }} />
         </View>
         <Button title={t("common.save")} onPress={save} loading={saving} />
         <Button
