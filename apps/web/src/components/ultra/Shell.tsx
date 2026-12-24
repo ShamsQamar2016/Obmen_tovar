@@ -34,7 +34,7 @@ export function UltraShell({ skin, children }: { skin: Skin; children: React.Rea
     : [];
   return (
     <div className={`u-${skin}`}>
-      <header className="bleed absolute left-0 top-0 z-30 w-screen pt-[env(safe-area-inset-top)] text-white" style={{ marginLeft: 0 }}>
+      <header className="bleed absolute left-0 top-0 z-30 w-screen pt-[env(safe-area-inset-top)] text-[#fff]" style={{ marginLeft: 0 }}>
         <div className="mx-auto flex h-[60px] max-w-6xl items-center gap-1 px-4 sm:h-[72px] sm:gap-2">
           <Link href={path} className="mr-auto flex items-center gap-2.5">
             <BrandMark size={30} tile={false} color="#fff" className="-ml-1" />
@@ -47,8 +47,8 @@ export function UltraShell({ skin, children }: { skin: Skin; children: React.Rea
               </Link>
             ))}
           </nav>
-          <LangSelect className="!text-white hover:!bg-white/15 sm:!ring-0" />
-          <Link href="/favorites" aria-label={t("fav.title")} className="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/15">
+          <LangSelect className="!text-[#fff] hover:!bg-[#fff]/15 sm:!ring-0" />
+          <Link href="/favorites" aria-label={t("fav.title")} className="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fff]/15">
             <HeartIcon filled={ids.size > 0} className="h-6 w-6" />
           </Link>
           {user ? (
@@ -56,7 +56,7 @@ export function UltraShell({ skin, children }: { skin: Skin; children: React.Rea
               <Avatar name={user.name} url={user.avatarUrl} size={34} />
             </Link>
           ) : (
-            <Link href="/login" className={`ml-1 flex h-10 items-center px-4 text-[15px] ${night ? "rounded-[4px] border border-white/35 hover:border-white" : "rounded-full bg-[#0c1a24] font-semibold hover:bg-[#0b6b3a]"}`}>
+            <Link href="/login" className={`ml-1 flex h-10 items-center px-4 text-[15px] ${night ? "rounded-[4px] border border-[#fff]/35 hover:border-[#fff]" : "rounded-full bg-[#0c1a24] font-semibold hover:bg-[#0b6b3a]"}`}>
               {t("nav.loginShort")}
             </Link>
           )}

@@ -18,11 +18,11 @@ function Story({ skin }: { skin: Skin }) {
   const night = skin === "night";
   const [story] = t("home.heroText").split(/(?<=[.。])\s*/);
   return (
-    <section className={`mt-20 overflow-hidden sm:mt-28 ${night ? "bleed" : "rounded-[32px]"} relative ${night ? "text-white" : "bg-[linear-gradient(180deg,#4d9ccd_0,#a5cde3_55%,#dfe8ed_100%)] text-ink"}`}>
+    <section className={`mt-20 overflow-hidden sm:mt-28 ${night ? "bleed" : "rounded-[32px]"} relative ${night ? "text-[#fff]" : "bg-[linear-gradient(180deg,#4d9ccd_0,#a5cde3_55%,#dfe8ed_100%)] text-ink"}`}>
       <div className={`mx-auto max-w-6xl lg:grid lg:grid-cols-2 lg:items-center ${night ? "px-4" : "px-5 sm:px-10"}`}>
         <div className="relative z-10 pt-14 lg:py-24">
           <h2 className="u-title text-[2.1rem] sm:text-5xl">{t("home.pathTitle")}</h2>
-          <p className={`mt-4 max-w-lg leading-relaxed sm:text-lg ${night ? "font-light text-white/90" : "text-ink/85"}`}>{story}</p>
+          <p className={`mt-4 max-w-lg leading-relaxed sm:text-lg ${night ? "font-light text-[#fff]/90" : "text-ink/85"}`}>{story}</p>
           <Link href={user ? `/users/${user.id}/chain` : "/login?next=/items/new"} className={`u-btn mt-7 ${night ? "u-btn-line" : "u-btn-main"}`}>
             {user ? t("home.chainSee") : t("home.chainStart")}
           </Link>
@@ -74,7 +74,7 @@ function Safety({ skin }: { skin: Skin }) {
       <ul className={`mt-6 grid gap-x-12 md:grid-cols-2 ${night ? "font-light text-stone-700" : "text-ink/85"}`}>
         {([1, 2, 3, 4] as const).map((n) => (
           <li key={n} className={`border-t py-4 leading-relaxed ${night ? "border-[#223135]" : "border-[#cfdbe2]"}`}>
-            {t(`safety.${n}`)}
+            {t(`safety.${n}`).replace(/\p{Extended_Pictographic}\s?/gu, "")}
           </li>
         ))}
       </ul>
