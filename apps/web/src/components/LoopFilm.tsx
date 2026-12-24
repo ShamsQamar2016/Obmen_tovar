@@ -23,9 +23,13 @@ export function LoopFilm({ name, poster, label, width, height, className = "" }:
     };
   }, []);
   return (
-    <video ref={ref} className={`film block w-full ${className}`} poster={poster} width={width} height={height} muted loop playsInline preload="metadata" role="img" aria-label={label}>
-      <source src={`/film/${name}.webm`} type="video/webm" />
-      <source src={`/film/${name}.mp4`} type="video/mp4" />
-    </video>
+    <div className={`film-stage film-${name} relative ${className}`}>
+      {/* Орқа фон видеонинг ўз рангларида бутун энга чўзилади: видеонинг чети кўринмайди. */}
+      <i aria-hidden />
+      <video ref={ref} className="film relative block w-full" poster={poster} width={width} height={height} muted loop playsInline preload="metadata" role="img" aria-label={label}>
+        <source src={`/film/${name}.webm`} type="video/webm" />
+        <source src={`/film/${name}.mp4`} type="video/mp4" />
+      </video>
+    </div>
   );
 }

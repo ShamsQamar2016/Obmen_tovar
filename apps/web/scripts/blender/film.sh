@@ -4,7 +4,7 @@ python3 - "$@" <<'P'
 import cv2,numpy as np,os,sys,shutil
 d,name,W,H,N,K=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:7]); O=f'out/f_{name}'; shutil.rmtree(O,ignore_errors=True); os.makedirs(O)
 dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
-c=[np.array(v,np.float32) for v in ((0xde,0xc0,0x8c),(0xe8,0xdc,0xc3),(0xf5,0xf2,0xec))] if name=='hero' else [np.array(v,np.float32) for v in ((0xe2,0xc9,0x9b),(0xe8,0xda,0xc0),(0xf0,0xec,0xe3))]
+c=[np.array(v,np.float32) for v in ((0xda,0xb7,0x7d),(0xe6,0xd8,0xbc),(0xf7,0xf5,0xf1))] if name=='hero' else [np.array(v,np.float32) for v in ((0xe2,0xc9,0x9b),(0xe8,0xda,0xc0),(0xf0,0xec,0xe3))]
 g=np.zeros((H,1,3),np.float32)
 for y in range(H):
     t=y/(H-1); g[y,0]=c[0]+(c[1]-c[0])*t/.55 if t<.55 else c[1]+(c[2]-c[1])*(t-.55)/.45
