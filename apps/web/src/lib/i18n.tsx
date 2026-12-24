@@ -1,8 +1,9 @@
 "use client";
 
-import { HTML_LANG, makeT, type Lang, type T } from "@obmen/shared";
+import { HTML_LANG, translate, type Lang, type T } from "@obmen/shared";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { setApiLang } from "./api";
+import { calm } from "./calm";
 import { LANG_COOKIE } from "./lang-cookie";
 
 interface I18n {
@@ -30,7 +31,7 @@ export function I18nProvider({ initialLang, children }: { initialLang: Lang; chi
     setLangState(l);
   }, []);
 
-  const value = useMemo(() => ({ lang, t: makeT(lang), setLang }), [lang, setLang]);
+  const value = useMemo(() => ({ lang, t: ((key, vars) => calm(translate(lang, key, vars))) as T, setLang }), [lang, setLang]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

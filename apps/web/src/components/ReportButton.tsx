@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { MAX_REPORT_TEXT, type TKey } from "@obmen/shared";
 import { useState } from "react";
 import { api, type ReportReason } from "@/lib/api";
@@ -59,7 +60,7 @@ export function ReportButton({
         onClick={() => setOpen(true)}
         className={small ? "text-xs text-stone-400 hover:text-red-600" : "text-sm text-stone-500 hover:text-red-600 hover:underline"}
       >
-        {small ? "🚩" : t("report.button")}
+        {small ? <Icon name="flag" className="h-4 w-4" /> : t("report.button")}
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 pb-[env(safe-area-inset-bottom)] sm:items-center sm:p-4" onClick={close}>

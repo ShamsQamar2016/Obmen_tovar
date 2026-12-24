@@ -124,12 +124,12 @@ export function HeartButton({ itemId, variant = "overlay", size, className = "" 
       className={`flex items-center justify-center transition active:scale-90 ${
         variant === "overlay"
           ? size === "small"
-            ? "h-7 w-7 rounded-full bg-white/80 backdrop-blur hover:bg-white"
+            ? "h-9 w-9 rounded-full bg-white/85 hover:bg-white"
             : "h-9 w-9 rounded-full bg-white/90 shadow-md shadow-black/10 backdrop-blur hover:bg-white"
           : "h-11 w-11 rounded-xl ring-1 ring-stone-200 hover:bg-stone-50"
       } ${on ? "text-rose-500" : "text-stone-700"} ${className}`}
     >
-      <HeartIcon filled={on} className={variant === "overlay" ? (size === "small" ? "h-4 w-4" : "h-5 w-5") : "h-6 w-6"} />
+      <HeartIcon filled={on} className={variant === "overlay" ? (size === "small" ? "h-[18px] w-[18px]" : "h-5 w-5") : "h-6 w-6"} />
     </button>
   );
 }

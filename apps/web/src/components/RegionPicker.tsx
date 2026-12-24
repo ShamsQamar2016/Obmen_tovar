@@ -64,7 +64,7 @@ export function RegionPicker({
         aria-controls={panelId}
         aria-label={t("profile.region")}
         onClick={() => setOpen((o) => !o)}
-        className={`flex h-12 w-full items-center gap-2 rounded-xl px-3.5 text-left text-[15px] font-medium outline-none transition ${
+        className={`flex h-12 w-full items-center gap-2 rounded-[18px] px-3.5 text-left text-[15px] font-medium outline-none transition ${
           value.length ? "bg-pad text-ink ring-2 ring-inset ring-brand" : "bg-ground text-ink hover:bg-pad"
         }`}
       >
@@ -100,7 +100,7 @@ export function RegionPicker({
                     <span className={opts.length ? "font-semibold" : ""}>{regionLabel(r, lang)}</span>
                   </label>
                   {opts.length > 0 && (
-                    <div className="mb-1 ml-4 border-l-2 border-emerald-100 pl-2">
+                    <div className="mb-1 ml-4 border-l-2 border-pad pl-2">
                       <label className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-sm hover:bg-stone-50">
                         <input type="checkbox" className="h-4 w-4 accent-brand" checked={!anyD} onChange={() => onChange(value, ds.filter((d) => !isDistrictOf(r, d)))} />
                         <span className="font-medium">{t("home.allDistricts")}</span>

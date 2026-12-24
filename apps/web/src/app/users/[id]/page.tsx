@@ -31,7 +31,7 @@ export default function UserPage() {
         <div className="flex-1">
           <h1 className="text-2xl font-bold">{user.name}</h1>
           <p className="text-sm text-stone-500">
-            {user.city && `📍 ${regionLabel(user.city, lang)} · `}
+            {user.city && `${regionLabel(user.city, lang)} · `}
             {t("item.memberSince", { date: formatDate(user.createdAt, lang) })}
           </p>
           <div className="mt-1.5">

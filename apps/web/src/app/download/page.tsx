@@ -39,7 +39,7 @@ export default async function DownloadPage() {
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-sm text-stone-500">🍏 {t(lang, "dl.ios")}</p>
+        <p className="mt-4 text-sm text-stone-500">{t(lang, "dl.ios")}</p>
       </div>
     </div>
   );

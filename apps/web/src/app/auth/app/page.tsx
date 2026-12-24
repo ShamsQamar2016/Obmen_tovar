@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
@@ -54,18 +55,18 @@ function AppLoginInner() {
   if (state === "done") {
     return (
       <div className="card mx-auto max-w-md p-6 text-center">
-        <div className="text-5xl">✅</div>
+        <Icon name="check" className="mx-auto h-12 w-12 text-brand" />
         <p className="mt-3 text-lg font-semibold text-stone-800">{t("appLogin.done")}</p>
-        <a href="obmentovar://" className="btn-primary mt-5">📱 {t("appLogin.openApp")}</a>
+        <a href="obmentovar://" className="btn-primary mt-5">{t("appLogin.openApp")}</a>
       </div>
     );
   }
   return (
     <div className="card mx-auto max-w-md p-6 text-center">
-      <div className="text-5xl">📱</div>
+      <Icon name="phone" className="mx-auto h-12 w-12" />
       <h1 className="mt-3 text-xl font-bold">{t("appLogin.title")}</h1>
       <p className="mt-2 text-stone-700">{t("appLogin.as", { name: user.name })}</p>
-      <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">⚠️ {t("appLogin.warn")}</p>
+      <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t("appLogin.warn")}</p>
       <button type="button" className="btn-primary mt-5 w-full" onClick={() => void confirm()} disabled={state === "busy"}>
         {state === "busy" ? <Spinner /> : t("appLogin.continue")}
       </button>

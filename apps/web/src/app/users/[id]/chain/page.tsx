@@ -58,7 +58,7 @@ export default function ChainPage() {
                   {t("chain.with", { name: l.partner.name })}
                 </Link>
                 {l.cash !== 0 && (
-                  <> · 💰 {t(l.cash > 0 ? "chain.gaveCash" : "chain.gotCash", { sum: formatSum(Math.abs(l.cash), lang) })}</>
+                  <> · {t(l.cash > 0 ? "chain.gaveCash" : "chain.gotCash", { sum: formatSum(Math.abs(l.cash), lang) })}</>
                 )}
                 {i > 0 && links[i - 1].got.id !== l.gave.id && (
                   <div className="mt-1 text-xs text-stone-400">{t("chain.otherItem", { title: l.gave.title })}</div>

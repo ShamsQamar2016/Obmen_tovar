@@ -6,10 +6,10 @@ import { useI18n } from "@/lib/i18n";
 export function SafetyTips({ compact = false }: { compact?: boolean }) {
   const { t } = useI18n();
   const tips = [
-    { icon: "📷", text: t("safety.1") },
-    { icon: "🤝", text: t("safety.2") },
-    { icon: "🛑", text: t("safety.3") },
-    { icon: "👨‍👩‍👦", text: t("safety.4") },
+    t("safety.1").replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, ""),
+    t("safety.2").replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, ""),
+    t("safety.3").replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, ""),
+    t("safety.4").replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, ""),
   ];
   if (compact) {
     return (
@@ -19,28 +19,19 @@ export function SafetyTips({ compact = false }: { compact?: boolean }) {
         </p>
         <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-amber-950/80">
           {tips.map((x) => (
-            <li key={x.icon} className="flex gap-2">
-              <span aria-hidden>{x.icon}</span>
-              <span>{x.text}</span>
-            </li>
+            <li key={x}>{x}</li>
           ))}
         </ul>
       </div>
     );
   }
   return (
-    <section className="mb-4">
-      <h2 className="display flex items-center gap-3 text-[1.75rem] sm:text-4xl">
-        <ShieldIcon className="h-9 w-9 text-brand sm:h-11 sm:w-11" />
-        {t("safety.title")}
-      </h2>
-      <ul className="mt-5 grid gap-x-10 border-t-2 border-ink md:grid-cols-2">
+    <section className="mt-20 sm:mt-28">
+      <h2 className="display text-[2rem] sm:text-5xl">{t("safety.title")}</h2>
+      <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
         {tips.map((x) => (
-          <li key={x.icon} className="flex gap-3.5 border-b border-[#cfdcc6] py-4 leading-relaxed">
-            <span className="text-2xl leading-none" aria-hidden>
-              {x.icon}
-            </span>
-            <span>{x.text}</span>
+          <li key={x} className="border-t border-line py-4 leading-relaxed text-ink/85">
+            {x}
           </li>
         ))}
       </ul>
