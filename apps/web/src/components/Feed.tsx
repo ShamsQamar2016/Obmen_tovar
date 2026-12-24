@@ -359,9 +359,15 @@ function CategoryTiles({
   onFree: () => void;
 }) {
   const { t } = useI18n();
+  const rail = useRef<HTMLDivElement>(null);
+  // Тоифа саҳифаси очилганда танланган тугма кўриниб турсин.
+  useEffect(() => {
+    const on = rail.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (on && rail.current) rail.current.scrollLeft = on.offsetLeft - (rail.current.clientWidth - on.offsetWidth) / 2;
+  }, []);
   const tiles = ["", "free", ...CATEGORIES.map((c) => c.id as string)];
   return (
-    <div className="no-bar -mx-4 mb-9 mt-5 overflow-x-auto px-4 py-1.5 lg:mx-0 lg:overflow-visible lg:px-0">
+    <div ref={rail} className="no-bar relative -mx-4 mb-9 mt-5 overflow-x-auto px-4 py-1.5 lg:mx-0 lg:overflow-visible lg:px-0">
       <div className="grid w-max grid-flow-col grid-rows-2 gap-2.5 lg:w-auto lg:grid-flow-row lg:grid-cols-8 lg:grid-rows-none lg:gap-3.5">
         {tiles.map((id, i) => {
           const isFree = id === "free";
