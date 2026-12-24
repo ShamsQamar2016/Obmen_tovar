@@ -46,8 +46,8 @@ describe("почта ва пароль билан рўйхатдан ўтиш", 
     const me = await t.app.inject({ method: "GET", url: "/me", headers: { authorization: `Bearer ${b.token}` } });
     expect(me.json().id).toBe(b.user.id);
 
-    await new Promise((r) => setTimeout(r, 50));
-    expect(mailer.sent).toHaveLength(1);
+    // Хат жавобдан кейин, фонда юборилади: белгиланган вақт эмас, хатнинг ўзи кутилади (секин компьютерда ҳам тўғри ишлайди).
+    await expect.poll(() => mailer.sent.length, { timeout: 3000 }).toBe(1);
     expect(mailer.sent[0].to).toBe("ali@example.com");
     expect(mailer.sent[0].text).toContain("https://obmen.example.uz/verify-email?token=");
 
@@ -107,7 +107,7 @@ describe("почта ва пароль билан кириш", () => {
 describe("паролни тиклаш", () => {
   it("почтага ҳавола боради, янги пароль қўйилади, эскиси ишламайди", async () => {
     await register();
-    await new Promise((r) => setTimeout(r, 50));
+    await expect.poll(() => mailer.sent.length, { timeout: 3000 }).toBe(1);
     mailer.clear();
     const f = await post("/auth/password/forgot", { email: "ali@example.com" });
     expect(f.json()).toMatchObject({ ok: true });
@@ -133,7 +133,7 @@ describe("паролни тиклаш", () => {
     expect(mailer.sent).toHaveLength(0);
 
     await register();
-    await new Promise((r) => setTimeout(r, 50));
+    await expect.poll(() => mailer.sent.length, { timeout: 3000 }).toBe(1);
     mailer.clear();
     for (let i = 0; i < 5; i++) await post("/auth/password/forgot", { email: "ali@example.com" });
     expect(mailer.sent).toHaveLength(3);
@@ -148,9 +148,8 @@ describe("паролни тиклаш", () => {
     await t.db.user.update({ where: { id }, data: { telegramId: 777n, notifyTelegram: false } });
     t.notifier.clear();
     await post("/auth/password/forgot", { email: "ali@example.com" });
-    await new Promise((r) => setTimeout(r, 50));
+    await expect.poll(() => t.notifier.events.some((e) => e.type === "password_reset"), { timeout: 3000 }).toBe(true);
     const ev = t.notifier.events.find((e) => e.type === "password_reset");
-    expect(ev).toBeTruthy();
     expect(ev!.type === "password_reset" && ev!.link).toMatch(/^https:\/\/obmen\.example\.uz\/reset-password\?token=/);
   });
 });
