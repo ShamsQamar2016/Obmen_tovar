@@ -191,7 +191,7 @@ export function SwapView({ id }: { id: string }) {
           </div>
 
           {aiState !== "off" && (
-            <section className="mb-8 rounded-3xl bg-gradient-to-br from-violet-50 to-white p-4 ring-1 ring-violet-100 sm:p-5">
+            <section className="mb-8 rounded-[22px] bg-violet-50 p-4 ring-1 ring-violet-100 sm:p-5">
               <h2 className="mb-3 text-lg font-bold">{t("swap.aiTitle")}</h2>
               {aiState === "loading" ? (
                 <div className="flex items-center gap-3 py-6 text-violet-800">
