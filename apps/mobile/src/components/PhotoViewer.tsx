@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Animated, Easing, FlatList, Modal, PanResponder, StatusBar, View, useWindowDimensions, type GestureResponderEvent } from "react-native";
 import { Text } from "./Text";
 import { Pressable } from "./Pressable";
