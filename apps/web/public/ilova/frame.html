@@ -2,6 +2,6 @@
 <style>html{background:#dfead6}body{margin:0;padding:16px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}iframe{border:0;border-radius:22px;background:#fff;box-shadow:0 10px 30px -10px rgba(5,60,15,.45)}</style><body><script>
 // ?w=390&h=844&f=/|guest|uz|0,/offers|demo|uz|0
 var q=new URLSearchParams(location.search),w=q.get("w")||390,h=q.get("h")||844;
-(q.get("f")||"/|guest|uz|0").split(",").forEach(function(s){var a=s.split("|"),i=document.createElement("iframe");i.name="almashaman:"+(a[1]||"guest")+":"+(a[2]||"");i.width=w;i.height=h;i.src="/ilova"+(a[0]==="/"?"":a[0]);document.body.appendChild(i);
+(q.get("f")||"/|guest|uz|0").split(",").forEach(function(s){var a=s.split("|"),i=document.createElement("iframe");i.name="almashaman:"+(a[1]||"guest")+":"+(a[2]||"");i.width=w;i.height=h;i.src="/ilova"+(a[0]==="/"?"":a[0]);document.body.appendChild(i);var k=0,z=setInterval(function(){var d=i.contentDocument;if(d&&d.head&&!d.getElementById('nsb')){var st=d.createElement('style');st.id='nsb';st.textContent='*{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}';d.head.appendChild(st)}if(++k>40)clearInterval(z)},100);
 if(+a[3])i.onload=function(){var n=0,t=setInterval(function(){var best=null;i.contentDocument.querySelectorAll("div").forEach(function(d){if(d.scrollHeight>d.clientHeight+80&&/auto|scroll/.test(getComputedStyle(d).overflowY)&&(!best||d.clientHeight>best.clientHeight))best=d});if(best&&best.scrollHeight>+a[3])best.scrollTop=+a[3];if(++n>16)clearInterval(t)},500)}});
 </script></body></html>
