@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/user/lab/bl_src')
+import sys; sys.path.insert(0,__import__('os').path.dirname(__file__))
 from scene import *; from obj2 import *
 W,H,SPP=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]); frames=eval(sys.argv[4]); N=int(sys.argv[5]); out=sys.argv[6]; os.makedirs(out,exist_ok=True)
 reset(); s=setup(W,H,SPP); s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'; world('studio.exr',.6,130); s.cycles.max_bounces=5
