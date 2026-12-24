@@ -118,8 +118,8 @@ export function PhotoViewer({ photos, index, title, onClose }: { photos: string[
         </div>
         {photos.length > 1 && !zoomed && (
           <>
-            <button type="button" onClick={() => go(-1)} className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25" aria-label="‹">‹</button>
-            <button type="button" onClick={() => go(1)} className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25" aria-label="›">›</button>
+            <button type="button" onClick={() => go(-1)} className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-2xl text-white hover:bg-black/65" aria-label="‹">‹</button>
+            <button type="button" onClick={() => go(1)} className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-2xl text-white hover:bg-black/65" aria-label="›">›</button>
           </>
         )}
       </div>
