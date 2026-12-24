@@ -55,7 +55,7 @@ function HowItWorks() {
     { img: villa, title: t("home.how3Title"), text: t("home.how3Text"), sky: "bg-[linear-gradient(180deg,#e2bd95,#f3eae0)]" },
   ];
   return (
-    <section className="mt-20 sm:mt-28">
+    <section id="how" className="mt-20 scroll-mt-20 sm:mt-28">
       <h2 className="display text-[2rem] sm:text-5xl">{t("home.howTitle")}</h2>
       <ol className="no-bar -mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:mt-9 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
         {steps.map((s, i) => (

@@ -84,7 +84,7 @@ export function Header() {
   // Шаффоф эмас: iPhone Safari тепадаги панелни шу ранг билан тўлдиради. Бош саҳифада осмон шу рангдан бошланади.
   return (
     <>
-    <div aria-hidden="true" style={height != null ? { height } : undefined} className={height == null ? "h-[65px]" : undefined} />
+    <div aria-hidden="true" style={height != null ? { height } : undefined} className={height == null ? "h-16" : undefined} />
     <header ref={ref} className="fixed inset-x-0 top-0 z-20 bg-sky-top pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-2">
         <Link href="/" className="mr-auto flex items-center gap-2">
