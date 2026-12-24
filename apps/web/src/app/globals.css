@@ -117,7 +117,7 @@ body {
   .relief-line img { position: absolute; left: -0.12em; top: -0.1375em; width: calc(100% + 0.46em); max-width: none; height: 1.64em; pointer-events: none; animation: relief-up .8s cubic-bezier(.2,.8,.2,1) calc(.1s + var(--i) * .12s) both; }
   /* Очилганда ҳарфлар устидан бир марта ёруғлик ўтади. */
   .relief-line::after {
-    content: attr(data-t); position: absolute; inset: 0; pointer-events: none; color: transparent;
+    content: attr(data-t); content: attr(data-t) / ""; position: absolute; inset: 0; pointer-events: none; color: transparent;
     background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .75) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
     -webkit-background-clip: text; background-clip: text;
     animation: relief-light 1.5s ease-in-out calc(.9s + var(--i) * .18s) both;
