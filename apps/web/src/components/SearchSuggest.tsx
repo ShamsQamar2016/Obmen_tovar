@@ -1,8 +1,9 @@
 "use client";
 
-import { categoryIcon, regionLabel, type TKey } from "@obmen/shared";
+import { regionLabel, type TKey } from "@obmen/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { Art } from "@/components/Art";
 import { api, type Suggestions } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
@@ -16,7 +17,7 @@ function Highlight({ text, q }: { text: string; q: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="bg-transparent font-bold text-stone-900">{text.slice(at, at + needle.length)}</mark>
+      <mark className="bg-transparent font-bold text-ink">{text.slice(at, at + needle.length)}</mark>
       {text.slice(at + needle.length)}
     </>
   );
@@ -102,14 +103,19 @@ export function SearchSuggest({
 
   return (
     <div ref={box} className={`relative min-w-0 flex-1 ${className}`}>
+      <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-brand" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden>
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m20 20-4.6-4.6" />
+      </svg>
       <input
         role="combobox"
         aria-expanded={show}
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={show && active >= 0 ? `${listId}-${active}` : undefined}
-        className="w-full rounded-xl px-3.5 py-2.5 pr-9 outline-none placeholder:text-stone-400 focus:bg-stone-50"
-        placeholder={t("home.searchPlaceholder")}
+        className="h-12 w-full rounded-xl bg-ground pl-11 pr-9 text-base outline-none ring-1 ring-inset ring-transparent transition placeholder:text-stone-500 focus:bg-white focus:ring-2 focus:ring-brand"
+        placeholder={t("search.placeholder")}
+        aria-label={t("search.placeholder")}
         value={value}
         onChange={(e) => {
           onChange(e.target.value);
@@ -162,7 +168,7 @@ export function SearchSuggest({
             if (o.kind === "category") {
               return (
                 <li key={`c-${o.id}`} id={`${listId}-${idx}`} role="option" aria-selected={isActive} className={base} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xl">{categoryIcon(o.id)}</span>
+                  <Art id={o.id} className="h-10 w-10 shrink-0" />
                   <span className="min-w-0 flex-1 truncate font-medium">
                     <Highlight text={t(`cat.${o.id}` as TKey)} q={q} />
                   </span>
@@ -178,7 +184,7 @@ export function SearchSuggest({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={it.photo} alt="" className="h-10 w-10 shrink-0 rounded-xl bg-stone-100 object-cover" />
                   ) : (
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xl">{categoryIcon(it.category)}</span>
+                    <Art id={it.category} className="h-10 w-10 shrink-0" />
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-stone-700">

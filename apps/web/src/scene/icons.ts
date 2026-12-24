@@ -37,21 +37,14 @@ export function phone(): Group {
 }
 
 export function tshirt(): Group {
-  const cloth = paint("#ff2f4e", 0.78);
+  const cloth = paint("#2f5bff", 0.78);
   const trim = paint("#ffffff", 0.7);
   const s = outline([[-0.3, 0.92], [-0.62, 0.8], [-0.9, 0.55], [-1.14, 0.18], [-1.02, 0.06], [-0.82, -0.02], [-0.72, 0.1], [-0.62, 0.22], [-0.6, -0.3], [-0.62, -0.95], [-0.4, -1.02], [0, -1.04], [0.4, -1.02], [0.62, -0.95], [0.6, -0.3], [0.62, 0.22], [0.72, 0.1], [0.82, -0.02], [1.02, 0.06], [1.14, 0.18], [0.9, 0.55], [0.62, 0.8], [0.3, 0.92], [0.18, 0.76], [0, 0.7], [-0.18, 0.76]]);
   const neck = Array.from({ length: 11 }, (_, i): Vec => {
     const a = Math.PI + (Math.PI * i) / 10;
     return [Math.cos(a) * 0.31, 0.93 + Math.sin(a) * 0.235, 0.13];
   });
-  const star = new Shape();
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? 0.13 : 0.29;
-    const a = Math.PI / 2 + (i * Math.PI) / 5;
-    if (i) star.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    else star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  return bake([slab(s, 0.42, 0.18, cloth, undefined, undefined, 12, 10), pipe(neck, 0.035, trim), slab(star, 0.06, 0.02, paint("#ffcf12", 0.6), [0, 0.08, 0.215]), rod([-1.09, 0.2, 0.08], [-0.86, 0.03, 0.08], 0.03, trim), rod([1.09, 0.2, 0.08], [0.86, 0.03, 0.08], 0.03, trim)], 2.1);
+  return bake([slab(s, 0.42, 0.12, cloth, undefined, undefined, 12, 10), pipe(neck, 0.035, trim), box(1.26, 0.15, 0.44, 0.02, trim, [0, 0.02, 0]), box(1.255, 0.15, 0.44, 0.02, paint("#ffcf12", 0.7), [0, -0.17, 0]), rod([-1.09, 0.2, 0.08], [-0.86, 0.03, 0.08], 0.03, trim), rod([1.09, 0.2, 0.08], [0.86, 0.03, 0.08], 0.03, trim)], 2.1);
 }
 
 export function sofa(): Group {
@@ -276,7 +269,7 @@ export function camera(): Group {
 export function tag(): Group {
   const y = gloss("#ffb600", 0.35);
   const w = gloss("#ffffff", 0.35);
-  const steel = chrome("#e9b63a");
+  const steel = new MeshStandardMaterial({ color: "#ffc93a", roughness: 0.3, metalness: 0.45 });
   const s = rounded([[-0.62, -1.0, 0.16], [0.62, -1.0, 0.16], [0.62, 0.42, 0.14], [0.22, 0.98, 0.14], [-0.22, 0.98, 0.14], [-0.62, 0.42, 0.14]]);
   const hole = new Shape();
   hole.absarc(0, 0.62, 0.13, 0, Math.PI * 2, true);
@@ -290,7 +283,7 @@ export function tag(): Group {
 /** Калит: «ижара». */
 export function key(): Group {
   const blue = gloss("#1e6bff", 0.25);
-  const steel = chrome("#f0c04a", 0.22);
+  const steel = new MeshStandardMaterial({ color: "#ffc93a", roughness: 0.28, metalness: 0.45 });
   const bow = new Shape();
   bow.absarc(0, 0, 0.56, 0, Math.PI * 2, false);
   const h = new Shape();

@@ -9,6 +9,9 @@ const API_URL = /^https?:\/\//.test(rawApi) ? rawApi : `https://${rawApi}`;
 /** Сайтнинг асосий (канон) манзили. Домен ўзгарса — Render'да SITE_URL ни алмаштириш кифоя. */
 export const SITE_URL = (process.env.SITE_URL || "https://almashaman.uz").trim().replace(/\/$/, "");
 
+/** Синов нусхаси (SITE_PREVIEW=1): қидирув тизимлари уни кўрсатмайди. Ҳақиқий сайтда бу ўзгарувчи йўқ. */
+export const PREVIEW = process.env.SITE_PREVIEW === "1";
+
 /** Тил: URL'даги ?lang= (middleware ўтказади) → cookie → ўзбекча (кирилл). */
 export async function currentLang(): Promise<Lang> {
   const fromUrl = (await headers()).get(LANG_HEADER);

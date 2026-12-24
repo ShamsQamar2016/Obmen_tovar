@@ -4,7 +4,7 @@ import { Footer, Header } from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
 import { FavoritesProvider } from "@/lib/favorites";
 import { I18nProvider } from "@/lib/i18n";
-import { currentLang, DEFAULT_OG_IMAGES, SITE_URL, t } from "@/lib/seo";
+import { currentLang, DEFAULT_OG_IMAGES, PREVIEW, SITE_URL, t } from "@/lib/seo";
 import { HTML_LANG } from "@obmen/shared";
 import "./globals.css";
 
@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: t(lang, "seo.homeTitle"), template: `%s | ${t(lang, "seo.brand")}` },
     description: t(lang, "seo.homeDescription"),
     applicationName: "Almashaman",
+    ...(PREVIEW ? { robots: { index: false, follow: false } } : {}),
     openGraph: { siteName: "Almashaman", type: "website", locale: HTML_LANG[lang].replace("-", "_"), images: DEFAULT_OG_IMAGES },
     twitter: { card: "summary_large_image" },
     // Қидирув тизимларида сайтни тасдиқлаш: Render → obmen-tovar-web → Environment'га берилган код қўйилади.
@@ -30,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // Телефон браузерларининг "тунги режими" сайт рангларини бузмаслиги учун: сайт фақат ёруғ.
 // viewport-fit=cover: iPhone Safari (iOS 26) саҳифани соат остигача чизади; сарлавҳа ўша жойни ҳам
 // ўз оқ фони билан қоплайди (env(safe-area-inset-*) ичкарига суради). Бошқа қурилмаларда ҳеч нарса ўзгармайди.
-export const viewport: Viewport = { themeColor: "#0d9511", colorScheme: "only light", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#0a8217", colorScheme: "only light", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await currentLang();

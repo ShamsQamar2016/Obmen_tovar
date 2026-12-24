@@ -29,24 +29,22 @@ export function SafetyTips({ compact = false }: { compact?: boolean }) {
     );
   }
   return (
-    <div className="flex h-full flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80">
-      <h3 className="flex items-center gap-2.5 text-lg font-semibold">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-orange-500 text-white shadow-sm shadow-orange-500/30">
-          <ShieldIcon className="h-5 w-5" />
-        </span>
+    <section className="mb-4">
+      <h2 className="display flex items-center gap-3 text-4xl sm:text-5xl">
+        <ShieldIcon className="h-9 w-9 text-brand sm:h-11 sm:w-11" />
         {t("safety.title")}
-      </h3>
-      <ul className="mt-4 space-y-3">
+      </h2>
+      <ul className="mt-5 grid gap-x-10 border-t-2 border-ink md:grid-cols-2">
         {tips.map((x) => (
-          <li key={x.icon} className="flex gap-3 text-sm leading-relaxed text-stone-700">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-base" aria-hidden>
+          <li key={x.icon} className="flex gap-3.5 border-b border-[#cfdcc6] py-4 leading-relaxed">
+            <span className="text-2xl leading-none" aria-hidden>
               {x.icon}
             </span>
-            <span className="pt-1">{x.text}</span>
+            <span>{x.text}</span>
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
