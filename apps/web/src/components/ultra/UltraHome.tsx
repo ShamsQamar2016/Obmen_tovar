@@ -18,7 +18,7 @@ function Story({ skin }: { skin: Skin }) {
   const night = skin === "night";
   const [story] = t("home.heroText").split(/(?<=[.。])\s*/);
   return (
-    <section className={`mt-20 overflow-hidden sm:mt-28 ${night ? "bleed" : "rounded-[32px]"} relative ${night ? "text-[#fff]" : "bg-[linear-gradient(180deg,#4d9ccd_0,#a5cde3_55%,#dfe8ed_100%)] text-ink"}`}>
+    <section id="story" className={`mt-20 overflow-hidden sm:mt-28 ${night ? "bleed" : "rounded-[32px]"} relative ${night ? "text-[#fff]" : "bg-[linear-gradient(180deg,#4d9ccd_0,#a5cde3_55%,#dfe8ed_100%)] text-ink"}`}>
       <div className={`mx-auto max-w-6xl lg:grid lg:grid-cols-2 lg:items-center ${night ? "px-4" : "px-5 sm:px-10"}`}>
         <div className="relative z-10 pt-14 lg:py-24">
           <h2 className="u-title text-[2.1rem] sm:text-5xl">{t("home.pathTitle")}</h2>
@@ -48,7 +48,7 @@ function Steps({ skin }: { skin: Skin }) {
   const { t } = useI18n();
   const night = skin === "night";
   return (
-    <section className="mt-20 sm:mt-28">
+    <section id="how" className="mt-20 sm:mt-28">
       <h2 className="u-title text-[2.1rem] sm:text-5xl">{t("home.howTitle")}</h2>
       <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
         {([1, 2, 3] as const).map((n) => (
