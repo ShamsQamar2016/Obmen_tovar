@@ -780,7 +780,7 @@ export const zh: Dict = {
   "offerForm.startHint": "点击按钮，选择您要用来交换的物品。",
   "photo.zoomHint": "双指张开或双击即可放大",
   "photo.open": "查看大图",
-  "photo.zoomHintWeb": "点击照片放大，然后用手指或鼠标移动查看",
+  "photo.zoomHintWeb": "点击照片放大，然后按住拖动查看",
   "item.kindSwap": "用于交换",
   "item.kindFree": "免费赠送",
   "tr.auto": "🌐 自动翻译（原文：{lang}）",
