@@ -122,15 +122,20 @@ export default function FeedScreen() {
     void load(true);
   }, [load]);
 
+  /** Бўлим танлангач рўйхат кўринсин: қидирув панелигача сурилади (баннер анча баланд). */
+  const list = useRef<FlatList<Item>>(null);
+  const heroH = useRef(500);
+  const toPanel = useCallback(() => list.current?.scrollToOffset({ offset: Math.max(0, heroH.current - 44), animated: true }), []);
+
   /** «...ёки бир-бирингизга совға қилинг»: текин буюмлар бўлимини очади. */
   const openGifts = useCallback(() => {
     setKind("");
     setCategory("");
     setFree(true);
-  }, []);
+    toPanel();
+  }, [toPanel]);
   // Баннер экрандан чиқиб кетса ёки бошқа бўлим очилса, 3D алмашув тўхтайди.
   const [heroSeen, setHeroSeen] = useState(true);
-  const heroH = useRef(500);
   const focused = useIsFocused();
 
   const header = (
@@ -140,9 +145,15 @@ export default function FeedScreen() {
       </View>
       {/* Қидирув панели баннернинг пастки четига чиқиб туради. */}
       <View style={feedStyle.panel}>
-        <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
+        <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => {
+            setQuery(v.trim());
+            if (v.trim()) toPanel();
+          }} onPickCategory={pickCategory} />
         <RegionPicker value={cities} onChange={pickCities} districts={districts} wide />
-        <KindTabs value={free ? "free" : kind} onChange={pickKind} />
+        <KindTabs value={free ? "free" : kind} onChange={(k) => {
+            pickKind(k);
+            toPanel();
+          }} />
       </View>
       <Text style={{ paddingHorizontal: 4, marginTop: 10, marginBottom: 12, color: colors.muted, fontSize: 13, lineHeight: 18 }}>{plain(t("alerts.tip"))}</Text>
       {channel && (
@@ -197,13 +208,13 @@ export default function FeedScreen() {
       )}
       {priced && !free && (
         <View style={{ marginBottom: 8 }}>
-          <Display size={34}>{t(kind === "rent" ? "rent.section" : "sale.section")}</Display>
+          <Display size={34}>{plain(t(kind === "rent" ? "rent.section" : "sale.section"))}</Display>
           <Text style={{ color: colors.muted, marginTop: 2 }}>{t(kind === "rent" ? "rent.sectionHint" : "sale.sectionHint")}</Text>
         </View>
       )}
       {free && (
         <View style={{ marginBottom: 8 }}>
-          <Display size={34}>{t("free.section")}</Display>
+          <Display size={34}>{plain(t("free.section"))}</Display>
           <Text style={{ color: colors.muted, marginTop: 2 }}>{t("free.sectionHint")}</Text>
         </View>
       )}
@@ -215,6 +226,7 @@ export default function FeedScreen() {
 
   return (
     <FlatList
+      ref={list}
       data={items}
       keyExtractor={(i) => i.id}
       numColumns={2}
