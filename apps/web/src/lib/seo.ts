@@ -60,7 +60,7 @@ export async function serverApi<T>(path: string, revalidate = 60, lang?: Lang): 
 export const t: typeof translate = (...args) => calm(translate(...args));
 
 /** Ҳавола юборилганда (Telegram, Facebook...) чиқадиган умумий расм. */
-export const DEFAULT_OG_IMAGES = [{ url: "/og-v3.jpg", width: 1200, height: 630, alt: "Almashaman" }];
+export const DEFAULT_OG_IMAGES = [{ url: "/og-v4.jpg", width: 1200, height: 630, alt: "Almashaman" }];
 
 /** Эълон тавсифидан қисқа матн (meta description учун). */
 export function snippet(text: string, max = 160): string {
