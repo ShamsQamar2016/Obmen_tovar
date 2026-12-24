@@ -8,8 +8,8 @@ import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 import { Avatar, Button, s } from "./ui";
 
-const GOLD = "#f59e0b";
-const GREY = "#d6d3d1";
+const GOLD = "#e0a800";
+const GREY = colors.padDeep;
 
 /** Юлдузчалар (фақат кўрсатиш), яримта қийматлар яхлитланади. */
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
@@ -37,8 +37,8 @@ export function RatingBadge({ rating }: { rating: RatingSummary }) {
 export function ReviewCard({ review, title }: { review: Review; title?: string }) {
   const { lang } = useI18n();
   return (
-    <View style={{ backgroundColor: "#f5f5f4", borderRadius: 12, padding: 12, gap: 6 }}>
-      {title ? <Text style={[s.muted, { fontSize: 11, fontWeight: "600" }]}>{title.toUpperCase()}</Text> : null}
+    <View style={{ backgroundColor: colors.bg, borderRadius: 12, padding: 12, gap: 6 }}>
+      {title ? <Text style={[s.muted, { fontSize: 11, fontWeight: "600" }]}>{title}</Text> : null}
       <Pressable onPress={() => router.push(`/users/${review.author.id}`)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Avatar name={review.author.name} url={review.author.avatarUrl} size={32} />
         <View style={{ flex: 1 }}>
@@ -49,7 +49,7 @@ export function ReviewCard({ review, title }: { review: Review; title?: string }
           </View>
         </View>
       </Pressable>
-      {review.text ? <Text style={{ color: "#44403c" }}>{review.text}</Text> : null}
+      {review.text ? <Text style={{ color: colors.body }}>{review.text}</Text> : null}
     </View>
   );
 }

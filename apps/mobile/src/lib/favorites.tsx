@@ -4,13 +4,14 @@ import { Modal, Text, View, type ViewStyle } from "react-native";
 import { Pressable } from "../components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
+import { Display } from "../components/Display";
 import { Button } from "../components/ui";
 import { api } from "./api";
 import { useAuth } from "./auth";
 import { useI18n } from "./i18n";
 import { colors } from "./theme";
 
-const HEART = "#f43f5e";
+const HEART = colors.clip;
 
 interface FavState {
   ids: Set<string>;
@@ -148,15 +149,15 @@ function FavLoginPrompt({ visible, onClose, onLogin }: { visible: boolean; onClo
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}>
+      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: "rgba(5,40,12,0.5)", justifyContent: "flex-end" }}>
         <Pressable onPress={() => {}} haptic={false} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36 + insets.bottom, alignItems: "center" }}>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t("fav.promptLater")} style={{ position: "absolute", right: 14, top: 12, padding: 6 }}>
             <Text style={{ fontSize: 24, color: colors.muted }}>×</Text>
           </Pressable>
-          <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#fff1f2", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+          <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
             <HeartIcon filled size={40} />
           </View>
-          <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text, textAlign: "center" }}>{t("fav.promptTitle")}</Text>
+          <Display size={28} style={{ textAlign: "center" }}>{t("fav.promptTitle")}</Display>
           <Text style={{ fontSize: 15, color: colors.muted, textAlign: "center", marginTop: 8, lineHeight: 21 }}>{t("fav.promptText")}</Text>
           <Button title={t("fav.promptLogin")} onPress={onLogin} style={{ alignSelf: "stretch", marginTop: 22 }} />
           <Button title={t("fav.promptLater")} variant="ghost" onPress={onClose} style={{ alignSelf: "stretch", marginTop: 8 }} />

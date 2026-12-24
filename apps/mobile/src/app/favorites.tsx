@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { FlatList, RefreshControl, Text, View } from "react-native";
 import { ItemCard } from "../components/ItemCard";
+import { Display } from "../components/Display";
 import { Button, Empty, ErrorView, Loading } from "../components/ui";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -47,10 +48,10 @@ export default function FavoritesScreen() {
   if (user) return <FavList />;
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: "#fff1f2", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+      <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
         <HeartIcon filled size={48} />
       </View>
-      <Text style={{ fontSize: 22, fontWeight: "800", color: colors.text, textAlign: "center" }}>{t("fav.promptTitle")}</Text>
+      <Display size={30} style={{ textAlign: "center" }}>{t("fav.promptTitle")}</Display>
       <Text style={{ fontSize: 15, color: colors.muted, textAlign: "center", marginTop: 8, lineHeight: 21 }}>{t("fav.promptText")}</Text>
       <Button title={t("fav.promptLogin")} onPress={() => router.push("/login")} style={{ alignSelf: "stretch", marginTop: 22 }} />
     </View>

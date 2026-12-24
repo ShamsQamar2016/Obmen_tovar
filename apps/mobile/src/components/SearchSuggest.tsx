@@ -1,11 +1,13 @@
-import { categoryIcon, regionLabel, type TKey } from "@obmen/shared";
+import { regionLabel, type TKey } from "@obmen/shared";
 import { router } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Image, Keyboard, Text, TextInput, View } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 import { Pressable } from "./Pressable";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
+import { Art } from "./Art";
 import { s } from "./ui";
 
 type Data = Awaited<ReturnType<typeof api.suggest>>;
@@ -68,11 +70,12 @@ export function SearchSuggest({
   };
   const show = !closed && !!q && !!data;
   const row = { flexDirection: "row" as const, alignItems: "center" as const, gap: 10, paddingHorizontal: 12, paddingVertical: 8 };
-  const thumb = { width: 40, height: 40, borderRadius: 10, backgroundColor: "#f5f5f4", alignItems: "center" as const, justifyContent: "center" as const };
+  const thumb = { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.pad, alignItems: "center" as const, justifyContent: "center" as const };
 
   return (
-    <View style={{ marginBottom: 12 }}>
-      <View>
+    <View style={{ marginBottom: 8 }}>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+       <View style={{ flex: 1 }}>
         <TextInput
           ref={input}
           value={value}
@@ -88,8 +91,8 @@ export function SearchSuggest({
           }}
           returnKeyType="search"
           placeholder={t("home.searchPlaceholder")}
-          placeholderTextColor="#a8a29e"
-          style={[s.input, { paddingRight: 40 }]}
+          placeholderTextColor={colors.faint}
+          style={[s.input, { height: 48, paddingRight: 40 }]}
         />
         {value ? (
           <Pressable
@@ -104,6 +107,21 @@ export function SearchSuggest({
             <Text style={{ fontSize: 20, color: colors.muted }}>×</Text>
           </Pressable>
         ) : null}
+       </View>
+        <Pressable
+          onPress={() => {
+            onSubmit(q);
+            close();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t("home.search")}
+          style={({ pressed }) => ({ width: 52, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? colors.brandDark : colors.brand })}
+        >
+          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.8} strokeLinecap="round">
+            <Circle cx={10.5} cy={10.5} r={6.5} />
+            <Path d="m20 20-4.6-4.6" />
+          </Svg>
+        </Pressable>
       </View>
       {show && (
         <View style={[s.card, { marginTop: 6, paddingVertical: 4, overflow: "hidden" }]}>
@@ -119,7 +137,7 @@ export function SearchSuggest({
               style={({ pressed }) => [row, pressed && { backgroundColor: colors.brandSoft }]}
             >
               <View style={thumb}>
-                <Text style={{ fontSize: 20 }}>{categoryIcon(id)}</Text>
+                <Art id={id} size={36} />
               </View>
               <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, color: colors.text, fontWeight: "600" }}>
                 <Highlight text={t(`cat.${id}` as TKey)} q={q} />
@@ -140,14 +158,14 @@ export function SearchSuggest({
                 <Image source={{ uri: it.photo }} style={thumb} />
               ) : (
                 <View style={thumb}>
-                  <Text style={{ fontSize: 20 }}>{categoryIcon(it.category)}</Text>
+                  <Art id={it.category} size={34} />
                 </View>
               )}
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ fontSize: 15, color: "#44403c" }}>
+                <Text numberOfLines={1} style={{ fontSize: 15, color: colors.body }}>
                   <Highlight text={it.title} q={q} />
                 </Text>
-                <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>📍 {regionLabel(it.city, lang)}</Text>
+                <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>{regionLabel(it.city, lang)}</Text>
               </View>
             </Pressable>
           ))}
@@ -158,7 +176,7 @@ export function SearchSuggest({
             }}
             style={({ pressed }) => [row, { borderTopWidth: 1, borderTopColor: colors.border }, pressed && { backgroundColor: colors.brandSoft }]}
           >
-            <Text style={{ color: colors.brandDark, fontWeight: "700", fontSize: 14 }}>🔍 {t("search.all", { q })}</Text>
+            <Text style={{ color: colors.brandDark, fontWeight: "700", fontSize: 14 }}>{t("search.all", { q })}</Text>
           </Pressable>
         </View>
       )}

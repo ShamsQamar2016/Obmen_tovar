@@ -6,7 +6,6 @@ import {
   MAX_PRICE,
   REGIONS,
   RENT_PERIODS,
-  categoryIcon,
   districtOptions,
   isFreeOnlyCategory,
   isPricedKind,
@@ -23,11 +22,14 @@ import * as ImagePicker from "expo-image-picker";
 import { shrinkPhoto } from "../lib/image";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Art } from "./Art";
+import { GalleryIcon } from "./Icons";
 import { Pressable } from "./Pressable";
 import { api, type AiDescribeResult, type ItemInput } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
-import { colors } from "../lib/theme";
+import { plain } from "../lib/motion";
+import { KIND_COLORS, colors } from "../lib/theme";
 import { Button, Chips, Field, s } from "./ui";
 
 export function ItemForm({
@@ -178,11 +180,11 @@ export function ItemForm({
           ) : (
             <>
               <Pressable onPress={() => void pick("camera")} accessibilityRole="button" style={({ pressed }) => [tile.box, pressed && tile.pressed]}>
-                <Text style={{ fontSize: 24 }}>📷</Text>
+                <Art id="camera" size={46} />
                 <Text style={[s.muted, { fontSize: 11 }]}>{t("form.camera")}</Text>
               </Pressable>
               <Pressable onPress={() => void pick("gallery")} accessibilityRole="button" style={({ pressed }) => [tile.box, pressed && tile.pressed]}>
-                <Text style={{ fontSize: 24 }}>🖼️</Text>
+                <GalleryIcon />
                 <Text style={[s.muted, { fontSize: 11 }]}>{t("form.gallery")}</Text>
               </Pressable>
             </>
@@ -209,7 +211,7 @@ export function ItemForm({
       )}
 
       <Field label={t("form.title")} value={title} onChangeText={setTitle} maxLength={100} placeholder={t("form.titlePlaceholder")} />
-      <Chips label={t("form.category")} value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c.id, label: `${c.icon} ${t(`cat.${c.id}`)}` }))} />
+      <Chips label={t("form.category")} value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c.id, label: t(`cat.${c.id}`), art: c.id }))} />
       <Chips label={t("form.region")} value={city} onChange={setCity} options={REGIONS.map((r) => ({ value: r, label: regionLabel(r, lang) }))} />
       {districts.length > 0 && (
         <Chips label={t("form.district")} value={district} onChange={setDistrict} options={districts.map((d) => ({ value: d.id, label: d.label }))} />
@@ -234,9 +236,10 @@ export function ItemForm({
               disabled={off}
               accessibilityRole="radio"
               accessibilityState={{ checked: on, disabled: off }}
-              style={[kindStyle.box, on && { borderColor: KIND_COLOR[k].border, backgroundColor: KIND_COLOR[k].bg, borderWidth: 2 }, off && { opacity: 0.4 }]}
+              style={[kindStyle.box, on && { borderColor: KIND_COLORS[k].bg, backgroundColor: KIND_COLORS[k].bg }, off && { opacity: 0.4 }]}
             >
-              <Text style={{ fontWeight: "700", fontSize: 14, color: on ? KIND_COLOR[k].text : colors.text }}>{t(KIND_LABEL[k])}</Text>
+              <Art id={k} size={40} />
+              <Text style={{ flexShrink: 1, fontWeight: "700", fontSize: 14, color: on ? KIND_COLORS[k].fg : colors.text }}>{plain(t(KIND_LABEL[k]))}</Text>
             </Pressable>
           );
         })}
@@ -272,34 +275,28 @@ export function ItemForm({
             accessibilityState={{ checked: negotiable }}
             style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}
           >
-            <View style={[kindStyle.check, negotiable && { backgroundColor: "#f59e0b", borderColor: "#f59e0b" }]}>
+            <View style={[kindStyle.check, negotiable && { backgroundColor: colors.brand, borderColor: colors.brand }]}>
               {negotiable && <Text style={{ color: "#fff", fontWeight: "900", fontSize: 15, lineHeight: 17 }}>✓</Text>}
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: "600", fontSize: 15, color: colors.text }}>{t("form.negotiable")}</Text>
-              <Text style={{ color: "#57534e", marginTop: 2, lineHeight: 19 }}>{t("form.negotiableHint")}</Text>
+              <Text style={{ color: colors.muted, marginTop: 2, lineHeight: 19 }}>{t("form.negotiableHint")}</Text>
             </View>
           </Pressable>
         </View>
       )}
-      <Button title={submitLabel} onPress={submit} loading={saving} disabled={uploading} style={{ marginTop: 4, backgroundColor: colors.brand }} />
+      <Button title={submitLabel} onPress={submit} loading={saving} disabled={uploading} variant="sun" style={{ marginTop: 6 }} />
     </View>
   );
 }
 
 const KIND_LABEL = { swap: "form.kindSwap", sale: "form.kindSale", rent: "form.kindRent", free: "form.kindFree" } as const;
 const KIND_HINT = { swap: "form.kindSwapHint", sale: "form.kindSaleHint", rent: "form.kindRentHint", free: "form.freeHint" } as const;
-const KIND_COLOR = {
-  swap: { border: colors.brand, bg: "#ecfdf5", text: colors.brand },
-  sale: { border: "#f59e0b", bg: "#fffbeb", text: "#92400e" },
-  rent: { border: "#0284c7", bg: "#f0f9ff", text: "#075985" },
-  free: { border: "#fb7185", bg: "#fff1f2", text: "#be123c" },
-} as const;
 
 const kindStyle = StyleSheet.create({
-  box: { flexBasis: "47%", flexGrow: 1, alignItems: "center", paddingVertical: 12, paddingHorizontal: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
-  pricePanel: { padding: 14, marginBottom: 14, borderRadius: 14, borderWidth: 1, borderColor: "#fcd34d", backgroundColor: "#fffbeb" },
-  check: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: "#a8a29e", backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginTop: 1 },
+  box: { flexBasis: "47%", flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
+  pricePanel: { padding: 14, marginBottom: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
+  check: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: colors.faint, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginTop: 1 },
 });
 
 /** AI таклифлари: сайтдаги мос эълонлар. Эълон очилса, орқага қайтганда форма сақланиб қолади. */
@@ -327,8 +324,8 @@ function MatchList({ title, items }: { title: string; items: Item[] }) {
             {i.photos[0] ? (
               <Image source={{ uri: i.photos[0] }} style={ai.thumb} />
             ) : (
-              <View style={[ai.thumb, { alignItems: "center", justifyContent: "center", backgroundColor: "#f5f5f4" }]}>
-                <Text style={{ fontSize: 22 }}>{categoryIcon(i.category)}</Text>
+              <View style={[ai.thumb, { alignItems: "center", justifyContent: "center", backgroundColor: colors.pad }]}>
+                <Art id={i.category} size={40} />
               </View>
             )}
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -343,16 +340,16 @@ function MatchList({ title, items }: { title: string; items: Item[] }) {
 }
 
 const tile = StyleSheet.create({
-  box: { width: 90, height: 90, borderRadius: 12, borderWidth: 2, borderStyle: "dashed", borderColor: "#d6d3d1", alignItems: "center", justifyContent: "center" },
+  box: { width: 90, height: 90, borderRadius: 12, borderWidth: 2, borderStyle: "dashed", borderColor: colors.padDeep, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   pressed: { borderColor: colors.brand, backgroundColor: colors.brandSoft },
 });
 
 const ai = StyleSheet.create({
-  panel: { marginBottom: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "#c7d2fe", backgroundColor: "#eef2ff" },
+  panel: { marginBottom: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.padDeep, backgroundColor: colors.brandSoft },
   btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, backgroundColor: colors.brand },
   btnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   error: { marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: "#fef2f2", color: "#b91c1c", fontSize: 13 },
-  heading: { fontSize: 14, fontWeight: "700", color: "#44403c" },
+  heading: { fontSize: 14, fontWeight: "700", color: colors.body },
   match: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
   thumb: { width: 48, height: 48, borderRadius: 10 },
 });

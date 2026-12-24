@@ -1,18 +1,23 @@
 import { CURRENCIES, ITEM_SORTS, REGIONS, type Currency, type Item, type ItemSort, type TKey } from "@obmen/shared";
-import { useCallback, useEffect, useState } from "react";
-import { router } from "expo-router";
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { router, useIsFocused } from "expo-router";
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Art } from "../../components/Art";
+import { Display } from "../../components/Display";
+import { Hero } from "../../components/Hero";
+import { Chevron } from "../../components/Icons";
 import { Pressable } from "../../components/Pressable";
 import { AlertButton } from "../../components/AlertButton";
 import { CategoryTiles } from "../../components/CategoryTiles";
 import { RegionPicker } from "../../components/RegionPicker";
 import { SearchSuggest } from "../../components/SearchSuggest";
 import { ItemCard } from "../../components/ItemCard";
-import { Empty, ErrorView } from "../../components/ui";
+import { Empty, ErrorView, s } from "../../components/ui";
 import { api, kv } from "../../lib/api";
 import { useTelegramChannel } from "../../lib/channel";
 import { useI18n } from "../../lib/i18n";
-import { colors } from "../../lib/theme";
+import { plain } from "../../lib/motion";
+import { KIND_COLORS, colors } from "../../lib/theme";
 
 const REGIONS_KEY = "obmen_regions";
 const DISTRICTS_KEY = "obmen_districts";
@@ -117,37 +122,49 @@ export default function FeedScreen() {
     void load(true);
   }, [load]);
 
+  /** «...ёки бир-бирингизга совға қилинг»: текин буюмлар бўлимини очади. */
+  const openGifts = useCallback(() => {
+    setKind("");
+    setCategory("");
+    setFree(true);
+  }, []);
+  // Баннер экрандан чиқиб кетса ёки бошқа бўлим очилса, 3D алмашув тўхтайди.
+  const [heroSeen, setHeroSeen] = useState(true);
+  const heroH = useRef(500);
+  const focused = useIsFocused();
+
   const header = (
-    <View style={{ paddingBottom: 8 }}>
-      <View style={{ backgroundColor: "#1e1b4b", borderRadius: 16, padding: 16, marginBottom: 12 }}>
-        <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>{t("home.heroShortTitle")}</Text>
-        <Text style={{ color: "#facc15", fontSize: 16, fontWeight: "700", marginTop: 2 }}>{t("home.heroGift")}</Text>
-        <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("home.heroShortText")}</Text>
-        {channel && (
-          <Pressable
-            onPress={() => router.push("/news")}
-            style={{ alignSelf: "flex-start", marginTop: 12, backgroundColor: "#0284c7", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }}
-          >
-            <Text style={{ color: "#fff", fontWeight: "700" }}>📢 {t("news.title")} ›</Text>
-          </Pressable>
-        )}
+    <View style={{ paddingBottom: 6 }}>
+      <View style={{ marginHorizontal: -12, marginTop: -12 }} onLayout={(e) => (heroH.current = e.nativeEvent.layout.height)}>
+        <Hero active={heroSeen && focused} onGift={openGifts} />
       </View>
-      <Text style={{ backgroundColor: "#fffbeb", borderColor: "#fde68a", borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8, color: "#78350f", fontSize: 13, lineHeight: 18 }}>
-        {t("alerts.tip")}
-      </Text>
-      <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
-      <RegionPicker value={cities} onChange={pickCities} districts={districts} />
-      <KindTabs value={free ? "free" : kind} onChange={pickKind} />
+      {/* Қидирув панели баннернинг пастки четига чиқиб туради. */}
+      <View style={feedStyle.panel}>
+        <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} />
+        <RegionPicker value={cities} onChange={pickCities} districts={districts} wide />
+        <KindTabs value={free ? "free" : kind} onChange={pickKind} />
+      </View>
+      <Text style={{ paddingHorizontal: 4, marginTop: 10, marginBottom: 12, color: colors.muted, fontSize: 13, lineHeight: 18 }}>{t("alerts.tip")}</Text>
+      {channel && (
+        <Pressable
+          onPress={() => router.push("/news")}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14, backgroundColor: pressed ? "#166ba6" : colors.telegram, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 })}
+        >
+          <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>{t("news.title")}</Text>
+          <Chevron color="#fff" />
+        </Pressable>
+      )}
       <CategoryTiles value={category} onChange={pickCategory} free={free} onFree={pickFree} />
       {priced && !free && (
-        <View style={{ backgroundColor: "#fff", borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 10, marginBottom: 10, gap: 8 }}>
+        <View style={[s.card, { padding: 10, marginBottom: 14, gap: 8 }]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <TextInput
               value={priceMin}
               onChangeText={setPriceMin}
               keyboardType="number-pad"
               placeholder={`${t("filter.price")}, ${t("filter.priceFrom")}`}
-              placeholderTextColor="#a8a29e"
+              placeholderTextColor={colors.faint}
               style={feedStyle.input}
             />
             <TextInput
@@ -155,7 +172,7 @@ export default function FeedScreen() {
               onChangeText={setPriceMax}
               keyboardType="number-pad"
               placeholder={t("filter.priceTo")}
-              placeholderTextColor="#a8a29e"
+              placeholderTextColor={colors.faint}
               style={feedStyle.input}
             />
             <Pressable
@@ -179,15 +196,15 @@ export default function FeedScreen() {
         </View>
       )}
       {priced && !free && (
-        <View style={{ marginBottom: 4 }}>
-          <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text }}>{t(kind === "rent" ? "rent.section" : "sale.section")}</Text>
-          <Text style={{ color: "#78716c", marginTop: 2 }}>{t(kind === "rent" ? "rent.sectionHint" : "sale.sectionHint")}</Text>
+        <View style={{ marginBottom: 8 }}>
+          <Display size={34}>{t(kind === "rent" ? "rent.section" : "sale.section")}</Display>
+          <Text style={{ color: colors.muted, marginTop: 2 }}>{t(kind === "rent" ? "rent.sectionHint" : "sale.sectionHint")}</Text>
         </View>
       )}
       {free && (
-        <View style={{ marginBottom: 4 }}>
-          <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text }}>{t("free.section")}</Text>
-          <Text style={{ color: "#78716c", marginTop: 2 }}>{t("free.sectionHint")}</Text>
+        <View style={{ marginBottom: 8 }}>
+          <Display size={34}>{t("free.section")}</Display>
+          <Text style={{ color: colors.muted, marginTop: 2 }}>{t("free.sectionHint")}</Text>
         </View>
       )}
       {!loading && (query || category || free || kind || cities.length > 0) ? <AlertButton q={query} category={category} cities={cities} free={free} kind={free ? "" : kind} /> : null}
@@ -205,6 +222,11 @@ export default function FeedScreen() {
       contentContainerStyle={{ padding: 12, gap: 10 }}
       ListHeaderComponent={header}
       keyboardShouldPersistTaps="handled"
+      scrollEventThrottle={100}
+      onScroll={(e) => {
+        const seen = e.nativeEvent.contentOffset.y < heroH.current * 0.7;
+        if (seen !== heroSeen) setHeroSeen(seen);
+      }}
       renderItem={({ item }) => (
         <View style={{ flex: 1, maxWidth: "50%" }}>
           <ItemCard item={item} />
@@ -227,45 +249,54 @@ export default function FeedScreen() {
   );
 }
 
-/** Эълон тури бўйича бўлимлар (OLX'даги каби): барчаси, алмашув, сотув, ижара, текин. */
+/** Эълон тури бўйича бўлимлар: барчаси, алмашув, сотув, ижара, текин. Ҳар бирининг ўз ранги ва 3D белгиси бор. */
 function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | "swap" | "sale" | "rent" | "free") => void }) {
   const { t } = useI18n();
   const tabs = [
-    { id: "", label: t("kind.all") },
-    { id: "swap", label: t("tab.swap") },
-    { id: "sale", label: t("tab.sale") },
-    { id: "rent", label: t("tab.rent") },
-    { id: "free", label: t("tab.free") },
+    { id: "", art: "other", label: t("kind.all") },
+    { id: "swap", art: "swap", label: t("tab.swap") },
+    { id: "sale", art: "sale", label: t("tab.sale") },
+    { id: "rent", art: "rent", label: t("tab.rent") },
+    { id: "free", art: "free", label: t("tab.free") },
   ] as const;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }} style={{ marginBottom: 8 }}>
-      {tabs.map((tab) => (
-        <Chip key={tab.id || "all"} on={value === tab.id} label={tab.label} onPress={() => onChange(tab.id)} dark />
-      ))}
-    </ScrollView>
+    <View accessibilityRole="tablist" style={{ flexDirection: "row", gap: 2 }}>
+      {tabs.map((tab) => {
+        const on = value === tab.id;
+        const c = tab.id ? KIND_COLORS[tab.id] : { bg: colors.ink, fg: "#fff" };
+        return (
+          <Pressable
+            key={tab.id || "all"}
+            onPress={() => onChange(tab.id)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            style={{ flexGrow: 1, flexShrink: 1, flexBasis: "auto", minWidth: 0, alignItems: "center", gap: 3, borderRadius: 12, paddingTop: 6, paddingBottom: 7, paddingHorizontal: 2, backgroundColor: on ? c.bg : "transparent" }}
+          >
+            <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#fff" : "transparent" }}>
+              <Art id={tab.art} size={37} />
+            </View>
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ color: on ? c.fg : colors.text, fontWeight: "700", fontSize: 12.5, letterSpacing: -0.2 }}>{plain(tab.label)}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
-function Chip({ on, label, onPress, dark }: { on: boolean; label: string; onPress: () => void; dark?: boolean }) {
+function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      style={{
-        borderRadius: 999,
-        paddingHorizontal: dark ? 14 : 11,
-        paddingVertical: dark ? 8 : 6,
-        borderWidth: 1,
-        borderColor: on ? (dark ? "#1c1917" : colors.brand) : colors.border,
-        backgroundColor: on ? (dark ? "#1c1917" : colors.brand) : "#fff",
-      }}
+      style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: on ? colors.brand : colors.border, backgroundColor: on ? colors.brand : "#fff" }}
     >
-      <Text style={{ color: on ? "#fff" : colors.text, fontWeight: dark ? "700" : "500", fontSize: dark ? 14 : 13 }}>{label}</Text>
+      <Text style={{ color: on ? "#fff" : colors.text, fontWeight: on ? "700" : "500", fontSize: 13 }}>{label}</Text>
     </Pressable>
   );
 }
 
-const feedStyle = {
-  input: { flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: colors.text, backgroundColor: "#fafaf9" },
-} as const;
+const feedStyle = StyleSheet.create({
+  input: { flex: 1, borderWidth: 1, borderColor: colors.borderDeep, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: colors.text, backgroundColor: "#fff" },
+  panel: { marginTop: -30, marginHorizontal: -2, padding: 10, borderRadius: 18, backgroundColor: "#fff", boxShadow: "0 8px 22px -8px rgba(5, 60, 15, 0.35)" },
+});

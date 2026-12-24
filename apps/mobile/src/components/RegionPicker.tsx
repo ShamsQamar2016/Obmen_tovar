@@ -5,6 +5,7 @@ import { Pressable } from "./Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
+import { Display } from "./Display";
 import { Button } from "./ui";
 
 function Check({ on }: { on: boolean }) {
@@ -15,7 +16,7 @@ function Check({ on }: { on: boolean }) {
         height: 22,
         borderRadius: 6,
         borderWidth: 2,
-        borderColor: on ? colors.brand : "#d6d3d1",
+        borderColor: on ? colors.brand : colors.borderDeep,
         backgroundColor: on ? colors.brand : "#fff",
         alignItems: "center",
         justifyContent: "center",
@@ -34,10 +35,13 @@ export function RegionPicker({
   value,
   onChange,
   districts,
+  wide,
 }: {
   value: string[];
   onChange: (v: string[], districts: string[]) => void;
   districts?: string[];
+  /** Қидирув панелида: бутун энига. */
+  wide?: boolean;
 }) {
   const { t, lang } = useI18n();
   const insets = useSafeAreaInsets();
@@ -79,24 +83,25 @@ export function RegionPicker({
         style={{
           flexDirection: "row",
           alignItems: "center",
-          alignSelf: "flex-start",
+          alignSelf: wide ? "stretch" : "flex-start",
+          justifyContent: "space-between",
           gap: 6,
           paddingHorizontal: 14,
-          paddingVertical: 9,
-          borderRadius: 999,
-          marginBottom: 12,
-          backgroundColor: value.length ? colors.brandSoft : "#f5f5f4",
+          minHeight: 44,
+          borderRadius: 12,
+          marginBottom: wide ? 8 : 12,
+          backgroundColor: value.length ? colors.brandSoft : "#fff",
           borderWidth: 1,
-          borderColor: value.length ? colors.brand : "#e7e5e4",
+          borderColor: value.length ? colors.brand : colors.borderDeep,
         }}
       >
-        <Text style={{ fontWeight: "600", color: value.length ? colors.brandDark : colors.text }}>{label}</Text>
+        <Text numberOfLines={1} style={{ flexShrink: 1, fontWeight: "600", color: value.length ? colors.brandDark : colors.text }}>{label}</Text>
         <Text style={{ color: colors.muted, fontSize: 11 }}>▼</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={apply} statusBarTranslucent>
-        <Pressable onPress={apply} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}>
+        <Pressable onPress={apply} style={{ flex: 1, backgroundColor: "rgba(5,40,12,0.5)", justifyContent: "flex-end" }}>
           <Pressable onPress={() => {}} haptic={false} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 20 + insets.bottom, maxHeight: "88%" }}>
-            <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text }}>{t("profile.region")}</Text>
+            <Display size={26}>{t("profile.region")}</Display>
             <Text style={{ color: colors.muted, marginTop: 4, marginBottom: 8 }}>{t("home.regionsHint")}</Text>
             <Pressable
               onPress={() => {

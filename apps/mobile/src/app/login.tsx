@@ -2,7 +2,9 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Linking, ScrollView, Text, View } from "react-native";
 import { Pressable } from "../components/Pressable";
-import { BrandMark } from "../components/BrandTitle";
+import { Art, Podium } from "../components/Art";
+import { Display } from "../components/Display";
+import { Stage } from "../components/Stage";
 import { Button, Field, LangPicker, s } from "../components/ui";
 import { WEB_URL, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -95,11 +97,13 @@ export default function LoginScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 24, alignItems: "stretch" }} keyboardShouldPersistTaps="handled">
-      <View style={{ alignItems: "center", marginBottom: 20 }}>
-        <BrandMark size={64} />
-        <Text style={[s.h1, { marginTop: 8 }]}>Almashaman</Text>
-        <Text style={[s.muted, { textAlign: "center", marginTop: 6, fontSize: 15 }]}>{t("login.text")}</Text>
-      </View>
+      <Stage style={{ alignItems: "center", margin: -24, marginBottom: 24, paddingHorizontal: 24, paddingTop: 26, paddingBottom: 24 }}>
+        <Podium width={150} sun>
+          <Art id="swap" size={112} />
+        </Podium>
+        <Display size={40} color="#fff" style={{ marginTop: 14 }}>Almashaman</Display>
+        <Text style={{ color: "#fff", textAlign: "center", marginTop: 4, fontSize: 15, lineHeight: 21 }}>{t("login.text")}</Text>
+      </Stage>
 
       {cfg?.telegramBot ? (
         <Button
@@ -122,7 +126,7 @@ export default function LoginScreen() {
       )}
 
       <Button
-        title={waiting === "web" ? t("login.waiting") : `🌐 ${t("login.web")}`}
+        title={waiting === "web" ? t("login.waiting") : t("login.web")}
         variant="ghost"
         onPress={web}
         disabled={!!waiting}

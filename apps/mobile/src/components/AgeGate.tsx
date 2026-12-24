@@ -5,6 +5,7 @@ import { api, WEB_URL } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
+import { Display } from "./Display";
 import { Button } from "./ui";
 
 /** Платформа 16 ёшдан катталар учун: кирган, лекин ҳали тасдиқламаган фойдаланувчидан бир марта сўралади. */
@@ -28,15 +29,15 @@ export function AgeGate() {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => {}}>
-      <View style={{ flex: 1, backgroundColor: "rgba(28,25,23,0.6)", justifyContent: "center", padding: 20 }}>
+      <View style={{ flex: 1, backgroundColor: "rgba(5,40,12,0.65)", justifyContent: "center", padding: 20 }}>
         <View style={{ backgroundColor: colors.card, borderRadius: 18, padding: 20, gap: 12 }}>
-          <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text }}>🔞 {t("age.title")}</Text>
+          <Display size={27}>{t("age.title")}</Display>
           <Text style={{ color: colors.text, lineHeight: 21 }}>{t("age.text")}</Text>
           <Pressable
             onPress={() => setChecked((c) => !c)}
             accessibilityRole="checkbox"
             accessibilityState={{ checked }}
-            style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", backgroundColor: colors.brandSoft, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: "#a7f3d0" }}
+            style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", backgroundColor: colors.brandSoft, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.padDeep }}
           >
             <View
               style={{

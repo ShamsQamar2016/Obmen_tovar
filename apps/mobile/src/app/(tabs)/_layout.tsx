@@ -7,7 +7,7 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { HeartIcon, useFavorites } from "../../lib/favorites";
 import { useI18n } from "../../lib/i18n";
-import { colors } from "../../lib/theme";
+import { DISPLAY_FONT, colors } from "../../lib/theme";
 import { BrandTitle } from "../../components/BrandTitle";
 import { TabBar } from "../../components/TabBar";
 
@@ -41,7 +41,7 @@ function FavButton() {
     >
       <HeartIcon filled={false} size={24} />
       {ids.size > 0 && (
-        <View style={{ position: "absolute", top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: "#f43f5e", alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#fff" }}>
+        <View style={{ position: "absolute", top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.clip, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#fff" }}>
           <Text style={{ color: "#fff", fontSize: 10, fontWeight: "800" }}>{ids.size > 99 ? "99+" : ids.size}</Text>
         </View>
       )}
@@ -71,7 +71,9 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         tabBarActiveTintColor: colors.brand,
-        headerTitleStyle: { fontWeight: "700" },
+        headerStyle: { backgroundColor: "#fff" },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontFamily: DISPLAY_FONT, fontSize: 25, color: colors.text },
         sceneStyle: { backgroundColor: colors.bg },
         headerRight: () => (
           <View style={{ flexDirection: "row", alignItems: "center" }}>

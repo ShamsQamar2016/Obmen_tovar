@@ -31,13 +31,13 @@ export default function UserScreen() {
       <View style={{ alignItems: "center", gap: 6 }}>
         <Avatar name={user.name} url={user.avatarUrl} size={80} />
         <Text style={s.h1}>{user.name}</Text>
-        <Text style={s.muted}>{user.city ? `📍 ${regionLabel(user.city, lang)} · ` : ""}{t("item.memberSince", { date: formatDate(user.createdAt, lang) })}</Text>
+        <Text style={s.muted}>{user.city ? `${regionLabel(user.city, lang)} · ` : ""}{t("item.memberSince", { date: formatDate(user.createdAt, lang) })}</Text>
         <RatingBadge rating={rating} />
-        {bio ? <Text style={{ textAlign: "center", color: "#44403c" }}>{bio}</Text> : null}
+        {bio ? <Text style={{ textAlign: "center", color: colors.body }}>{bio}</Text> : null}
       </View>
 
       <View style={[s.card, { padding: 14 }]}>
-        <Text style={s.h2}>📎 {isMe ? t("chain.mine") : t("chain.of", { name: user.name })}</Text>
+        <Text style={s.h2}>{isMe ? t("chain.mine") : t("chain.of", { name: user.name })}</Text>
         <Text style={[s.muted, { marginBottom: 12 }]}>{t("chain.subtitle", { n: chain.length })}</Text>
         {chain.length === 0 ? (
           <Text style={s.muted}>{isMe ? t("chain.emptyMine") : t("chain.emptyOther")}</Text>
@@ -46,22 +46,22 @@ export default function UserScreen() {
             <Pressable onPress={() => router.push(`/items/${chain[0].gave.id}`)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <ItemPhoto item={chain[0].gave} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: 3, borderColor: colors.brandSoft }} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.brand, fontSize: 11, fontWeight: "700" }}>{t("chain.start").toUpperCase()}</Text>
+                <Text style={{ color: colors.brand, fontSize: 12, fontWeight: "700" }}>{t("chain.start")}</Text>
                 <Text style={{ fontWeight: "600", color: colors.text }}>{chain[0].gave.title}</Text>
               </View>
             </Pressable>
             {chain.map((l, i) => (
               <View key={l.tradeId}>
-                <View style={{ marginLeft: 27, borderLeftWidth: 2, borderStyle: "dashed", borderColor: "#f3b4ae", paddingLeft: 16, paddingVertical: 8 }}>
+                <View style={{ marginLeft: 27, borderLeftWidth: 2, borderStyle: "dashed", borderColor: colors.clip, paddingLeft: 16, paddingVertical: 8 }}>
                   <Text style={[s.muted, { fontSize: 12 }]}>
                     {t("chain.step", { n: i + 1 })} · {formatDate(l.date, lang)} · {t("chain.with", { name: l.partner.name })}
-                    {l.cash ? ` · 💰 ${t(l.cash > 0 ? "chain.gaveCash" : "chain.gotCash", { sum: formatSum(Math.abs(l.cash), lang) })}` : ""}
+                    {l.cash ? ` · ${t(l.cash > 0 ? "chain.gaveCash" : "chain.gotCash", { sum: formatSum(Math.abs(l.cash), lang) })}` : ""}
                   </Text>
                 </View>
                 <Pressable onPress={() => router.push(`/items/${l.got.id}`)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                  <ItemPhoto item={l.got} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: i === chain.length - 1 ? 3 : 0, borderColor: "#6ee7b7" }} />
+                  <ItemPhoto item={l.got} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: i === chain.length - 1 ? 3 : 0, borderColor: colors.sun }} />
                   <View style={{ flex: 1 }}>
-                    {i === chain.length - 1 && <Text style={{ color: colors.green, fontSize: 11, fontWeight: "700" }}>{t("chain.now").toUpperCase()}</Text>}
+                    {i === chain.length - 1 && <Text style={{ color: colors.green, fontSize: 12, fontWeight: "700" }}>{t("chain.now")}</Text>}
                     <Text style={{ fontWeight: "600", color: colors.text }}>{l.got.title}</Text>
                   </View>
                 </Pressable>

@@ -49,8 +49,8 @@ function HiddenItem({ item, onActivated }: { item: Item; onActivated: (i: Item) 
         accessibilityLabel={t("my.activateAsk")}
         style={({ pressed }) => ({ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: pressed ? "rgba(0,0,0,0.05)" : "transparent" })}
       >
-        {/* Ёзув расмнинг (4:3) қоқ ўртасида. */}
-        <View style={{ width: "100%", aspectRatio: 4 / 3, alignItems: "center", justifyContent: "center", padding: 6 }}>
+        {/* Ёзув расмнинг қоқ ўртасида. */}
+        <View style={{ width: "100%", aspectRatio: 1, alignItems: "center", justifyContent: "center", padding: 6 }}>
           <View style={{ backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, elevation: 2 }}>
             <Text style={{ fontSize: 12, fontWeight: "700", color: colors.text, textAlign: "center" }}>{t("my.hiddenTap")}</Text>
           </View>
@@ -97,8 +97,8 @@ function DeleteButton({ item, onDeleted }: { item: Item; onDeleted: (id: string)
         paddingVertical: 9,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: "#fecaca",
-        backgroundColor: pressed ? "#fee2e2" : "#fff5f5",
+        borderColor: "#f3cfcb",
+        backgroundColor: pressed ? "#ffe8e6" : "#fff",
         opacity: busy ? 0.5 : 1,
       })}
     >
@@ -150,12 +150,12 @@ function MyItems() {
                       paddingVertical: 10,
                       borderRadius: 12,
                       borderWidth: 1,
-                      borderColor: on ? colors.brand : "#a7f3d0",
-                      backgroundColor: on ? colors.brand : "#ecfdf5",
+                      borderColor: on ? colors.brand : colors.border,
+                      backgroundColor: on ? colors.brand : "#fff",
                       transform: [{ scale: pressed ? 0.95 : 1 }],
                     })}
                   >
-                    <Text style={{ fontWeight: "700", fontSize: 14, color: on ? "#fff" : colors.brandDark }}>
+                    <Text style={{ fontWeight: "700", fontSize: 14, color: on ? "#fff" : colors.text }}>
                       {label(id)} ({n})
                     </Text>
                   </Pressable>
@@ -185,7 +185,7 @@ function MyItems() {
       )}
       ListEmptyComponent={
         <Empty title={t("my.emptyTitle")} text={t("my.emptyText")}>
-          <Button title={`＋ ${t("nav.addItem")}`} onPress={() => router.push("/new")} />
+          <Button variant="sun" title={`＋ ${t("nav.addItem")}`} onPress={() => router.push("/new")} />
         </Empty>
       }
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.brand} />}

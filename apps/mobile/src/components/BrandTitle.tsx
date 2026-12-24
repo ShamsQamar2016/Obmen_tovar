@@ -2,7 +2,7 @@ import { BRAND_CLIP } from "@obmen/shared";
 import { useId } from "react";
 import { Text, View } from "react-native";
 import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
-import { colors } from "../lib/theme";
+import { DISPLAY_FONT, colors } from "../lib/theme";
 
 /**
  * Брендимиз — икки учи айланма ўққа айланган скрепка (сайтдаги шакл).
@@ -35,8 +35,8 @@ export function BrandMark({ size = 28, tile = true, color = BRAND_CLIP.green }: 
 export function BrandTitle() {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }} accessibilityRole="header" accessibilityLabel="Almashaman">
-      <BrandMark size={28} />
-      <Text style={{ fontSize: 19, fontWeight: "800", color: colors.text }}>
+      <BrandMark size={32} />
+      <Text style={{ fontFamily: DISPLAY_FONT, fontSize: 26, lineHeight: 30, color: colors.text }}>
         Almash<Text style={{ color: colors.brand }}>aman</Text>
       </Text>
     </View>

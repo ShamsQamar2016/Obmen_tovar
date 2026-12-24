@@ -5,7 +5,10 @@ import * as ImagePicker from "expo-image-picker";
 import * as Updates from "expo-updates";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, Switch, Text, View } from "react-native";
+import { Display } from "../../components/Display";
+import { CameraIcon, MenuRow } from "../../components/Icons";
 import { Pressable } from "../../components/Pressable";
+import { Stage } from "../../components/Stage";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
@@ -79,8 +82,8 @@ function Profile() {
 
   function photoMenu() {
     Alert.alert(t("profile.changePhoto"), "", [
-      { text: `📷 ${t("form.camera")}`, onPress: () => void changePhoto("camera") },
-      { text: `🖼 ${t("form.gallery")}`, onPress: () => void changePhoto("gallery") },
+      { text: t("form.camera"), onPress: () => void changePhoto("camera") },
+      { text: t("form.gallery"), onPress: () => void changePhoto("gallery") },
       ...(user?.avatarUrl ? [{ text: t("profile.removePhoto"), style: "destructive" as const, onPress: () => void changePhoto("remove") }] : []),
       { text: t("common.no"), style: "cancel" as const },
     ]);
@@ -135,7 +138,7 @@ function Profile() {
   return (
     <KeyboardSafe>
       <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 }}>
+        <Stage style={{ flexDirection: "row", alignItems: "center", gap: 14, margin: -16, marginBottom: 16, paddingHorizontal: 16, paddingVertical: 20 }}>
           <Pressable onPress={photoMenu} disabled={photoBusy} hitSlop={6} accessibilityLabel={t("profile.changePhoto")}>
             <Avatar name={user.name} url={user.avatarUrl} size={72} />
             <View
@@ -148,29 +151,31 @@ function Profile() {
                 borderRadius: 14,
                 borderWidth: 2,
                 borderColor: "#fff",
-                backgroundColor: colors.brand,
+                backgroundColor: colors.sun,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              {photoBusy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={{ fontSize: 13 }}>📷</Text>}
+              {photoBusy ? <ActivityIndicator size="small" color={colors.ink} /> : <CameraIcon />}
             </View>
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={s.h1}>{user.name}</Text>
-            <Text style={s.muted}>
+            <Display size={32} color="#fff" numberOfLines={2}>{user.name}</Display>
+            <Text style={{ color: "rgba(255,255,255,0.9)", fontSize: 13 }}>
               {user.telegramLinked ? `${t("profile.tgLinked")}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
             </Text>
             <Pressable onPress={photoMenu} disabled={photoBusy} hitSlop={6} style={{ marginTop: 4 }}>
-              <Text style={{ color: colors.brand, fontWeight: "600" }}>{t("profile.changePhoto")}</Text>
+              <Text style={{ color: colors.sun, fontWeight: "700" }}>{t("profile.changePhoto")}</Text>
             </Pressable>
           </View>
+        </Stage>
+        <View style={[s.card, { marginBottom: 20, overflow: "hidden" }]}>
+          <MenuRow icon="chain" label={t("chain.mine")} onPress={() => router.push(`/users/${user.id}`)} first />
+          <MenuRow icon="heart" label={t("fav.title")} onPress={() => router.push("/favorites")} />
+          <MenuRow icon="bell" label={t("alerts.myLink")} onPress={() => router.push("/searches")} />
+          {channel && <MenuRow icon="news" label={t("news.title")} onPress={() => router.push("/news")} />}
+          <MenuRow icon="chat" label={t("footer.contact")} onPress={() => router.push("/contact")} />
         </View>
-        <Button title={`📎 ${t("chain.mine")}`} variant="ghost" onPress={() => router.push(`/users/${user.id}`)} style={{ marginBottom: 10 }} />
-        <Button title={`♡ ${t("fav.title")}`} variant="ghost" onPress={() => router.push("/favorites")} style={{ marginBottom: 10 }} />
-        <Button title={t("alerts.myLink")} variant="ghost" onPress={() => router.push("/searches")} style={{ marginBottom: 10 }} />
-        {channel && <Button title={`📢 ${t("news.title")}`} variant="ghost" onPress={() => router.push("/news")} style={{ marginBottom: 10 }} />}
-        <Button title={t("footer.contact")} variant="ghost" onPress={() => router.push("/contact")} style={{ marginBottom: 20 }} />
         <LangPicker style={{ marginBottom: 14 }} />
         <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 12, marginBottom: 16 }]}>
           <Text style={{ flex: 1, fontWeight: "600", color: colors.text }}>{t("profile.haptics")}</Text>

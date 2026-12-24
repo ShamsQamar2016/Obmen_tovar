@@ -1,6 +1,7 @@
 import { formatDate, tgTextParts, type ChannelPost, type TextPart } from "@obmen/shared";
 import { useState } from "react";
 import { Alert, FlatList, Image, Linking, RefreshControl, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Display } from "../components/Display";
 import { Pressable } from "../components/Pressable";
 import { Button, Empty, ErrorView, Loading } from "../components/ui";
 import { api } from "../lib/api";
@@ -10,7 +11,7 @@ import { useFocusLoad } from "../lib/hooks";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 
-const SKY = "#0284c7";
+const SKY = colors.telegram;
 
 function Part({ p }: { p: TextPart }) {
   const style = {
@@ -38,7 +39,7 @@ function Photos({ photos, width }: { photos: string[]; width: number }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / width))}
-        style={{ borderRadius: 12, backgroundColor: "#f5f5f4" }}
+        style={{ borderRadius: 12, backgroundColor: colors.pad }}
       >
         {photos.map((src) => (
           <Image key={src} source={{ uri: src }} style={{ width, height: width }} resizeMode="contain" />
@@ -60,7 +61,7 @@ function PostCard({ post, onHide }: { post: ChannelPost; onHide?: () => void }) 
   const { width } = useWindowDimensions();
   const parts = tgTextParts(post.text, post.entities);
   return (
-    <View style={{ backgroundColor: "#fff", borderRadius: 16, padding: 12, borderWidth: 1, borderColor: colors.border }}>
+    <View style={{ backgroundColor: "#fff", borderRadius: 16, padding: 12, borderWidth: 1, borderBottomWidth: 2, borderColor: colors.border, borderBottomColor: colors.borderDeep }}>
       <Photos photos={post.photos} width={width - 24 - 24 - 2} />
       {parts.length > 0 && (
         <Text style={{ fontSize: 15, lineHeight: 22, color: colors.text }}>
@@ -70,7 +71,7 @@ function PostCard({ post, onHide }: { post: ChannelPost; onHide?: () => void }) 
         </Text>
       )}
       {post.media && (
-        <Text style={{ marginTop: 8, backgroundColor: "#f0f9ff", color: "#075985", padding: 10, borderRadius: 10, overflow: "hidden" }}>{t("news.mediaHint")}</Text>
+        <Text style={{ marginTop: 8, backgroundColor: colors.blueSoft, color: colors.blue, padding: 10, borderRadius: 10, overflow: "hidden" }}>{t("news.mediaHint")}</Text>
       )}
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
         <Text style={{ color: colors.muted, fontSize: 13 }}>
@@ -144,7 +145,7 @@ export default function NewsScreen() {
 
   const header = (
     <View style={{ backgroundColor: SKY, borderRadius: 16, padding: 16, marginBottom: 2 }}>
-      <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>📢 {t("news.title")}</Text>
+      <Display size={32} color="#fff">{t("news.title")}</Display>
       <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("news.subtitle")}</Text>
       {channel && (
         <Pressable

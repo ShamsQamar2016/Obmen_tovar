@@ -45,8 +45,8 @@ export default function SearchesScreen() {
         <View style={{ gap: 10, marginBottom: 4 }}>
           <Text style={s.muted}>{t("alerts.hint")}</Text>
           {!user.telegramLinked && (
-            <Pressable onPress={() => router.push("/(tabs)/profile")} style={{ backgroundColor: "#fffbeb", borderRadius: 12, padding: 12 }}>
-              <Text style={{ color: "#78350f", fontWeight: "700" }}>{t("alerts.needTelegram")}</Text>
+            <Pressable onPress={() => router.push("/(tabs)/profile")} style={{ backgroundColor: colors.amberSoft, borderRadius: 12, padding: 12 }}>
+              <Text style={{ color: colors.amber, fontWeight: "700" }}>{t("alerts.needTelegram")}</Text>
             </Pressable>
           )}
         </View>

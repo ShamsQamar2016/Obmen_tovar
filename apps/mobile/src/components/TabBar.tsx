@@ -7,7 +7,7 @@ import { colors } from "../lib/theme";
 /*
  * Пастки меню (сайтдаги сарлавҳа тугмалари билан бир услубда):
  * ҳар бўлимнинг ўз белгиси «плитка» ичида, фаол бўлим яшил плитка ва оч яшил фонда,
- * ўртада — катта «＋» тугмаси.
+ * ўртада — катта сариқ «＋» тугмаси (саҳнадаги супа каби, остида қалинлиги бор).
  */
 
 export type TabIcon = "home" | "box" | "plus" | "swap" | "user";
@@ -51,7 +51,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
           return (
             <Pressable key={route.key} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={s.item}>
               <View style={[s.plus, focused && s.plusFocused]}>
-                <Icon name="plus" color="#fff" size={26} stroke={2.6} />
+                <Icon name="plus" color={colors.ink} size={26} stroke={3} />
               </View>
               <Text style={[s.label, { color: focused ? colors.brandDark : colors.muted }]} numberOfLines={1}>
                 {label}
@@ -71,7 +71,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
           >
             <View>
               <View style={[s.tile, focused ? s.tileFocused : s.tileIdle]}>
-                <Icon name={icon} color={focused ? "#fff" : "#78716c"} />
+                <Icon name={icon} color={focused ? "#fff" : colors.muted} />
               </View>
               {badge !== undefined && (
                 <View style={s.badge}>
@@ -109,25 +109,24 @@ const s = StyleSheet.create({
     ...shadow("#000", 0.06, 10, -2, 12),
   },
   item: { flex: 1, alignItems: "center", gap: 4, paddingVertical: 6, borderRadius: 16 },
-  itemFocused: { backgroundColor: "#ecfdf0" },
-  itemPressed: { backgroundColor: "#f5f5f4" },
+  itemFocused: { backgroundColor: colors.brandSoft },
+  itemPressed: { backgroundColor: colors.bg },
   tile: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   tileIdle: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border },
-  tileFocused: { backgroundColor: colors.brand, ...shadow(colors.brand, 0.35, 5, 3, 4) },
+  tileFocused: { backgroundColor: colors.brand, borderBottomWidth: 3, borderBottomColor: colors.brandDark },
   label: { fontSize: 11, fontWeight: "700", maxWidth: "100%" },
   plus: {
     width: 52,
     height: 52,
     marginTop: -22,
-    borderRadius: 18,
-    borderWidth: 4,
-    borderColor: "#fff",
-    backgroundColor: colors.brand,
+    borderRadius: 26,
+    borderBottomWidth: 5,
+    borderBottomColor: colors.sunDeep,
+    backgroundColor: colors.sun,
     alignItems: "center",
     justifyContent: "center",
-    ...shadow(colors.brand, 0.4, 8, 5, 8),
   },
-  plusFocused: { backgroundColor: colors.brandDark },
+  plusFocused: { borderBottomWidth: 2, transform: [{ translateY: 3 }] },
   badge: {
     position: "absolute",
     top: -7,
@@ -136,7 +135,7 @@ const s = StyleSheet.create({
     height: 20,
     paddingHorizontal: 5,
     borderRadius: 10,
-    backgroundColor: "#f43f5e",
+    backgroundColor: colors.clip,
     borderWidth: 2,
     borderColor: "#fff",
     alignItems: "center",

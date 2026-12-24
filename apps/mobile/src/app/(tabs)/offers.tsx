@@ -2,7 +2,9 @@ import { describeCash, groupOffers, isPricedKind, offerShelf, timeAgo, type Item
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, BackHandler, FlatList, Vibration, RefreshControl, Text, View } from "react-native";
+import { Art } from "../../components/Art";
 import { Pressable } from "../../components/Pressable";
+import { SwapIcon } from "../../components/Stage";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Button, Empty, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -129,12 +131,12 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
   );
 }
 
-/** Буюм расми; текин сўровда буюм йўқ — ўрнида 🎁. */
+/** Буюм расми; текин сўровда буюм йўқ — ўрнида совға қутиси. */
 function Thumb({ item }: { item: Item | null }) {
   if (item) return <ItemPhoto item={item} style={{ width: 52, height: 52, borderRadius: 10 }} />;
   return (
-    <View style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: "#ffe4e6", alignItems: "center", justifyContent: "center" }}>
-      <Text style={{ fontSize: 24 }}>🎁</Text>
+    <View style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center" }}>
+      <Art id="free" size={42} />
     </View>
   );
 }
@@ -178,7 +180,9 @@ function Row({
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Thumb item={mine} />
-          <Text style={{ color: colors.brand, marginHorizontal: 2 }}>⇄</Text>
+          <View style={{ marginHorizontal: 3 }}>
+            <SwapIcon size={18} color={colors.brand} />
+          </View>
           <Thumb item={theirs} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -188,7 +192,7 @@ function Row({
               : `${o.targetItem.title} · ${t(isPricedKind(o.targetItem.kind) ? (o.targetItem.kind === "rent" ? "rent.request" : "sale.request") : "free.request")}`}
           </Text>
           <Text numberOfLines={1} style={s.muted}>{incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}</Text>
-          {cash && <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>💰 {cash}</Text>}
+          {cash && <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>{cash}</Text>}
           <View style={{ marginTop: 4 }}>
             <OfferBadge status={o.status} closeReason={o.closeReason} />
           </View>
@@ -265,7 +269,7 @@ function Offers() {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: "row", margin: 12, marginBottom: 8, backgroundColor: "#e7e5e4", borderRadius: 12, padding: 4 }}>
+      <View style={{ flexDirection: "row", margin: 12, marginBottom: 8, backgroundColor: colors.pad, borderRadius: 12, padding: 4 }}>
         {(["incoming", "outgoing"] as const).map((b) => {
           const n = count(b, "active");
           return (

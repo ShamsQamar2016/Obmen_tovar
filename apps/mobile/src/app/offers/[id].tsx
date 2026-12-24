@@ -2,7 +2,9 @@ import { HTML_LANG, closedReasonText, describeCash, formatPrice, isPricedKind, i
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, ScrollView, Text, TextInput, View } from "react-native";
+import { Art } from "../../components/Art";
 import { Pressable } from "../../components/Pressable";
+import { Stage, SwapIcon } from "../../components/Stage";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { TradeReview } from "../../components/Reviews";
@@ -32,8 +34,8 @@ function GiftSide({ offer }: { offer: Offer }) {
   const { t } = useI18n();
   return (
     <View style={[s.card, { flex: 1, overflow: "hidden" }]}>
-      <View style={{ width: "100%", aspectRatio: 1, backgroundColor: "#fff1f2", alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ fontSize: 56 }}>🎁</Text>
+      <View style={{ width: "100%", aspectRatio: 1, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center" }}>
+        <Art id="free" size={104} />
       </View>
       <View style={{ padding: 8 }}>
         <Text style={[s.muted, { fontSize: 11 }]}>{offer.fromUser.name}</Text>
@@ -86,13 +88,13 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
   // warn: суҳбатдош олдиндан тўлов, карта, SMS код ёки бегона ҳавола ҳақида ёзди — остида огоҳлантириш.
   const bubble = (mine: boolean, body: React.ReactNode, key: string, tint?: string, warn?: boolean) => (
     <View key={key} style={{ alignItems: mine ? "flex-end" : "flex-start" }}>
-      <View style={{ maxWidth: "82%", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: tint ?? (mine ? colors.brand : "#f0efee") }}>
+      <View style={{ maxWidth: "82%", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: tint ?? (mine ? colors.brand : colors.pad) }}>
         {body}
       </View>
       {warn && !mine ? (
         <Text
           accessibilityRole="alert"
-          style={{ maxWidth: "82%", marginTop: 4, backgroundColor: "#fffbeb", borderColor: "#fcd34d", borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, lineHeight: 17, color: "#78350f" }}
+          style={{ maxWidth: "82%", marginTop: 4, backgroundColor: colors.amberSoft, borderColor: "#f2dc8a", borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, lineHeight: 17, color: colors.amber }}
         >
           {t("chat.riskWarning")}
         </Text>
@@ -132,7 +134,7 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
       {!messages.length && !offer.message && <Text style={[s.muted, { textAlign: "center", paddingVertical: 12 }]}>{t("chat.empty")}</Text>}
       {!closed && (
         <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
-          <TextInput value={text} onChangeText={setText} placeholder={t("chat.placeholder")} placeholderTextColor="#a8a29e" style={[s.input, { flex: 1 }]} maxLength={2000} multiline />
+          <TextInput value={text} onChangeText={setText} placeholder={t("chat.placeholder")} placeholderTextColor={colors.faint} style={[s.input, { flex: 1 }]} maxLength={2000} multiline />
           <Button title="➤" onPress={send} loading={sending} disabled={!text.trim()} style={{ paddingHorizontal: 18 }} />
         </View>
       )}
@@ -217,20 +219,20 @@ function OfferView() {
             </View>
           </Pressable>
         ) : (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Stage style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 16, padding: 12 }}>
             <Side offer={offer} which="offered" caption={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} />
-            <Text style={{ fontSize: 24, color: colors.brand }}>⇄</Text>
+            <SwapIcon size={34} />
             <Side offer={offer} which="target" caption={isTo ? t("offer.youGive") : t("offer.theyGive", { name: offer.toUser.name })} />
-          </View>
+          </Stage>
         )}
-        {cash && <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10, textAlign: "center" }}>💰 {cash}</Text>}
+        {cash && <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10, textAlign: "center" }}>{cash}</Text>}
 
         <View style={[s.card, { padding: 14, gap: 10 }]}>
           {chat && offer.status === "PENDING" && (
             <>
               {isTo && <Text style={{ color: colors.text }}>{t("sale.incomingText", { name: offer.fromUser.name })}</Text>}
               <Text style={s.muted}>{t("sale.chatHint")}</Text>
-              <Text style={{ backgroundColor: "#fffbeb", color: "#78350f", borderRadius: 10, padding: 10, lineHeight: 19 }}>⚠️ {t("sale.note")}</Text>
+              <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, borderRadius: 10, padding: 10, lineHeight: 19 }}>{t("sale.note")}</Text>
               <Button title={t("sale.close")} variant="ghost" onPress={() => ask(t("sale.closeConfirm"), isTo ? "reject" : "cancel")} disabled={busy} />
             </>
           )}
@@ -263,7 +265,7 @@ function OfferView() {
               <Text style={s.muted}>{t("offer.you")}: {myConfirmed ? t("offer.youConfirmed") : t("offer.pending")} · {other.name}: {otherConfirmed ? t("offer.theyConfirmed") : t("offer.pending")}</Text>
               {!myConfirmed ? (
                 <View style={{ backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: colors.brand, borderRadius: 14, padding: 14, gap: 10 }}>
-                  <Text style={{ fontSize: 17, fontWeight: "800", color: colors.text }}>{t(free ? "free.doneTitle" : "offer.doneTitle")}</Text>
+                  <Text style={s.h2}>{t(free ? "free.doneTitle" : "offer.doneTitle")}</Text>
                   <Text style={{ color: colors.text, lineHeight: 20 }}>{t(free ? "free.doneHint" : "offer.doneHint")}</Text>
                   <Button title={t(free ? "free.done" : "offer.done")} onPress={confirmDone} loading={busy} />
                 </View>

@@ -10,10 +10,12 @@ import { Button, ErrorView, ItemPhoto, Loading, s } from "../../../components/ui
 import { api, ApiError, kv, type ItemDetail } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
 import { useI18n } from "../../../lib/i18n";
+import { plain } from "../../../lib/motion";
 import { colors } from "../../../lib/theme";
 
 const REGIONS_KEY = "obmen_regions";
-const VIOLET = "#6d28d9";
+/** AI таклифлари ранги. */
+const AI = colors.brandDark;
 
 /** Эълон карточкаси: босилса танланади/бекор бўлади. reason — AI нима учун таклиф қилгани. */
 function PickCard({ item, reason, on, onToggle }: { item: Item; reason?: string; on: boolean; onToggle: () => void }) {
@@ -54,9 +56,9 @@ function PickCard({ item, reason, on, onToggle }: { item: Item; reason?: string;
       </View>
       <View style={{ padding: 8, gap: 2 }}>
         <Text numberOfLines={1} style={{ fontWeight: "700", color: colors.text }}>{item.title}</Text>
-        <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>📍 {regionLabel(item.city, lang)}</Text>
+        <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>{regionLabel(item.city, lang)}</Text>
         {reason ? (
-          <Text style={{ fontSize: 12, color: VIOLET, backgroundColor: "#f5f3ff", borderRadius: 8, padding: 6, marginTop: 4 }}>✨ {reason}</Text>
+          <Text style={{ fontSize: 12, color: AI, backgroundColor: colors.brandSoft, borderRadius: 8, padding: 6, marginTop: 4 }}>{reason}</Text>
         ) : null}
       </View>
     </Pressable>
@@ -180,7 +182,7 @@ function Swap() {
         <View style={[s.card, { flexDirection: "row", alignItems: "center", gap: 12, padding: 10, marginBottom: 12 }]}>
           <ItemPhoto item={item} style={{ width: 60, height: 60, borderRadius: 12 }} />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text }}>{t("swap.title")}</Text>
+            <Text style={s.h2}>{plain(t("swap.title"))}</Text>
             <Text numberOfLines={1} style={s.muted}>
               {t("swap.yourItem")}: <Text style={{ fontWeight: "700", color: colors.text }}>{item.title}</Text>
             </Text>
@@ -212,12 +214,12 @@ function Swap() {
             />
 
             {aiState !== "off" && (
-              <View style={{ backgroundColor: "#faf8ff", borderRadius: 18, borderWidth: 1, borderColor: "#ede9fe", padding: 12, marginBottom: 18 }}>
-                <Text style={{ fontSize: 17, fontWeight: "800", color: colors.text, marginBottom: 10 }}>{t("swap.aiTitle")}</Text>
+              <View style={{ backgroundColor: "#fff", borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 12, marginBottom: 18 }}>
+                <Text style={[s.h2, { marginBottom: 10 }]}>{t("swap.aiTitle")}</Text>
                 {aiState === "loading" ? (
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 14 }}>
-                    <ActivityIndicator color={VIOLET} />
-                    <Text style={{ color: VIOLET, flex: 1 }}>{t("swap.aiLoading")}</Text>
+                    <ActivityIndicator color={AI} />
+                    <Text style={{ color: AI, flex: 1 }}>{t("swap.aiLoading")}</Text>
                   </View>
                 ) : aiState === "error" ? (
                   <View style={{ gap: 8 }}>
@@ -241,9 +243,9 @@ function Swap() {
                         <Pressable
                           key={idea}
                           onPress={() => setQ(idea)}
-                          style={{ backgroundColor: "#fff", borderRadius: 999, borderWidth: 1, borderColor: "#ddd6fe", paddingHorizontal: 12, paddingVertical: 6 }}
+                          style={{ backgroundColor: "#fff", borderRadius: 999, borderWidth: 1, borderColor: colors.padDeep, paddingHorizontal: 12, paddingVertical: 6 }}
                         >
-                          <Text style={{ color: VIOLET }}>🔍 {idea}</Text>
+                          <Text style={{ color: AI }}>{idea}</Text>
                         </Pressable>
                       ))}
                     </View>
@@ -252,13 +254,13 @@ function Swap() {
               </View>
             )}
 
-            <Text style={{ fontSize: 17, fontWeight: "800", color: colors.text }}>{t("swap.manualTitle")}</Text>
+            <Text style={s.h2}>{t("swap.manualTitle")}</Text>
             <Text style={[s.muted, { marginBottom: 8 }]}>{t("swap.manualHint")}</Text>
             <TextInput
               value={q}
               onChangeText={setQ}
               placeholder={t("home.searchPlaceholder")}
-              placeholderTextColor="#a8a29e"
+              placeholderTextColor={colors.faint}
               returnKeyType="search"
               style={[s.input, { marginBottom: 12 }]}
             />
@@ -283,7 +285,7 @@ function Swap() {
             onChangeText={setMessage}
             maxLength={1000}
             placeholder={t("offerForm.messagePlaceholder")}
-            placeholderTextColor="#a8a29e"
+            placeholderTextColor={colors.faint}
             style={s.input}
           />
           <Button title={sending ? t("swap.sending") : t("swap.send", { n: String(picked.size) })} onPress={send} loading={sending} />

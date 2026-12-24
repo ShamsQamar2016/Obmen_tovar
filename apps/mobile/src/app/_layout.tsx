@@ -1,3 +1,4 @@
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Text, View } from "react-native";
@@ -7,7 +8,7 @@ import { useApkUpdatePrompt } from "../lib/app-version";
 import { AuthProvider } from "../lib/auth";
 import { FavoritesProvider } from "../lib/favorites";
 import { I18nProvider, useI18n } from "../lib/i18n";
-import { colors } from "../lib/theme";
+import { DISPLAY_FONT, colors } from "../lib/theme";
 import { useAutoUpdate } from "../lib/updates";
 
 /**
@@ -40,7 +41,9 @@ function AppStack() {
     <Stack
       screenOptions={{
         headerTintColor: colors.brand,
-        headerTitleStyle: { color: colors.text },
+        headerStyle: { backgroundColor: "#fff" },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontFamily: DISPLAY_FONT, fontSize: 25, color: colors.text },
         contentStyle: { backgroundColor: colors.bg, paddingBottom: insets.bottom },
         headerBackTitle: t("common.back"),
       }}
@@ -62,6 +65,9 @@ function AppStack() {
 }
 
 export default function RootLayout() {
+  // Сарлавҳа шрифти илованинг ўз файлидан очилади; очилмаса, илова тизим шрифти билан ишлайверади.
+  const [fontReady, fontError] = useFonts({ [DISPLAY_FONT]: require("../../assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf") });
+  if (!fontReady && !fontError) return null;
   return (
     <I18nProvider>
       <AuthProvider>
