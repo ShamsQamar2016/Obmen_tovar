@@ -76,7 +76,7 @@ body:has(.u-night), body:has(.u-day) { font-family: var(--font-sans); }
     radial-gradient(70% 26% at 50% var(--hz), rgb(240 160 90 / .55), transparent 70%),
     linear-gradient(180deg, #06141a 0, #0a3b3a calc(var(--hz) * .5), #3f6a55 calc(var(--hz) * .86), #e39a58 var(--hz), #1b1712 var(--hz), #0a1113 100%);
 }
-.u-wire { container-type: size; }
+.u-wire { container-type: size; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
 .u-still { --s: min(62cqh, 80.8cqw); position: absolute; left: 50%; height: calc(var(--s) / .62); bottom: calc(24cqh - .3 * var(--s) / .62); translate: -50% 0; max-width: none; transition: opacity .5s; }
 .u-still-b { opacity: 0; }
 .u-wire[data-still="true"] .u-still-a { animation: u-swap 12s ease-in-out infinite; }

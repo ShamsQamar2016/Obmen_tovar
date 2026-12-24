@@ -103,7 +103,7 @@ export function UltraCard({ item, skin }: { item: Item; skin: Skin }) {
           {item.district ? districtName(item.city, item.district, lang) : regionLabel(item.city, lang)}, {timeAgo(item.createdAt, lang)}
         </p>
       </Link>
-      {user?.id !== item.owner.id && <HeartButton itemId={item.id} size="small" className="absolute right-2 top-2 !h-9 !w-9 !bg-black/25 !text-white [&_svg]:!h-5 [&_svg]:!w-5" />}
+      {user?.id !== item.owner.id && <HeartButton itemId={item.id} size="small" className="absolute right-2 top-2 !h-9 !w-9 !bg-black/25 !text-[#fff] [&_svg]:!h-5 [&_svg]:!w-5" />}
     </div>
   );
 }

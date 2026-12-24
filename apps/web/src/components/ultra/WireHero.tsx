@@ -142,11 +142,11 @@ export function WireHero() {
   }, []);
 
   return (
-    <section className="bleed relative -mt-6 text-white sm:-mt-8">
-      <div className="u-dusk pointer-events-none absolute inset-x-0 top-0 h-[430px] lg:h-[680px]" />
-      <div className="absolute inset-x-0 bottom-0 top-[430px] bg-ground lg:top-[680px]" />
+    <section className="bleed relative -mt-6 text-[#fff] sm:-mt-8">
+      <div className="u-dusk pointer-events-none absolute inset-x-0 top-0 h-[400px] lg:h-[680px]" />
+      <div className="absolute inset-x-0 bottom-0 top-[400px] bg-ground lg:top-[680px]" />
       <div className="relative mx-auto max-w-6xl lg:grid lg:h-[680px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:px-4">
-        <div className="relative h-[430px] lg:order-2 lg:h-full">
+        <div className="relative h-[400px] lg:order-2 lg:h-full">
           <div ref={host} className="u-wire absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing" role="img" aria-label={`${goods[0]}, ${goods.at(-1)}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={clip.src} alt="" draggable={false} className="u-still u-still-a" />
@@ -161,7 +161,7 @@ export function WireHero() {
             <span ref={to}>{goods.at(-1)}</span>
           </p>
           <h1 className="u-title text-[clamp(2.05rem,10.2vw,2.9rem)] sm:text-6xl lg:text-[4.2rem]">{t("home.heroTitle")}</h1>
-          <p className="mt-3 max-w-md text-[15px] font-light leading-relaxed text-white/80 lg:mt-6 lg:text-lg">{plain(t("home.heroShortText"))}</p>
+          <p className="mt-3 max-w-md text-[15px] font-light leading-relaxed text-[#fff]/80 lg:mt-6 lg:text-lg">{plain(t("home.heroShortText"))}</p>
           <div className="mt-5 lg:mt-9">
             <Link href="/items/new" className="u-btn u-btn-main w-full sm:w-auto">
               {plain(t("home.ctaPost"))}
