@@ -136,7 +136,7 @@ export function Header() {
             </Link>
           </>
         ) : (
-          <Link href="/login" className="btn-primary text-sm">
+          <Link href="/login" className="btn-primary whitespace-nowrap px-3 text-sm sm:px-4">
             <span className="sm:hidden">{t("nav.loginShort")}</span>
             <span className="hidden sm:inline">{t("nav.login")}</span>
           </Link>

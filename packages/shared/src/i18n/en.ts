@@ -963,5 +963,5 @@ export const en: Dict = {
   "scene.alt": "3D scene: swapping item for item, from a paperclip to a house",
   "home.pathTitle": "From a paperclip to a house",
   "item.yourItem": "Your item",
-  "search.placeholder": "What are you looking for?",
+  "search.placeholder": "Search items",
 };
