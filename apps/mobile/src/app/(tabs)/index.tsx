@@ -1,8 +1,8 @@
 import { CURRENCIES, ITEM_SORTS, REGIONS, type Currency, type Item, type ItemSort, type TKey } from "@obmen/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useIsFocused } from "expo-router";
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { Art } from "../../components/Art";
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../../components/Text";
 import { Display } from "../../components/Display";
 import { Hero } from "../../components/Hero";
 import { Chevron } from "../../components/Icons";
@@ -17,7 +17,7 @@ import { api, kv } from "../../lib/api";
 import { useTelegramChannel } from "../../lib/channel";
 import { useI18n } from "../../lib/i18n";
 import { plain } from "../../lib/plain";
-import { KIND_COLORS, colors } from "../../lib/theme";
+import { colors } from "../../lib/theme";
 
 const REGIONS_KEY = "obmen_regions";
 const DISTRICTS_KEY = "obmen_districts";
@@ -134,7 +134,7 @@ export default function FeedScreen() {
     setFree(true);
     toPanel();
   }, [toPanel]);
-  // Баннер экрандан чиқиб кетса ёки бошқа бўлим очилса, 3D алмашув тўхтайди.
+  // Баннер экрандан чиқиб кетса ёки бошқа бўлим очилса, айланиш тўхтайди.
   const [heroSeen, setHeroSeen] = useState(true);
   const focused = useIsFocused();
 
@@ -155,18 +155,18 @@ export default function FeedScreen() {
             toPanel();
           }} />
       </View>
-      <Text style={{ paddingHorizontal: 4, marginTop: 10, marginBottom: 12, color: colors.muted, fontSize: 13, lineHeight: 18 }}>{plain(t("alerts.tip"))}</Text>
+      <View style={{ height: 16 }} />
+      <CategoryTiles value={category} onChange={pickCategory} free={free} onFree={pickFree} />
       {channel && (
         <Pressable
           onPress={() => router.push("/news")}
           accessibilityRole="button"
-          style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14, backgroundColor: pressed ? "#166ba6" : colors.telegram, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 })}
+          style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16, backgroundColor: pressed ? colors.pad : "#fff", borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12 })}
         >
-          <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>{t("news.title")}</Text>
-          <Chevron color="#fff" />
+          <Text style={{ color: colors.ink, fontWeight: "600", fontSize: 15 }}>{t("news.title")}</Text>
+          <Chevron />
         </Pressable>
       )}
-      <CategoryTiles value={category} onChange={pickCategory} free={free} onFree={pickFree} />
       {priced && !free && (
         <View style={[s.card, { padding: 10, marginBottom: 14, gap: 8 }]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -191,7 +191,7 @@ export default function FeedScreen() {
                 const c = (s: string) => s.replace(/\D/g, "");
                 setPriceKey(c(priceMin) || c(priceMax) ? `${c(priceMin)}-${c(priceMax)}` : "");
               }}
-              style={{ backgroundColor: colors.brand, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 }}
+              style={{ backgroundColor: colors.ink, borderRadius: 999, paddingHorizontal: 15, paddingVertical: 10 }}
             >
               <Text style={{ color: "#fff", fontWeight: "700" }}>OK</Text>
             </Pressable>
@@ -218,6 +218,7 @@ export default function FeedScreen() {
           <Text style={{ color: colors.muted, marginTop: 2 }}>{t("free.sectionHint")}</Text>
         </View>
       )}
+      {!free && !priced && <Display size={27} style={{ marginBottom: 6 }}>{plain(t("home.latest"))}</Display>}
       {!loading && (query || category || free || kind || cities.length > 0) ? <AlertButton q={query} category={category} cities={cities} free={free} kind={free ? "" : kind} /> : null}
     </View>
   );
@@ -230,8 +231,8 @@ export default function FeedScreen() {
       data={items}
       keyExtractor={(i) => i.id}
       numColumns={2}
-      columnWrapperStyle={{ gap: 10 }}
-      contentContainerStyle={{ padding: 12, gap: 10 }}
+      columnWrapperStyle={{ gap: 12 }}
+      contentContainerStyle={{ padding: 12, gap: 20 }}
       ListHeaderComponent={header}
       keyboardShouldPersistTaps="handled"
       scrollEventThrottle={100}
@@ -261,33 +262,29 @@ export default function FeedScreen() {
   );
 }
 
-/** Эълон тури бўйича бўлимлар: барчаси, алмашув, сотув, ижара, текин. Ҳар бирининг ўз ранги ва 3D белгиси бор. */
+/** Эълон тури бўйича бўлимлар: барчаси, алмашув, сотув, ижара, текин. */
 function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | "swap" | "sale" | "rent" | "free") => void }) {
   const { t } = useI18n();
   const tabs = [
-    { id: "", art: "other", label: t("kind.all") },
-    { id: "swap", art: "swap", label: t("tab.swap") },
-    { id: "sale", art: "sale", label: t("tab.sale") },
-    { id: "rent", art: "rent", label: t("tab.rent") },
-    { id: "free", art: "free", label: t("tab.free") },
+    { id: "", label: t("kind.all") },
+    { id: "swap", label: t("tab.swap") },
+    { id: "sale", label: t("tab.sale") },
+    { id: "rent", label: t("tab.rent") },
+    { id: "free", label: t("tab.free") },
   ] as const;
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: "row", gap: 2 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: "row" }}>
       {tabs.map((tab) => {
         const on = value === tab.id;
-        const c = tab.id ? KIND_COLORS[tab.id] : { bg: colors.ink, fg: "#fff" };
         return (
           <Pressable
             key={tab.id || "all"}
             onPress={() => onChange(tab.id)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            style={{ flexGrow: 1, flexShrink: 1, flexBasis: "auto", minWidth: 0, alignItems: "center", gap: 3, borderRadius: 12, paddingTop: 6, paddingBottom: 7, paddingHorizontal: 2, backgroundColor: on ? c.bg : "transparent" }}
+            style={{ flexGrow: 1, flexShrink: 1, flexBasis: "auto", minWidth: 0, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22, paddingHorizontal: 5, backgroundColor: on ? colors.pad : "transparent" }}
           >
-            <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#fff" : "transparent" }}>
-              <Art id={tab.art} size={37} />
-            </View>
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ color: on ? c.fg : colors.text, fontWeight: "700", fontSize: 12.5, letterSpacing: -0.2 }}>{plain(tab.label)}</Text>
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ color: on ? colors.ink : colors.gray, fontWeight: on ? "600" : "500", fontSize: 14, letterSpacing: -0.2 }}>{plain(tab.label)}</Text>
           </Pressable>
         );
       })}
@@ -301,7 +298,7 @@ function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: on ? colors.brand : colors.border, backgroundColor: on ? colors.brand : "#fff" }}
+      style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: on ? colors.ink : colors.border, backgroundColor: on ? colors.ink : "#fff" }}
     >
       <Text style={{ color: on ? "#fff" : colors.text, fontWeight: on ? "700" : "500", fontSize: 13 }}>{label}</Text>
     </Pressable>
@@ -309,6 +306,6 @@ function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () 
 }
 
 const feedStyle = StyleSheet.create({
-  input: { flex: 1, borderWidth: 1, borderColor: colors.borderDeep, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: colors.text, backgroundColor: "#fff" },
-  panel: { marginTop: -30, marginHorizontal: -2, padding: 10, borderRadius: 18, backgroundColor: "#fff", boxShadow: "0 8px 22px -8px rgba(5, 60, 15, 0.35)" },
+  input: { flex: 1, borderWidth: 1, borderColor: colors.borderDeep, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: colors.text, backgroundColor: "#fff" },
+  panel: { marginTop: -18, padding: 8, borderRadius: 26, backgroundColor: "#fff", boxShadow: "0 18px 36px -22px rgba(20, 60, 90, 0.55)" },
 });

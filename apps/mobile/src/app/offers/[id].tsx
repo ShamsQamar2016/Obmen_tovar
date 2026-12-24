@@ -1,10 +1,11 @@
 import { HTML_LANG, closedReasonText, describeCash, formatPrice, isPricedKind, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Linking, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Linking, ScrollView, View } from "react-native";
+import { Text, TextInput } from "../../components/Text";
 import { Art } from "../../components/Art";
 import { Pressable } from "../../components/Pressable";
-import { Stage, SwapIcon } from "../../components/Stage";
+import { Sky, SwapIcon } from "../../components/Sky";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { TradeReview } from "../../components/Reviews";
@@ -35,7 +36,7 @@ function GiftSide({ offer }: { offer: Offer }) {
   const { t } = useI18n();
   return (
     <View style={[s.card, { flex: 1, overflow: "hidden" }]}>
-      <View style={{ width: "100%", aspectRatio: 1, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: "100%", aspectRatio: 1, backgroundColor: colors.clipSoft, alignItems: "center", justifyContent: "center" }}>
         <Art id="free" size={104} />
       </View>
       <View style={{ padding: 8 }}>
@@ -95,7 +96,7 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
       {warn && !mine ? (
         <Text
           accessibilityRole="alert"
-          style={{ maxWidth: "82%", marginTop: 4, backgroundColor: colors.amberSoft, borderColor: "#f2dc8a", borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, lineHeight: 17, color: colors.amber }}
+          style={{ maxWidth: "82%", marginTop: 4, backgroundColor: colors.amberSoft, borderColor: colors.amberLine, borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, lineHeight: 17, color: colors.amber }}
         >
           {t("chat.riskWarning")}
         </Text>
@@ -220,20 +221,20 @@ function OfferView() {
             </View>
           </Pressable>
         ) : (
-          <Stage style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 16, padding: 12 }}>
+          <Sky style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 22, padding: 12 }}>
             <Side offer={offer} which="offered" caption={isFrom ? t("offer.youGive") : t("offer.theyGive", { name: offer.fromUser.name })} />
-            <SwapIcon size={34} />
+            <SwapIcon size={28} />
             <Side offer={offer} which="target" caption={isTo ? t("offer.youGive") : t("offer.theyGive", { name: offer.toUser.name })} />
-          </Stage>
+          </Sky>
         )}
-        {cash && <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10, textAlign: "center" }}>{cash}</Text>}
+        {cash && <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 16, textAlign: "center" }}>{cash}</Text>}
 
         <View style={[s.card, { padding: 14, gap: 10 }]}>
           {chat && offer.status === "PENDING" && (
             <>
               {isTo && <Text style={{ color: colors.text }}>{t("sale.incomingText", { name: offer.fromUser.name })}</Text>}
               <Text style={s.muted}>{t("sale.chatHint")}</Text>
-              <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, borderRadius: 10, padding: 10, lineHeight: 19 }}>{t("sale.note")}</Text>
+              <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, borderRadius: 16, padding: 10, lineHeight: 19 }}>{t("sale.note")}</Text>
               <Button title={t("sale.close")} variant="ghost" onPress={() => ask(t("sale.closeConfirm"), isTo ? "reject" : "cancel")} disabled={busy} />
             </>
           )}
@@ -262,7 +263,7 @@ function OfferView() {
               {other.telegramUsername && (
                 <Button title={t("offer.writeTelegram", { username: other.telegramUsername })} variant="telegram" onPress={() => Linking.openURL(`https://t.me/${other.telegramUsername}`)} />
               )}
-              <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10, lineHeight: 19 }}>{t("safety.meet")}</Text>
+              <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 16, lineHeight: 19 }}>{t("safety.meet")}</Text>
               <Text style={s.muted}>{t("offer.you")}: {myConfirmed ? t("offer.youConfirmed") : t("offer.pending")} · {other.name}: {otherConfirmed ? t("offer.theyConfirmed") : t("offer.pending")}</Text>
               {!myConfirmed ? (
                 <View style={{ backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: colors.brand, borderRadius: 14, padding: 14, gap: 10 }}>
@@ -274,7 +275,7 @@ function OfferView() {
                 !otherConfirmed && <Text style={{ color: colors.text }}>{t("offer.waitOther", { name: other.name })}</Text>
               )}
               {offer.autoCompleteAt && (
-                <Text style={{ backgroundColor: "#e0f2fe", color: "#0c4a6e", padding: 10, borderRadius: 10, lineHeight: 19 }}>
+                <Text style={{ backgroundColor: colors.blueSoft, color: colors.blue, padding: 10, borderRadius: 10, lineHeight: 19 }}>
                   {t("offer.autoComplete", { date: tashkentDay(offer.autoCompleteAt) })}
                 </Text>
               )}
@@ -283,7 +284,7 @@ function OfferView() {
           )}
           {offer.status === "COMPLETED" && (
             <View style={{ alignItems: "center", gap: 8 }}>
-              <Text style={{ fontSize: 40 }}>{free ? "🎁" : "🏆"}</Text>
+              <Art id={free ? "free" : "swap"} size={120} />
               <Text style={s.h2}>{t(free ? "free.completed" : "offer.completed")}</Text>
               <Text style={[s.muted, { textAlign: "center" }]}>{t(free ? "free.completedText" : "offer.completedText")}</Text>
               {offer.offeredItem && (

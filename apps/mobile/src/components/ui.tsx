@@ -1,14 +1,14 @@
 import { LANGS, LANG_NAMES, offerStatusKey, type CloseReason, type Item, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
 import { router } from "expo-router";
-import { useState } from "react";
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { Text, TextInput } from "./Text";
 import { Pressable } from "./Pressable";
-import { Art, Podium } from "./Art";
+import { Art, TILES } from "./Art";
 import { Display } from "./Display";
 import { KindTag } from "./KindTag";
 import { useI18n } from "../lib/i18n";
 import { plain } from "../lib/plain";
-import { DISPLAY_FONT, colors, radius } from "../lib/theme";
+import { colors, radius } from "../lib/theme";
 
 export function Button({
   title,
@@ -20,23 +20,21 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: "primary" | "sun" | "ghost" | "danger" | "telegram";
+  variant?: "primary" | "ghost" | "danger" | "telegram";
   disabled?: boolean;
   loading?: boolean;
   style?: ViewStyle;
 }) {
-  const bg = { primary: colors.brand, sun: colors.sun, ghost: colors.card, danger: colors.card, telegram: colors.telegram }[variant];
-  const fg = { primary: "#fff", sun: colors.ink, ghost: colors.text, danger: colors.red, telegram: "#fff" }[variant];
-  const border = variant === "ghost" ? colors.border : variant === "danger" ? "#fecaca" : bg;
+  const bg = { primary: colors.ink, ghost: colors.card, danger: colors.card, telegram: colors.telegram }[variant];
+  const fg = { primary: "#fff", ghost: colors.text, danger: colors.red, telegram: "#fff" }[variant];
+  const border = variant === "ghost" ? colors.border : variant === "danger" ? colors.redLine : bg;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
         s.btn,
-        { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed && variant !== "sun" ? 0.85 : 1 },
-        // Сариқ тугма — супанинг ўзи: остида қалинлиги бор, босганда ботади.
-        variant === "sun" && { borderWidth: 0, borderBottomWidth: pressed ? 1 : 4, borderBottomColor: colors.sunDeep, transform: [{ translateY: pressed ? 3 : 0 }] },
+        { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
         style,
       ]}
     >
@@ -57,7 +55,7 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry?: () 
   const { t } = useI18n();
   return (
     <View style={s.center}>
-      <Text style={{ color: "#b91c1c", textAlign: "center", marginBottom: 12 }}>{message}</Text>
+      <Text style={{ color: colors.red, textAlign: "center", marginBottom: 12 }}>{message}</Text>
       {onRetry && <Button title={t("common.retry")} variant="ghost" onPress={onRetry} />}
     </View>
   );
@@ -68,9 +66,7 @@ export function NotFoundView({ title, text }: { title?: string; text?: string })
   const { t } = useI18n();
   return (
     <View style={s.empty}>
-      <Podium width={112} sun>
-        <Art id="other" size={86} />
-      </Podium>
+      <Art id="other" size={170} />
       <Display size={21} style={s.emptyTitle}>{title ?? t("notFound.title")}</Display>
       <Text style={s.emptyText}>{text ?? t("notFound.text")}</Text>
       <View style={{ marginTop: 16 }}>
@@ -83,9 +79,7 @@ export function NotFoundView({ title, text }: { title?: string; text?: string })
 export function Empty({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   return (
     <View style={s.empty}>
-      <Podium width={112} sun>
-        <Art id="swap" size={86} />
-      </Podium>
+      <Art id="all" size={170} />
       <Display size={21} style={s.emptyTitle}>{title}</Display>
       {text && <Text style={s.emptyText}>{text}</Text>}
       {children && <View style={{ marginTop: 16 }}>{children}</View>}
@@ -96,16 +90,16 @@ export function Empty({ title, text, children }: { title: string; text?: string;
 const offerColors: Record<OfferStatus, [string, string]> = {
   PENDING: [colors.amberSoft, colors.amber],
   ACCEPTED: [colors.blueSoft, colors.blue],
-  REJECTED: ["#e4eadf", "#4b5a4a"],
-  CANCELLED: ["#e4eadf", "#4b5a4a"],
+  REJECTED: [colors.graySoft, colors.gray],
+  CANCELLED: [colors.graySoft, colors.gray],
   COMPLETED: [colors.greenSoft, colors.green],
 };
 const itemColors: Record<ItemStatus, [string, string]> = {
   ACTIVE: [colors.greenSoft, colors.green],
   RESERVED: [colors.blueSoft, colors.blue],
-  HIDDEN: ["#e4eadf", "#4b5a4a"],
-  DELETED: ["#e4eadf", "#4b5a4a"],
-  REMOVED: ["#fee2e2", "#b91c1c"],
+  HIDDEN: [colors.graySoft, colors.gray],
+  DELETED: [colors.graySoft, colors.gray],
+  REMOVED: [colors.clipSoft, colors.red],
   PENDING: [colors.amberSoft, colors.amber],
 };
 
@@ -126,7 +120,7 @@ export function ItemBadge({ status, deal }: { status: ItemStatus; deal?: ItemDea
   if (status === "RESERVED" && deal) {
     // Шерик тасдиқлагунча кулранг; шерик тасдиқлагач ёрқин (энди навбат сизда).
     if (deal.partnerConfirmed) return <Badge label={t("deal.partnerConfirmed")} pair={[colors.sky, "#fff"]} />;
-    return <Badge label={t(deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")} pair={["#e4eadf", "#4b5a4a"]} />;
+    return <Badge label={t(deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")} pair={[colors.graySoft, colors.gray]} />;
   }
   return <Badge label={t(`itemStatus.${status}`)} pair={itemColors[status]} />;
 }
@@ -137,9 +131,9 @@ export function DealOverlay({ deal }: { deal: ItemDeal }) {
   const bright = deal.partnerConfirmed;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <View style={{ backgroundColor: bright ? "rgba(28,91,255,0.93)" : "rgba(12,36,17,0.85)", borderRadius: 16, paddingVertical: 12, paddingHorizontal: 18, maxWidth: 320 }}>
+      <View style={{ backgroundColor: bright ? "rgba(18,87,176,0.94)" : "rgba(12,26,36,0.86)", borderRadius: 16, paddingVertical: 12, paddingHorizontal: 18, maxWidth: 320 }}>
         <Text style={{ color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center", lineHeight: 23 }}>
-          🤝 {t(bright ? "deal.partnerConfirmed" : deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")}
+          {t(bright ? "deal.partnerConfirmed" : deal.meConfirmed ? "deal.waitPartner" : "deal.noneConfirmed")}
         </Text>
       </View>
     </View>
@@ -162,15 +156,9 @@ export function Avatar({ name, url, size = 40 }: { name: string; url: string | n
   );
 }
 
-/** Эълон расми; расм қўйилмаган бўлса — тоифасининг 3D буюми. */
+/** Эълон расми; расм қўйилмаган бўлса, тоифасининг буюми. */
 export function ItemPhoto({ item, style }: { item: Item; style: object }) {
-  const [box, setBox] = useState(0);
-  if (item.photos[0]) return <Image source={{ uri: item.photos[0] }} style={[{ backgroundColor: colors.pad }, style]} resizeMode="cover" />;
-  return (
-    <View onLayout={(e) => setBox(e.nativeEvent.layout.width)} style={[{ backgroundColor: colors.pad, alignItems: "center", justifyContent: "center" }, style]}>
-      <Art id={item.category} size={Math.min(box * 0.7, 180)} />
-    </View>
-  );
+  return <Image source={item.photos[0] ? { uri: item.photos[0] } : (TILES[item.category] ?? TILES.other)} style={[{ backgroundColor: colors.pad }, style]} resizeMode="cover" />;
 }
 
 export function Field({ label, hint, ...props }: TextInputProps & { label: string; hint?: string }) {
@@ -203,8 +191,8 @@ export function Chips<T extends string>({
           const active = o.value === value;
           return (
             <Pressable key={o.value} onPress={() => onChange(active ? "" : o.value)} style={[s.chip, o.art ? s.chipArt : null, active && s.chipActive]}>
-              {o.art ? <Art id={o.art} size={28} /> : null}
-              <Text style={{ color: active ? "#fff" : colors.text, fontSize: 14, fontWeight: active ? "700" : "500" }}>{o.label}</Text>
+              {o.art ? <Art id={o.art} size={34} /> : null}
+              <Text style={{ color: active ? "#fff" : colors.text, fontSize: 14, fontWeight: active ? "600" : "500" }}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -237,10 +225,10 @@ export function LangPicker({ style }: { style?: ViewStyle }) {
 }
 
 export const s = StyleSheet.create({
-  btn: { borderRadius: radius.md, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", minHeight: 46 },
-  btnText: { fontSize: 16, fontWeight: "700", textAlign: "center" },
+  btn: { borderRadius: 999, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", minHeight: 48 },
+  btnText: { fontSize: 16, fontWeight: "600", textAlign: "center" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  empty: { alignItems: "center", padding: 32, margin: 16, borderRadius: radius.lg, borderWidth: 2, borderStyle: "dashed", borderColor: colors.borderDeep },
+  empty: { alignItems: "center", paddingHorizontal: 28, paddingVertical: 32 },
   emptyTitle: { marginTop: 14, textAlign: "center" },
   emptyText: { color: colors.muted, textAlign: "center", marginTop: 4 },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, alignSelf: "flex-start" },
@@ -248,10 +236,10 @@ export const s = StyleSheet.create({
   hint: { fontSize: 12, color: colors.muted, marginTop: 4 },
   input: { borderWidth: 1, borderColor: colors.borderDeep, backgroundColor: "#fff", borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 11, fontSize: 16, color: colors.text },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border },
-  chipArt: { paddingLeft: 7, paddingVertical: 4 },
-  chipActive: { backgroundColor: colors.brand, borderColor: colors.brand },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderBottomWidth: 2, borderColor: colors.border, borderBottomColor: colors.borderDeep },
-  h1: { fontFamily: DISPLAY_FONT, fontSize: 24, lineHeight: 30, color: colors.text },
-  h2: { fontFamily: DISPLAY_FONT, fontSize: 19, lineHeight: 24, color: colors.text },
+  chipArt: { paddingLeft: 9, paddingVertical: 5 },
+  chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg },
+  h1: { fontWeight: "600", fontSize: 26, lineHeight: 31, letterSpacing: -0.5, color: colors.text },
+  h2: { fontWeight: "600", fontSize: 21, lineHeight: 26, letterSpacing: -0.4, color: colors.text },
   muted: { color: colors.muted, fontSize: 13 },
 });

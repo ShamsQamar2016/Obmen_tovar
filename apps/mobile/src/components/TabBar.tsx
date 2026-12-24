@@ -1,13 +1,13 @@
 import type { BottomTabBarProps } from "expo-router/js-tabs";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { Text } from "./Text";
 import { Pressable } from "./Pressable";
 import Svg, { Path } from "react-native-svg";
 import { colors } from "../lib/theme";
 
 /*
  * Пастки меню (сайтдаги сарлавҳа тугмалари билан бир услубда):
- * ҳар бўлимнинг ўз белгиси «плитка» ичида, фаол бўлим яшил плитка ва оч яшил фонда,
- * ўртада — катта сариқ «＋» тугмаси (саҳнадаги супа каби, остида қалинлиги бор).
+ * ингичка чизиқли белгилар, фаол бўлим тўқ доира ичида, ўртада эълон бериш тугмаси.
  */
 
 export type TabIcon = "home" | "box" | "plus" | "swap" | "user";
@@ -23,7 +23,7 @@ const PATHS: Record<TabIcon, string[]> = {
 /** Экран номидан белги: (tabs)/_layout.tsx'даги name билан мос. */
 const ICON_BY_ROUTE: Record<string, TabIcon> = { index: "home", my: "box", new: "plus", offers: "swap", profile: "user" };
 
-function Icon({ name, color, size = 20, stroke = 2 }: { name: TabIcon; color: string; size?: number; stroke?: number }) {
+function Icon({ name, color, size = 20, stroke = 1.8 }: { name: TabIcon; color: string; size?: number; stroke?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
       {PATHS[name].map((d) => (
@@ -51,9 +51,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
           return (
             <Pressable key={route.key} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={s.item}>
               <View style={[s.plus, focused && s.plusFocused]}>
-                <Icon name="plus" color={colors.ink} size={26} stroke={3} />
+                <Icon name="plus" color="#fff" size={26} stroke={2.2} />
               </View>
-              <Text style={[s.label, { color: focused ? colors.brandDark : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.1}>
+              <Text style={[s.label, { color: focused ? colors.ink : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.1}>
                 {label}
               </Text>
             </Pressable>
@@ -67,11 +67,11 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={label}
-            style={({ pressed }) => [s.item, focused && s.itemFocused, pressed && !focused && s.itemPressed]}
+            style={({ pressed }) => [s.item, pressed && !focused && s.itemPressed]}
           >
             <View>
-              <View style={[s.tile, focused ? s.tileFocused : s.tileIdle]}>
-                <Icon name={icon} color={focused ? "#fff" : colors.muted} />
+              <View style={[s.tile, focused && s.tileFocused]}>
+                <Icon name={icon} color={focused ? "#fff" : colors.gray} />
               </View>
               {badge !== undefined && (
                 <View style={s.badge}>
@@ -79,7 +79,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
                 </View>
               )}
             </View>
-            <Text style={[s.label, { color: focused ? colors.brandDark : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.1}>
+            <Text style={[s.label, { color: focused ? colors.ink : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.1}>
               {label}
             </Text>
           </Pressable>
@@ -93,7 +93,7 @@ const shadow = (color: string, opacity: number, radius: number, y: number, eleva
   Platform.select({
     ios: { shadowColor: color, shadowOpacity: opacity, shadowRadius: radius, shadowOffset: { width: 0, height: y } },
     android: { elevation },
-    default: { boxShadow: `0 ${y}px ${radius * 2}px rgba(5, 80, 20, ${opacity})` },
+    default: { boxShadow: `0 ${y}px ${radius * 2}px rgba(20, 60, 90, ${opacity})` },
   });
 
 const s = StyleSheet.create({
@@ -108,25 +108,13 @@ const s = StyleSheet.create({
     borderTopColor: colors.border,
     ...shadow("#000", 0.06, 10, -2, 12),
   },
-  item: { flex: 1, alignItems: "center", gap: 4, paddingVertical: 6, borderRadius: 16 },
-  itemFocused: { backgroundColor: colors.brandSoft },
+  item: { flex: 1, alignItems: "center", gap: 3, paddingVertical: 4, borderRadius: 16 },
   itemPressed: { backgroundColor: colors.bg },
-  tile: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  tileIdle: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border },
-  tileFocused: { backgroundColor: colors.brand, borderBottomWidth: 3, borderBottomColor: colors.brandDark },
-  label: { fontSize: 11, fontWeight: "700", maxWidth: "100%" },
-  plus: {
-    width: 52,
-    height: 52,
-    marginTop: -22,
-    borderRadius: 26,
-    borderBottomWidth: 5,
-    borderBottomColor: colors.sunDeep,
-    backgroundColor: colors.sun,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  plusFocused: { borderBottomWidth: 2, transform: [{ translateY: 3 }] },
+  tile: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  tileFocused: { backgroundColor: colors.ink },
+  label: { fontSize: 11, fontWeight: "600", maxWidth: "100%" },
+  plus: { width: 50, height: 50, marginTop: -14, borderRadius: 25, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" },
+  plusFocused: { backgroundColor: colors.ink },
   badge: {
     position: "absolute",
     top: -7,

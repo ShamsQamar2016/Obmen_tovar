@@ -1,7 +1,8 @@
 import { REGIONS, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
+import { Text, TextInput } from "../../../components/Text";
 import { Pressable } from "../../../components/Pressable";
 import { KeyboardSafe } from "../../../components/KeyboardSafe";
 import { RegionPicker } from "../../../components/RegionPicker";
@@ -197,7 +198,7 @@ function Swap() {
               <View style={{ backgroundColor: colors.brandSoft, borderRadius: 14, padding: 12, marginBottom: 12, gap: 4 }}>
                 {result.sent > 0 && <Text style={{ fontWeight: "700", color: colors.brandDark }}>{t("swap.sent", { n: String(result.sent) })}</Text>}
                 {result.failed.map((f) => (
-                  <Text key={f} style={{ color: "#b91c1c", fontSize: 13 }}>⚠️ {f}</Text>
+                  <Text key={f} style={{ color: colors.red, fontSize: 13 }}>{f}</Text>
                 ))}
                 <Pressable onPress={() => router.push("/(tabs)/offers")}>
                   <Text style={{ color: colors.brandDark, fontWeight: "700", textDecorationLine: "underline" }}>{t("swap.toOffers")} →</Text>
@@ -223,7 +224,7 @@ function Swap() {
                   </View>
                 ) : aiState === "error" ? (
                   <View style={{ gap: 8 }}>
-                    <Text style={{ color: "#b91c1c" }}>{aiError}</Text>
+                    <Text style={{ color: colors.red }}>{aiError}</Text>
                     <Button title={t("common.retry")} variant="ghost" onPress={askAi} />
                   </View>
                 ) : ai && ai.picks.length ? (
@@ -243,7 +244,7 @@ function Swap() {
                         <Pressable
                           key={idea}
                           onPress={() => setQ(idea)}
-                          style={{ backgroundColor: "#fff", borderRadius: 999, borderWidth: 1, borderColor: colors.padDeep, paddingHorizontal: 12, paddingVertical: 6 }}
+                          style={{ backgroundColor: "#fff", borderRadius: 999, borderWidth: 1, borderColor: colors.borderDeep, paddingHorizontal: 12, paddingVertical: 6 }}
                         >
                           <Text style={{ color: AI }}>{idea}</Text>
                         </Pressable>

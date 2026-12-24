@@ -1,6 +1,7 @@
 import { searchLabel } from "@obmen/shared";
 import { router } from "expo-router";
-import { Alert, FlatList, Text, View } from "react-native";
+import { Alert, FlatList, View } from "react-native";
+import { Text } from "../components/Text";
 import { Pressable } from "../components/Pressable";
 import { BellIcon } from "../components/Icons";
 import { Button, Empty, ErrorView, Loading, s } from "../components/ui";
@@ -58,7 +59,7 @@ export default function SearchesScreen() {
           <BellIcon />
           <Text style={{ flex: 1, fontWeight: "600", color: colors.text }}>{searchLabel(item, lang)}</Text>
           <Pressable onPress={() => remove(item.id)} hitSlop={8}>
-            <Text style={{ color: "#b91c1c", fontWeight: "600" }}>{t("alerts.delete")}</Text>
+            <Text style={{ color: colors.red, fontWeight: "600" }}>{t("alerts.delete")}</Text>
           </Pressable>
         </View>
       )}

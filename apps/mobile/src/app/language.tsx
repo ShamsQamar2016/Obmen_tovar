@@ -1,6 +1,7 @@
 import { LANGS, LANG_NAMES } from "@obmen/shared";
 import { router } from "expo-router";
-import { ScrollView, Text } from "react-native";
+import { ScrollView } from "react-native";
+import { Text } from "../components/Text";
 import { Pressable } from "../components/Pressable";
 import { s } from "../components/ui";
 import { useI18n } from "../lib/i18n";

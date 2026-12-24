@@ -4,11 +4,12 @@ import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import * as Updates from "expo-updates";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Switch, View } from "react-native";
+import { Text } from "../../components/Text";
 import { Display } from "../../components/Display";
 import { CameraIcon, MenuRow } from "../../components/Icons";
 import { Pressable } from "../../components/Pressable";
-import { Stage } from "../../components/Stage";
+import { Sky } from "../../components/Sky";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
@@ -139,7 +140,7 @@ function Profile() {
   return (
     <KeyboardSafe>
       <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-        <Stage style={{ flexDirection: "row", alignItems: "center", gap: 14, margin: -16, marginBottom: 16, paddingHorizontal: 16, paddingVertical: 20 }}>
+        <Sky style={{ flexDirection: "row", alignItems: "center", gap: 14, margin: -16, marginBottom: 16, paddingHorizontal: 16, paddingVertical: 20 }}>
           <Pressable onPress={photoMenu} disabled={photoBusy} hitSlop={6} accessibilityLabel={t("profile.changePhoto")}>
             <Avatar name={user.name} url={user.avatarUrl} size={72} />
             <View
@@ -152,24 +153,24 @@ function Profile() {
                 borderRadius: 14,
                 borderWidth: 2,
                 borderColor: "#fff",
-                backgroundColor: colors.sun,
+                backgroundColor: colors.ink,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              {photoBusy ? <ActivityIndicator size="small" color={colors.ink} /> : <CameraIcon />}
+              {photoBusy ? <ActivityIndicator size="small" color="#fff" /> : <CameraIcon />}
             </View>
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Display size={25} color="#fff" numberOfLines={2}>{user.name}</Display>
-            <Text style={{ color: "rgba(255,255,255,0.9)", fontSize: 13 }}>
+            <Display size={26} numberOfLines={2}>{user.name}</Display>
+            <Text style={{ color: colors.body, fontSize: 13 }}>
               {user.telegramLinked ? `${plain(t("profile.tgLinked"))}${user.telegramUsername ? `: @${user.telegramUsername}` : ""}` : t("profile.tgNotLinked")}
             </Text>
             <Pressable onPress={photoMenu} disabled={photoBusy} hitSlop={6} style={{ marginTop: 4 }}>
-              <Text style={{ color: colors.sun, fontWeight: "700" }}>{t("profile.changePhoto")}</Text>
+              <Text style={{ color: colors.ink, fontWeight: "600", textDecorationLine: "underline" }}>{t("profile.changePhoto")}</Text>
             </Pressable>
           </View>
-        </Stage>
+        </Sky>
         <View style={[s.card, { marginBottom: 20, overflow: "hidden" }]}>
           <MenuRow icon="chain" label={t("chain.mine")} onPress={() => router.push(`/users/${user.id}`)} first />
           <MenuRow icon="heart" label={t("fav.title")} onPress={() => router.push("/favorites")} />

@@ -21,7 +21,8 @@ import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { shrinkPhoto } from "../lib/image";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "./Text";
 import { Art } from "./Art";
 import { GalleryIcon } from "./Icons";
 import { Pressable } from "./Pressable";
@@ -29,7 +30,7 @@ import { api, type AiDescribeResult, type ItemInput } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { plain } from "../lib/plain";
-import { KIND_COLORS, colors } from "../lib/theme";
+import { colors } from "../lib/theme";
 import { Button, Chips, Field, s } from "./ui";
 
 export function ItemForm({
@@ -165,8 +166,8 @@ export function ItemForm({
         {photos.map((p, i) => (
           <View key={p}>
             <Image source={{ uri: p }} style={{ width: 90, height: 90, borderRadius: 12 }} />
-            {i === 0 && <Text style={{ position: "absolute", bottom: 4, left: 4, backgroundColor: "#0009", color: "#fff", fontSize: 10, paddingHorizontal: 4, borderRadius: 4 }}>{t("form.mainPhoto")}</Text>}
-            <Pressable onPress={() => setPhotos((ps) => ps.filter((x) => x !== p))} style={{ position: "absolute", top: 4, right: 4, backgroundColor: "#0009", borderRadius: 999, paddingHorizontal: 6 }}>
+            {i === 0 && <Text style={{ position: "absolute", bottom: 4, left: 4, backgroundColor: "rgba(12,26,36,0.6)", color: "#fff", fontSize: 10, paddingHorizontal: 4, borderRadius: 4 }}>{t("form.mainPhoto")}</Text>}
+            <Pressable onPress={() => setPhotos((ps) => ps.filter((x) => x !== p))} style={{ position: "absolute", top: 4, right: 4, backgroundColor: "rgba(12,26,36,0.6)", borderRadius: 999, paddingHorizontal: 6 }}>
               <Text style={{ color: "#fff" }}>✕</Text>
             </Pressable>
           </View>
@@ -180,7 +181,7 @@ export function ItemForm({
           ) : (
             <>
               <Pressable onPress={() => void pick("camera")} accessibilityRole="button" style={({ pressed }) => [tile.box, pressed && tile.pressed]}>
-                <Art id="camera" size={46} />
+                <Art id="camera" size={54} />
                 <Text style={[s.muted, { fontSize: 11 }]}>{t("form.camera")}</Text>
               </Pressable>
               <Pressable onPress={() => void pick("gallery")} accessibilityRole="button" style={({ pressed }) => [tile.box, pressed && tile.pressed]}>
@@ -236,10 +237,10 @@ export function ItemForm({
               disabled={off}
               accessibilityRole="radio"
               accessibilityState={{ checked: on, disabled: off }}
-              style={[kindStyle.box, on && { borderColor: KIND_COLORS[k].bg, backgroundColor: KIND_COLORS[k].bg }, off && { opacity: 0.4 }]}
+              style={[kindStyle.box, on && { borderColor: colors.ink, borderWidth: 2, paddingVertical: 6, paddingHorizontal: 7 }, off && { opacity: 0.4 }]}
             >
-              <Art id={k} size={40} />
-              <Text style={{ flexShrink: 1, fontWeight: "700", fontSize: 14, color: on ? KIND_COLORS[k].fg : colors.text }}>{plain(t(KIND_LABEL[k]))}</Text>
+              <Art id={k} size={52} />
+              <Text style={{ flexShrink: 1, fontWeight: "600", fontSize: 14, color: colors.text }}>{plain(t(KIND_LABEL[k]))}</Text>
             </Pressable>
           );
         })}
@@ -285,7 +286,7 @@ export function ItemForm({
           </Pressable>
         </View>
       )}
-      <Button title={submitLabel} onPress={submit} loading={saving} disabled={uploading} variant="sun" style={{ marginTop: 6 }} />
+      <Button title={submitLabel} onPress={submit} loading={saving} disabled={uploading} style={{ marginTop: 6 }} />
     </View>
   );
 }
@@ -340,15 +341,15 @@ function MatchList({ title, items }: { title: string; items: Item[] }) {
 }
 
 const tile = StyleSheet.create({
-  box: { width: 90, height: 90, borderRadius: 12, borderWidth: 2, borderStyle: "dashed", borderColor: colors.padDeep, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  box: { width: 90, height: 90, borderRadius: 12, borderWidth: 2, borderStyle: "dashed", borderColor: colors.borderDeep, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   pressed: { borderColor: colors.brand, backgroundColor: colors.brandSoft },
 });
 
 const ai = StyleSheet.create({
-  panel: { marginBottom: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.padDeep, backgroundColor: colors.brandSoft },
+  panel: { marginBottom: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.borderDeep, backgroundColor: colors.brandSoft },
   btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, backgroundColor: colors.brand },
   btnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-  error: { marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: "#fef2f2", color: "#b91c1c", fontSize: 13 },
+  error: { marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: colors.clipSoft, color: colors.red, fontSize: 13 },
   heading: { fontSize: 14, fontWeight: "700", color: colors.body },
   match: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
   thumb: { width: 48, height: 48, borderRadius: 10 },

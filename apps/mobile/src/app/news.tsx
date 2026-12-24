@@ -1,6 +1,7 @@
 import { formatDate, tgTextParts, type ChannelPost, type TextPart } from "@obmen/shared";
 import { useState } from "react";
-import { Alert, FlatList, Image, Linking, RefreshControl, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Alert, FlatList, Image, Linking, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
+import { Text } from "../components/Text";
 import { Display } from "../components/Display";
 import { Pressable } from "../components/Pressable";
 import { Button, Empty, ErrorView, Loading } from "../components/ui";

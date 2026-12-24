@@ -1,17 +1,18 @@
 import { router } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { useEffect, useState } from "react";
-import { AppState, Text, View } from "react-native";
+import { AppState, View } from "react-native";
+import { Text } from "../../components/Text";
 import { Pressable } from "../../components/Pressable";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { HeartIcon, useFavorites } from "../../lib/favorites";
 import { useI18n } from "../../lib/i18n";
-import { DISPLAY_FONT, colors } from "../../lib/theme";
+import { FONTS, colors } from "../../lib/theme";
 import { BrandTitle } from "../../components/BrandTitle";
 import { TabBar } from "../../components/TabBar";
 
-/** Сарлавҳадаги тил тугмаси: 🌐 UZ */
+/** Сарлавҳадаги тил тугмаси: UZ */
 function LangButton() {
   const { lang, t } = useI18n();
   return (
@@ -20,9 +21,9 @@ function LangButton() {
       accessibilityRole="button"
       accessibilityLabel={t("common.language")}
       hitSlop={8}
-      style={{ marginRight: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: colors.border }}
+      style={{ marginRight: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.35)" }}
     >
-      <Text style={{ fontSize: 13, fontWeight: "600", color: colors.text }}>🌐 {lang.toUpperCase()}</Text>
+      <Text style={{ fontSize: 13, fontWeight: "600", color: colors.text }}>{lang.toUpperCase()}</Text>
     </Pressable>
   );
 }
@@ -39,9 +40,9 @@ function FavButton() {
       hitSlop={8}
       style={{ marginRight: 12, padding: 4 }}
     >
-      <HeartIcon filled={false} size={24} />
+      <HeartIcon filled={false} size={25} />
       {ids.size > 0 && (
-        <View style={{ position: "absolute", top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.clip, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#fff" }}>
+        <View style={{ position: "absolute", top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.clip, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: colors.skyTop }}>
           <Text style={{ color: "#fff", fontSize: 10, fontWeight: "800" }}>{ids.size > 99 ? "99+" : ids.size}</Text>
         </View>
       )}
@@ -71,9 +72,9 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         tabBarActiveTintColor: colors.brand,
-        headerStyle: { backgroundColor: "#fff" },
+        headerStyle: { backgroundColor: colors.skyTop },
         headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: DISPLAY_FONT, fontSize: 20, color: colors.text },
+        headerTitleStyle: { fontFamily: FONTS[600], fontSize: 20, color: colors.text },
         sceneStyle: { backgroundColor: colors.bg },
         headerRight: () => (
           <View style={{ flexDirection: "row", alignItems: "center" }}>

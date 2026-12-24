@@ -1,15 +1,16 @@
 import { MAX_REVIEW_TEXT, formatDate, type Offer, type RatingSummary, type Review, type TKey } from "@obmen/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "./Text";
 import { Pressable } from "./Pressable";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 import { Avatar, Button, s } from "./ui";
 
-const GOLD = "#e0a800";
-const GREY = colors.padDeep;
+const GOLD = "#b98d4c";
+const GREY = colors.borderDeep;
 
 /** Юлдузчалар (фақат кўрсатиш), яримта қийматлар яхлитланади. */
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
@@ -107,7 +108,7 @@ export function TradeReview({ offer, meId, onSaved }: { offer: Offer; meId: stri
         placeholderTextColor={colors.muted}
       />
       <Button title={mine ? t("review.update") : t("review.submit")} onPress={submit} loading={busy} />
-      {msg && <Text style={{ color: msg.ok ? colors.green : "#b91c1c" }}>{msg.text}</Text>}
+      {msg && <Text style={{ color: msg.ok ? colors.green : colors.red }}>{msg.text}</Text>}
       {offer.partnerReview && <ReviewCard review={offer.partnerReview} title={t("review.partner", { name: other.name })} />}
     </View>
   );

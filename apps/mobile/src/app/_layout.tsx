@@ -1,14 +1,15 @@
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AgeGate } from "../components/AgeGate";
 import { useApkUpdatePrompt } from "../lib/app-version";
 import { AuthProvider } from "../lib/auth";
 import { FavoritesProvider } from "../lib/favorites";
 import { I18nProvider, useI18n } from "../lib/i18n";
-import { DISPLAY_FONT, colors } from "../lib/theme";
+import { FONTS, colors } from "../lib/theme";
 import { useAutoUpdate } from "../lib/updates";
 
 /**
@@ -25,7 +26,7 @@ function UpdatingBanner() {
   if (!applying) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 48, left: 16, right: 16, alignItems: "center" }}>
-      <Text style={{ backgroundColor: colors.brand, color: "#fff", fontWeight: "700", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, overflow: "hidden" }}>
+      <Text style={{ backgroundColor: colors.ink, color: "#fff", fontWeight: "600", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, overflow: "hidden" }}>
         {t("app.updating")}
       </Text>
     </View>
@@ -40,10 +41,10 @@ function AppStack() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: colors.brand,
-        headerStyle: { backgroundColor: "#fff" },
+        headerTintColor: colors.ink,
+        headerStyle: { backgroundColor: colors.skyTop },
         headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: DISPLAY_FONT, fontSize: 20, color: colors.text },
+        headerTitleStyle: { fontFamily: FONTS[600], fontSize: 19, color: colors.text },
         contentStyle: { backgroundColor: colors.bg, paddingBottom: insets.bottom },
         headerBackTitle: t("common.back"),
       }}
@@ -65,8 +66,13 @@ function AppStack() {
 }
 
 export default function RootLayout() {
-  // Сарлавҳа шрифти илованинг ўз файлидан очилади; очилмаса, илова тизим шрифти билан ишлайверади.
-  const [fontReady, fontError] = useFonts({ [DISPLAY_FONT]: require("../../assets/fonts/Nunito-Black.ttf") });
+  // Шрифт илованинг ўз файлидан очилади; очилмаса, илова тизим шрифти билан ишлайверади.
+  const [fontReady, fontError] = useFonts({
+    [FONTS[400]]: require("../../assets/fonts/Onest-400.ttf"),
+    [FONTS[500]]: require("../../assets/fonts/Onest-500.ttf"),
+    [FONTS[600]]: require("../../assets/fonts/Onest-600.ttf"),
+    [FONTS[700]]: require("../../assets/fonts/Onest-700.ttf"),
+  });
   if (!fontReady && !fontError) return null;
   return (
     <I18nProvider>

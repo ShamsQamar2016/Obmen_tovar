@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Linking, Modal, Text, View } from "react-native";
+import { Alert, Linking, Modal, View } from "react-native";
+import { Text } from "./Text";
 import { Pressable } from "./Pressable";
 import { api, WEB_URL } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -29,7 +30,7 @@ export function AgeGate() {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => {}}>
-      <View style={{ flex: 1, backgroundColor: "rgba(5,40,12,0.65)", justifyContent: "center", padding: 20 }}>
+      <View style={{ flex: 1, backgroundColor: "rgba(12,26,36,0.65)", justifyContent: "center", padding: 20 }}>
         <View style={{ backgroundColor: colors.card, borderRadius: 18, padding: 20, gap: 12 }}>
           <Display size={21}>{t("age.title")}</Display>
           <Text style={{ color: colors.text, lineHeight: 21 }}>{t("age.text")}</Text>
@@ -37,7 +38,7 @@ export function AgeGate() {
             onPress={() => setChecked((c) => !c)}
             accessibilityRole="checkbox"
             accessibilityState={{ checked }}
-            style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", backgroundColor: colors.brandSoft, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.padDeep }}
+            style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", backgroundColor: colors.brandSoft, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.borderDeep }}
           >
             <View
               style={{

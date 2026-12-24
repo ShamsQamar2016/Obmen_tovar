@@ -1,7 +1,8 @@
 import type { Item, TKey } from "@obmen/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Alert, FlatList, RefreshControl, ScrollView, View } from "react-native";
+import { Text } from "../../components/Text";
 import { Pressable } from "../../components/Pressable";
 import { ItemCard } from "../../components/ItemCard";
 import { RequireAuth } from "../../components/RequireAuth";
@@ -97,12 +98,12 @@ function DeleteButton({ item, onDeleted }: { item: Item; onDeleted: (id: string)
         paddingVertical: 9,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: "#f3cfcb",
+        borderColor: colors.redLine,
         backgroundColor: pressed ? "#ffe8e6" : "#fff",
         opacity: busy ? 0.5 : 1,
       })}
     >
-      <Text style={{ color: "#b91c1c", fontWeight: "700", fontSize: 14 }}>{t("owner.delete")}</Text>
+      <Text style={{ color: colors.red, fontWeight: "700", fontSize: 14 }}>{t("owner.delete")}</Text>
     </Pressable>
   );
 }
@@ -185,7 +186,7 @@ function MyItems() {
       )}
       ListEmptyComponent={
         <Empty title={t("my.emptyTitle")} text={t("my.emptyText")}>
-          <Button variant="sun" title={`＋ ${t("nav.addItem")}`} onPress={() => router.push("/new")} />
+          <Button title={`＋ ${t("nav.addItem")}`} onPress={() => router.push("/new")} />
         </Empty>
       }
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.brand} />}

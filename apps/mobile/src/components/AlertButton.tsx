@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./Text";
 import { Pressable } from "./Pressable";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -47,11 +48,11 @@ export function AlertButton({ q, category, cities, free, kind = "" }: { q: strin
       <Pressable
         onPress={save}
         disabled={busy}
-        style={({ pressed }) => ({ backgroundColor: colors.sun, borderBottomWidth: pressed ? 1 : 4, borderBottomColor: colors.sunDeep, borderRadius: 12, paddingVertical: 11, alignItems: "center", opacity: busy ? 0.6 : 1 })}
+        style={({ pressed }) => ({ backgroundColor: "#fff", borderRadius: 999, borderWidth: 1, borderColor: colors.borderDeep, paddingVertical: 12, paddingHorizontal: 16, alignItems: "center", opacity: busy ? 0.6 : pressed ? 0.8 : 1 })}
       >
-        <Text style={{ color: colors.ink, fontWeight: "800", fontSize: 15 }}>{t("alerts.button")}</Text>
+        <Text style={{ color: colors.ink, fontWeight: "600", fontSize: 15 }}>{t("alerts.button")}</Text>
       </Pressable>
-      {error && <Text style={{ color: "#b91c1c" }}>{error}</Text>}
+      {error && <Text style={{ color: colors.red }}>{error}</Text>}
     </View>
   );
 }

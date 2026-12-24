@@ -1,5 +1,6 @@
 import { router } from "expo-router";
-import { FlatList, RefreshControl, Text, View } from "react-native";
+import { FlatList, RefreshControl, View } from "react-native";
+import { Text } from "../components/Text";
 import { ItemCard } from "../components/ItemCard";
 import { Display } from "../components/Display";
 import { Button, Empty, ErrorView, Loading } from "../components/ui";
@@ -48,7 +49,7 @@ export default function FavoritesScreen() {
   if (user) return <FavList />;
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+      <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.clipSoft, alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
         <HeartIcon filled size={48} />
       </View>
       <Display size={24} style={{ textAlign: "center" }}>{t("fav.promptTitle")}</Display>

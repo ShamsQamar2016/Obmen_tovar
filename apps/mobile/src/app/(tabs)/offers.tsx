@@ -1,10 +1,11 @@
 import { describeCash, groupOffers, isPricedKind, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, BackHandler, FlatList, Vibration, RefreshControl, Text, View } from "react-native";
+import { Alert, BackHandler, FlatList, Vibration, RefreshControl, View } from "react-native";
+import { Text } from "../../components/Text";
 import { Art } from "../../components/Art";
 import { Pressable } from "../../components/Pressable";
-import { SwapIcon } from "../../components/Stage";
+import { SwapIcon } from "../../components/Sky";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Button, Empty, ErrorView, ItemPhoto, Loading, OfferBadge, s } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -16,7 +17,7 @@ import { KIND_COLORS, colors } from "../../lib/theme";
 
 function Check({ on }: { on: boolean }) {
   return (
-    <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: on ? "#dc2626" : colors.muted, backgroundColor: on ? "#dc2626" : colors.card, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: on ? colors.red : colors.muted, backgroundColor: on ? colors.red : colors.card, alignItems: "center", justifyContent: "center" }}>
       {on && <Text style={{ color: "#fff", fontWeight: "900" }}>✓</Text>}
     </View>
   );
@@ -52,11 +53,11 @@ function Round({ kind, label, onPress, disabled }: { kind: "yes" | "no"; label: 
         justifyContent: "center",
         backgroundColor: yes ? colors.brand : "#fff",
         borderWidth: yes ? 0 : 2,
-        borderColor: "#dc2626",
+        borderColor: colors.red,
         opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
       })}
     >
-      <Text style={{ color: yes ? "#fff" : "#dc2626", fontSize: 18, fontWeight: "900" }}>{yes ? "✓" : "✕"}</Text>
+      <Text style={{ color: yes ? "#fff" : colors.red, fontSize: 18, fontWeight: "900" }}>{yes ? "✓" : "✕"}</Text>
     </Pressable>
   );
 }
@@ -134,9 +135,9 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
 
 /** Буюм расми; текин сўров, сотув ва ижарада эвазига буюм йўқ — ўрнида эълон турининг белгиси. */
 function Thumb({ item, kind = "free" }: { item: Item | null; kind?: string }) {
-  if (item) return <ItemPhoto item={item} style={{ width: 52, height: 52, borderRadius: 10 }} />;
+  if (item) return <ItemPhoto item={item} style={{ width: 52, height: 52, borderRadius: 14 }} />;
   return (
-    <View style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: KIND_COLORS[kind]?.soft, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: KIND_COLORS[kind]?.soft, alignItems: "center", justifyContent: "center" }}>
       <Art id={kind} size={42} />
     </View>
   );
@@ -163,7 +164,7 @@ function Row({
   const cash = describeCash(o.cashTopUp, o.fromUser.name, o.toUser.name, lang);
   const progress = confirmProgress(o, incoming, t);
   return (
-    <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 10 }, select?.checked && { borderColor: "#fca5a5", borderWidth: 2 }]}>
+    <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 10 }, select?.checked && { borderColor: colors.redLine, borderWidth: 2 }]}>
       {/* Белги фақат катакчанинг ўзи босилганда қўйилади/олинади. */}
       {select && (
         <Pressable onPress={select.toggle} hitSlop={12} accessibilityRole="checkbox" accessibilityState={{ checked: select.checked }}>
@@ -182,7 +183,7 @@ function Row({
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Thumb item={mine} kind={o.targetItem.kind} />
           <View style={{ marginHorizontal: 3 }}>
-            <SwapIcon size={18} color={colors.brand} />
+            <SwapIcon size={16} color={colors.muted} />
           </View>
           <Thumb item={theirs} kind={o.targetItem.kind} />
         </View>

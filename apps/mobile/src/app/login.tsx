@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { AppState, Linking, ScrollView, Text, View } from "react-native";
+import { AppState, Linking, ScrollView, View } from "react-native";
+import { Text } from "../components/Text";
 import { Pressable } from "../components/Pressable";
-import { Art, Podium } from "../components/Art";
+import { Art } from "../components/Art";
 import { Display } from "../components/Display";
-import { Stage } from "../components/Stage";
+import { Sky } from "../components/Sky";
 import { Button, Field, LangPicker, s } from "../components/ui";
 import { WEB_URL, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -97,13 +98,11 @@ export default function LoginScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 24, alignItems: "stretch" }} keyboardShouldPersistTaps="handled">
-      <Stage style={{ alignItems: "center", margin: -24, marginBottom: 24, paddingHorizontal: 24, paddingTop: 26, paddingBottom: 24 }}>
-        <Podium width={150} sun>
-          <Art id="swap" size={112} />
-        </Podium>
-        <Display size={31} color="#fff" style={{ marginTop: 14 }}>Almashaman</Display>
-        <Text style={{ color: "#fff", textAlign: "center", marginTop: 4, fontSize: 15, lineHeight: 21 }}>{t("login.text")}</Text>
-      </Stage>
+      <Sky style={{ alignItems: "center", margin: -24, marginBottom: 24, paddingHorizontal: 24, paddingTop: 10, paddingBottom: 26 }}>
+        <Art id="swap" size={270} />
+        <Display size={32}>Almashaman</Display>
+        <Text style={{ color: colors.ink, textAlign: "center", marginTop: 6, fontSize: 15, lineHeight: 21 }}>{t("login.text")}</Text>
+      </Sky>
 
       {cfg?.telegramBot ? (
         <Button
@@ -140,7 +139,7 @@ export default function LoginScreen() {
         </View>
       )}
 
-      {error && <Text style={{ color: "#b91c1c", textAlign: "center", marginTop: 16 }}>{error}</Text>}
+      {error && <Text style={{ color: colors.red, textAlign: "center", marginTop: 16 }}>{error}</Text>}
 
       <LangPicker style={{ marginTop: 32, alignItems: "center" }} />
       <Pressable onPress={() => router.push("/contact")} hitSlop={8} style={{ marginTop: 20, alignSelf: "center", padding: 6 }}>

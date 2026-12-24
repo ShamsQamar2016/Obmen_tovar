@@ -1,7 +1,8 @@
 import { regionLabel, type TKey } from "@obmen/shared";
 import { router } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { Image, Keyboard, Text, TextInput, View } from "react-native";
+import { Image, Keyboard, View, type TextInput as RNTextInput } from "react-native";
+import { Text, TextInput } from "./Text";
 import Svg, { Circle, Path } from "react-native-svg";
 import { Pressable } from "./Pressable";
 import { api } from "../lib/api";
@@ -45,7 +46,7 @@ export function SearchSuggest({
   const [data, setData] = useState<Data | null>(null);
   /** Рўйхат фақат аниқ ёпилганда (танланганда, Enter) яширинади; янги ҳарф ёзилса яна очилади. */
   const [closed, setClosed] = useState(false);
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const input = useRef<ComponentRef<typeof RNTextInput>>(null);
   const q = value.trim();
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export function SearchSuggest({
           returnKeyType="search"
           placeholder={plain(t("home.searchPlaceholder"))}
           placeholderTextColor={colors.faint}
-          style={[s.input, { height: 48, paddingRight: 40 }]}
+          style={[s.input, { height: 50, paddingRight: 40, borderRadius: 18, borderColor: colors.borderDeep }]}
         />
         {value ? (
           <Pressable
@@ -116,9 +117,9 @@ export function SearchSuggest({
           }}
           accessibilityRole="button"
           accessibilityLabel={t("home.search")}
-          style={({ pressed }) => ({ width: 52, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? colors.brandDark : colors.brand })}
+          style={({ pressed }) => ({ width: 54, height: 50, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? colors.brandDark : colors.brand })}
         >
-          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.8} strokeLinecap="round">
+          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round">
             <Circle cx={10.5} cy={10.5} r={6.5} />
             <Path d="m20 20-4.6-4.6" />
           </Svg>

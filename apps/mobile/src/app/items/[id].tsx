@@ -1,12 +1,13 @@
 import { categoryLabel, formatPrice, isFreeOnlyCategory, isPricedKind, itemText, kindLabel, placeLabel, priceNote, sourceLangKey, timeAgo, type Item, type TKey } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, Linking, Modal, ScrollView, Share, Text, TextInput, View } from "react-native";
-import { Podium } from "../../components/Art";
+import { Alert, Dimensions, FlatList, Image, Linking, Modal, ScrollView, Share, View } from "react-native";
+import { Text, TextInput } from "../../components/Text";
 import { Display } from "../../components/Display";
 import { KindTag } from "../../components/KindTag";
 import { Pressable } from "../../components/Pressable";
-import { Stage, SwapIcon } from "../../components/Stage";
+import { Chevron, EyeIcon, PlusIcon } from "../../components/Icons";
+import { Sky, SwapIcon } from "../../components/Sky";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ItemCard } from "../../components/ItemCard";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
@@ -50,7 +51,7 @@ function Photos({ item }: { item: Item }) {
       {item.photos.length > 1 && (
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 8 }}>
           {item.photos.map((p, i) => (
-            <View key={p} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: i === page ? colors.brand : colors.padDeep }} />
+            <View key={p} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: i === page ? colors.brand : colors.borderDeep }} />
           ))}
         </View>
       )}
@@ -73,7 +74,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
       <View style={{ alignItems: "center" }}>
         <SwapPads item={target} onPress={() => router.push("/new")} />
         <Text style={[s.muted, { textAlign: "center", marginBottom: 10 }]}>{t("offerForm.needItem")}</Text>
-        <Button variant="sun" title={`＋ ${t("nav.addItem")}`} onPress={() => router.push("/new")} />
+        <Button title={`＋ ${t("nav.addItem")}`} onPress={() => router.push("/new")} />
       </View>
     );
   }
@@ -82,7 +83,7 @@ function OfferForm({ target }: { target: ItemDetail }) {
       <SwapPads item={target} onPress={() => setOpen(true)} />
       {/* Буюм танлаш ва алмашув шарти бутун экранли ойнада: буюмлар кўп бўлса ҳам топиш осон. */}
       <Text style={{ color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: "700", marginBottom: 12 }}>{t("offerForm.startHint")}</Text>
-      <Button variant="sun" title={t("offerForm.send")} onPress={() => setOpen(true)} />
+      <Button title={t("offerForm.send")} onPress={() => setOpen(true)} />
       {open && <OfferWizard target={target} items={available} onClose={() => setOpen(false)} />}
     </View>
   );
@@ -271,7 +272,7 @@ function ContactSellerForm({ target }: { target: ItemDetail }) {
     <View>
       <Field label="" value={message} onChangeText={setMessage} multiline maxLength={1000} placeholder={t("sale.messagePlaceholder")} />
       <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, borderRadius: 12, padding: 10, marginBottom: 12, lineHeight: 19 }}>{t("sale.note")}</Text>
-      <Button title={t(target.kind === "rent" ? "rent.contact" : "sale.contact")} onPress={submit} loading={sending} variant="sun" />
+      <Button title={t(target.kind === "rent" ? "rent.contact" : "sale.contact")} onPress={submit} loading={sending} />
     </View>
   );
 }
@@ -345,13 +346,13 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
         <ItemBadge status={item.status} />
       </View>
       {item.status === "HIDDEN" && (
-        <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10 }}>{t("owner.hiddenNote")}</Text>
+        <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 16 }}>{t("owner.hiddenNote")}</Text>
       )}
       {item.status === "PENDING" && (
-        <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 10 }}>{t("owner.pendingNote")}</Text>
+        <Text style={{ backgroundColor: colors.amberSoft, color: colors.amber, padding: 10, borderRadius: 16 }}>{t("owner.pendingNote")}</Text>
       )}
       {item.status === "HIDDEN" && <Button title={t("owner.relist")} onPress={() => setStatus("ACTIVE")} />}
-      {!item.free && !isPricedKind(item.kind) && (item.status === "ACTIVE" || item.status === "HIDDEN") && <Button variant="sun" title={plain(t("owner.swap"))} onPress={() => router.push(`/items/swap/${item.id}`)} />}
+      {!item.free && !isPricedKind(item.kind) && (item.status === "ACTIVE" || item.status === "HIDDEN") && <Button title={plain(t("owner.swap"))} onPress={() => router.push(`/items/swap/${item.id}`)} />}
       {item.status !== "RESERVED" && <Button title={t("owner.edit")} variant="ghost" onPress={() => router.push(`/items/edit/${item.id}`)} />}
       {item.status === "ACTIVE" && <Button title={t("owner.hide")} variant="ghost" onPress={() => setStatus("HIDDEN")} />}
       {item.status !== "RESERVED" && <Button title={t("owner.delete")} variant="danger" onPress={remove} />}
@@ -417,10 +418,9 @@ export default function ItemScreen() {
     <KeyboardSafe>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
         {isOwner && justCreated && (
-          <View style={{ margin: 12, marginBottom: 0, backgroundColor: colors.greenSoft, borderColor: "#9fd89d", borderWidth: 1, borderRadius: 14, padding: 12, gap: 10 }}>
+          <View style={{ margin: 12, marginBottom: 0, backgroundColor: colors.greenSoft, borderRadius: 18, padding: 12, gap: 10 }}>
             <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
-              <Text style={{ fontSize: 20 }}>{item.status === "PENDING" ? "⏳" : "✅"}</Text>
-              <Text style={{ flex: 1, color: colors.brandDark, fontWeight: "600", fontSize: 15, lineHeight: 21 }}>
+                            <Text style={{ flex: 1, color: colors.brandDark, fontWeight: "600", fontSize: 15, lineHeight: 21 }}>
                 {t(item.status === "PENDING" ? "item.createdPending" : "item.createdOk")}
               </Text>
               <Pressable onPress={() => setJustCreated(false)} hitSlop={10} accessibilityLabel="✕">
@@ -438,7 +438,7 @@ export default function ItemScreen() {
             </View>
           )}
         </View>
-        <View style={{ padding: 16, gap: 14 }}>
+        <View style={{ padding: 16, gap: 16 }}>
           <View>
             <View style={{ marginTop: -38, marginBottom: 10 }}>
               <PriceBlock item={item} />
@@ -449,20 +449,26 @@ export default function ItemScreen() {
               {isOwner && item.status === "ACTIVE" && <ListedMark label={t("item.listedMark")} />}
             </View>
             <Text style={[s.muted, { marginTop: 6, fontSize: 14 }]}>{plain(categoryLabel(item.category, lang))}, {placeLabel(item.city, item.district, lang)}</Text>
-            <Text style={[s.muted, { marginTop: 2 }]}>
-              {timeAgo(item.createdAt, lang)} · 👁 {item.views}
-              {item.offersCount > 0 ? ` · ${t("item.offersCount", { n: item.offersCount })}` : ""}
-            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginTop: 3 }}>
+              <Text style={s.muted}>
+                {timeAgo(item.createdAt, lang)}
+                {item.offersCount > 0 ? `, ${t("item.offersCount", { n: item.offersCount })}` : ""}
+              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                <EyeIcon />
+                <Text style={s.muted}>{item.views}</Text>
+              </View>
+            </View>
             {item.status === "ACTIVE" && (
               <Pressable
                 onPress={() => void Share.share({ message: `${t("share.text")} ${text.title}\n${WEB_URL}/items/${item.id}` }).catch(() => {})}
-                style={{ alignSelf: "flex-start", marginTop: 10, backgroundColor: colors.telegram, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 7 }}
+                style={{ alignSelf: "flex-start", marginTop: 10, backgroundColor: "#fff", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9 }}
               >
-                <Text style={{ color: "#fff", fontWeight: "700" }}>{plain(t("share.button"))}</Text>
+                <Text style={{ color: colors.ink, fontWeight: "600" }}>{plain(t("share.button"))}</Text>
               </Pressable>
             )}
           </View>
-          {text.description ? <Text style={{ fontSize: 15, lineHeight: 23, color: colors.body }}>{text.description}</Text> : null}
+          {text.description ? <Text style={{ fontSize: 16, lineHeight: 24, color: colors.body }}>{text.description}</Text> : null}
           {shown.translated && (
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, marginTop: -4 }}>
               <Text style={{ fontSize: 13, color: colors.muted }}>
@@ -475,12 +481,13 @@ export default function ItemScreen() {
               </Pressable>
             </View>
           )}
-          <Pressable onPress={() => router.push(`/users/${item.owner.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", gap: 10, padding: 10 }]}>
+          <Pressable onPress={() => router.push(`/users/${item.owner.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, paddingRight: 16 }]}>
             <Avatar name={item.owner.name} url={item.owner.avatarUrl} />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: "600", color: colors.text }}>{item.owner.name}</Text>
+              <Text style={{ fontWeight: "600", fontSize: 16, color: colors.text }}>{item.owner.name}</Text>
               <Text style={s.muted}>{t("item.profileAndChain")}</Text>
             </View>
+            <Chevron />
           </Pressable>
 
           {!isOwner && item.status === "ACTIVE" && item.owner.phone ? <PhoneReveal phone={item.owner.phone} /> : null}
@@ -509,28 +516,26 @@ export default function ItemScreen() {
   );
 }
 
-/** Иккита супа: чапда — эълондаги буюм, ўнгда — сизникига жой. Босилса, буюм танлаш ёки кириш очилади. */
+/** Алмашув: чапда эълондаги буюм, ўнгда сизникига жой. Босилса, буюм танлаш ёки кириш очилади. */
 function SwapPads({ item, onPress }: { item: Item; onPress: () => void }) {
   const { t } = useI18n();
   const { user } = useAuth();
+  const box = { width: 104, height: 104, borderRadius: 20 } as const;
+  const name = { color: colors.ink, fontWeight: "600", fontSize: 13, lineHeight: 17, textAlign: "center" } as const;
   return (
-    <Stage style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 14, paddingHorizontal: 10, paddingTop: 18, paddingBottom: 14, marginBottom: 14 }}>
-      <View style={{ flex: 1, minWidth: 0, alignItems: "center", gap: 10 }}>
-        <Podium width={112} sun>
-          <ItemPhoto item={item} style={{ width: 78, height: 78, borderRadius: 12, borderWidth: 3, borderColor: "#fff" }} />
-        </Podium>
-        <Text numberOfLines={2} style={{ color: "#fff", fontWeight: "700", fontSize: 13, lineHeight: 17, textAlign: "center" }}>{itemText(item, user?.id).title}</Text>
+    <Sky style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 18, paddingHorizontal: 10, paddingVertical: 16, marginBottom: 14 }}>
+      <View style={{ flex: 1, minWidth: 0, alignItems: "center", gap: 9 }}>
+        <ItemPhoto item={item} style={box} />
+        <Text numberOfLines={2} style={name}>{itemText(item, user?.id).title}</Text>
       </View>
-      <SwapIcon size={34} />
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("item.yourItem")} style={{ flex: 1, minWidth: 0, alignItems: "center", gap: 10 }}>
-        <Podium width={112} sun>
-          <View style={{ width: 78, height: 78, borderRadius: 12, borderWidth: 3, borderStyle: "dashed", borderColor: "#fff", backgroundColor: colors.stage, alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: "#fff", fontSize: 40, lineHeight: 46, fontWeight: "300" }}>+</Text>
-          </View>
-        </Podium>
-        <Text numberOfLines={2} style={{ color: "#fff", fontWeight: "700", fontSize: 13, lineHeight: 17, textAlign: "center" }}>{t("item.yourItem")}</Text>
+      <SwapIcon size={30} />
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("item.yourItem")} style={({ pressed }) => ({ flex: 1, minWidth: 0, alignItems: "center", gap: 9, opacity: pressed ? 0.8 : 1 })}>
+        <View style={[box, { backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" }]}>
+          <PlusIcon />
+        </View>
+        <Text numberOfLines={2} style={name}>{t("item.yourItem")}</Text>
       </Pressable>
-    </Stage>
+    </Sky>
   );
 }
 

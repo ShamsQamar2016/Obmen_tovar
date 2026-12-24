@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Modal, Text, View, type ViewStyle } from "react-native";
+import { Modal, View, type ViewStyle } from "react-native";
+import { Text } from "../components/Text";
 import { Pressable } from "../components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
@@ -112,7 +113,7 @@ export function HeartIcon({ filled, size = 22, color }: { filled: boolean; size?
         d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z"
         fill={filled ? c : "none"}
         stroke={c}
-        strokeWidth={2}
+        strokeWidth={1.8}
         strokeLinejoin="round"
       />
     </Svg>
@@ -127,9 +128,9 @@ export function HeartButton({ itemId, variant = "overlay", size, style }: { item
   const box: ViewStyle =
     variant === "overlay"
       ? size === "small"
-        ? { width: 28, height: 28, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.8)" }
+        ? { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.85)" }
         : { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.92)", elevation: 2, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } }
-      : { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card };
+      : { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card };
   return (
     <Pressable
       onPress={() => toggle(itemId)}
@@ -139,7 +140,7 @@ export function HeartButton({ itemId, variant = "overlay", size, style }: { item
       accessibilityLabel={on ? t("fav.remove") : t("fav.add")}
       style={({ pressed }) => [box, { alignItems: "center", justifyContent: "center", transform: [{ scale: pressed ? 0.88 : 1 }] }, style]}
     >
-      <HeartIcon filled={on} size={variant === "overlay" ? (size === "small" ? 16 : 20) : 24} />
+      <HeartIcon filled={on} size={variant === "overlay" ? (size === "small" ? 18 : 20) : 24} />
     </Pressable>
   );
 }
@@ -149,12 +150,12 @@ function FavLoginPrompt({ visible, onClose, onLogin }: { visible: boolean; onClo
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: "rgba(5,40,12,0.5)", justifyContent: "flex-end" }}>
+      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: "rgba(12,26,36,0.55)", justifyContent: "flex-end" }}>
         <Pressable onPress={() => {}} haptic={false} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36 + insets.bottom, alignItems: "center" }}>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t("fav.promptLater")} style={{ position: "absolute", right: 14, top: 12, padding: 6 }}>
             <Text style={{ fontSize: 24, color: colors.muted }}>×</Text>
           </Pressable>
-          <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#ffe8e6", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+          <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: colors.clipSoft, alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
             <HeartIcon filled size={40} />
           </View>
           <Display size={22} style={{ textAlign: "center" }}>{t("fav.promptTitle")}</Display>

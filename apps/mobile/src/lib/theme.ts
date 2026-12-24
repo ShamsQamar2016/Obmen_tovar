@@ -1,46 +1,50 @@
 /*
- * Ранглар сайт билан бир хил (apps/web/src/app/globals.css): яшил студия, сариқ супа, устида буюмлар.
+ * Ранглар сайт билан бир хил (apps/web/src/app/globals.css): кундузги студия. Осмон рангидаги тепа қисм,
+ * оқиш саҳифа, тўқ ёзув, ҳақиқийдек буюмлар. Пўлат фақат тоифа тугмаларида.
  */
 export const colors = {
-  brand: "#0a8217",
-  brandDark: "#07640f",
-  brandSoft: "#e4f3e2",
-  stage: "#0a8a1a",
-  stageDeep: "#05570f",
-  ink: "#0c2411",
-  sun: "#ffcf12",
-  sunDeep: "#d9a400",
-  clip: "#e0241b",
-  sky: "#1c5bff",
-  pad: "#dfead6",
-  padDeep: "#c3d3b8",
-  bg: "#f3f7ef",
+  brand: "#0b6b3a",
+  brandDark: "#08532d",
+  brandSoft: "#eaf3ee",
+  ink: "#0c1a24",
+  skyTop: "#5ba6d4",
+  sky: "#1257b0",
+  clip: "#b3261e",
+  clipSoft: "#f9eceb",
+  pad: "#dfe8ed",
+  bg: "#f1f5f7",
   card: "#ffffff",
-  text: "#0c2411",
-  body: "#33453a",
-  muted: "#566555",
-  faint: "#8b9988",
-  border: "#dde7d6",
-  borderDeep: "#cbd8c1",
-  green: "#07640f",
-  greenSoft: "#d6f0d5",
-  amberSoft: "#fff3c4",
-  amber: "#6b4a00",
-  blueSoft: "#e2ebff",
-  blue: "#123fb8",
-  red: "#b91c1c",
+  text: "#0c1a24",
+  body: "#33434e",
+  muted: "#5f707b",
+  faint: "#8a9aa4",
+  border: "#dbe4e9",
+  borderDeep: "#cfdbe2",
+  green: "#08532d",
+  greenSoft: "#d6e8de",
+  amberSoft: "#f8f2e8",
+  amberLine: "#e4cfac",
+  amber: "#664419",
+  blueSoft: "#d8e7f2",
+  blue: "#1e5278",
+  red: "#b3261e",
+  redLine: "#e6b4b0",
+  graySoft: "#eaf0f3",
+  gray: "#4a5b66",
   telegram: "#1b7fc4",
+  /** Пастдан чиқадиган ойналар орқасидаги соя. */
+  veil: "rgba(12,26,36,0.55)",
 };
 
-export const radius = { sm: 8, md: 12, lg: 16 };
+export const radius = { sm: 10, md: 16, lg: 22 };
 
-/** Эълон тури ранги: алмашув — яшил, сотув — сариқ, ижара — кўк, текин — қизил. */
-export const KIND_COLORS: Record<string, { bg: string; fg: string; soft: string }> = {
-  swap: { bg: colors.brand, fg: "#fff", soft: colors.brandSoft },
-  sale: { bg: colors.sun, fg: colors.ink, soft: "#fff6d1" },
-  rent: { bg: colors.sky, fg: "#fff", soft: "#e6edff" },
-  free: { bg: colors.clip, fg: "#fff", soft: "#ffe8e6" },
+/** Эълон тури ранги: алмашув яшил, сотув тўқ, ижара кўк, текин қизил. */
+export const KIND_COLORS: Record<string, { fg: string; soft: string }> = {
+  swap: { fg: colors.brand, soft: colors.brandSoft },
+  sale: { fg: colors.ink, soft: colors.pad },
+  rent: { fg: colors.sky, soft: colors.blueSoft },
+  free: { fg: colors.clip, soft: colors.clipSoft },
 };
 
-/** Сарлавҳа ҳарфлари (app/_layout.tsx'да юкланади). */
-export const DISPLAY_FONT = "AlmashamanDisplay";
+/** Илова шрифти Onest: ҳар қалинлиги алоҳида файл (app/_layout.tsx'да юкланади, components/Text.tsx танлайди). */
+export const FONTS = { 400: "Onest-400", 500: "Onest-500", 600: "Onest-600", 700: "Onest-700" } as const;

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Animated, Dimensions, FlatList, Image, Modal, PanResponder, StatusBar, Text, View, type GestureResponderEvent } from "react-native";
+import { Animated, Dimensions, FlatList, Image, Modal, PanResponder, StatusBar, View, type GestureResponderEvent } from "react-native";
+import { Text } from "./Text";
 import { Pressable } from "./Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useI18n } from "../lib/i18n";

@@ -1,6 +1,7 @@
 import { formatDate, formatSum, regionLabel } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { Text } from "../../components/Text";
 import { Pressable } from "../../components/Pressable";
 import { ItemCard } from "../../components/ItemCard";
 import { RatingBadge, ReviewCard } from "../../components/Reviews";
@@ -59,7 +60,7 @@ export default function UserScreen() {
                   </Text>
                 </View>
                 <Pressable onPress={() => router.push(`/items/${l.got.id}`)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                  <ItemPhoto item={l.got} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: i === chain.length - 1 ? 3 : 0, borderColor: colors.sun }} />
+                  <ItemPhoto item={l.got} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: i === chain.length - 1 ? 3 : 0, borderColor: colors.brand }} />
                   <View style={{ flex: 1 }}>
                     {i === chain.length - 1 && <Text style={{ color: colors.green, fontSize: 12, fontWeight: "700" }}>{t("chain.now")}</Text>}
                     <Text style={{ fontWeight: "600", color: colors.text }}>{l.got.title}</Text>

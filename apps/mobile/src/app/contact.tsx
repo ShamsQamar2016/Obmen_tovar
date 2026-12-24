@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Linking, ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
+import { Text } from "../components/Text";
 import { Pressable } from "../components/Pressable";
 import { KeyboardSafe } from "../components/KeyboardSafe";
 import { Button, Chips, Field, s } from "../components/ui";
@@ -70,7 +71,7 @@ export default function ContactScreen() {
               placeholder={user?.email ?? "example@gmail.com / +998 90 123 45 67"}
               hint={t(user ? "contact.contactHintUser" : "contact.contactHint")}
             />
-            {error && <Text style={{ color: "#b91c1c", marginBottom: 12 }}>{error}</Text>}
+            {error && <Text style={{ color: colors.red, marginBottom: 12 }}>{error}</Text>}
             <Button title={t("contact.send")} onPress={submit} loading={busy} disabled={!canSend} />
           </>
         )}
