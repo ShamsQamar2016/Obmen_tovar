@@ -29,7 +29,7 @@ export function UltraKinds({ skin, value, onChange }: { skin: Skin; value: strin
             className={`h-11 flex-auto truncate px-1 text-[13.5px] transition-colors min-[400px]:text-[14.5px] sm:text-base ${
               skin === "night"
                 ? `!rounded-none border-b-2 ${on ? "border-[var(--u-accent)] text-ink" : "border-transparent text-stone-500 hover:text-ink"}`
-                : `rounded-full font-medium ${on ? "bg-ink text-white" : "text-ink/70 hover:text-ink"}`
+                : `rounded-full font-medium ${on ? "bg-pad text-ink" : "text-ink/70 hover:text-ink"}`
             }`}
           >
             {plain(t(key))}
@@ -64,7 +64,7 @@ export function UltraCategories({ skin, value, city, onChange, free, onFree }: {
               className={
                 skin === "night"
                   ? `whitespace-nowrap py-1.5 text-[1.35rem] font-light leading-tight transition-colors sm:text-2xl ${on ? "text-ink" : "text-[#6f8589] hover:text-ink"}`
-                  : `whitespace-nowrap rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors ${on ? "bg-brand text-white" : "bg-white text-ink hover:bg-pad"}`
+                  : `whitespace-nowrap rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors ${on ? "bg-ink text-white" : "bg-white text-ink hover:bg-pad"}`
               }
             >
               {isFree ? t("free.tile") : id ? t(`cat.${id}` as TKey) : t("home.allCategories")}
