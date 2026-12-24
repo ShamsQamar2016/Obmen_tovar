@@ -1,5 +1,5 @@
 import { BRAND_CLIP } from "@obmen/shared";
-import { Group, LatheGeometry, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Shape, Vector2, type Object3D, type Texture, type WebGLRenderer } from "three";
+import { Color, DoubleSide, Euler, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, ShadowMaterial, Shape, Vector2, Vector3, type Object3D, type Texture, type WebGLRenderer } from "three";
 import { bicycle, car, guitar, headphones, house, laptop, paperclip, teapot } from "./goods";
 import { gloss, paint, slab } from "./kit";
 import { addLights, setupRenderer, studioEnvironment } from "./studio";
@@ -131,6 +131,12 @@ export class SwapScene {
   private left: Slot;
   private right: Slot | null;
   private leaving: Slot[] = [];
+  /** Уйга етилганда 0 → 1: уй супа ўртасига чиқади, икки оқ доира супага ботади. */
+  private finale = 0;
+  private pads: Mesh[];
+  private confetti: InstancedMesh | null = null;
+  private bits: { p: Vector3; v: Vector3; r: Vector3 }[] = [];
+  private party = 0;
   private turn = -1;
   private base = 0;
   private logoBase = 0;
@@ -161,6 +167,7 @@ export class SwapScene {
       return p;
     });
     this.table.add(...pads);
+    this.pads = pads;
     this.scene.add(this.table);
 
     const e = emblem("#3fd944");
@@ -178,6 +185,7 @@ export class SwapScene {
     this.right = step + 1 < CHAIN.length ? this.slot(step + 1, PAD) : null;
     this.left.born = 1;
     if (this.right) this.right.born = 1;
+    else this.finale = 1;
     this.frame(0);
   }
 
@@ -238,7 +246,7 @@ export class SwapScene {
 
   /** Ҳаракат тугаб, фақат секин тебраниш қолганми. */
   get calm() {
-    return this.turn < 0 && !this.leaving.length && this.left.born >= 1 && (!this.right || this.right.born >= 1);
+    return this.turn < 0 && this.party <= 0 && !this.leaving.length && this.left.born >= 1 && (!this.right || this.right.born >= 1);
   }
 
   update(dt: number) {
@@ -258,9 +266,12 @@ export class SwapScene {
         const next = this.step + 1;
         const side = Math.cos(this.base) > 0 ? 1 : -1;
         this.right = next < CHAIN.length ? this.slot(next, PAD * side) : null;
+        if (!this.right) this.celebrate();
         this.onChange?.(this.state);
       }
     }
+    this.finale = this.right ? Math.max(0, this.finale - dt * 2.5) : Math.min(1, this.finale + dt / 0.9);
+    if (this.party > 0) this.fall(dt);
     for (const s of [...this.leaving]) {
       s.dying += dt / 0.3;
       if (s.dying >= 1) {
@@ -273,6 +284,44 @@ export class SwapScene {
     this.drag += this.dragV * dt;
     this.lookNow.lerp(this.look, 1 - Math.exp(-dt * 4));
     this.frame(dt);
+  }
+
+  /** Уйга етганда бир марта сочиладиган рангли қоғозлар. */
+  private celebrate() {
+    const n = 90;
+    if (!this.confetti) {
+      this.confetti = new InstancedMesh(new PlaneGeometry(0.13, 0.2), new MeshBasicMaterial({ side: DoubleSide }), n);
+      this.confetti.frustumCulled = false;
+      const colors = ["#ffcf12", "#ffffff", "#e8261d", "#1c5bff", "#7bea6f"].map((c) => new Color(c));
+      for (let i = 0; i < n; i++) this.confetti.setColorAt(i, colors[i % colors.length]);
+      this.scene.add(this.confetti);
+    }
+    this.confetti.visible = true;
+    this.bits = Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2 * 7;
+      const s = 1.2 + ((i * 37) % 23) / 11;
+      return { p: new Vector3(0, 1.6, 0.4), v: new Vector3(Math.cos(a) * s, 4.6 + ((i * 53) % 29) / 10, Math.sin(a) * s), r: new Vector3(i, i * 2.3, i * 1.7) };
+    });
+    this.party = 3.2;
+  }
+
+  private fall(dt: number) {
+    this.party -= dt;
+    const m = new Matrix4();
+    const q = new Quaternion();
+    const e = new Euler();
+    const one = new Vector3();
+    this.bits.forEach((b, i) => {
+      b.v.y -= 6.2 * dt;
+      b.v.multiplyScalar(1 - dt * 0.9);
+      b.p.addScaledVector(b.v, dt);
+      b.r.addScalar(dt * 5);
+      q.setFromEuler(e.set(b.r.x, b.r.y, b.r.z));
+      one.setScalar(Math.min(1, Math.max(0.001, this.party * 1.5)));
+      this.confetti!.setMatrixAt(i, m.compose(b.p, q, one));
+    });
+    this.confetti!.instanceMatrix.needsUpdate = true;
+    if (this.party <= 0) this.confetti!.visible = false;
   }
 
   spinBy(dx: number, dt: number) {
@@ -292,10 +341,13 @@ export class SwapScene {
       if (!s) continue;
       // Супа айланса ҳам буюм ўз олди билан қараб туради; алмашув пайтида бир марта тўлиқ айланади.
       s.holder.rotation.y = s.spin - a + sway + this.drag + e * Math.PI * 2;
+      const f = s === this.left ? ease(clamp(this.finale)) : 0;
+      if (f > 0) s.holder.position.x = Math.sign(s.holder.position.x || 1) * Math.max(PAD * (1 - f), 1e-4);
       const grow = s.dying >= 0 ? 1 - clamp(s.dying) : pop(clamp(s.born));
-      s.holder.scale.setScalar(Math.max(grow, 0.001));
+      s.holder.scale.setScalar(Math.max(grow, 0.001) * (1 + f * 0.24));
       s.holder.position.y = TOP + 0.07 + hop * 0.42 + (1 - clamp(s.born)) * 0.9;
     }
+    for (const p of this.pads) p.position.y = -0.075 * ease(clamp(this.finale));
     const cx = this.lookNow.x * 0.55;
     const cy = 4.9 + this.lookNow.y * 0.3;
     this.camera.position.set(cx, cy, 11.6);

@@ -46,7 +46,7 @@ export function ItemCard({ item, showStatus = false }: { item: Item; showStatus?
       className={`card group relative overflow-hidden transition-[translate,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_18px_30px_-16px_rgba(5,60,15,0.45)] active:translate-y-0 ${TILT_CLASS}`}
     >
       <Link href={`/items/${item.id}`} className="block">
-        <div className="relative aspect-square overflow-hidden rounded-t-2xl sm:aspect-[4/3]">
+        <div className="relative aspect-square overflow-hidden rounded-t-2xl bg-pad sm:aspect-[4/3]">
           <ItemPhoto item={item} className="h-full w-full transition duration-300 group-hover:scale-[1.04]" />
           {showStatus && (
             <div className="absolute left-2 right-12 top-2">
