@@ -256,16 +256,16 @@ export function Feed({
       {/* «Текинга», «Сотув», «Ижара» саҳифаларида сарлавҳа (h1) юқорида бор — бу ерда такрорламаймиз. */}
       {free && !landing ? (
         <div className="mb-4">
-          <h2 className="display text-4xl sm:text-5xl">{t("free.section")}</h2>
+          <h2 className="display text-[1.75rem] sm:text-4xl">{t("free.section")}</h2>
           <p className="mt-1 text-sm text-stone-500">{t("free.sectionHint")}</p>
         </div>
       ) : priced && !landing ? (
         <div className="mb-4">
-          <h2 className="display text-4xl sm:text-5xl">{t(kind === "rent" ? "rent.section" : "sale.section")}</h2>
+          <h2 className="display text-[1.75rem] sm:text-4xl">{t(kind === "rent" ? "rent.section" : "sale.section")}</h2>
           <p className="mt-1 text-sm text-stone-500">{t(kind === "rent" ? "rent.sectionHint" : "sale.sectionHint")}</p>
         </div>
       ) : (
-        title && <h2 className="display mb-4 text-4xl sm:text-5xl">{title}</h2>
+        title && <h2 className="display mb-4 text-[1.75rem] sm:text-4xl">{title}</h2>
       )}
 
       {error && <ErrorBox message={error} onRetry={() => load(true)} />}

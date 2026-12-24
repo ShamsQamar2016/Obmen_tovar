@@ -29,7 +29,7 @@ function HowItWorks() {
   ];
   return (
     <section className="mb-16">
-      <h2 className="display mb-6 text-4xl sm:text-5xl">{t("home.howTitle")}</h2>
+      <h2 className="display mb-6 text-[1.75rem] sm:text-4xl">{t("home.howTitle")}</h2>
       <ol className="grid gap-x-8 gap-y-7 md:grid-cols-3">
         {steps.map((s) => (
           <li key={s.art} className="flex gap-4 md:block">
@@ -37,7 +37,7 @@ function HowItWorks() {
               <Art id={s.art} className="h-20 w-20 sm:h-[104px] sm:w-[104px]" />
             </span>
             <div className="min-w-0 md:mt-6">
-              <h3 className="display text-[1.7rem]">{s.title}</h3>
+              <h3 className="display text-[1.3rem]">{s.title}</h3>
               <p className="mt-1.5 max-w-prose leading-relaxed text-ink/80">{s.text}</p>
             </div>
           </li>
@@ -57,7 +57,7 @@ function ChainPath() {
   return (
     <section className="bleed stage mb-16 overflow-hidden py-12 text-white sm:py-16">
       <div className="mx-auto max-w-6xl px-4">
-        <h2 className="display text-[2.9rem] sm:text-7xl">{t("home.pathTitle")}</h2>
+        <h2 className="display text-[2.15rem] sm:text-[3.4rem]">{t("home.pathTitle")}</h2>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-white">{story}</p>
       </div>
       <ol className="mx-auto mt-6 flex max-w-6xl snap-x items-end gap-1 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mt-8 lg:justify-between [&::-webkit-scrollbar]:hidden">
@@ -67,7 +67,7 @@ function ChainPath() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.src} alt="" width={320} height={320} loading="lazy" decoding="async" className="w-[88%]" />
             </span>
-            <span className="display text-center text-xl">{names[i]}</span>
+            <span className="display text-center text-[0.95rem]">{names[i]}</span>
           </li>
         ))}
       </ol>
@@ -92,7 +92,7 @@ function ChannelBanner() {
   return (
     <section className="mb-16 flex flex-col items-start gap-5 rounded-2xl bg-[#1b7fc4] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
       <div>
-        <h2 className="display text-3xl sm:text-4xl">{t("news.channel")}</h2>
+        <h2 className="display text-[1.5rem] sm:text-[1.9rem]">{t("news.channel")}</h2>
         <p className="mt-1.5 text-white">{t("news.subtitle")}</p>
       </div>
       <div className="flex flex-wrap gap-2">

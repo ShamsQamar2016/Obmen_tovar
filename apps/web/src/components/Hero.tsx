@@ -24,7 +24,7 @@ export function Hero() {
     <section ref={area} className="bleed stage relative isolate -mt-6 overflow-hidden text-white sm:-mt-8">
       <div className="mx-auto grid max-w-6xl items-center gap-x-6 px-4 pb-16 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pb-24 lg:pt-8">
         <div className="relative z-10 min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
-          <h1 className="display text-balance text-[clamp(3.1rem,14.5vw,4.6rem)] sm:text-[5.5rem] lg:text-[6.6rem]">{t("home.heroTitle")}</h1>
+          <h1 className="display text-balance text-[clamp(2.4rem,12.6vw,3.6rem)] sm:text-[4.4rem] lg:text-[3.9rem] xl:text-[4.6rem]">{t("home.heroTitle")}</h1>
           {/* «...ёки бир-бирингизга совға қилинг»: текин буюмлар саҳифасига ҳавола (Google ҳам шу орқали топади). */}
           <Link href={freeHref("")} className="mt-2 inline-block text-[1.05rem] font-bold min-[380px]:text-lg text-sun underline decoration-sun/40 decoration-2 underline-offset-4 hover:decoration-sun sm:mt-4 sm:text-2xl">
             {t("home.heroGift")}
@@ -38,7 +38,7 @@ export function Hero() {
             <div className="relative z-10 -mt-[13%] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-1 sm:-mt-[12%] sm:gap-2">
               <p className="min-w-0 text-center" aria-live="polite">
                 <span className="block text-sm text-white/85">{t("scene.mine")}</span>
-                <span className="display block text-2xl sm:text-3xl">{goods[stage.step]}</span>
+                <span className="display block whitespace-nowrap text-[clamp(0.9rem,4.3vw,1.2rem)] sm:text-2xl">{goods[stage.step]}</span>
               </p>
               <button
                 type="button"
@@ -51,11 +51,11 @@ export function Hero() {
               </button>
               <p className="min-w-0 text-center">
                 {done ? (
-                  <span className="display block text-balance text-[1.35rem] text-sun sm:text-3xl">{t("scene.done")}</span>
+                  <span className="display block text-balance text-[1.05rem] text-sun sm:text-2xl">{t("scene.done")}</span>
                 ) : (
                   <>
                     <span className="block text-sm text-white/85">{t("scene.offer")}</span>
-                    <span className="display block text-2xl sm:text-3xl">{goods[stage.step + 1]}</span>
+                    <span className="display block whitespace-nowrap text-[clamp(0.9rem,4.3vw,1.2rem)] sm:text-2xl">{goods[stage.step + 1]}</span>
                   </>
                 )}
               </p>
