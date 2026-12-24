@@ -31,7 +31,7 @@ export function AlertButton({ q, category, cities, free, kind = "" }: { q: strin
     }
   }
 
-  const box = { backgroundColor: "#fff9df", borderColor: "#f2dc8a", borderWidth: 1, borderRadius: 14, padding: 12, marginTop: 4, gap: 8 } as const;
+  const box = { backgroundColor: colors.amberSoft, borderRadius: 18, padding: 14, marginTop: 4, marginBottom: 6, gap: 8 } as const;
   if (savedKey === key) {
     return (
       <View style={box}>
@@ -44,7 +44,7 @@ export function AlertButton({ q, category, cities, free, kind = "" }: { q: strin
     );
   }
   return (
-    <View style={box}>
+    <View style={{ marginTop: 4, marginBottom: 6, gap: 8 }}>
       <Pressable
         onPress={save}
         disabled={busy}
