@@ -158,7 +158,13 @@ export function Avatar({ name, url, size = 40 }: { name: string; url: string | n
 
 /** Эълон расми; расм қўйилмаган бўлса, тоифасининг буюми. */
 export function ItemPhoto({ item, style }: { item: Item; style: object }) {
-  return <Image source={item.photos[0] ? { uri: item.photos[0] } : (TILES[item.category] ?? TILES.other)} style={[{ backgroundColor: colors.pad }, style]} resizeMode="cover" />;
+  if (item.photos[0]) return <Image source={{ uri: item.photos[0] }} style={[{ backgroundColor: colors.pad }, style]} resizeMode="cover" />;
+  // Иловадаги расмнинг ўз ўлчами бор, шунинг учун жойни ташқаридаги қути белгилайди.
+  return (
+    <View style={[{ backgroundColor: colors.pad, overflow: "hidden" }, style]}>
+      <Image source={TILES[item.category] ?? TILES.other} fadeDuration={0} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+    </View>
+  );
 }
 
 export function Field({ label, hint, ...props }: TextInputProps & { label: string; hint?: string }) {

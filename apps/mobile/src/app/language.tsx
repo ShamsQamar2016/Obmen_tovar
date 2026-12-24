@@ -7,7 +7,6 @@ import { s } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 
-const FLAGS = { uz: "🇺🇿", oz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧", zh: "🇨🇳" } as const;
 
 /** Тил танлаш ойнаси. Танланган тил телефонда сақланади ва серверга ҳам ёзилади. */
 export default function LanguageScreen() {
@@ -23,11 +22,10 @@ export default function LanguageScreen() {
             setLang(l);
             if (router.canGoBack()) router.back();
           }}
-          style={[s.card, { flexDirection: "row", alignItems: "center", gap: 12, padding: 16 }, l === lang && { borderColor: colors.brand, borderWidth: 2 }]}
+          style={[s.card, { flexDirection: "row", alignItems: "center", gap: 12, padding: 16 }, l === lang && { borderColor: colors.ink, borderWidth: 2, padding: 14 }]}
         >
-          <Text style={{ fontSize: 26 }}>{FLAGS[l]}</Text>
           <Text style={{ flex: 1, fontSize: 17, fontWeight: "600", color: colors.text }}>{LANG_NAMES[l]}</Text>
-          {l === lang && <Text style={{ color: colors.brand, fontSize: 18 }}>✓</Text>}
+          {l === lang && <Text style={{ color: colors.ink, fontSize: 18 }}>✓</Text>}
         </Pressable>
       ))}
     </ScrollView>

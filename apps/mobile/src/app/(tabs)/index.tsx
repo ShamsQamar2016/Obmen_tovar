@@ -139,7 +139,7 @@ export default function FeedScreen() {
   const focused = useIsFocused();
 
   const header = (
-    <View style={{ paddingBottom: 6 }}>
+    <View style={{ marginBottom: -6 }}>
       <View style={{ marginHorizontal: -12, marginTop: -12 }} onLayout={(e) => (heroH.current = e.nativeEvent.layout.height)}>
         <Hero active={heroSeen && focused} onGift={openGifts} />
       </View>
@@ -218,7 +218,7 @@ export default function FeedScreen() {
           <Text style={{ color: colors.muted, marginTop: 2 }}>{t("free.sectionHint")}</Text>
         </View>
       )}
-      {!free && !priced && <Display size={27} style={{ marginBottom: 6 }}>{plain(t("home.latest"))}</Display>}
+      {!free && !priced && <Display size={27} style={{ marginTop: 4 }}>{plain(t("home.latest"))}</Display>}
       {!loading && (query || category || free || kind || cities.length > 0) ? <AlertButton q={query} category={category} cities={cities} free={free} kind={free ? "" : kind} /> : null}
     </View>
   );

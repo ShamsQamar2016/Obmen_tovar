@@ -99,7 +99,9 @@ export default function LoginScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 24, alignItems: "stretch" }} keyboardShouldPersistTaps="handled">
       <Sky style={{ alignItems: "center", margin: -24, marginBottom: 24, paddingHorizontal: 24, paddingTop: 10, paddingBottom: 26 }}>
-        <Art id="swap" size={270} />
+        <View style={{ marginTop: -24, marginBottom: -28 }}>
+          <Art id="swap" size={360} />
+        </View>
         <Display size={32}>Almashaman</Display>
         <Text style={{ color: colors.ink, textAlign: "center", marginTop: 6, fontSize: 15, lineHeight: 21 }}>{t("login.text")}</Text>
       </Sky>

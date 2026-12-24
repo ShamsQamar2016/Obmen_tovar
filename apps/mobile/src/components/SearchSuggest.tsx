@@ -92,7 +92,7 @@ export function SearchSuggest({
             close();
           }}
           returnKeyType="search"
-          placeholder={plain(t("home.searchPlaceholder"))}
+          placeholder={t("search.placeholder")}
           placeholderTextColor={colors.faint}
           style={[s.input, { height: 50, paddingRight: 40, borderRadius: 18, borderColor: colors.borderDeep }]}
         />

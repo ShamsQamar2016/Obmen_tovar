@@ -346,8 +346,8 @@ const tile = StyleSheet.create({
 });
 
 const ai = StyleSheet.create({
-  panel: { marginBottom: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.borderDeep, backgroundColor: colors.brandSoft },
-  btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, backgroundColor: colors.brand },
+  panel: { marginBottom: 16, padding: 14, borderRadius: 22, backgroundColor: colors.brandSoft },
+  btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 16, minHeight: 48, borderRadius: 999, backgroundColor: colors.brand },
   btnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   error: { marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: colors.clipSoft, color: colors.red, fontSize: 13 },
   heading: { fontSize: 14, fontWeight: "700", color: colors.body },

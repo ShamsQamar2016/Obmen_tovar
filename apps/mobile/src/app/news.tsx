@@ -62,8 +62,8 @@ function PostCard({ post, onHide }: { post: ChannelPost; onHide?: () => void }) 
   const { width } = useWindowDimensions();
   const parts = tgTextParts(post.text, post.entities);
   return (
-    <View style={{ backgroundColor: "#fff", borderRadius: 16, padding: 12, borderWidth: 1, borderBottomWidth: 2, borderColor: colors.border, borderBottomColor: colors.borderDeep }}>
-      <Photos photos={post.photos} width={width - 24 - 24 - 2} />
+    <View style={{ backgroundColor: "#fff", borderRadius: 22, padding: 12 }}>
+      <Photos photos={post.photos} width={width - 24 - 24} />
       {parts.length > 0 && (
         <Text style={{ fontSize: 15, lineHeight: 22, color: colors.text }}>
           {parts.map((p, k) => (
@@ -145,15 +145,15 @@ export default function NewsScreen() {
   }
 
   const header = (
-    <View style={{ backgroundColor: SKY, borderRadius: 16, padding: 16, marginBottom: 2 }}>
+    <View style={{ backgroundColor: colors.ink, borderRadius: 22, padding: 18, marginBottom: 2 }}>
       <Display size={25} color="#fff">{t("news.title")}</Display>
       <Text style={{ color: "#fff", opacity: 0.9, marginTop: 4 }}>{t("news.subtitle")}</Text>
       {channel && (
         <Pressable
           onPress={() => void Linking.openURL(channelUrl(channel))}
-          style={{ alignSelf: "flex-start", marginTop: 12, backgroundColor: "#fff", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 }}
+          style={{ alignSelf: "flex-start", marginTop: 12, backgroundColor: "#fff", borderRadius: 999, paddingHorizontal: 18, paddingVertical: 11 }}
         >
-          <Text style={{ color: SKY, fontWeight: "700" }}>{t("news.subscribe")}</Text>
+          <Text style={{ color: colors.ink, fontWeight: "600" }}>{t("news.subscribe")}</Text>
         </Pressable>
       )}
     </View>

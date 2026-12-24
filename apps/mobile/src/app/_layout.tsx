@@ -71,7 +71,6 @@ export default function RootLayout() {
     [FONTS[400]]: require("../../assets/fonts/Onest-400.ttf"),
     [FONTS[500]]: require("../../assets/fonts/Onest-500.ttf"),
     [FONTS[600]]: require("../../assets/fonts/Onest-600.ttf"),
-    [FONTS[700]]: require("../../assets/fonts/Onest-700.ttf"),
   });
   if (!fontReady && !fontError) return null;
   return (

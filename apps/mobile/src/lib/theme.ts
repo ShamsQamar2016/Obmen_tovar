@@ -47,4 +47,4 @@ export const KIND_COLORS: Record<string, { fg: string; soft: string }> = {
 };
 
 /** Илова шрифти Onest: ҳар қалинлиги алоҳида файл (app/_layout.tsx'да юкланади, components/Text.tsx танлайди). */
-export const FONTS = { 400: "Onest-400", 500: "Onest-500", 600: "Onest-600", 700: "Onest-700" } as const;
+export const FONTS = { 400: "Onest-400", 500: "Onest-500", 600: "Onest-600" } as const;

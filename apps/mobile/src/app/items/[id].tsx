@@ -485,7 +485,7 @@ export default function ItemScreen() {
             <Avatar name={item.owner.name} url={item.owner.avatarUrl} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: "600", fontSize: 16, color: colors.text }}>{item.owner.name}</Text>
-              <Text style={s.muted}>{t("item.profileAndChain")}</Text>
+              <Text style={s.muted}>{t("item.profileAndChain").replace(/\s*→$/, "")}</Text>
             </View>
             <Chevron />
           </Pressable>

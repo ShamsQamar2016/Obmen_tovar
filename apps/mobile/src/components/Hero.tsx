@@ -25,16 +25,17 @@ export const Hero = memo(function Hero({ active, onGift }: { active: boolean; on
       <View style={{ position: "absolute", left: 0, right: 0, bottom: FILM_LIFT, height: film }}>
         <Fade stops={[[0, "#7cb6d9"], [0.5, "#b3d2e1"], [1, "#eff3f4"]]} />
       </View>
-      <View style={{ paddingHorizontal: 16, paddingTop: 14, alignItems: "center" }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 14, alignItems: "center", zIndex: 1 }}>
         <Display accessibilityRole="header" size={Math.min(48, width * (lang === "oz" ? 0.093 : 0.1))} style={{ textAlign: "center" }}>
-          {t("home.heroTitle")}
+          {/* «Меняйте вещь на вещь»: охирги сўз ёлғиз қолмасин. */}
+          {t("home.heroTitle").replace(" на ", " на\u00a0")}
         </Display>
         {/* «...ёки бир-бирингизга совға қилинг»: текин буюмлар бўлимини очади. */}
         <Pressable onPress={onGift} accessibilityRole="link" hitSlop={10} style={{ marginTop: 8 }}>
           <Text style={{ color: colors.ink, fontSize: 16, textAlign: "center", textDecorationLine: "underline" }}>{t("home.heroGift")}</Text>
         </Pressable>
       </View>
-      <View style={{ alignItems: "center", marginTop: -10 }}>
+      <View style={{ alignItems: "center", marginTop: -22 }}>
         <Film width={w} active={active} label={t("scene.hero")} />
       </View>
       <View style={{ paddingHorizontal: 16, marginTop: -34, paddingBottom: FILM_LIFT - 18 }}>

@@ -36,6 +36,8 @@ const SHEETS: ImageSourcePropType[] = [
 const N = SHEETS.length;
 const PER = film.cols * film.rows;
 const STEP = film.ms / N;
+/** Кадр чети шунча кесилади: варақда қўшни кадрларнинг ранги четида бир-бирига сал сингиган. */
+const TRIM = 6;
 /** Варақнинг шунча қисми ўтгач, ўтган варақ хотирадан чиқади ва кейингиси тайёрлана бошлайди. */
 const TURN = 0.4;
 
@@ -100,6 +102,7 @@ export function Film({ width, active, label }: { width: number; active: boolean;
 const Sheet = memo(function Sheet({ k, scale, clock }: { k: number; scale: number; clock: Animated.Value }) {
   const w = film.w * scale;
   const h = film.h * scale;
+  const trim = TRIM * scale;
   const move = useMemo(() => {
     const inputRange: number[] = [];
     const x: number[] = [];
@@ -112,8 +115,8 @@ const Sheet = memo(function Sheet({ k, scale, clock }: { k: number; scale: numbe
         y.push(y[y.length - 1]);
       }
       inputRange.push(t);
-      x.push(-(i % film.cols) * w);
-      y.push(-Math.floor(i / film.cols) * h);
+      x.push(-(i % film.cols) * w - trim);
+      y.push(-Math.floor(i / film.cols) * h - trim);
     }
     const track = (outputRange: number[]) => clock.interpolate({ inputRange, outputRange, extrapolate: "clamp" });
     return {
@@ -121,10 +124,10 @@ const Sheet = memo(function Sheet({ k, scale, clock }: { k: number; scale: numbe
       y: track(y),
       opacity: k ? clock.interpolate({ inputRange: [k - 1e-4, k], outputRange: [0, 1], extrapolate: "clamp" }) : 1,
     };
-  }, [clock, h, k, w]);
+  }, [clock, h, k, trim, w]);
   const size = { width: w * film.cols, height: h * film.rows };
   return (
-    <Animated.View style={[st.box, { left: film.x * scale, top: film.y * scale, width: w, height: h, opacity: move.opacity }]}>
+    <Animated.View style={[st.box, { left: film.x * scale + trim, top: film.y * scale + trim, width: w - trim * 2, height: h - trim * 2, opacity: move.opacity }]}>
       <Animated.View style={[size, { transform: [{ translateX: move.x }, { translateY: move.y }] }]}>
         <Image source={SHEETS[k]} fadeDuration={0} resizeMethod="scale" resizeMode="stretch" style={size} />
       </Animated.View>

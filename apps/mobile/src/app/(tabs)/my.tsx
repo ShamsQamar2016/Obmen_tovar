@@ -96,10 +96,10 @@ function DeleteButton({ item, onDeleted }: { item: Item; onDeleted: (id: string)
         justifyContent: "center",
         gap: 6,
         paddingVertical: 9,
-        borderRadius: 12,
+        borderRadius: 999,
         borderWidth: 1,
         borderColor: colors.redLine,
-        backgroundColor: pressed ? "#ffe8e6" : "#fff",
+        backgroundColor: pressed ? colors.clipSoft : "#fff",
         opacity: busy ? 0.5 : 1,
       })}
     >
@@ -127,12 +127,12 @@ function MyItems() {
       data={items}
       keyExtractor={(i) => i.id}
       numColumns={2}
-      columnWrapperStyle={{ gap: 10 }}
-      contentContainerStyle={{ padding: 12, gap: 10 }}
+      columnWrapperStyle={{ gap: 12 }}
+      contentContainerStyle={{ padding: 12, gap: 18 }}
       ListHeaderComponent={
         <View style={{ gap: 10 }}>
           {hidden > 0 && (
-            <View style={{ backgroundColor: colors.amberSoft, borderRadius: 12, padding: 12 }}>
+            <View style={{ backgroundColor: colors.amberSoft, borderRadius: 18, padding: 14 }}>
               <Text style={{ color: colors.amber }}>{t("my.hiddenNote", { n: hidden })}</Text>
             </View>
           )}
@@ -149,10 +149,10 @@ function MyItems() {
                     style={({ pressed }) => ({
                       paddingHorizontal: 16,
                       paddingVertical: 10,
-                      borderRadius: 12,
+                      borderRadius: 999,
                       borderWidth: 1,
-                      borderColor: on ? colors.brand : colors.border,
-                      backgroundColor: on ? colors.brand : "#fff",
+                      borderColor: on ? colors.ink : colors.border,
+                      backgroundColor: on ? colors.ink : "#fff",
                       transform: [{ scale: pressed ? 0.95 : 1 }],
                     })}
                   >
