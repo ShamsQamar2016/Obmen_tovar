@@ -1,4 +1,4 @@
-import { LANGS, LANG_NAMES, offerStatusKey, type CloseReason, type Item, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
+import { LANGS, LANG_NAMES, THUMB, offerStatusKey, thumb, type CloseReason, type Item, type ItemDeal, type ItemStatus, type OfferStatus } from "@obmen/shared";
 import { router } from "expo-router";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { Text, TextInput } from "./Text";
@@ -156,9 +156,9 @@ export function Avatar({ name, url, size = 40 }: { name: string; url: string | n
   );
 }
 
-/** Эълон расми; расм қўйилмаган бўлса, тоифасининг буюми. */
-export function ItemPhoto({ item, style }: { item: Item; style: object }) {
-  if (item.photos[0]) return <Image source={{ uri: item.photos[0] }} style={[{ backgroundColor: colors.pad }, style]} resizeMode="cover" />;
+/** Эълон расми, кичрайтирилган (`small`: 60px гача белгилар); расм қўйилмаган бўлса, тоифасининг буюми. */
+export function ItemPhoto({ item, small = false, style }: { item: Item; small?: boolean; style: object }) {
+  if (item.photos[0]) return <Image source={{ uri: thumb(item.photos[0], small ? THUMB.small : THUMB.card) }} style={[{ backgroundColor: colors.pad }, style]} resizeMode="cover" />;
   // Иловадаги расмнинг ўз ўлчами бор, шунинг учун жойни ташқаридаги қути белгилайди.
   return (
     <View style={[{ backgroundColor: colors.pad, overflow: "hidden" }, style]}>

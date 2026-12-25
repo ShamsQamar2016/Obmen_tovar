@@ -6,6 +6,7 @@ import { Pressable } from "../components/Pressable";
 import { Art } from "../components/Art";
 import { Display } from "../components/Display";
 import { Sky } from "../components/Sky";
+import { LegalLinks } from "../components/LegalLinks";
 import { Button, Field, LangPicker, s } from "../components/ui";
 import { WEB_URL, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -147,6 +148,7 @@ export default function LoginScreen() {
       <Pressable onPress={() => router.push("/contact")} hitSlop={8} style={{ marginTop: 20, alignSelf: "center", padding: 6 }}>
         <Text style={{ color: colors.muted, fontSize: 14, textDecorationLine: "underline" }}>{t("footer.contact")}</Text>
       </Pressable>
+      <LegalLinks />
     </ScrollView>
   );
 }

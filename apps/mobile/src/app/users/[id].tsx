@@ -1,10 +1,11 @@
-import { formatDate, formatSum, regionLabel } from "@obmen/shared";
+import { formatDate, formatSum, itemText, regionLabel } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { Text } from "../../components/Text";
 import { Pressable } from "../../components/Pressable";
 import { ItemCard } from "../../components/ItemCard";
 import { RatingBadge, ReviewCard } from "../../components/Reviews";
+import { ReportButton } from "../../components/ReportButton";
 import { Avatar, Button, ErrorView, ItemPhoto, Loading, NotFoundView, s } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
@@ -35,6 +36,11 @@ export default function UserScreen() {
         <Text style={s.muted}>{user.city ? `${regionLabel(user.city, lang)} · ` : ""}{t("item.memberSince", { date: formatDate(user.createdAt, lang) })}</Text>
         <RatingBadge rating={rating} />
         {bio ? <Text style={{ textAlign: "center", color: colors.body }}>{bio}</Text> : null}
+        {!isMe && (
+          <View style={{ alignSelf: "center" }}>
+            <ReportButton target={{ userId: user.id }} ownerId={user.id} />
+          </View>
+        )}
       </View>
 
       <View style={[s.card, { padding: 14 }]}>
@@ -45,10 +51,10 @@ export default function UserScreen() {
         ) : (
           <View>
             <Pressable onPress={() => router.push(`/items/${chain[0].gave.id}`)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <ItemPhoto item={chain[0].gave} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: 3, borderColor: colors.brandSoft }} />
+              <ItemPhoto item={chain[0].gave} small style={{ width: 56, height: 56, borderRadius: 14, borderWidth: 3, borderColor: colors.brandSoft }} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colors.brand, fontSize: 12, fontWeight: "700" }}>{t("chain.start")}</Text>
-                <Text style={{ fontWeight: "600", color: colors.text }}>{chain[0].gave.title}</Text>
+                <Text style={{ fontWeight: "600", color: colors.text }}>{itemText(chain[0].gave).title}</Text>
               </View>
             </Pressable>
             {chain.map((l, i) => (
@@ -60,10 +66,10 @@ export default function UserScreen() {
                   </Text>
                 </View>
                 <Pressable onPress={() => router.push(`/items/${l.got.id}`)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                  <ItemPhoto item={l.got} style={{ width: 56, height: 56, borderRadius: 14, borderWidth: i === chain.length - 1 ? 3 : 0, borderColor: colors.brand }} />
+                  <ItemPhoto item={l.got} small style={{ width: 56, height: 56, borderRadius: 14, borderWidth: i === chain.length - 1 ? 3 : 0, borderColor: colors.brand }} />
                   <View style={{ flex: 1 }}>
                     {i === chain.length - 1 && <Text style={{ color: colors.green, fontSize: 12, fontWeight: "700" }}>{t("chain.now")}</Text>}
-                    <Text style={{ fontWeight: "600", color: colors.text }}>{l.got.title}</Text>
+                    <Text style={{ fontWeight: "600", color: colors.text }}>{itemText(l.got).title}</Text>
                   </View>
                 </Pressable>
               </View>

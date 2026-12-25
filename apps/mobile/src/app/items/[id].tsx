@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ItemCard } from "../../components/ItemCard";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
 import { PhotoViewer } from "../../components/PhotoViewer";
+import { ReportButton } from "../../components/ReportButton";
 import { Avatar, Button, DealOverlay, ErrorView, Field, ItemBadge, ItemPhoto, Loading, NotFoundView, OfferBadge, s } from "../../components/ui";
 import { api, WEB_URL, type ItemDetail } from "../../lib/api";
 import { HeartButton } from "../../lib/favorites";
@@ -205,11 +206,11 @@ function OfferWizard({ target, items, onClose }: { target: ItemDetail; items: It
             <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }} keyboardShouldPersistTaps="handled">
               {chosen && (
                 <View style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 8 }]}>
-                  <ItemPhoto item={chosen} style={{ width: 54, height: 54, borderRadius: 10 }} />
+                  <ItemPhoto item={chosen} small style={{ width: 54, height: 54, borderRadius: 10 }} />
                   <Text numberOfLines={2} style={{ flex: 1, fontWeight: "600", color: colors.text }}>{chosen.title}</Text>
                   <SwapIcon size={24} color={colors.brand} />
-                  <Text numberOfLines={2} style={{ flex: 1, fontWeight: "600", color: colors.text, textAlign: "right" }}>{target.title}</Text>
-                  <ItemPhoto item={target} style={{ width: 54, height: 54, borderRadius: 10 }} />
+                  <Text numberOfLines={2} style={{ flex: 1, fontWeight: "600", color: colors.text, textAlign: "right" }}>{itemText(target).title}</Text>
+                  <ItemPhoto item={target} small style={{ width: 54, height: 54, borderRadius: 10 }} />
                 </View>
               )}
               <Pressable onPress={() => setStep("pick")} hitSlop={8} style={{ alignSelf: "flex-start" }}>
@@ -367,12 +368,12 @@ function OwnerPanel({ item, reload }: { item: ItemDetail; reload: () => void }) 
         open.map((o) => (
           <Pressable key={o.id} onPress={() => router.push(`/offers/${o.id}`)} style={[s.card, { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 }]}>
             {o.offeredItem ? (
-              <ItemPhoto item={o.offeredItem} style={{ width: 44, height: 44, borderRadius: 8 }} />
+              <ItemPhoto item={o.offeredItem} small style={{ width: 44, height: 44, borderRadius: 8 }} />
             ) : (
               <Avatar name={o.fromUser.name} url={o.fromUser.avatarUrl} size={44} />
             )}
             <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{o.offeredItem ? o.offeredItem.title : o.fromUser.name}</Text>
+              <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>{o.offeredItem ? itemText(o.offeredItem, item.owner.id).title : o.fromUser.name}</Text>
               <Text numberOfLines={1} style={s.muted}>{o.offeredItem ? o.fromUser.name : t(isPricedKind(item.kind) ? (item.kind === "rent" ? "rent.request" : "sale.request") : "free.request")} · {timeAgo(o.createdAt, lang)}</Text>
             </View>
             <OfferBadge status={o.status} closeReason={o.closeReason} />
@@ -510,11 +511,16 @@ export default function ItemScreen() {
               <View style={{ alignItems: "stretch", gap: 10 }}>
                 {!item.free && !isPricedKind(item.kind) && <SwapPads item={item} onPress={() => router.push("/login")} />}
                 <Text style={[s.muted, { textAlign: "center" }]}>{t(item.free ? "free.loginToWant" : isPricedKind(item.kind) ? "sale.loginToContact" : "item.loginToOffer")}</Text>
-                <Button title={t("login.telegram")} variant="telegram" onPress={() => router.push("/login")} />
+                <Button title={t("nav.login")} onPress={() => router.push("/login")} />
               </View>
             )}
           </View>
         </View>
+        {!isOwner && (
+          <View style={{ paddingHorizontal: 18, marginBottom: 14 }}>
+            <ReportButton target={{ itemId: item.id }} ownerId={item.owner.id} />
+          </View>
+        )}
         <Similar id={item.id} />
       </ScrollView>
     </KeyboardSafe>

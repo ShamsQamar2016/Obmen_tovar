@@ -15,11 +15,14 @@ import { Text } from "./Text";
 export function CategoryTiles({
   value,
   onChange,
+  onAll,
   free,
   onFree,
 }: {
   value: string;
   onChange: (v: string) => void;
+  /** «Барчаси»: тоифа ҳам, «Текинга» ҳам бекор бўлади. */
+  onAll: () => void;
   /** «Текинга» плиткаси танланганми. */
   free: boolean;
   onFree: () => void;
@@ -35,14 +38,14 @@ export function CategoryTiles({
         <View key={pair[0] || "all"} style={{ gap: GAP }}>
           {pair.map((id) => {
             const isFree = id === "free";
-            const active = isFree ? free : !free && id === value;
+            const active = isFree ? free : id ? id === value : !free && !value;
             return (
               <Tile
                 key={id || "all"}
                 id={id || "all"}
                 label={isFree ? t("free.tile") : id ? t(`cat.${id}` as TKey) : t("home.allCategories")}
                 active={active}
-                onPress={() => (isFree ? onFree() : onChange(active ? "" : id))}
+                onPress={() => (isFree ? onFree() : id ? onChange(active ? "" : id) : onAll())}
               />
             );
           })}

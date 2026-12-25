@@ -696,6 +696,8 @@ export const zh: Dict = {
   "age.text": "Almashaman 仅供16岁及以上用户使用。确认一次即可发布物品和交换。",
   "age.check": "我已年满16岁，并同意使用条款",
   "age.terms": "阅读使用条款",
+  "legal.privacy": "隐私政策",
+  "legal.terms": "使用条款",
   "age.continue": "继续",
   "age.under": "如果您未满16岁，请点击“退出登录”。",
   "err.ageRequired": "请先确认您已年满16岁。",

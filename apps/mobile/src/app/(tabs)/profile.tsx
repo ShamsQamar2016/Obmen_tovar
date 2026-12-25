@@ -11,6 +11,7 @@ import { CameraIcon, MenuRow } from "../../components/Icons";
 import { Pressable } from "../../components/Pressable";
 import { Sky } from "../../components/Sky";
 import { KeyboardSafe } from "../../components/KeyboardSafe";
+import { LegalLinks } from "../../components/LegalLinks";
 import { RequireAuth } from "../../components/RequireAuth";
 import { Avatar, Button, Chips, Field, LangPicker, s } from "../../components/ui";
 import { failure, hapticsEnabled, setHapticsEnabled, success, tap } from "../../lib/haptics";
@@ -120,7 +121,9 @@ function Profile() {
     setBio(user.bio ?? "");
     setNotify(user.notifyTelegram);
     setShowPhone(!!user.showPhone);
-  }, [user]);
+    // Фақат бошқа ҳисобга кирилганда тўлдирилади: тил ёки расм алмашса, ёзилаётган матн ўчиб кетмасин.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   if (!user) return null;
 
@@ -129,6 +132,7 @@ function Profile() {
     try {
       const u = await api.updateMe({ name, city: city || null, phone: phone || null, showPhone, bio: bio || null, notifyTelegram: notify });
       setUser(u);
+      setPhone(u.phone ?? "");
       success();
       Alert.alert(t("profile.saved"));
     } catch (e) {
@@ -232,6 +236,7 @@ function Profile() {
         <Pressable onPress={confirmDelete} hitSlop={8} style={{ alignSelf: "center", marginTop: 22, padding: 6 }}>
           <Text style={{ color: colors.muted, fontSize: 13 }}>{t("account.delete")}</Text>
         </Pressable>
+        <LegalLinks />
         <AppVersion />
       </ScrollView>
     </KeyboardSafe>

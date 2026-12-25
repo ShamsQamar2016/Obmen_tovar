@@ -24,7 +24,7 @@ const REGIONS_KEY = "obmen_regions";
 const DISTRICTS_KEY = "obmen_districts";
 
 export default function FeedScreen() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const channel = useTelegramChannel();
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
@@ -39,20 +39,19 @@ export default function FeedScreen() {
   const [priceKey, setPriceKey] = useState("");
   const [currency, setCurrency] = useState<Currency>("UZS");
   const [sort, setSort] = useState<ItemSort>("new");
-  const pickCategory = (c: string) => {
+  // Тоифа ва «Текин» бирга ишлайди: масалан, фақат текин китоблар.
+  const pickAll = () => {
     setFree(false);
-    setCategory(c);
+    setCategory("");
   };
   const pickFree = () => {
     setFree((on) => !on);
     setKind("");
-    setCategory("");
   };
   const pickKind = (k: "" | "swap" | "sale" | "rent" | "free") => {
     if (k === "free") {
       setKind("");
       setFree(true);
-      setCategory("");
       return;
     }
     setFree(false);
@@ -71,10 +70,22 @@ export default function FeedScreen() {
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  /** `more`: рўйхатнинг давоми юкланмади (акс ҳолда бошидан юклаш хато берди). */
+  const [error, setError] = useState<{ text: string; more: boolean } | null>(null);
+
+  /** Энг сўнгги сўров рақами: секин интернетда кечикиб келган эски жавоб янги рўйхат устига чиқмасин. */
+  const turn = useRef(0);
+  const moreBusy = useRef(false);
 
   const load = useCallback(
-    async (reset: boolean, from: string | null = null) => {
+    async (reset: boolean, from: string | null = null, keep = false) => {
+      if (reset) {
+        turn.current++;
+        moreBusy.current = false;
+      } else if (moreBusy.current) return;
+      else moreBusy.current = true;
+      const mine = turn.current;
+      setError(null);
       try {
         const [pMin, pMax] = priceKey ? priceKey.split("-") : ["", ""];
         const page = await api.items({
@@ -90,17 +101,28 @@ export default function FeedScreen() {
           district: districtsKey || undefined,
           cursor: reset ? undefined : (from ?? undefined),
         });
-        setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
+        if (mine !== turn.current) return;
+        setItems((prev) => (reset ? page.items : [...prev, ...page.items.filter((i) => !prev.some((x) => x.id === i.id))]));
         setCursor(page.nextCursor);
-        setError(null);
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        if (mine !== turn.current) return;
+        // Янги танлов юкланмади: эски рўйхат янгисиники бўлиб кўриниб қолмасин.
+        if (reset && !keep) {
+          setItems([]);
+          setCursor(null);
+        }
+        setError({ text: e instanceof Error ? e.message : String(e), more: !reset });
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (mine === turn.current) {
+          moreBusy.current = false;
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
-    [query, category, citiesKey, districtsKey, free, kind, priced, priceKey, sort, currency],
+    // lang: тил алмашса, номлар янги тилда қайта олинади.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query, category, citiesKey, districtsKey, free, kind, priced, priceKey, sort, currency, lang],
   );
 
   // Танланган ҳудудлар эслаб қолинади.
@@ -139,6 +161,17 @@ export default function FeedScreen() {
   const [heroSeen, setHeroSeen] = useState(true);
   const focused = useIsFocused();
 
+  const failed = error ? (
+    <ErrorView
+      message={error.text}
+      onRetry={() => {
+        if (error.more) return void load(false, cursor);
+        setLoading(true);
+        void load(true);
+      }}
+    />
+  ) : null;
+
   const header = (
     <View style={{ marginBottom: -6 }}>
       <View style={{ marginHorizontal: -12, marginTop: -12 }} onLayout={(e) => (heroH.current = e.nativeEvent.layout.height)}>
@@ -149,7 +182,7 @@ export default function FeedScreen() {
         <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => {
             setQuery(v.trim());
             if (v.trim()) toPanel();
-          }} onPickCategory={pickCategory} />
+          }} onPickCategory={setCategory} />
         <RegionPicker value={cities} onChange={pickCities} districts={districts} wide />
         <KindTabs value={free ? "free" : kind} onChange={(k) => {
             pickKind(k);
@@ -157,7 +190,7 @@ export default function FeedScreen() {
           }} />
       </View>
       <View style={{ height: 16 }} />
-      <CategoryTiles value={category} onChange={pickCategory} free={free} onFree={pickFree} />
+      <CategoryTiles value={category} onChange={setCategory} onAll={pickAll} free={free} onFree={pickFree} />
       {channel && (
         <Pressable
           onPress={() => router.push("/news")}
@@ -221,15 +254,15 @@ export default function FeedScreen() {
       )}
       {!free && !priced && <Display size={27} style={{ marginTop: 4 }}>{plain(t("home.latest"))}</Display>}
       {!loading && (query || category || free || kind || cities.length > 0) ? <AlertButton q={query} category={category} cities={cities} free={free} kind={free ? "" : kind} /> : null}
+      {items.length && error && !error.more ? failed : null}
     </View>
   );
-
-  if (error && !items.length) return <ErrorView message={error} onRetry={() => load(true)} />;
 
   return (
     <FlatList
       ref={list}
       data={items}
+      extraData={loading}
       keyExtractor={(i) => i.id}
       numColumns={2}
       columnWrapperStyle={{ gap: 12 }}
@@ -242,11 +275,12 @@ export default function FeedScreen() {
         if (seen !== heroSeen) setHeroSeen(seen);
       }}
       renderItem={({ item }) => (
-        <View style={{ flex: 1, maxWidth: "50%" }}>
+        <View style={{ flex: 1, maxWidth: "50%", opacity: loading ? 0.45 : 1 }}>
           <ItemCard item={item} />
         </View>
       )}
-      ListEmptyComponent={loading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 40 }} /> : <Empty title={t("home.nothingFound")} text={free ? t("free.empty") : priced && !query && !category && !priceKey ? t(kind === "rent" ? "rent.empty" : "sale.empty") : `${t("home.tryFilters")} ${t("home.beFirst")}`} />}
+      ListEmptyComponent={failed ?? (loading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 40 }} /> : <Empty title={t("home.nothingFound")} text={free ? t("free.empty") : priced && !query && !category && !priceKey ? t(kind === "rent" ? "rent.empty" : "sale.empty") : `${t("home.tryFilters")} ${t("home.beFirst")}`} />)}
+      ListFooterComponent={error?.more ? failed : null}
       onEndReachedThreshold={0.4}
       onEndReached={() => cursor && !loading && load(false, cursor)}
       refreshControl={
@@ -255,7 +289,7 @@ export default function FeedScreen() {
           onRefresh={() => {
             tap();
             setRefreshing(true);
-            void load(true);
+            void load(true, null, true);
           }}
           tintColor={colors.brand}
         />

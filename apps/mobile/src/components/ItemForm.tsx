@@ -6,10 +6,12 @@ import {
   MAX_PRICE,
   REGIONS,
   RENT_PERIODS,
+  THUMB,
   districtOptions,
   isFreeOnlyCategory,
   isPricedKind,
   regionLabel,
+  thumb,
   type Condition,
   type Currency,
   type Item,
@@ -323,7 +325,7 @@ function MatchList({ title, items }: { title: string; items: Item[] }) {
         {items.map((i) => (
           <Pressable key={i.id} onPress={() => router.push(`/items/${i.id}`)} style={({ pressed }) => [ai.match, pressed && { borderColor: colors.brand }]}>
             {i.photos[0] ? (
-              <Image source={{ uri: i.photos[0] }} style={ai.thumb} />
+              <Image source={{ uri: thumb(i.photos[0], THUMB.small) }} style={ai.thumb} />
             ) : (
               <View style={[ai.thumb, { alignItems: "center", justifyContent: "center", backgroundColor: colors.pad }]}>
                 <Art id={i.category} size={40} />

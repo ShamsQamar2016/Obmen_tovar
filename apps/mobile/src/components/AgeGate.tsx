@@ -2,17 +2,18 @@ import { useState } from "react";
 import { Alert, Linking, Modal, View } from "react-native";
 import { Text } from "./Text";
 import { Pressable } from "./Pressable";
-import { api, WEB_URL } from "../lib/api";
+import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
 import { Display } from "./Display";
+import { legalUrl } from "./LegalLinks";
 import { Button } from "./ui";
 
 /** Платформа 16 ёшдан катталар учун: кирган, лекин ҳали тасдиқламаган фойдаланувчидан бир марта сўралади. */
 export function AgeGate() {
   const { user, setUser, signOut } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const visible = !!user && !user.ageConfirmed;
@@ -50,7 +51,7 @@ export function AgeGate() {
             </View>
             <Text style={{ flex: 1, fontWeight: "600", color: colors.text, lineHeight: 20 }}>{t("age.check")}</Text>
           </Pressable>
-          <Pressable onPress={() => Linking.openURL(`${WEB_URL}/terms`)}>
+          <Pressable onPress={() => Linking.openURL(legalUrl("terms", lang))}>
             <Text style={{ color: colors.brandDark, textDecorationLine: "underline" }}>{t("age.terms")}</Text>
           </Pressable>
           <Button title={t("age.continue")} onPress={confirm} disabled={!checked} loading={busy} />

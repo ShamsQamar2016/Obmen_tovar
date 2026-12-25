@@ -1,4 +1,4 @@
-import { regionLabel, type TKey } from "@obmen/shared";
+import { THUMB, regionLabel, thumb as smallPhoto, type TKey } from "@obmen/shared";
 import { router } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Image, Keyboard, View, type TextInput as RNTextInput } from "react-native";
@@ -156,7 +156,7 @@ export function SearchSuggest({
               style={({ pressed }) => [row, pressed && { backgroundColor: colors.brandSoft }]}
             >
               {it.photo ? (
-                <Image source={{ uri: it.photo }} style={thumb} />
+                <Image source={{ uri: smallPhoto(it.photo, THUMB.small) }} style={thumb} />
               ) : (
                 <View style={thumb}>
                   <Art id={it.category} size={34} />

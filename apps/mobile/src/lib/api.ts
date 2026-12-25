@@ -145,6 +145,9 @@ export interface AiDescribeResult {
   matches: { wantedBy: Item[]; forYou: Item[] };
 }
 
+/** Шикоят сабаби (сайтдаги билан бир хил). */
+export type ReportReason = "SPAM" | "PROHIBITED" | "FRAUD" | "OFFENSIVE" | "OTHER";
+
 export const api = {
   appLatest: () => request<{ version: string | null; apkUrl: string }>("/app/latest"),
   config: () => request<{ telegramBot: string | null; telegramChannel?: string | null; devLogin: boolean; ai?: boolean }>("/config"),
@@ -207,6 +210,9 @@ export const api = {
     request<Message[]>(`/offers/${id}/messages${after ? `?after=${encodeURIComponent(after)}` : ""}`),
   sendMessage: (id: string, text: string) => act(post<Message>(`/offers/${id}/messages`, { text })),
   review: (offerId: string, rating: number, text: string | null) => act(post<Review>(`/offers/${offerId}/review`, { rating, text })),
+
+  report: (data: ({ itemId: string } | { userId: string } | { reviewId: string }) & { reason: ReportReason; text: string | null }) =>
+    act(post<{ ok: true }>("/reports", data)),
 
   /** AI расмга қараб эълонни тўлдиради. */
   aiDescribe: (photos: string[]) => act(post<AiDescribeResult>("/ai/describe", { photos })),

@@ -705,6 +705,8 @@ export const oz: Dict = {
   "age.text": "Almashaman'dan 16 yoshdan kattalar foydalanadi. Eʼlon qoʻyish va almashish uchun bir marta tasdiqlang.",
   "age.check": "Men 16 yoshdan kattaman va Foydalanish shartlariga roziman",
   "age.terms": "Foydalanish shartlarini oʻqish",
+  "legal.privacy": "Maxfiylik siyosati",
+  "legal.terms": "Foydalanish shartlari",
   "age.continue": "Davom etish",
   "age.under": "16 yoshga toʻlmagan boʻlsangiz, «Chiqish» tugmasini bosing.",
   "err.ageRequired": "Avval 16 yoshdan katta ekaningizni tasdiqlang.",

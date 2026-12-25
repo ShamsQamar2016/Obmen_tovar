@@ -1,4 +1,4 @@
-import { describeCash, groupOffers, isPricedKind, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
+import { describeCash, groupOffers, isPricedKind, itemText, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, type TKey } from "@obmen/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, BackHandler, FlatList, Vibration, RefreshControl, View } from "react-native";
@@ -70,6 +70,7 @@ function Round({ kind, label, onPress, disabled }: { kind: "yes" | "no"; label: 
  */
 function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; onDone: () => void }) {
   const { t } = useI18n();
+  const titleOf = useTitleOf();
   const [busy, setBusy] = useState(false);
   const myConfirmed = incoming ? o.toConfirmed : o.fromConfirmed;
 
@@ -113,12 +114,12 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
     no = () => ask(t(free ? "free.withdrawConfirm" : "offer.withdrawConfirm"), "", "cancel");
   } else if (o.status === "ACCEPTED") {
     if (!myConfirmed && !o.offeredItem) {
-      const title = o.targetItem.title;
+      const title = titleOf(o.targetItem);
       yesLabel = t("free.done");
       yes = () => ask(t("free.doneTitle"), t(incoming ? "free.doneConfirmGave" : "free.doneConfirmGot", { title }), "confirm", t("free.doneYes"), t("offer.doneNo"));
     } else if (!myConfirmed && o.offeredItem) {
-      const give = incoming ? o.targetItem.title : o.offeredItem.title;
-      const get = incoming ? o.offeredItem.title : o.targetItem.title;
+      const give = titleOf(incoming ? o.targetItem : o.offeredItem);
+      const get = titleOf(incoming ? o.offeredItem : o.targetItem);
       yesLabel = t("offer.done");
       yes = () => ask(t("offer.doneTitle"), t("offer.doneConfirm", { give, get }), "confirm", t("offer.doneYes"), t("offer.doneNo"));
     }
@@ -134,9 +135,15 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
   );
 }
 
+/** Буюм номи одам танлаган тилда (ўзининг эълони асл ҳолида). */
+function useTitleOf() {
+  const { user } = useAuth();
+  return (i: Item) => itemText(i, user?.id).title;
+}
+
 /** Буюм расми; текин сўров, сотув ва ижарада эвазига буюм йўқ — ўрнида эълон турининг белгиси. */
 function Thumb({ item, kind = "free" }: { item: Item | null; kind?: string }) {
-  if (item) return <ItemPhoto item={item} style={{ width: 52, height: 52, borderRadius: 14 }} />;
+  if (item) return <ItemPhoto item={item} small style={{ width: 52, height: 52, borderRadius: 14 }} />;
   return (
     <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: KIND_COLORS[kind]?.soft, alignItems: "center", justifyContent: "center" }}>
       <Art id={kind} size={42} />
@@ -159,6 +166,7 @@ function Row({
   onLongPress?: () => void;
 }) {
   const { t, lang } = useI18n();
+  const titleOf = useTitleOf();
   const mine = incoming ? o.targetItem : o.offeredItem;
   const theirs = incoming ? o.offeredItem : o.targetItem;
   const other = incoming ? o.fromUser : o.toUser;
@@ -200,8 +208,8 @@ function Row({
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontWeight: "600", color: colors.text }}>
             {mine && theirs
-              ? `${mine.title} ⇄ ${theirs.title}`
-              : `${o.targetItem.title} · ${t(isPricedKind(o.targetItem.kind) ? (o.targetItem.kind === "rent" ? "rent.request" : "sale.request") : "free.request")}`}
+              ? `${titleOf(mine)} ⇄ ${titleOf(theirs)}`
+              : `${titleOf(o.targetItem)} · ${t(isPricedKind(o.targetItem.kind) ? (o.targetItem.kind === "rent" ? "rent.request" : "sale.request") : "free.request")}`}
           </Text>
           <Text numberOfLines={1} style={s.muted}>{incoming ? t("offers.from") : t("offers.to")}: {other.name} · {timeAgo(o.updatedAt, lang)}</Text>
           {cash && <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>{cash}</Text>}

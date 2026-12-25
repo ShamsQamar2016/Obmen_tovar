@@ -1,4 +1,4 @@
-import { HTML_LANG, closedReasonText, describeCash, formatPrice, isPricedKind, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
+import { HTML_LANG, closedReasonText, describeCash, formatPrice, isPricedKind, isRisky, itemText, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, ScrollView, View } from "react-native";
@@ -18,6 +18,7 @@ import { plain } from "../../lib/plain";
 import { colors } from "../../lib/theme";
 
 function Side({ offer, which, caption }: { offer: Offer; which: "offered" | "target"; caption: string }) {
+  const { user } = useAuth();
   const item = which === "offered" ? offer.offeredItem : offer.targetItem;
   if (!item) return <GiftSide offer={offer} />;
   return (
@@ -25,7 +26,7 @@ function Side({ offer, which, caption }: { offer: Offer; which: "offered" | "tar
       <ItemPhoto item={item} style={{ width: "100%", aspectRatio: 1 }} />
       <View style={{ padding: 8 }}>
         <Text style={[s.muted, { fontSize: 11 }]}>{caption}</Text>
-        <Text numberOfLines={2} style={{ fontWeight: "600", color: colors.text }}>{item.title}</Text>
+        <Text numberOfLines={2} style={{ fontWeight: "600", color: colors.text }}>{itemText(item, user?.id).title}</Text>
       </View>
     </Pressable>
   );
@@ -77,8 +78,8 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
     setSending(true);
     try {
       const m = await api.sendMessage(offer.id, text);
-      last.current = m.createdAt;
-      setMessages((prev) => [...prev, m]);
+      // `last` сурилмайди: икки сўров орасида шеригимиз ёзган хабар кейинги сўровда келади.
+      setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
       setText("");
     } catch (e) {
       Alert.alert(t("offerForm.sendFailed"), e instanceof Error ? e.message : "");
@@ -173,6 +174,7 @@ function OfferView() {
   const free = !offer.offeredItem;
   /** Сотув ёки ижара бўйича ёзишма: қабул/тасдиқ йўқ, фақат суҳбат. */
   const chat = free && isPricedKind(offer.targetItem.kind);
+  const titleOf = (i: Offer["targetItem"]) => itemText(i, user.id).title;
   const listingPrice = chat ? formatPrice(offer.targetItem, lang) : null;
 
   const run = async (action: "accept" | "reject" | "cancel" | "confirm") => {
@@ -196,8 +198,8 @@ function OfferView() {
   const confirmDone = () => {
     const o = offer.offeredItem;
     const question = o
-      ? t("offer.doneConfirm", { give: isFrom ? o.title : offer.targetItem.title, get: isFrom ? offer.targetItem.title : o.title })
-      : t(isFrom ? "free.doneConfirmGot" : "free.doneConfirmGave", { title: offer.targetItem.title });
+      ? t("offer.doneConfirm", { give: titleOf(isFrom ? o : offer.targetItem), get: titleOf(isFrom ? offer.targetItem : o) })
+      : t(isFrom ? "free.doneConfirmGot" : "free.doneConfirmGave", { title: titleOf(offer.targetItem) });
     Alert.alert(t(free ? "free.doneTitle" : "offer.doneTitle"), question, [
       { text: t("offer.doneNo"), style: "cancel" },
       { text: t(free ? "free.doneYes" : "offer.doneYes"), onPress: () => void run("confirm") },
@@ -215,7 +217,7 @@ function OfferView() {
             <ItemPhoto item={offer.targetItem} style={{ width: 96, height: 80, borderRadius: 12 }} />
             <View style={{ flex: 1 }}>
               <Text style={[s.muted, { fontSize: 11, fontWeight: "700" }]}>{t(offer.targetItem.kind === "rent" ? "rent.chatTitle" : "sale.chatTitle")}</Text>
-              <Text numberOfLines={2} style={{ fontWeight: "600", fontSize: 16, color: colors.text }}>{offer.targetItem.title}</Text>
+              <Text numberOfLines={2} style={{ fontWeight: "600", fontSize: 16, color: colors.text }}>{titleOf(offer.targetItem)}</Text>
               {listingPrice && <Text style={{ fontWeight: "800", color: colors.text, marginTop: 2 }}>{listingPrice}</Text>}
               <Text style={s.muted}>{(isTo ? offer.fromUser : offer.toUser).name}</Text>
             </View>

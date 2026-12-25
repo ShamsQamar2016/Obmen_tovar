@@ -7,6 +7,7 @@ import { Pressable } from "./Pressable";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { colors } from "../lib/theme";
+import { ReportButton } from "./ReportButton";
 import { Avatar, Button, s } from "./ui";
 
 const GOLD = "#b98d4c";
@@ -51,6 +52,7 @@ export function ReviewCard({ review, title }: { review: Review; title?: string }
         </View>
       </Pressable>
       {review.text ? <Text style={{ color: colors.body }}>{review.text}</Text> : null}
+      <ReportButton target={{ reviewId: review.id }} ownerId={review.author.id} small />
     </View>
   );
 }

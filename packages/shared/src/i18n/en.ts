@@ -700,6 +700,8 @@ export const en: Dict = {
   "age.text": "Almashaman is for people aged 16 and over. Confirm once to post items and swap.",
   "age.check": "I am 16 or older and I agree to the Terms of Use",
   "age.terms": "Read the Terms of Use",
+  "legal.privacy": "Privacy Policy",
+  "legal.terms": "Terms of Use",
   "age.continue": "Continue",
   "age.under": "If you are under 16, tap “Log out”.",
   "err.ageRequired": "Please confirm that you are 16 or older first.",

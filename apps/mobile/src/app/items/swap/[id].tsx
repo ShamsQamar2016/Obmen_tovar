@@ -1,4 +1,4 @@
-import { REGIONS, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
+import { REGIONS, isFreeOnlyCategory, itemText, regionLabel, type Item } from "@obmen/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
@@ -56,7 +56,7 @@ function PickCard({ item, reason, on, onToggle }: { item: Item; reason?: string;
         </View>
       </View>
       <View style={{ padding: 8, gap: 2 }}>
-        <Text numberOfLines={1} style={{ fontWeight: "700", color: colors.text }}>{item.title}</Text>
+        <Text numberOfLines={1} style={{ fontWeight: "700", color: colors.text }}>{itemText(item).title}</Text>
         <Text numberOfLines={1} style={[s.muted, { fontSize: 12 }]}>{regionLabel(item.city, lang)}</Text>
         {reason ? (
           <Text style={{ fontSize: 12, color: AI, backgroundColor: colors.brandSoft, borderRadius: 8, padding: 6, marginTop: 4 }}>{reason}</Text>
@@ -115,9 +115,9 @@ function Swap() {
   async function search(reset: boolean) {
     setSearching(true);
     try {
-      const page = await api.items({ q: query, city: citiesKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
-      // Текин буюмлар алмашувга эмас: уларга буюм таклиф қилинмайди.
-      const others = page.items.filter((i) => i.owner.id !== user?.id && !i.free);
+      const page = await api.items({ q: query, kind: "swap", city: citiesKey || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
+      // Текин, сотувдаги ва ижарадаги буюмлар алмашувга эмас: уларга буюм таклиф қилинмайди.
+      const others = page.items.filter((i) => i.owner.id !== user?.id && !i.free && (i.kind || "swap") === "swap");
       setFound((prev) => (reset ? others : [...prev, ...others]));
       setCursor(page.nextCursor);
     } catch {
@@ -160,7 +160,7 @@ function Swap() {
         await api.createOffer({ targetItemId: target.id, offeredItemId: item.id, cashTopUp: 0, message: message.trim() || null });
         sentIds.add(target.id);
       } catch (e) {
-        failed.push(`${target.title}: ${e instanceof Error ? e.message : String(e)}`);
+        failed.push(`${itemText(target).title}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
     setResult({ sent: sentIds.size, failed });
@@ -181,7 +181,7 @@ function Swap() {
     <KeyboardSafe style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={[s.card, { flexDirection: "row", alignItems: "center", gap: 12, padding: 10, marginBottom: 12 }]}>
-          <ItemPhoto item={item} style={{ width: 60, height: 60, borderRadius: 12 }} />
+          <ItemPhoto item={item} small style={{ width: 60, height: 60, borderRadius: 12 }} />
           <View style={{ flex: 1 }}>
             <Text style={s.h2}>{plain(t("swap.title"))}</Text>
             <Text numberOfLines={1} style={s.muted}>

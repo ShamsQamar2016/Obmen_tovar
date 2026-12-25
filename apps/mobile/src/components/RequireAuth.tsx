@@ -11,7 +11,7 @@ export function RequireAuth({ children, text }: { children: React.ReactNode; tex
   if (!user) {
     return (
       <Empty title={t("auth.requiredTitle")} text={text ?? t("auth.requiredText")}>
-        <Button title={t("login.telegram")} variant="telegram" onPress={() => router.push("/login")} />
+        <Button title={t("nav.login")} onPress={() => router.push("/login")} />
       </Empty>
     );
   }

@@ -1,4 +1,4 @@
-import { formatDate, tgTextParts, type ChannelPost, type TextPart } from "@obmen/shared";
+import { THUMB, formatDate, tgTextParts, thumb, type ChannelPost, type TextPart } from "@obmen/shared";
 import { useState } from "react";
 import { Alert, FlatList, Image, Linking, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
 import { Text } from "../components/Text";
@@ -44,7 +44,7 @@ function Photos({ photos, width }: { photos: string[]; width: number }) {
         style={{ borderRadius: 12, backgroundColor: colors.pad }}
       >
         {photos.map((src) => (
-          <Image key={src} source={{ uri: src }} style={{ width, height: width }} resizeMode="contain" />
+          <Image key={src} source={{ uri: thumb(src, THUMB.card) }} style={{ width, height: width }} resizeMode="contain" />
         ))}
       </ScrollView>
       {photos.length > 1 && (
@@ -166,7 +166,7 @@ export default function NewsScreen() {
       keyExtractor={(p) => p.id}
       contentContainerStyle={{ padding: 12, gap: 12 }}
       ListHeaderComponent={header}
-      renderItem={({ item }) => <PostCard post={item} onHide={user?.isAdmin ? () => hide(item.id) : undefined} />}
+      renderItem={({ item }) => <PostCard post={item} onHide={user?.isAdmin && !item.id.startsWith("item-") ? () => hide(item.id) : undefined} />}
       ListEmptyComponent={<Empty title={t("news.empty")} />}
       ListFooterComponent={cursor ? <Button title={loadingMore ? t("common.loading") : t("news.more")} variant="ghost" onPress={loadMore} /> : undefined}
       onEndReached={loadMore}
