@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/Icon";
-import { closedReasonText, describeCash, formatPrice, isPricedKind, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
+import { closedReasonText, describeCash, formatPrice, itemText, isPricedKind, isRisky, type Message, type Offer, tashkentDay } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -9,10 +9,12 @@ import { ItemPhoto } from "@/components/ItemCard";
 import { TradeReview } from "@/components/Reviews";
 import { Avatar, ErrorBox, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { useLoad, useRequireAuth } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
 function Side({ title, offer, which }: { title: string; offer: Offer; which: "offered" | "target" }) {
+  const { user } = useAuth();
   const item = which === "offered" ? offer.offeredItem : offer.targetItem;
   const owner = which === "offered" ? offer.fromUser : offer.toUser;
   if (!item) return <GiftSide offer={offer} />;
@@ -21,7 +23,7 @@ function Side({ title, offer, which }: { title: string; offer: Offer; which: "of
       <ItemPhoto item={item} className="aspect-[4/3] w-full" />
       <div className="p-3">
         <div className="text-xs text-stone-500">{title}</div>
-        <div className="truncate font-semibold">{item.title}</div>
+        <div className="truncate font-semibold">{itemText(item, user?.id).title}</div>
         <div className="mt-1 flex items-center gap-1.5 text-sm text-stone-600">
           <Avatar name={owner.name} url={owner.avatarUrl} size={20} /> {owner.name}
         </div>
@@ -33,6 +35,7 @@ function Side({ title, offer, which }: { title: string; offer: Offer; which: "of
 /** Сотув/ижара суҳбатида: битта эълон карточкаси (нархи билан) ва ким билан ёзишаётганингиз. */
 function ListingSide({ offer, other }: { offer: Offer; other: Offer["fromUser"] }) {
   const { t, lang } = useI18n();
+  const { user } = useAuth();
   const item = offer.targetItem;
   const price = formatPrice(item, lang);
   return (
@@ -40,7 +43,7 @@ function ListingSide({ offer, other }: { offer: Offer; other: Offer["fromUser"] 
       <ItemPhoto item={item} className="h-24 w-28 shrink-0 rounded-xl" />
       <div className="min-w-0">
         <div className="text-xs font-semibold uppercase tracking-wide text-stone-500">{t(item.kind === "rent" ? "rent.chatTitle" : "sale.chatTitle")}</div>
-        <div className="truncate text-lg font-semibold">{item.title}</div>
+        <div className="truncate text-lg font-semibold">{itemText(item, user?.id).title}</div>
         {price && <div className="font-bold text-stone-900">{price}</div>}
         <div className="mt-1 flex items-center gap-1.5 text-sm text-stone-600">
           <Avatar name={other.name} url={other.avatarUrl} size={20} /> {other.name}
@@ -109,8 +112,8 @@ function Chat({ offer, meId }: { offer: Offer; meId: string }) {
     setSending(true);
     try {
       const m = await api.sendMessage(offer.id, text);
-      last.current = m.createdAt;
-      setMessages((prev) => [...prev, m]);
+      // `last` сурилмайди: икки сўров орасида шеригимиз ёзган хабар кейинги сўровда келади.
+      setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
       setText("");
     } catch (err) {
       alert(err instanceof Error ? err.message : t("offerForm.sendFailed"));
@@ -274,10 +277,10 @@ export default function OfferPage() {
                     <p className="font-semibold text-stone-900">
                       {offer.offeredItem
                         ? t("offer.doneConfirm", {
-                            give: isFrom ? offer.offeredItem.title : offer.targetItem.title,
-                            get: isFrom ? offer.targetItem.title : offer.offeredItem.title,
+                            give: itemText(isFrom ? offer.offeredItem : offer.targetItem, user.id).title,
+                            get: itemText(isFrom ? offer.targetItem : offer.offeredItem, user.id).title,
                           })
-                        : t(isFrom ? "free.doneConfirmGot" : "free.doneConfirmGave", { title: offer.targetItem.title })}
+                        : t(isFrom ? "free.doneConfirmGot" : "free.doneConfirmGave", { title: itemText(offer.targetItem, user.id).title })}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button className="btn-primary" disabled={busy} onClick={() => { setAsking(false); void act("confirm"); }}>{t(free ? "free.doneYes" : "offer.doneYes")}</button>

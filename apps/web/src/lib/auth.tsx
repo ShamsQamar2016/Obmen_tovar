@@ -1,8 +1,8 @@
 "use client";
 
 import type { Me } from "@obmen/shared";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, getToken, setToken } from "./api";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { ApiError, api, getToken, setToken } from "./api";
 import { useI18n } from "./i18n";
 
 interface AuthState {
@@ -21,7 +21,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
+
   const refresh = useCallback(async () => {
+    clearTimeout(retry.current);
     if (!getToken()) {
       setUser(null);
       setLoading(false);
@@ -29,15 +32,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     try {
       setUser(await api.me());
-    } catch {
+      setLoading(false);
+    } catch (e) {
+      // Интернет узилди ёки сервер жавоб бермади: бу «чиқиб кетди» дегани эмас. Кириш саҳифасига ҳайдамасдан,
+      // бир оздан кейин яна сўраймиз. Аввал юкланган фойдаланувчи ҳам жойида қолади.
+      if (getToken() && e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
+        retry.current = setTimeout(() => void refresh(), 4000);
+        return;
+      }
       setUser(null);
-    } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void refresh();
+    return () => clearTimeout(retry.current);
   }, [refresh]);
 
   // Сайтда танланган тилни серверга ҳам ёзамиз: Telegram хабарлари шу тилда келади.

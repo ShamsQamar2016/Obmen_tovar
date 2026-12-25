@@ -41,7 +41,7 @@ export function useRequireAuth() {
   const router = useRouter();
   useEffect(() => {
     if (!loading && !user) {
-      router.replace(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+      router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
     }
   }, [loading, user, router]);
   return { user, loading };

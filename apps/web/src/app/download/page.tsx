@@ -20,7 +20,7 @@ export default async function DownloadPage() {
   return (
     <div className="mx-auto max-w-xl">
       <div className="card flex flex-col items-center p-6 text-center sm:p-8">
-        <BrandMark size={96} className="rounded-3xl shadow-lg shadow-emerald-900/20" />
+        <BrandMark size={96} green className="rounded-3xl shadow-lg shadow-emerald-900/20" />
         <h1 className="mt-5 text-2xl font-bold">{t(lang, "dl.title")}</h1>
         <p className="mt-2 text-stone-600">{t(lang, "dl.lead")}</p>
         <a href={APP_RELEASE.apkUrl} className="btn-primary mt-6 px-6 py-3 text-lg">

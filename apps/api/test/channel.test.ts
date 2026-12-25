@@ -115,9 +115,17 @@ describe("эълонларни каналга чиқариш", () => {
     expect((await pub.sweep()).posted).toBe(0);
     expect((await t.db.item.findUniqueOrThrow({ where: { id: old.id } })).channelState).toBe(3);
 
+    // Бот чиқарган эълон «Янгиликлар»да ҳам кўринади: номи, сайтдаги ҳаволаси ва каналдаги манзили билан.
+    const news = (await t.app.inject({ method: "GET", url: "/channel/posts" })).json();
+    expect(news.items.map((p: { id: string }) => p.id)).toEqual([`item-${item.id}`]);
+    expect(news.items[0].text).toContain("Велосипед");
+    expect(news.items[0].entities.at(-1).url).toBe(`https://obmen.example.uz/items/${item.id}`);
+    expect(news.items[0].url).toBe(`https://t.me/almashaman/${f.sent[0].id}`);
+
     await t.app.inject({ method: "DELETE", url: `/items/${item.id}`, headers: a.auth });
     expect((await pub.sweep()).removed).toBe(1);
     expect(f.deleted).toEqual([f.sent[0].id]);
+    expect((await t.app.inject({ method: "GET", url: "/channel/posts" })).json().items).toEqual([]);
   });
 
   it("матнни HTML учун хавфсиз қилади", () => {

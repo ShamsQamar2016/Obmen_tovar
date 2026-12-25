@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/Icon";
-import { categoryLabel, districtLabel, formatDate, formatPrice, isFreeOnlyCategory, isPricedKind, itemText, kindLabel, priceNote, regionLabel, sourceLangKey, timeAgo, type Item, type Offer, type TKey } from "@obmen/shared";
+import { THUMB, categoryLabel, districtLabel, formatDate, formatPrice, isFreeOnlyCategory, isPricedKind, itemPageTitle, itemText, kindLabel, placeLabel, priceNote, regionLabel, sourceLangKey, thumb, timeAgo, type Item, type Offer, type TKey } from "@obmen/shared";
 import Link from "next/link";
 import { landingHref } from "@/lib/links";
 import { SafetyTips } from "@/components/SafetyTips";
@@ -118,9 +118,9 @@ function Gallery({ item, overlay }: { item: Item; overlay?: React.ReactNode }) {
       {many && (
         <div className="mt-3 flex gap-2 overflow-x-auto">
           {item.photos.map((p, i) => (
-            <button key={p} onClick={() => goTo(i)} className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg ring-2 ${i === active ? "ring-brand" : "ring-transparent"}`}>
+            <button key={p} type="button" onClick={() => goTo(i)} aria-label={`${t("photo.open")} (${i + 1}/${item.photos.length})`} aria-current={i === active ? "true" : undefined} className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg ring-2 ${i === active ? "ring-brand" : "ring-transparent"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p} alt="" className="h-full w-full object-cover" />
+              <img src={thumb(p, THUMB.small)} alt="" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
@@ -262,11 +262,11 @@ function OfferWizard({ target, items, onClose }: { target: ItemDetail; items: It
           <div className="mx-auto max-w-xl space-y-3">
             {chosen && (
               <div className="card flex items-center gap-2 p-2.5">
-                <ItemPhoto item={chosen} className="h-14 w-14 shrink-0 rounded-xl" />
+                <ItemPhoto item={chosen} small className="h-14 w-14 shrink-0 rounded-xl" />
                 <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold">{chosen.title}</span>
                 <span className="text-xl text-brand">⇄</span>
-                <span className="line-clamp-2 min-w-0 flex-1 text-right text-sm font-semibold">{target.title}</span>
-                <ItemPhoto item={target} className="h-14 w-14 shrink-0 rounded-xl" />
+                <span className="line-clamp-2 min-w-0 flex-1 text-right text-sm font-semibold">{itemText(target).title}</span>
+                <ItemPhoto item={target} small className="h-14 w-14 shrink-0 rounded-xl" />
               </div>
             )}
             <button type="button" onClick={() => setStep("pick")} className="text-sm font-semibold text-brand hover:underline">{t("offerForm.otherItem")}</button>
@@ -464,12 +464,12 @@ function OwnerPanel({ item, onChange }: { item: ItemDetail; onChange: () => void
             {pending.map((o) => (
               <Link key={o.id} href={`/offers/${o.id}`} className="flex items-center gap-3 rounded-xl border border-stone-200 p-2 hover:bg-stone-50">
                 {o.offeredItem ? (
-                  <ItemPhoto item={o.offeredItem} className="h-12 w-12 shrink-0 rounded-lg" />
+                  <ItemPhoto item={o.offeredItem} small className="h-12 w-12 shrink-0 rounded-lg" />
                 ) : (
                   <Avatar name={o.fromUser.name} url={o.fromUser.avatarUrl} size={48} />
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{o.offeredItem ? o.offeredItem.title : o.fromUser.name}</div>
+                  <div className="truncate font-medium">{o.offeredItem ? itemText(o.offeredItem, item.owner.id).title : o.fromUser.name}</div>
                   <div className="text-xs text-stone-500">{o.offeredItem ? o.fromUser.name : t(isPricedKind(item.kind) ? (item.kind === "rent" ? "rent.request" : "sale.request") : "free.request")} · {timeAgo(o.createdAt, lang)}</div>
                 </div>
                 <OfferBadge status={o.status} closeReason={o.closeReason} />
@@ -504,7 +504,7 @@ function History({ id }: { id: string }) {
             <span className="text-stone-500">
               {r.exchangedFor ? (
                 <>
-                  ({t("item.exchangedFor")} <Link href={`/items/${r.exchangedFor.id}`} className="underline">{r.exchangedFor.title}</Link>)
+                  ({t("item.exchangedFor")} <Link href={`/items/${r.exchangedFor.id}`} className="underline">{itemText(r.exchangedFor).title}</Link>)
                 </>
               ) : (
                 <>({t("free.givenAway")})</>
@@ -522,6 +522,13 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
   const { user, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
   const { data: item, error, notFound, loading, reload, setData } = useLoad(() => api.item(id), [id, user?.id, lang], initial);
+  // Сервер кўрсата олмаган эълон (эгаси кўраётган яширин эълон): варақ номи «топилмади» бўлиб қолмасин.
+  useEffect(() => {
+    if (initial || !item) return;
+    const kind = item.free ? "free" : item.kind || "swap";
+    const title = itemText(item, user?.id).title;
+    document.title = `${itemPageTitle(kind, lang, { title, place: placeLabel(item.city, item.district, lang) })} | ${t("seo.brand")}`;
+  }, [initial, item, user?.id, lang, t]);
   // Эълон энди қўйилган бўлса, таржимаси фонда бир неча сонияда тайёр бўлади: саҳифани қайта очмасдан
   // кўрсатиш учун бир неча марта жимгина қайта сўраймиз.
   const trTries = useRef(0);
@@ -648,7 +655,7 @@ export function ItemView({ id, initial }: { id: string; initial: ItemDetail | nu
             ) : !authLoading ? (
               <div className="text-center">
                 <p className="mb-3 text-stone-600">{t(item.free ? "free.loginToWant" : isPricedKind(item.kind) ? "sale.loginToContact" : "item.loginToOffer")}</p>
-                <Link href={`/login?next=/items/${item.id}`} className="btn-primary">{t("login.telegram")}</Link>
+                <Link href={`/login?next=/items/${item.id}`} className="btn-primary">{t("nav.login")}</Link>
               </div>
             ) : null}
           </div>
