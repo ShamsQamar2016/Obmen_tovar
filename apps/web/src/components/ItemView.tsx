@@ -521,7 +521,7 @@ function History({ id }: { id: string }) {
 export function ItemView({ id, initial }: { id: string; initial: ItemDetail | null }) {
   const { user, loading: authLoading } = useAuth();
   const { t, lang } = useI18n();
-  const { data: item, error, notFound, loading, reload, setData } = useLoad(() => api.item(id), [id, user?.id], initial);
+  const { data: item, error, notFound, loading, reload, setData } = useLoad(() => api.item(id), [id, user?.id, lang], initial);
   // Эълон энди қўйилган бўлса, таржимаси фонда бир неча сонияда тайёр бўлади: саҳифани қайта очмасдан
   // кўрсатиш учун бир неча марта жимгина қайта сўраймиз.
   const trTries = useRef(0);
@@ -686,8 +686,8 @@ function SwapPads({ item, title, loggedIn }: { item: Item; title: string; logged
 
 /** Ўхшаш эълонлар: бошқа шиналарни кўриш учун орқага қайтиб, тоифани қайта танлаш шарт эмас. */
 function Similar({ id }: { id: string }) {
-  const { t } = useI18n();
-  const { data } = useLoad(() => api.similar(id), [id]);
+  const { t, lang } = useI18n();
+  const { data } = useLoad(() => api.similar(id), [id, lang]);
   if (!data?.length) return null;
   return (
     <section className="mt-10">
