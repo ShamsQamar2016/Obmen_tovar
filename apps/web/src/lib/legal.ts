@@ -2,7 +2,7 @@ import type { Lang } from "@obmen/shared";
 
 /* Махфийлик сиёсати ва фойдаланиш шартлари (5 тилда). Сана ўзгарса, UPDATED ни янгиланг. */
 
-export const LEGAL_UPDATED = "2026-12-12";
+export const LEGAL_UPDATED = "2026-12-25";
 const BOT = "@obmen_tovar_bot";
 
 export interface LegalDoc {
@@ -16,7 +16,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   uz: {
     title: "Махфийлик сиёсати",
     updated: "Охирги янгиланиш",
-    intro: "Almashaman — буюмларни пулсиз алмашиш платформаси (сайт, мобил илова ва Telegram бот). Бу ерда қайси маълумотларингизни йиғишимиз ва улардан қандай фойдаланишимиз ёзилган.",
+    intro: "Almashaman — буюмларни алмашиш, текинга бериш, сотиш ва ижарага бериш платформаси (сайт, мобил илова ва Telegram бот). Бу ерда қайси маълумотларингизни йиғишимиз ва улардан қандай фойдаланишимиз ёзилган.",
     sections: [
       { h: "Қандай маълумот йиғамиз", items: [
         "Telegram орқали кирсангиз: Telegram ID, исм, username ва профиль расми.",
@@ -35,7 +35,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       { h: "Ким кўради", items: [
         "Ҳамма кўради: исмингиз, ҳудудингиз, аватар, Telegram username'ингиз (боғланиш учун), буюмларингиз, алмашув занжирингиз, баҳо ва шарҳлар.",
         "Суҳбатдаги хабарларни фақат алмашув иштирокчилари кўради.",
-        "Телефон рақамингиз ва почтангиз бошқаларга кўрсатилмайди.",
+        "Почтангиз бошқаларга кўрсатилмайди. Телефон рақамингиз ҳам кўрсатилмайди, фақат профилингизда «Телефон рақамим эълонларимда кўринсин»ни ўзингиз ёқсангиз, уни ҳамма кўра олади. Буни истаган пайт ўчириб қўйишингиз мумкин.",
         "Шикоятлар ва ботга ёзган хабарларингизни сайт админи кўради — у сизга шу бот орқали жавоб беради.",
         "Маълумотларингизни сотмаймиз ва реклама учун бермаймиз. Улар Render (Германия, Франкфурт) серверларида сақланади.",
       ]},
@@ -50,7 +50,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   oz: {
     title: "Maxfiylik siyosati",
     updated: "Oxirgi yangilanish",
-    intro: "Almashaman — buyumlarni pulsiz almashish platformasi (sayt, mobil ilova va Telegram bot). Bu yerda qaysi maʼlumotlaringizni yigʻishimiz va ulardan qanday foydalanishimiz yozilgan.",
+    intro: "Almashaman — buyumlarni almashish, tekinga berish, sotish va ijaraga berish platformasi (sayt, mobil ilova va Telegram bot). Bu yerda qaysi maʼlumotlaringizni yigʻishimiz va ulardan qanday foydalanishimiz yozilgan.",
     sections: [
       { h: "Qanday maʼlumot yigʻamiz", items: [
         "Telegram orqali kirsangiz: Telegram ID, ism, username va profil rasmi.",
@@ -69,7 +69,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       { h: "Kim koʻradi", items: [
         "Hamma koʻradi: ismingiz, hududingiz, avatar, Telegram username'ingiz (bogʻlanish uchun), buyumlaringiz, almashuv zanjiringiz, baho va sharhlar.",
         "Suhbatdagi xabarlarni faqat almashuv ishtirokchilari koʻradi.",
-        "Telefon raqamingiz va pochtangiz boshqalarga koʻrsatilmaydi.",
+        "Pochtangiz boshqalarga koʻrsatilmaydi. Telefon raqamingiz ham koʻrsatilmaydi, faqat profilingizda «Telefon raqamim eʼlonlarimda koʻrinsin»ni oʻzingiz yoqsangiz, uni hamma koʻra oladi. Buni istagan payt oʻchirib qoʻyishingiz mumkin.",
         "Shikoyatlar va botga yozgan xabarlaringizni sayt admini koʻradi — u sizga shu bot orqali javob beradi.",
         "Maʼlumotlaringizni sotmaymiz va reklama uchun bermaymiz. Ular Render (Germaniya, Frankfurt) serverlarida saqlanadi.",
       ]},
@@ -84,7 +84,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   ru: {
     title: "Политика конфиденциальности",
     updated: "Последнее обновление",
-    intro: "Almashaman — платформа бесплатного обмена вещами (сайт, мобильное приложение и Telegram-бот). Здесь описано, какие данные мы собираем и как их используем.",
+    intro: "Almashaman — платформа, где вещи обменивают, отдают даром, продают и сдают в аренду (сайт, мобильное приложение и Telegram-бот). Здесь описано, какие данные мы собираем и как их используем.",
     sections: [
       { h: "Какие данные мы собираем", items: [
         "При входе через Telegram: Telegram ID, имя, username и фото профиля.",
@@ -103,7 +103,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       { h: "Кто видит ваши данные", items: [
         "Видят все: имя, регион, аватар, Telegram username (для связи), ваши вещи, цепочка обменов, оценки и отзывы.",
         "Сообщения в чате видят только участники обмена.",
-        "Телефон и email другим пользователям не показываются.",
+        "Email другим пользователям не показывается. Телефон тоже не показывается: его увидят все, только если вы сами включите в профиле «Показывать мой номер в объявлениях». Отключить это можно в любой момент.",
         "Жалобы и сообщения, отправленные боту, видит администратор сайта — он ответит вам через бота.",
         "Мы не продаём ваши данные и не передаём их для рекламы. Данные хранятся на серверах Render (Германия, Франкфурт).",
       ]},
@@ -118,7 +118,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   en: {
     title: "Privacy Policy",
     updated: "Last updated",
-    intro: "Almashaman is a free item-swapping platform (website, mobile app and Telegram bot). This page explains what data we collect and how we use it.",
+    intro: "Almashaman is a platform for swapping, giving away, selling and renting out items (website, mobile app and Telegram bot). This page explains what data we collect and how we use it.",
     sections: [
       { h: "What we collect", items: [
         "If you log in with Telegram: Telegram ID, name, username and profile photo.",
@@ -137,7 +137,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       { h: "Who can see it", items: [
         "Everyone: your name, region, avatar, Telegram username (so people can contact you), items, swap chain, ratings and reviews.",
         "Chat messages are visible only to the people in that swap.",
-        "Your phone number and email are never shown to other users.",
+        "Your email is never shown to other users. Your phone number is not shown either, unless you turn on “Show my phone number on my listings” in your profile: then everyone can see it. You can turn this off at any time.",
         "Reports and messages you send to the bot are seen by the site admin, who replies through the bot.",
         "We do not sell your data or share it for advertising. It is stored on Render servers (Frankfurt, Germany).",
       ]},
@@ -152,7 +152,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   zh: {
     title: "隐私政策",
     updated: "最后更新",
-    intro: "Almashaman 是一个免费以物换物平台（网站、手机应用和 Telegram 机器人）。本页说明我们收集哪些数据以及如何使用。",
+    intro: "Almashaman 是一个交换、赠送、出售和出租物品的平台（网站、手机应用和 Telegram 机器人）。本页说明我们收集哪些数据以及如何使用。",
     sections: [
       { h: "我们收集的数据", items: [
         "通过 Telegram 登录：Telegram ID、姓名、用户名和头像。",
@@ -171,7 +171,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       { h: "谁可以看到", items: [
         "所有人可见：姓名、地区、头像、Telegram 用户名（便于联系）、物品、交换链、评分和评价。",
         "聊天消息仅交换双方可见。",
-        "您的电话和邮箱不会向其他用户显示。",
+        "您的邮箱不会向其他用户显示。您的电话同样不会显示，除非您在个人资料中自行开启“在我的信息中显示电话号码”，开启后所有人都能看到。您可以随时关闭。",
         "举报以及您发给机器人的消息由网站管理员查看，管理员会通过机器人回复您。",
         "我们不出售您的数据，也不将其用于广告。数据存储在 Render 服务器（德国法兰克福）。",
       ]},
@@ -192,8 +192,9 @@ export const TERMS: Record<Lang, LegalDoc> = {
     intro: "Almashaman'дан фойдаланиш орқали сиз қуйидаги шартларга розилик билдирасиз.",
     sections: [
       { h: "Платформа ҳақида", items: [
-        "Almashaman одамларга буюмларини бир-бирига алмашишда ёрдам беради. Биз алмашувнинг томони эмасмиз ва буюмлар сифати учун жавоб бермаймиз.",
-        "Алмашув шартларини, учрашув жойи ва вақтини томонлар ўзаро келишади.",
+        "Almashaman одамларга буюмларини алмашиш, текинга бериш, сотиш ва ижарага беришда ёрдам беради. Биз бу келишувларнинг томони эмасмиз ва буюмлар сифати учун жавоб бермаймиз.",
+        "Алмашув, сотув ёки ижара шартларини, учрашув жойи ва вақтини томонлар ўзаро келишади.",
+        "Сотув ва ижарада пул Almashaman орқали ўтмайди: нархни, тўловни ва ижарага олинган буюмни қайтариш вақтини томонларнинг ўзи келишади.",
         "Алмашув иккала томон «Ҳа, алмашув бўлди» деб тасдиқлагач якунланади. Бир томон тасдиқлаб, иккинчиси 3 кун ичида на тасдиқласа, на бекор қилса, алмашув ўзи якунланади (олдин Telegram орқали эслатма юборилади).",
       ]},
       { h: "Ёш чегараси", items: [
@@ -227,8 +228,9 @@ export const TERMS: Record<Lang, LegalDoc> = {
     intro: "Almashaman'dan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz.",
     sections: [
       { h: "Platforma haqida", items: [
-        "Almashaman odamlarga buyumlarini bir-biriga almashishda yordam beradi. Biz almashuvning tomoni emasmiz va buyumlar sifati uchun javob bermaymiz.",
-        "Almashuv shartlarini, uchrashuv joyi va vaqtini tomonlar oʻzaro kelishadi.",
+        "Almashaman odamlarga buyumlarini almashish, tekinga berish, sotish va ijaraga berishda yordam beradi. Biz bu kelishuvlarning tomoni emasmiz va buyumlar sifati uchun javob bermaymiz.",
+        "Almashuv, sotuv yoki ijara shartlarini, uchrashuv joyi va vaqtini tomonlar oʻzaro kelishadi.",
+        "Sotuv va ijarada pul Almashaman orqali oʻtmaydi: narxni, toʻlovni va ijaraga olingan buyumni qaytarish vaqtini tomonlarning oʻzi kelishadi.",
         "Almashuv ikkala tomon «Ha, almashuv boʻldi» deb tasdiqlagach yakunlanadi. Bir tomon tasdiqlab, ikkinchisi 3 kun ichida na tasdiqlasa, na bekor qilsa, almashuv oʻzi yakunlanadi (oldin Telegram orqali eslatma yuboriladi).",
       ]},
       { h: "Yosh chegarasi", items: [
@@ -262,8 +264,9 @@ export const TERMS: Record<Lang, LegalDoc> = {
     intro: "Пользуясь Almashaman, вы соглашаетесь со следующими условиями.",
     sections: [
       { h: "О платформе", items: [
-        "Almashaman помогает людям обмениваться вещами. Мы не являемся стороной обмена и не отвечаем за качество вещей.",
-        "Условия обмена, место и время встречи стороны согласуют между собой.",
+        "Almashaman помогает людям обменивать, отдавать даром, продавать и сдавать в аренду вещи. Мы не являемся стороной этих сделок и не отвечаем за качество вещей.",
+        "Условия обмена, продажи или аренды, место и время встречи стороны согласуют между собой.",
+        "При продаже и аренде деньги не проходят через Almashaman: цену, оплату и срок возврата арендованной вещи стороны согласуют сами.",
         "Обмен завершается, когда обе стороны подтвердят «Да, обмен состоялся». Если одна сторона подтвердила, а другая в течение 3 дней не подтвердила и не отменила обмен, он завершается автоматически (перед этим приходят напоминания в Telegram).",
       ]},
       { h: "Возрастное ограничение", items: [
@@ -297,8 +300,9 @@ export const TERMS: Record<Lang, LegalDoc> = {
     intro: "By using Almashaman you agree to the following terms.",
     sections: [
       { h: "About the platform", items: [
-        "Almashaman helps people swap items with each other. We are not a party to any swap and are not responsible for the quality of items.",
-        "The parties agree on the swap terms, meeting place and time between themselves.",
+        "Almashaman helps people swap, give away, sell and rent out items. We are not a party to these deals and are not responsible for the quality of items.",
+        "The parties agree on the terms of the swap, sale or rental, the meeting place and the time between themselves.",
+        "For sales and rentals, money does not pass through Almashaman: the parties agree on the price, the payment and when a rented item is returned themselves.",
         "A swap is completed when both parties confirm \"Yes, the swap happened\". If one party confirms and the other neither confirms nor cancels within 3 days, the swap is completed automatically (reminders are sent via Telegram first).",
       ]},
       { h: "Age limit", items: [
@@ -332,8 +336,9 @@ export const TERMS: Record<Lang, LegalDoc> = {
     intro: "使用 Almashaman 即表示您同意以下条款。",
     sections: [
       { h: "关于平台", items: [
-        "Almashaman 帮助人们互相交换物品。我们不是交换的任何一方，也不对物品质量负责。",
-        "交换条件、见面地点和时间由双方自行商定。",
+        "Almashaman 帮助人们交换、赠送、出售和出租物品。我们不是这些交易的任何一方，也不对物品质量负责。",
+        "交换、出售或出租的条件、见面地点和时间由双方自行商定。",
+        "出售和出租的款项不经过 Almashaman：价格、付款方式以及租用物品的归还时间由双方自行商定。",
         "双方都确认“是的，已完成交换”后，交换即完成。如果一方已确认，另一方在 3 天内既未确认也未取消，交换将自动完成（此前会通过 Telegram 发送提醒）。",
       ]},
       { h: "年龄限制", items: [

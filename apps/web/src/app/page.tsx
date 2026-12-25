@@ -1,7 +1,7 @@
-import type { Item, Page } from "@obmen/shared";
 import type { Metadata } from "next";
 import { HomeView } from "@/components/HomeView";
-import { alternates, currentLang, DEFAULT_OG_IMAGES, jsonLd, serverApi, SITE_URL, t } from "@/lib/seo";
+import { initialFeed, type SearchParams } from "@/lib/feed-server";
+import { alternates, currentLang, DEFAULT_OG_IMAGES, jsonLd, SITE_URL, t } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await currentLang();
@@ -15,10 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: SearchParams }) {
   const lang = await currentLang();
-  // Биринчи эълонлар серверда олинади: Google ва AI'лар уларни HTML'да тайёр кўради.
-  const initial = await serverApi<Page<Item>>("/items?limit=24");
+  const initial = await initialFeed(searchParams, lang);
   const org = {
     "@context": "https://schema.org",
     "@graph": [

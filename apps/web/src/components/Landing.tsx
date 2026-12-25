@@ -1,13 +1,14 @@
-import { CATEGORIES, CATEGORY_IDS, REGIONS, regionLabel, type CategoryId, type Item, type Lang, type Page, type TKey } from "@obmen/shared";
+import { CATEGORIES, CATEGORY_IDS, REGIONS, regionLabel, type CategoryId, type Lang, type TKey } from "@obmen/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Art } from "@/components/Art";
-import { Feed } from "@/components/Feed";
+import { Feed, FeedLink } from "@/components/Feed";
 import { plain } from "@/lib/art";
 import { CUTS } from "@/lib/cuts";
+import { initialFeed, type SearchParams } from "@/lib/feed-server";
 import { freeHref, kindHref, landingHref } from "@/lib/links";
-import { alternates, currentLang, DEFAULT_OG_IMAGES, jsonLd, langUrl, serverApi, t } from "@/lib/seo";
+import { alternates, currentLang, DEFAULT_OG_IMAGES, jsonLd, langUrl, t } from "@/lib/seo";
 
 /** Тоифа/вилоят саҳифалари: /c/electronics, /c/electronics/samarkand, /c/all/samarkand; текин буюмлар: /free, /free/samarkand. */
 export interface LandingParams {
@@ -50,20 +51,14 @@ export async function landingMetadata(params: LandingParams): Promise<Metadata> 
   return { title, description, alternates: alternates(path, lang), openGraph: { title, description, url: path, images: DEFAULT_OG_IMAGES } };
 }
 
-export async function Landing(params: LandingParams) {
+export async function Landing({ search, ...params }: LandingParams & { search: SearchParams }) {
   const { category, city } = validate(params);
   const lang = await currentLang();
   const free = !!params.free;
   const kind = params.kind;
   const { title, description } = texts(category, city, lang, free, kind);
-  const qs = new URLSearchParams({
-    limit: "24",
-    ...(category ? { category } : {}),
-    ...(city ? { city } : {}),
-    ...(free ? { free: "1" } : {}),
-    ...(kind ? { kind } : {}),
-  });
-  const initial = await serverApi<Page<Item>>(`/items?${qs}`);
+  const base = { category, city, kind: kind ?? (free ? ("free" as const) : ("" as const)) };
+  const initial = await initialFeed(search, lang, base);
 
   const crumbs = [
     { name: t(lang, "nav.home"), path: "/" },
@@ -109,7 +104,7 @@ export async function Landing(params: LandingParams) {
       </header>
 
       <div className="relative z-10 -mt-8">
-        <Feed key={`${kind ?? (free ? "free" : category)}/${city}`} initial={initial} category={category} city={city} free={free} kind={kind ?? ""} landing />
+        <Feed key={`${base.kind || category}/${city}`} initial={initial} base={base} landing />
       </div>
 
       {/* Ички ҳаволалар: одамлар учун қулай, қидирув тизимлари эса бошқа саҳифаларни шу орқали топади. */}
@@ -119,12 +114,14 @@ export async function Landing(params: LandingParams) {
           <ul className="flex flex-wrap gap-2">
             {REGIONS.map((r) => (
               <li key={r}>
-                <Link
-                  href={free ? freeHref(r) : landingHref(category, r)}
+                <FeedLink
+                  category={category}
+                  city={r}
+                  kind={base.kind}
                   className={`inline-block rounded-full px-3 py-1.5 text-sm ${r === city ? "bg-ink font-semibold text-white" : "bg-white hover:bg-pad"}`}
                 >
                   {regionLabel(r, lang)}
-                </Link>
+                </FeedLink>
               </li>
             ))}
           </ul>
@@ -134,9 +131,9 @@ export async function Landing(params: LandingParams) {
           <ul className="flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c.id !== category).map((c) => (
               <li key={c.id}>
-                <Link href={landingHref(c.id, city)} className="inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-3.5 text-sm hover:bg-pad">
+                <FeedLink category={c.id} city={city} kind={base.kind} className="inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-3.5 text-sm hover:bg-pad">
                   <Art id={c.id} className="h-8 w-8 rounded-full" /> {catName(c.id, lang)}
-                </Link>
+                </FeedLink>
               </li>
             ))}
           </ul>
