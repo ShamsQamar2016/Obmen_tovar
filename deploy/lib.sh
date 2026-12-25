@@ -30,6 +30,8 @@ with os.fdopen(fd, "w", encoding="utf-8") as f: f.write("\n".join(rows) + "\n")
 os.replace(tmp, path)' "$1" "$2"
 }
 
+has_env() { [[ -n "$(get_env "$1" "$2")" ]]; }
+
 # compose буйруғи: dc ENVFILE ...
 dc() { local e="$1"; shift; docker compose --env-file "$e" -f "$ROOT/deploy/compose.yml" ${COMPOSE_EXTRA:+-f "$COMPOSE_EXTRA"} "$@"; }
 
