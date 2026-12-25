@@ -1,0 +1,7 @@
+api.almashaman.uz {
+	encode zstd gzip
+	reverse_proxy almashaman-api:4000 {
+		lb_try_duration 25s
+		lb_try_interval 500ms
+	}
+}

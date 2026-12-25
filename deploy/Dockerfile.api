@@ -1,0 +1,20 @@
+# API ва Telegram бот. Репозиторий илдизидан: docker build -f deploy/Dockerfile.api .
+ARG NODE_IMAGE=node:22-bookworm-slim
+FROM ${NODE_IMAGE}
+WORKDIR /app
+# Prisma'га openssl керак.
+RUN command -v openssl > /dev/null || (apt-get update -q && apt-get install -y -q --no-install-recommends openssl ca-certificates)
+COPY package.json package-lock.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+COPY apps/api/prisma apps/api/prisma
+RUN npm ci -w @obmen/api -w @obmen/shared && npm cache clean --force
+COPY packages/shared packages/shared
+COPY apps/api apps/api
+RUN npm run build -w @obmen/api && mkdir -p /app/uploads && chown node:node /app/uploads
+ENV NODE_ENV=production PORT=4000 UPLOAD_DIR=/app/uploads
+USER node
+EXPOSE 4000
+# Базага миграциялар ҳар ишга тушганда қўлланади (янгилари бўлмаса, ҳеч нарса қилмайди).
+CMD ["sh", "-c", "cd /app/apps/api && /app/node_modules/.bin/prisma migrate deploy && cd /app && exec node apps/api/dist/index.js"]

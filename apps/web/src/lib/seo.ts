@@ -4,7 +4,8 @@ import { cookies, headers } from "next/headers";
 import { calm } from "./calm";
 import { LANG_COOKIE, LANG_HEADER } from "./lang-cookie";
 
-const rawApi = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim().replace(/\/$/, "");
+// Ўз серверимизда сайт API'га ички тармоқ орқали уланади (API_INTERNAL_URL); бўлмаса — браузердаги манзил.
+const rawApi = (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim().replace(/\/$/, "");
 const API_URL = /^https?:\/\//.test(rawApi) ? rawApi : `https://${rawApi}`;
 
 /** Сайтнинг асосий (канон) манзили. Домен ўзгарса — Render'да SITE_URL ни алмаштириш кифоя. */

@@ -1,0 +1,18 @@
+.git
+**/node_modules
+**/dist
+**/.next
+**/.expo
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+**/uploads
+apps/mobile
+docs
+store
+# Махфий калитлар образга тушмасин.
+**/.env
+**/.env.*
+!**/.env.example
+.render-db
+.rad-etilgan

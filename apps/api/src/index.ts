@@ -10,12 +10,24 @@ import { processTradeTimeouts } from "./services/trade-timeouts";
 import { ChannelPublisher } from "./services/channel";
 import { SearchAlerts } from "./services/alerts";
 import { SiteMonitor } from "./services/monitor";
+import { createRelay } from "./relay";
 
 /** Бот қабул қиладиган хабар турлари (канал постлари ҳам — «Янгиликлар» учун). */
 const ALLOWED_UPDATES = ["message", "callback_query", "channel_post", "edited_channel_post", "my_chat_member"] as const;
 
 async function main() {
   const cfg = loadConfig();
+
+  // Кўприк режими (Render'дан кўчгандан кейин): ҳамма сўров янги серверга узатилади, бот ва навбатлар ўчиқ.
+  if (cfg.relayTo) {
+    const relay = createRelay(cfg.relayTo, cfg.jwtSecret);
+    relay.listen(cfg.port, "0.0.0.0", () => console.log(`Кўприк режими: ҳамма сўров ${cfg.relayTo} га узатилади`));
+    const stop = () => relay.close(() => process.exit(0));
+    process.on("SIGINT", stop);
+    process.on("SIGTERM", stop);
+    return;
+  }
+
   const mailer = cfg.mail ? resendMailer(cfg.mail.resendApiKey, cfg.mail.from) : noMailer;
   const bot = cfg.telegram.token
     ? createBot({

@@ -1,0 +1,12 @@
+# /opt/avgo/docker-compose.override.yml: Avgo'нинг Caddy'си бошқа сайтларни ҳам кўрсатиши учун.
+# Avgo репозиторийсидаги файллар ўзгармайди; бу файл олиб қўйилиб, «docker compose up -d caddy» қилинса, аввалги ҳолига қайтади.
+services:
+  caddy:
+    volumes:
+      - /opt/edge/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/Caddyfile:/etc/caddy/avgo.caddy:ro
+      - /opt/edge/sites:/etc/caddy/sites:ro
+    networks: [default, edge]
+networks:
+  edge:
+    external: true
