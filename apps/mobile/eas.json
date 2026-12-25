@@ -10,7 +10,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://api.almashaman.uz",
         "EXPO_PUBLIC_WEB_URL": "https://almashaman.uz"
       },
       "channel": "preview"
@@ -21,7 +21,7 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://obmen-tovar-api.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://api.almashaman.uz",
         "EXPO_PUBLIC_WEB_URL": "https://almashaman.uz"
       },
       "channel": "production"

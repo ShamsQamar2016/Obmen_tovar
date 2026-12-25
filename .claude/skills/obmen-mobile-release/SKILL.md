@@ -9,7 +9,7 @@ description: Release changes of the Obmen Tovar Expo Android app — OTA updates
 JS/asset changes reach installed apps of the **same runtime version** (`runtimeVersion.policy = appVersion`, so runtime = `version` in `apps/mobile/app.json`).
 ```bash
 cd apps/mobile && EXPO_TOKEN=proxy-injected \
-  EXPO_PUBLIC_API_URL=https://obmen-tovar-api.onrender.com EXPO_PUBLIC_WEB_URL=https://almashaman.uz \
+  EXPO_PUBLIC_API_URL=https://api.almashaman.uz EXPO_PUBLIC_WEB_URL=https://almashaman.uz \
   npx -y eas-cli@28.1.1 update --channel preview --environment preview --platform android \
   --message "<short Uzbek description>" --non-interactive 2>&1 | grep -iE "android update id|error"
 ```

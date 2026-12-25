@@ -7,7 +7,7 @@ import { Platform } from "react-native";
  * компьютерингизнинг локал IP манзилини қўйинг: EXPO_PUBLIC_API_URL=http://192.168.1.10:4000
  */
 export const API_URL = (
-  process.env.EXPO_PUBLIC_API_URL ?? (__DEV__ ? "http://localhost:4000" : "https://obmen-tovar-api.onrender.com")
+  process.env.EXPO_PUBLIC_API_URL ?? (__DEV__ ? "http://localhost:4000" : "https://api.almashaman.uz")
 ).replace(/\/$/, "");
 /**
  * Сайт манзили: Google ва почта орқали кириш сайтда бўлади.
