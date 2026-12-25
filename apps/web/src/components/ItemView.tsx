@@ -8,6 +8,7 @@ import { SafetyTips } from "@/components/SafetyTips";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FreeBadge, ItemCard, ItemPhoto, KindTag } from "@/components/ItemCard";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { ReportButton } from "@/components/ReportButton";
 import { Avatar, DealOverlay, ErrorBox, ItemBadge, NotFoundView, OfferBadge, Spinner } from "@/components/ui";
 import { api, type ItemDetail, type ItemHistoryEntry } from "@/lib/api";
@@ -17,91 +18,6 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { useLoad } from "@/lib/hooks";
 import { plain } from "@/lib/art";
 import { useI18n } from "@/lib/i18n";
-
-/**
- * Расмни бутун экранда кўриш: босилган жойни 2.5 баробар катталаштиради, катталашганда сичқонча/бармоқ
- * юрган жой кўринади; ‹ › ёки клавиатура ўқлари билан варақлаш, Esc ёки ✕ ёпади.
- */
-function Lightbox({ photos, index, title, onClose }: { photos: string[]; index: number; title: string; onClose: (i: number) => void }) {
-  const { t } = useI18n();
-  const [i, setI] = useState(index);
-  const close = () => onClose(i);
-  // Бармоқ билан чапга/ўнгга суриб варақлаш (катталаштирилмаганда).
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const [zoom, setZoom] = useState(false);
-  const [origin, setOrigin] = useState("50% 50%");
-  const go = (d: number) => {
-    setZoom(false);
-    setI((x) => (x + d + photos.length) % photos.length);
-  };
-
-  const closeRef = useRef(close);
-  closeRef.current = close;
-
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeRef.current();
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const point = (x: number, y: number, el: HTMLElement) => {
-    const r = el.getBoundingClientRect();
-    setOrigin(`${((x - r.left) / r.width) * 100}% ${((y - r.top) / r.height) * 100}%`);
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="flex items-center justify-between px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-white">
-        <span className="text-sm font-semibold">{photos.length > 1 ? `${i + 1} / ${photos.length}` : ""}</span>
-        <button type="button" onClick={close} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xl hover:bg-white/25" aria-label={t("common.close")}>✕</button>
-      </div>
-      <div className="relative min-h-0 flex-1 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={photos[i]}
-          alt={title}
-          onClick={(e) => {
-            point(e.clientX, e.clientY, e.currentTarget);
-            setZoom((z) => !z);
-          }}
-          onMouseMove={(e) => zoom && point(e.clientX, e.clientY, e.currentTarget)}
-          onTouchStart={(e) => {
-            touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
-          }}
-          onTouchMove={(e) => zoom && e.touches.length === 1 && point(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget)}
-          onTouchEnd={(e) => {
-            const start = touch.current;
-            touch.current = null;
-            if (!start || zoom || photos.length < 2) return;
-            const dx = e.changedTouches[0].clientX - start.x;
-            const dy = e.changedTouches[0].clientY - start.y;
-            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-          }}
-          style={{ transform: zoom ? "scale(2.5)" : "none", transformOrigin: origin, touchAction: zoom ? "none" : "pinch-zoom" }}
-          className={`h-full w-full select-none object-contain transition-transform duration-200 ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
-          draggable={false}
-        />
-        {photos.length > 1 && (
-          <>
-            <button type="button" onClick={() => go(-1)} className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25" aria-label="‹">‹</button>
-            <button type="button" onClick={() => go(1)} className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25" aria-label="›">›</button>
-          </>
-        )}
-      </div>
-      <p className="px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center text-sm text-white/70">{t("photo.zoomHintWeb")}</p>
-    </div>
-  );
-}
 
 /**
  * Эълон расмлари: бармоқ билан чапга/ўнгга суриб варақланади (иловадагидек), пастда нуқталар ва
@@ -189,7 +105,7 @@ function Gallery({ item, overlay }: { item: Item; overlay?: React.ReactNode }) {
         {overlay}
       </div>
       {viewing && (
-        <Lightbox
+        <PhotoViewer
           photos={item.photos}
           index={active}
           title={item.title}

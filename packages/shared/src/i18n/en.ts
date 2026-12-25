@@ -784,7 +784,7 @@ export const en: Dict = {
   "offerForm.startHint": "Tap the button and choose the item you'd like to swap.",
   "photo.zoomHint": "Pinch or double-tap to zoom",
   "photo.open": "Open photo full size",
-  "photo.zoomHintWeb": "Tap the photo to zoom, then move your finger or mouse to look around",
+  "photo.zoomHintWeb": "Click the photo to zoom, then hold and drag to look around",
   "item.kindSwap": "For swap",
   "item.kindFree": "Free to take",
   "tr.auto": "🌐 Automatically translated from {lang}",
