@@ -10,9 +10,13 @@ export function appPath(sitePath: string): string {
   return "/";
 }
 
-/** Фақат ўз сайтимиздаги нисбий йўл (очиқ redirect бўлмасин). */
+/**
+ * Фақат ўз сайтимиздаги нисбий йўл (очиқ redirect бўлмасин). Браузер тескари чизиқни «/» деб ўқийди, таб ва янги
+ * қаторни ташлаб юборади, «/..//» ни қисқартиради: шулар билан ёзилган йўл ҳам бегона сайтга олиб кетиши мумкин.
+ */
 export function safeSitePath(to: string | null | undefined): string {
-  return to && to.startsWith("/") && !to.startsWith("//") && !to.includes("\\") ? to : "/";
+  if (!to || !to.startsWith("/") || /[\\\u0000-\u001f\u007f]/.test(to)) return "/";
+  return to.split(/[?#]/)[0].includes("//") ? "/" : to;
 }
 
 /** Иловани очадиган сайт манзиллари (Android App Links). */
