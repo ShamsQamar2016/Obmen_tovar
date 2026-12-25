@@ -44,6 +44,9 @@ services:
       PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:?}
     ports: ["127.0.0.1:${API_PORT:?}:4000"]
     networks: [default, edge]
+    # Сервер ўзининг ташқи IP манзилига ичкаридан улана олмайди (Unicon тармоғи), шунинг учун API ичидаги
+    # «сайт очиляптими» кузатуви шу сервердаги Caddy'га тўғридан-тўғри боради.
+    extra_hosts: ["almashaman.uz:host-gateway", "api.almashaman.uz:host-gateway"]
     mem_limit: 700m
     depends_on:
       almashaman-db: { condition: service_healthy }
