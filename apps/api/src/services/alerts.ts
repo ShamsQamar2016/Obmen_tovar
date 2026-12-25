@@ -1,7 +1,9 @@
 import type { Item, SavedSearch, User } from "@prisma/client";
+import { isLang, type Lang } from "@obmen/shared";
 import type { Db } from "../lib/db";
 import { scriptVariants } from "../lib/translit";
 import type { NotifyEvent } from "../telegram/notifier";
+import { textMatches } from "./search";
 
 /** Бир одам сақлаши мумкин бўлган қидирувлар сони. */
 export const MAX_SAVED_SEARCHES = 20;
@@ -15,18 +17,16 @@ const MAX_AGE_MS = 3 * DAY_MS;
 const PER_SWEEP = 20;
 
 type Filters = Pick<SavedSearch, "q" | "category" | "cities" | "free"> & { kind?: string | null };
-type ItemText = Pick<Item, "title" | "description" | "wants" | "category" | "city" | "free"> & { kind?: string };
+type ItemText = Pick<Item, "title" | "description" | "wants" | "category" | "city" | "free"> & { kind?: string; translations?: unknown };
 
-/** Сайтдаги қидирув билан бир хил қоида: сўз (кирилл/лотин фарқсиз) номида, тавсифида ёки «нимага алмашади»да бор. */
-export function matchesSearch(s: Filters, it: ItemText): boolean {
+/** Сайтдаги қидирув билан бир хил қоида (services/search.ts): сўз номида, таржимасида, тавсифида ёки «нимага алмашади»да бор. */
+export function matchesSearch(s: Filters, it: ItemText, lang: Lang | null = null): boolean {
   if (s.category && s.category !== it.category) return false;
   if (s.cities.length && !s.cities.includes(it.city)) return false;
   if (s.free && !it.free) return false;
   if (s.kind && s.kind !== (it.kind ?? (it.free ? "free" : "swap"))) return false;
   const q = s.q.trim();
-  if (!q) return true;
-  const hay = [it.title, it.description, it.wants ?? ""].join("\n").toLowerCase();
-  return scriptVariants(q).some((v) => hay.includes(v));
+  return !q || textMatches(q, it, lang);
 }
 
 /** «Нимага алмашаман» бўйича бир эълон эгасига 24 соатда юбориладиган хабарлар. */
@@ -101,7 +101,7 @@ export class SearchAlerts {
       // Бир одамга бир эълон ҳақида бир марта (бир нечта қидируви мос келса ҳам).
       const notified = new Set<string>();
       for (const s of searches) {
-        if (notified.has(s.userId) || !matchesSearch(s, item)) continue;
+        if (notified.has(s.userId) || !matchesSearch(s, item, isLang(s.user.lang) ? s.user.lang : null)) continue;
         const fresh = !s.windowAt || now - s.windowAt.getTime() > DAY_MS;
         if (!fresh && s.sentCount >= PER_SEARCH_DAILY) continue;
         await db.savedSearch.update({

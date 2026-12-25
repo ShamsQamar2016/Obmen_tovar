@@ -7,7 +7,10 @@ import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { parse } from "../lib/validate";
 import { absUrl } from "../lib/serialize";
 import { escapeLike, scriptVariants } from "../lib/translit";
+import { requestLang } from "../lib/request-lang";
 import { rankSimilar } from "../services/similar";
+import { textWhere, titleStartsWhere, titleWordWhere } from "../services/search";
+import { pickTranslation } from "../services/translator";
 import { closeOffersForWithdrawnItem, closeOpenOffersForItems, rejectIncomingOffers } from "../services/offers";
 import { kindFields, normalizeKind } from "../services/listing-kind";
 import { findAdmins, isAdmin } from "../lib/admin";
@@ -106,16 +109,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
         ...(q.priceMax !== undefined ? { lte: BigInt(q.priceMax) } : {}),
       };
     } else if (q.currency) where.currency = q.currency;
-    if (q.q) {
-      // Кирилл/лотин фарқсиз: «telefon» ҳам «телефон»ни топади.
-      where.OR = scriptVariants(q.q)
-        .map(escapeLike)
-        .flatMap((v) => [
-          { title: { contains: v, mode: "insensitive" as const } },
-          { description: { contains: v, mode: "insensitive" as const } },
-          { wants: { contains: v, mode: "insensitive" as const } },
-        ]);
-    }
+    if (q.q) where.OR = textWhere(q.q, requestLang.current());
     const rows = await db.item.findMany({
       where,
       include: { owner: true },
@@ -134,7 +128,7 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
 
   /**
    * Қидирувда ёзиш давомида таклифлар: номи шу ҳарфлардан бошланадиган эълонлар (ёки ичидаги сўз шундан бошланади)
-   * ва мос тоифалар. Кирилл/лотинда ёзилгани фарқ қилмайди.
+   * ва мос тоифалар. Кирилл/лотинда ёзилгани фарқ қилмайди. Ном кўрувчининг тилида қайтади (рўйхатдагидек).
    */
   app.get("/items/suggest", async (req) => {
     const { q, limit } = parse(
@@ -143,26 +137,27 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     );
     const variants = scriptVariants(q).map(escapeLike);
     const visible: Prisma.ItemWhereInput = { status: "ACTIVE", owner: { isBlocked: false } };
-    const pick = { id: true, title: true, category: true, city: true, photos: true } as const;
+    const pick = { id: true, title: true, description: true, translations: true, srcLang: true, category: true, city: true, photos: true } as const;
     const [starts, words] = await Promise.all([
       db.item.findMany({
-        where: { ...visible, OR: variants.map((v) => ({ title: { startsWith: v, mode: "insensitive" as const } })) },
+        where: { ...visible, OR: titleStartsWhere(q) },
         select: pick,
         orderBy: { createdAt: "desc" },
         take: limit,
       }),
       db.item.findMany({
-        where: { ...visible, OR: variants.map((v) => ({ title: { contains: ` ${v}`, mode: "insensitive" as const } })) },
+        where: { ...visible, OR: titleWordWhere(q) },
         select: pick,
         orderBy: { createdAt: "desc" },
         take: limit,
       }),
     ]);
+    const lang = requestLang.current();
     const seen = new Set<string>();
     const items = [...starts, ...words]
       .filter((i) => !seen.has(i.id) && seen.add(i.id))
       .slice(0, limit)
-      .map((i) => ({ id: i.id, title: i.title, category: i.category, city: i.city, photo: absUrl(cfg.publicApiUrl, i.photos[0] ?? null) }));
+      .map((i) => ({ id: i.id, title: pickTranslation(i, lang)?.title ?? i.title, category: i.category, city: i.city, photo: absUrl(cfg.publicApiUrl, i.photos[0] ?? null) }));
 
     // Тоифа номи (ҳар қандай тилда) ёки ундаги сўз шу ҳарфлардан бошланса.
     const categories = CATEGORY_IDS.filter((c) =>

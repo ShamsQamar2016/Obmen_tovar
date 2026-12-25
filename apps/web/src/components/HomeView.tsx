@@ -1,6 +1,5 @@
 "use client";
 
-import type { Item, Page } from "@obmen/shared";
 import Link from "next/link";
 import camera from "@/art/cut-camera.webp";
 import swap from "@/art/cut-swap.webp";
@@ -14,6 +13,7 @@ import { SafetyTips } from "@/components/SafetyTips";
 import { plain } from "@/lib/art";
 import { useAuth } from "@/lib/auth";
 import { channelUrl, useTelegramChannel } from "@/lib/channel";
+import type { InitialFeed } from "@/lib/feed-server";
 import { useI18n } from "@/lib/i18n";
 import { freeHref } from "@/lib/links";
 
@@ -119,7 +119,7 @@ function ChannelBanner() {
   );
 }
 
-export function HomeView({ initial }: { initial: Page<Item> | null }) {
+export function HomeView({ initial }: { initial: InitialFeed | null }) {
   const { t } = useI18n();
   return (
     <>
