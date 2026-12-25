@@ -7,6 +7,8 @@
 #      -> DNS'да api.almashaman.uz шу серверга; Render'даги API'га RELAY_TO=https://api.almashaman.uz (энди у кўприк)
 #   bash deploy/kochirish.sh ol         # 4. базанинг охирги нусхаси, бот ва API шу ерда ишга тушади. Сайт шу дақиқада узилади
 #      -> DNS'да almashaman.uz ва www шу серверга
+#   bash deploy/kochirish.sh sayt       # 5. almashaman.uz сертификати ва сайт шу ерда
+#   bash deploy/kochirish.sh zaxira     # 6. кунлик нусха шифрланиб, админнинг Telegram'ига ҳам боради
 #   bash deploy/kochirish.sh orqaga     # қайтиш: шу ердаги база Render'га қайтариб ёзилади, кейин Render'да RELAY_TO олиб ташланади
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
@@ -73,7 +75,8 @@ caddy)
   docker network inspect edge > /dev/null 2>&1 || docker network create edge > /dev/null
   mkdir -p /opt/edge/sites
   cp deploy/edge/Caddyfile /opt/edge/Caddyfile
-  cp deploy/edge/sites/almashaman.caddy /opt/edge/sites/almashaman.caddy
+  # Аввал фақат api: асосий манзил DNS'да ҳали Render'да, унга сертификат сўраб бўлмайди (Let's Encrypt чеклайди).
+  cp deploy/edge/sites/almashaman-api.caddy /opt/edge/sites/almashaman-api.caddy
   domain="$(get_env "$AVGO/.env" DOMAIN)"
   docker run --rm -e DOMAIN="$domain" -v /opt/edge/Caddyfile:/etc/caddy/Caddyfile:ro -v "$AVGO/deploy/Caddyfile:/etc/caddy/avgo.caddy:ro" \
     -v /opt/edge/sites:/etc/caddy/sites:ro caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile > /var/log/almashaman-caddy.log 2>&1 ||
@@ -105,6 +108,36 @@ ol)
   printf '/var/log/almashaman-*.log {\n\tmonthly\n\trotate 6\n\tcompress\n\tmissingok\n\tnotifempty\n}\n' > /etc/logrotate.d/almashaman
   bash deploy/backup.sh "$ENVF"
   ;;
+sayt)
+  # DNS'да almashaman.uz шу серверга ўтгач: сайтни Caddy'га қўшиш, узилишсиз.
+  cp deploy/edge/sites/almashaman.caddy /opt/edge/sites/almashaman.caddy
+  cid="$(cd "$AVGO" && docker compose ps -q caddy)"
+  if ! docker exec "$cid" caddy validate --config /etc/caddy/Caddyfile > /var/log/almashaman-caddy.log 2>&1; then
+    mv /opt/edge/sites/almashaman.caddy /opt/edge/almashaman.yaroqsiz
+    tail -5 /var/log/almashaman-caddy.log; fail "Caddy sozlamasi yaroqsiz, hech narsa o'zgarmadi"
+  fi
+  docker exec "$cid" caddy reload --config /etc/caddy/Caddyfile > /var/log/almashaman-caddy.log 2>&1 || { tail -5 /var/log/almashaman-caddy.log; fail "Caddy yangi sozlamani olmadi"; }
+  for i in $(seq 1 60); do
+    if curl -fsS -m 10 --resolve almashaman.uz:443:127.0.0.1 ${CURL_OPTS:-} -o /dev/null https://almashaman.uz/ 2> /dev/null; then echo "https://almashaman.uz shu serverda ochildi ($((i * 3)) s)."; exit 0; fi
+    sleep 3
+  done
+  docker logs --since 5m "$cid" 2>&1 | grep -i 'almashaman.*error' | tail -3 | cut -c1-400
+  fail "sertifikat hali olinmadi: DNS yangilanganini tekshirib, shu buyruqni qayta bering"
+  ;;
+zaxira)
+  # Сервердан ташқаридаги нусха: ҳар куни шифрланган файл ботдан админнинг ўз Telegram'ига боради.
+  read -ra ids <<< "$(get_env "$ENVF" ADMIN_TELEGRAM_IDS | tr ',' ' ')"
+  ((${#ids[@]} == 1)) || fail "adminlar soni ${#ids[@]}: nusxa kimga borishini tanlash kerak"
+  if ! has_env "$ENVF" BACKUP_PASSWORD; then
+    printf '\n\033[1;33m%s\033[0m' "Qog'oz-qalam tayyormi? Enter ni bosing, zaxira paroli chiqadi: "; read -r _
+    python3 -I -c 'import secrets; print("-".join("%04d" % secrets.randbelow(10000) for _ in range(5)))' | put_env "$ENVF" BACKUP_PASSWORD
+    printf '\n\n      %s\n\n' "$(get_env "$ENVF" BACKUP_PASSWORD)"
+    printf '\033[1;33m%s\033[0m' "Yozib oldingizmi? Enter ni bosing, ekrandan o'chadi: "; read -r _
+    printf '\033[2J\033[3J\033[H'
+  fi
+  put_env "$ENVF" BACKUP_TG_CHAT <<< "${ids[0]}"
+  bash deploy/backup.sh "$ENVF"
+  ;;
 orqaga)
   [[ -s .render-db ]] || fail ".render-db yo'q"
   if [[ "${HA:-}" != 1 ]]; then
@@ -122,5 +155,5 @@ orqaga)
   mv /etc/cron.d/almashaman-update /root/almashaman-update.cron 2> /dev/null || true
   echo "Baza Render'ga qaytarildi va solishtirildi. Endi Render'da RELAY_TO olib tashlanadi va DNS eski holiga qo'yiladi."
   ;;
-*) sed -n '2,13p' "$0"; exit 1 ;;
+*) sed -n '2,15p' "$0"; exit 1 ;;
 esac
