@@ -19,7 +19,8 @@ services:
     region: frankfurt
     buildCommand: npm ci && npm run build -w @obmen/api
     # Базага миграциялар ҳар ишга тушганда қўлланади (янгилари бўлмаса, ҳеч нарса қилмайди).
-    startCommand: npx -w @obmen/api prisma migrate deploy && node apps/api/dist/index.js
+    # RELAY_TO берилса (кўприк режими) база керак эмас, шунинг учун миграция ўтказиб юборилади.
+    startCommand: if [ -z "$RELAY_TO" ]; then npx -w @obmen/api prisma migrate deploy; fi && node apps/api/dist/index.js
     healthCheckPath: /health
     autoDeploy: true
     envVars:
