@@ -23,17 +23,15 @@ export function I18nProvider({ initialLang, children }: { initialLang: Lang; chi
   const setLang = useCallback((l: Lang) => {
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = HTML_LANG[l];
-    // Манзилдаги ?lang= эскирди: олиб ташлаймиз (янгиланганда ҳам танланган тил қолсин).
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("lang")) {
-      url.searchParams.delete("lang");
-      // null — Next.js ҳам янги манзилни билсин, акс ҳолда қуйидаги refresh эски ?lang= билан кетади.
-      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-    }
     setApiLang(l);
     setLangState(l);
     // Серверда ёзилган матнлар (тоифа саҳифаси сарлавҳаси, ҳаволалар) ҳам янги тилда келсин.
-    router.refresh();
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("lang")) {
+      // Манзилдаги ?lang= эскирди: олиб ташлаймиз (янгиланганда ҳам танланган тил қолсин).
+      url.searchParams.delete("lang");
+      router.replace(url.pathname + url.search + url.hash, { scroll: false });
+    } else router.refresh();
   }, [router]);
 
   const value = useMemo(() => ({ lang, t: ((key, vars) => calm(translate(lang, key, vars))) as T, setLang }), [lang, setLang]);
