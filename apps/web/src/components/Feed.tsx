@@ -1,8 +1,8 @@
 "use client";
 
-import { CATEGORIES, CURRENCIES, ITEM_SORTS, REGIONS, regionLabel, type Currency, type Item, type ItemSort, type Page, type TKey } from "@obmen/shared";
+import { CATEGORIES, CURRENCIES, ITEM_SORTS, REGIONS, regionLabel, type Currency, type Item, type ItemKind, type ItemSort, type TKey } from "@obmen/shared";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AlertButton } from "@/components/AlertButton";
 import { ItemCard } from "@/components/ItemCard";
@@ -10,15 +10,40 @@ import { RegionPicker } from "@/components/RegionPicker";
 import { SearchSuggest } from "@/components/SearchSuggest";
 import { Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
+import { feedHref, feedKey, feedParams, homeFeedHref, isPriced, parseFeed, type FeedBase, type FeedFilters } from "@/lib/feed";
+import type { InitialFeed } from "@/lib/feed-server";
 import { useI18n } from "@/lib/i18n";
-import { freeHref, landingHref } from "@/lib/links";
 import { plain, TILES } from "@/lib/art";
 
 const GRID = "grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 md:grid-cols-3 lg:grid-cols-4";
 
-/** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
 const REGIONS_KEY = "obmen_regions";
 const DISTRICTS_KEY = "obmen_districts";
+/** Бош саҳифада охирги танланган ҳудудлар: «орқага» қайтганда дарров шулар билан очилсин. */
+let homeRegions: { cities: string[]; districts: string[] } = { cities: [], districts: [] };
+
+interface List {
+  key: string;
+  items: Item[];
+  cursor: string | null;
+}
+
+/**
+ * Яқинда кўрилган рўйхатлар («яна кўрсатиш» билан очилганлари ҳам): эълонни очиб «орқага» қайтганда
+ * рўйхат ўша ҳолида, ўша жойида чиқади. Ҳавола орқали кирилганда ишлатилмайди — янги эълонлар кўринсин.
+ */
+const seen = new Map<string, List & { at: number }>();
+const SEEN_MAX = 8;
+const SEEN_MS = 10 * 60_000;
+let backAt = 0;
+if (typeof window !== "undefined") window.addEventListener("popstate", () => (backAt = Date.now()));
+
+function seenOnBack(key: string): List | null {
+  const hit = Date.now() - backAt < 3000 ? seen.get(key) : undefined;
+  return hit && Date.now() - hit.at < SEEN_MS ? hit : null;
+}
+
+/** Эълонлар юкланаётганда — карточка шаклидаги «скелет». */
 
 function FeedSkeleton() {
   return (
@@ -38,57 +63,58 @@ function FeedSkeleton() {
 }
 
 /**
- * Эълонлар тасмаси: қидирув, вилоят, тоифалар ва карточкалар.
+ * Эълонлар тасмаси: қидирув, вилоят, тоифалар ва карточкалар. Танлов саҳифа манзилида туради (lib/feed.ts).
  * `initial` — сайт серверида олдиндан олинган биринчи саҳифа (Google ва AI'лар учун HTML'да тайёр туради).
- * `landing` — тоифа/вилоят саҳифасида: тоифа ёки вилоят танланса, ўша саҳифага ўтади.
- * `free` — «Текинга» саҳифасида (/free): фақат текин буюмлар.
+ * `base` — саҳифанинг ўзи белгилаган танлов: /c/books — тоифа, /free — тур, /c/all/samarkand — ҳудуд.
+ * `landing` — алоҳида саҳифаларда: танлов бошқа саҳифага тўғри келса, ўшанга ўтилади; бош саҳифада ҳаммаси жойида.
  */
 export function Feed({
   initial = null,
-  category: fixedCategory = "",
-  city: fixedCity = "",
+  base = {},
   landing = false,
-  free: fixedFree = false,
-  kind: fixedKind = "",
   title,
 }: {
-  initial?: Page<Item> | null;
-  category?: string;
-  city?: string;
+  initial?: InitialFeed | null;
+  base?: FeedBase;
   landing?: boolean;
-  free?: boolean;
-  /** «Сотув» ёки «Ижара» саҳифасида (/sale, /rent): фақат шу турдаги эълонлар. */
-  kind?: "" | "sale" | "rent";
   /** Эълонлар рўйхати сарлавҳаси: қидирув ва тоифалардан кейин, эълонлар олдидан чиқади. */
   title?: string;
 }) {
   const { t, lang } = useI18n();
   const router = useRouter();
-  const [q, setQ] = useState("");
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(fixedCategory);
-  const [cities, setCities] = useState<string[]>(fixedCity ? [fixedCity] : []);
-  /** «🎁 Текинга» плиткаси: фақат текин буюмлар. */
-  const [free, setFree] = useState(fixedFree);
-  /** Эълон тури тугмалари: алмашув, сотув, ижара (текин — free орқали). */
-  const [kind, setKind] = useState<"" | "swap" | "sale" | "rent">(fixedKind);
-  const priced = kind === "sale" || kind === "rent";
-  // Нарх филтри ва тартиб (фақат сотув ва ижарада кўринади).
+  const params = useSearchParams();
+  const fromUrl = parseFeed(params, base);
+  // Бош саҳифада танланган ҳудудлар браузерда эслаб қолинади (кейинги киришда ҳам шулар чиқади).
+  const [regions, setRegions] = useState(homeRegions);
+  const f: FeedFilters = landing ? fromUrl : { ...fromUrl, ...regions };
+  const { q: query, category, kind, cities, districts, price, currency, sort } = f;
+  const free = kind === "free";
+  const priced = isPriced(kind);
+
+  // Майдонларда ёзилаётган (ҳали қўлланмаган) матн ва нарх.
+  const [q, setQ] = useState(query);
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
-  const [currency, setCurrency] = useState<Currency>("UZS");
-  const [sort, setSort] = useState<ItemSort>("new");
-  /** Филтр «Қўллаш» босилгандагина ишлайди (ҳар ҳарфда сўров кетмасин). */
-  const [priceKey, setPriceKey] = useState("");
-  /** Битта ҳудуд танланган бўлса — ўша (тоифа саҳифаси ҳаволалари учун). */
-  const city = cities.length === 1 ? cities[0] : "";
-  const citiesKey = cities.join(",");
-  /** Танланган ҳудудлар ичидаги туманлар (бўш бўлса — бутун ҳудуд). */
-  const [districts, setDistricts] = useState<string[]>([]);
-  const districtsKey = districts.join(",");
-  const [items, setItems] = useState<Item[]>(initial?.items ?? []);
-  const [cursor, setCursor] = useState<string | null>(initial?.nextCursor ?? null);
-  const [loading, setLoading] = useState(!initial);
+  useEffect(() => {
+    const [min = "", max = ""] = price.split("-");
+    setPriceMin(min);
+    setPriceMax(max);
+  }, [price]);
+  // Манзил ташқаридан ўзгарса (масалан, логотип босилса) қидирув майдони ҳам мослашади.
+  const ownQuery = useRef(query);
+  useEffect(() => {
+    if (query !== ownQuery.current) setQ(query);
+    ownQuery.current = query;
+  }, [query]);
+
+  // Тил ҳам калитда: тил алмашса, номлар янги тилда қайта олинади.
+  const key = feedKey(f, lang);
+  const [list, setList] = useState<List | null>(
+    () => seenOnBack(key) ?? (initial?.key === key ? { key, items: initial.page.items, cursor: initial.page.nextCursor } : null),
+  );
+  const items = list?.items ?? [];
+  const cursor = list?.key === key ? list.cursor : null;
+  const [loading, setLoading] = useState(!list);
   const [error, setError] = useState<string | null>(null);
   // Жавоб 4 сониядан кечикса, сервер уйғонаётганини айтамиз.
   const [slow, setSlow] = useState(false);
@@ -98,98 +124,73 @@ export function Feed({
     return () => clearTimeout(timer);
   }, [loading]);
 
+  /** Охирги сўров рақами: кечиккан эски жавоб янги рўйхатни босиб кетмасин. */
+  const request = useRef(0);
   async function load(reset: boolean) {
+    const id = ++request.current;
     setLoading(true);
     setError(null);
     try {
-      const [pMin, pMax] = priceKey ? priceKey.split("-") : ["", ""];
-      const page = await api.items({
-        q: query,
-        category,
-        free: free ? "1" : undefined,
-        kind: !free && kind ? kind : undefined,
-        priceMin: priced && pMin ? pMin : undefined,
-        priceMax: priced && pMax ? pMax : undefined,
-        currency: priced && (pMin || pMax || sort !== "new") ? currency : undefined,
-        sort: priced && sort !== "new" ? sort : undefined,
-        city: citiesKey || undefined,
-        district: districtsKey || undefined,
-        cursor: reset ? undefined : (cursor ?? undefined),
-      });
-      setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
-      setCursor(page.nextCursor);
+      const page = await api.items({ ...feedParams(f), cursor: reset ? undefined : (cursor ?? undefined) });
+      if (id !== request.current) return;
+      setList((prev) => ({ key, items: reset ? page.items : [...(prev?.items ?? []), ...page.items], cursor: page.nextCursor }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("common.error"));
+      if (id === request.current) setError(e instanceof Error ? e.message : t("common.error"));
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
   }
 
-  // Сервер берган биринчи саҳифа бор бўлса, қайта юкламаймиз (фильтр ўзгармагунча).
-  const skipFirst = useRef(!!initial);
+  // Шу танлов учун рўйхат тайёр бўлса (сервер берган ёки эслаб қолинган), қайта юкламаймиз.
   useEffect(() => {
-    if (skipFirst.current) {
-      skipFirst.current = false;
-      return;
-    }
-    void load(true);
+    if (list?.key === key) {
+      request.current++;
+      setLoading(false);
+      setError(null);
+    } else void load(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, citiesKey, districtsKey, free, kind, priceKey, sort, currency]);
+  }, [key]);
 
-  // Ҳавола орқали (?free=1, ?kind=sale) кирилса — дарров шу бўлим.
   useEffect(() => {
-    const sp = new URLSearchParams(window.location.search);
-    if (sp.get("free") === "1") setFree(true);
-    const k = sp.get("kind");
-    if (k === "swap" || k === "sale" || k === "rent") setKind(k);
-  }, []);
+    if (!list) return;
+    seen.delete(list.key);
+    seen.set(list.key, { ...list, at: Date.now() });
+    if (seen.size > SEEN_MAX) seen.delete(seen.keys().next().value!);
+  }, [list]);
 
-  const pickKind = (k: "" | "swap" | "sale" | "rent" | "free") => {
-    if (k === "free") {
-      setKind("");
-      if (!free) pickFree();
-      return;
-    }
-    if (free) setFree(false);
-    setKind(k);
-    if (k !== "sale" && k !== "rent") {
-      setPriceKey("");
-      setSort("new");
-    }
+  const saveRegions = (next: { cities: string[]; districts: string[] }) => {
+    homeRegions = next;
+    setRegions(next);
   };
-
-  // Бош саҳифада танланган ҳудудлар эслаб қолинади (кейинги киришда ҳам шулар чиқади).
-  const saveRegions = !landing && !fixedCity;
   useEffect(() => {
-    if (!saveRegions) return;
-    const saved = (localStorage.getItem(REGIONS_KEY) ?? "").split(",").filter((r) => (REGIONS as readonly string[]).includes(r));
-    if (saved.length) setCities(saved);
-    setDistricts((localStorage.getItem(DISTRICTS_KEY) ?? "").split(",").filter(Boolean));
-  }, [saveRegions]);
+    if (landing) return;
+    const read = (name: string) => (localStorage.getItem(name) ?? "").split(",").filter(Boolean);
+    const saved = { cities: read(REGIONS_KEY).filter((r) => (REGIONS as readonly string[]).includes(r)), districts: read(DISTRICTS_KEY) };
+    if (JSON.stringify(saved) !== JSON.stringify(homeRegions)) saveRegions(saved);
+  }, [landing]);
 
-  // Тоифа/вилоят саҳифасида: битта ҳудуд ёки тоифа танланса — ўша саҳифага ўтилади; бир нечта ҳудуд — шу ернинг ўзида филтрланади.
-  const pickCategory = (c: string) => {
-    setFree(false);
-    if (landing && cities.length <= 1) router.push(landingHref(c, city));
-    else setCategory(c);
-  };
-  const pickFree = () => {
-    const on = !free;
-    // Тоифа/вилоят саҳифасида — «Текинга» саҳифасига (ёки ундан чиқиб, вилоят саҳифасига) ўтилади.
-    if (landing && cities.length <= 1) return router.push(on ? freeHref(city) : landingHref("", city));
-    setFree(on);
-    if (on) setCategory("");
-  };
-  const pickCities = (next: string[], ds: string[] = []) => {
-    // Тоифа/вилоят саҳифасида ҳудуд ўзгарса — ўша саҳифага ўтилади; фақат туман ўзгарса — шу ерда филтрланади.
-    if (landing && next.length <= 1 && next.join(",") !== citiesKey) return router.push(free ? freeHref(next[0] ?? "") : landingHref(category, next[0] ?? ""));
-    setCities(next);
-    setDistricts(ds);
-    if (saveRegions) {
-      localStorage.setItem(REGIONS_KEY, next.join(","));
-      localStorage.setItem(DISTRICTS_KEY, ds.join(","));
+  /** Танловни ўзгартиради. Кетма-кет ўзгаришлар бир-бирини йўқотмасин учун энг охирги танловдан бошланади. */
+  const latest = useRef(f);
+  latest.current = f;
+  const apply = (change: Partial<FeedFilters>) => {
+    const next = { ...latest.current, ...change };
+    latest.current = next;
+    ownQuery.current = next.q;
+    if (!landing && change.cities) {
+      saveRegions({ cities: next.cities, districts: next.districts });
+      localStorage.setItem(REGIONS_KEY, next.cities.join(","));
+      localStorage.setItem(DISTRICTS_KEY, next.districts.join(","));
     }
+    const href = landing ? feedHref(next, base.city) : homeFeedHref(next);
+    const { pathname, search } = window.location;
+    if (href.split("?")[0] !== pathname) router.push(href);
+    else if (href !== pathname + search) window.history.replaceState(null, "", href);
   };
+
+  const pickCategory = (c: string) => apply({ category: c });
+  // «Ҳаммаси» плиткаси: тоифа ҳам, «Текинга» ҳам олиб ташланади.
+  const pickAll = () => apply({ category: "", ...(free ? { kind: "" } : {}) });
+  const pickFree = () => apply({ kind: free ? "" : "free" });
 
   return (
     <>
@@ -198,11 +199,11 @@ export function Feed({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setQuery(q.trim());
+            apply({ q: q.trim() });
           }}
           className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_15rem_auto]"
         >
-          <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => setQuery(v.trim())} onPickCategory={pickCategory} className="min-w-0" />
+          <SearchSuggest value={q} onChange={setQ} onSubmit={(v) => apply({ q: v.trim() })} onPickCategory={pickCategory} className="min-w-0" />
           <button className="btn-primary h-12 w-14 shrink-0 !rounded-[18px] !bg-brand !px-0 hover:!bg-brand-dark sm:order-3 sm:w-auto sm:!px-7" aria-label={t("home.search")}>
             <svg viewBox="0 0 24 24" className="h-6 w-6 sm:hidden" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" aria-hidden>
               <circle cx="10.5" cy="10.5" r="6.5" />
@@ -210,19 +211,19 @@ export function Feed({
             </svg>
             <span className="hidden sm:inline">{t("home.search")}</span>
           </button>
-          <RegionPicker value={cities} onChange={pickCities} districts={districts} className="col-span-2 sm:order-2 sm:col-span-1" />
+          <RegionPicker value={cities} onChange={(next, ds = []) => apply({ cities: next, districts: ds })} districts={districts} className="col-span-2 sm:order-2 sm:col-span-1" />
         </form>
-        <KindTabs value={free ? "free" : kind} onChange={pickKind} />
+        <KindTabs value={kind} onChange={(k) => apply({ kind: k })} />
       </div>
 
-      <CategoryTiles value={category} city={city} onChange={pickCategory} free={free} onFree={pickFree} />
+      <CategoryTiles filters={f} onChange={pickCategory} onAll={pickAll} onFree={pickFree} />
 
       {priced && !free && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const clean = (s: string) => s.replace(/\D/g, "");
-            setPriceKey(clean(priceMin) || clean(priceMax) ? `${clean(priceMin)}-${clean(priceMax)}` : "");
+            const clean = (s: string) => s.replace(/\D/g, "").slice(0, 12);
+            apply({ price: clean(priceMin) || clean(priceMax) ? `${clean(priceMin)}-${clean(priceMax)}` : "" });
           }}
           className="card mb-5 flex flex-wrap items-end gap-2 p-3"
         >
@@ -235,7 +236,7 @@ export function Feed({
               <span className="mb-1 block text-xs font-medium text-stone-500">{t("filter.priceTo")}</span>
               <input className="input !py-2 sm:!w-32" inputMode="numeric" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} placeholder="∞" />
             </label>
-            <select className="input !w-auto shrink-0 !px-2.5 !py-2" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} aria-label={t("form.currency")}>
+            <select className="input !w-auto shrink-0 !px-2.5 !py-2" value={currency} onChange={(e) => apply({ currency: e.target.value as Currency })} aria-label={t("form.currency")}>
               {CURRENCIES.map((c) => (
                 <option key={c} value={c}>{c === "USD" ? "$" : t("form.currencyUZS")}</option>
               ))}
@@ -244,7 +245,7 @@ export function Feed({
           </div>
           <label className="block sm:ml-auto">
             <span className="mb-1 block text-xs font-medium text-stone-500">{t("filter.sort")}</span>
-            <select className="input !w-auto !py-2" value={sort} onChange={(e) => setSort(e.target.value as ItemSort)}>
+            <select className="input !w-auto !py-2" value={sort} onChange={(e) => apply({ sort: e.target.value as ItemSort })}>
               {ITEM_SORTS.map((s) => (
                 <option key={s} value={s}>{t(`sort.${s}` as TKey)}</option>
               ))}
@@ -271,7 +272,7 @@ export function Feed({
       {error && <ErrorBox message={error} onRetry={() => load(true)} />}
       {/* Қидирув ёки фильтр бор бўлса: «Янгиси чиқса хабар бер». */}
       {!error && !loading && (query || category || free || kind || cities.length > 0) && (
-        <AlertButton q={query} category={category} cities={cities} free={free} kind={free ? "" : kind} />
+        <AlertButton q={query} category={category} cities={cities} free={free} kind={kind === "free" ? "" : kind} />
       )}
       {loading && slow && (
         <p className="mb-4 flex rounded-2xl bg-white py-2.5 items-center justify-center gap-2 text-sm text-stone-500" role="status">
@@ -282,9 +283,9 @@ export function Feed({
         <Empty
           title={t("home.nothingFound")}
           text={
-            free
+            free && !query && !category && !cities.length
               ? t("free.empty")
-              : priced && !query && !category && !priceKey
+              : priced && !query && !category && !price
               ? t(kind === "rent" ? "rent.empty" : "sale.empty")
               : cities.length && !query && !category
               ? t("home.emptyRegion", { region: cities.map((r) => regionLabel(r, lang)).join(", ") })
@@ -312,7 +313,7 @@ export function Feed({
 }
 
 /** Эълон тури бўйича бўлимлар: барчаси, алмашув, сотув, ижара, текин. */
-function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | "swap" | "sale" | "rent" | "free") => void }) {
+function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | ItemKind) => void }) {
   const { t } = useI18n();
   const tabs = [
     { id: "", label: t("kind.all") },
@@ -346,43 +347,46 @@ function KindTabs({ value, onChange }: { value: string; onChange: (k: "" | "swap
  * Телефонда икки қатор бўлиб ёнга сурилади, катта экранда ҳаммаси бир кўринишда туради.
  */
 function CategoryTiles({
-  value,
-  city,
+  filters,
   onChange,
-  free,
+  onAll,
   onFree,
 }: {
-  value: string;
-  city: string;
+  filters: FeedFilters;
   onChange: (v: string) => void;
-  free: boolean;
+  onAll: () => void;
   onFree: () => void;
 }) {
   const { t } = useI18n();
   const rail = useRef<HTMLDivElement>(null);
   // Тоифа саҳифаси очилганда танланган тугма кўриниб турсин.
   useEffect(() => {
-    const on = rail.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    const on = [...(rail.current?.querySelectorAll<HTMLElement>('[aria-current="true"]') ?? [])].at(-1);
     if (on && rail.current) rail.current.scrollLeft = on.offsetLeft - (rail.current.clientWidth - on.offsetWidth) / 2;
   }, []);
+  const { category, kind } = filters;
+  const free = kind === "free";
   const tiles = ["", "free", ...CATEGORIES.map((c) => c.id as string)];
   return (
     <div ref={rail} className="no-bar relative -mx-4 mb-9 mt-5 overflow-x-auto px-4 py-1.5 lg:mx-0 lg:overflow-visible lg:px-0">
       <div className="grid w-max grid-flow-col grid-rows-2 gap-2.5 lg:w-auto lg:grid-flow-row lg:grid-cols-8 lg:grid-rows-none lg:gap-3.5">
         {tiles.map((id, i) => {
           const isFree = id === "free";
-          const active = isFree ? free : !free && id === value;
+          const active = isFree ? free : id ? id === category : !category && !free;
+          // Ҳавола ҳозирги танловни сақлайди: «Текин» бўлимида «Китоблар» — текин китоблар.
+          const picked: Partial<FeedFilters> = isFree ? { kind: free ? "" : "free" } : id ? { category: active ? "" : id } : { category: "", ...(free ? { kind: "" } : {}) };
           const label = isFree ? t("free.tile") : id ? t(`cat.${id}` as TKey) : t("home.allCategories");
           return (
             // Ҳавола (қидирув тизимлари тоифа саҳифаларини топсин), лекин босилганда жойида фильтрлайди.
             <a
               key={id || "all"}
-              href={isFree ? (active ? landingHref("", city) : freeHref(city)) : landingHref(active ? "" : id, city)}
+              href={feedHref({ ...filters, q: "", ...picked })}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                 e.preventDefault();
                 if (isFree) onFree();
-                else onChange(active ? "" : id);
+                else if (id) onChange(active ? "" : id);
+                else onAll();
               }}
               aria-current={active ? "true" : undefined}
               className="steel aspect-[4/5] w-[112px] lg:w-auto"
@@ -397,5 +401,15 @@ function CategoryTiles({
         })}
       </div>
     </div>
+  );
+}
+
+/** Саҳифа пастидаги тоифа ва вилоят ҳаволалари: танланган турни (текин, сотув, ижара) йўқотмайди. */
+export function FeedLink({ category, city, kind, className, children }: { category: string; city: string; kind: "" | ItemKind; className?: string; children: React.ReactNode }) {
+  const now = parseFeed(useSearchParams(), { kind });
+  return (
+    <Link href={feedHref({ ...now, q: "", price: "", sort: "new", currency: "UZS", category, cities: city ? [city] : [], districts: [] })} className={className}>
+      {children}
+    </Link>
   );
 }

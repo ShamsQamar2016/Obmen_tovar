@@ -1,4 +1,5 @@
 import { translate, type ChainLink, type ChannelPostsPage, type Item, type SavedSearch, type Lang, type LoginStart, type LoginStatus, type Me, type Message, type Offer, type Page, type RatingSummary, type Review, type UserPublic, type ItemKind, type Currency, type RentPeriod, type Condition } from "@obmen/shared";
+import { felt } from "./haptics";
 import { shrinkImage } from "./image";
 
 const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").trim().replace(/\/$/, "");
@@ -173,9 +174,9 @@ export const api = {
   verifyEmail: (token: string) => post<{ ok: true }>("/auth/email/verify", { token }),
   resendVerify: () => post<{ ok: true; sent: boolean }>("/auth/email/resend"),
   /** Админга мурожаат (савол, муаммо, таклиф). */
-  feedback: (data: { kind: FeedbackKind; text: string; contact: string | null }) => post<{ ok: true }>("/feedback", data),
+  feedback: (data: { kind: FeedbackKind; text: string; contact: string | null }) => felt(post<{ ok: true }>("/feedback", data)),
   report: (data: ({ itemId: string } | { userId: string } | { reviewId: string }) & { reason: ReportReason; text: string | null }) =>
-    post<{ ok: true }>("/reports", data),
+    felt(post<{ ok: true }>("/reports", data)),
   admin: {
     stats: () => request<AdminStats>("/admin/stats"),
     reports: (status: "OPEN" | "RESOLVED") => request<AdminReport[]>(`/admin/reports?status=${status}`),
@@ -207,7 +208,7 @@ export const api = {
   favorites: () => request<Item[]>("/me/favorites"),
   searches: () => request<SavedSearch[]>("/me/searches"),
   saveSearch: (body: { q: string; category: string | null; cities: string[]; free: boolean; kind?: ItemKind | null }) =>
-    request<SavedSearch>("/me/searches", { method: "POST", body: JSON.stringify(body) }),
+    felt(request<SavedSearch>("/me/searches", { method: "POST", body: JSON.stringify(body) })),
   deleteSearch: (id: string) => request<void>(`/me/searches/${id}`, { method: "DELETE" }),
   favoriteIds: () => request<string[]>("/me/favorites/ids"),
   setFavorite: (id: string, on: boolean) =>
@@ -222,8 +223,8 @@ export const api = {
   item: (id: string) => request<ItemDetail>(`/items/${id}`),
   similar: (id: string, limit = 12) => request<Item[]>(`/items/${id}/similar?limit=${limit}`),
   itemHistory: (id: string) => request<ItemHistoryEntry[]>(`/items/${id}/history`),
-  createItem: (data: ItemInput) => post<Item>("/items", data),
-  updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => patch<Item>(`/items/${id}`, data),
+  createItem: (data: ItemInput) => felt(post<Item>("/items", data)),
+  updateItem: (id: string, data: Partial<ItemInput> & { status?: "ACTIVE" | "HIDDEN" }) => felt(patch<Item>(`/items/${id}`, data)),
   deleteItem: (id: string) => request<void>(`/items/${id}`, { method: "DELETE" }),
 
   user: (id: string) =>
@@ -236,12 +237,12 @@ export const api = {
   /** Архивни тозалаш: танланган ёпилган таклифлар фақат ўзининг рўйхатидан ўчади. */
   hideOffers: (ids: string[]) => post<{ hidden: number }>("/offers/hide", { ids }),
   createOffer: (data: { targetItemId: string; offeredItemId: string | null; cashTopUp: number; message: string | null }) =>
-    post<Offer>("/offers", data),
-  offerAction: (id: string, action: "accept" | "reject" | "cancel" | "confirm") => post<Offer>(`/offers/${id}/${action}`),
+    felt(post<Offer>("/offers", data)),
+  offerAction: (id: string, action: "accept" | "reject" | "cancel" | "confirm") => felt(post<Offer>(`/offers/${id}/${action}`)),
   messages: (id: string, after?: string) =>
     request<Message[]>(`/offers/${id}/messages${after ? `?after=${encodeURIComponent(after)}` : ""}`),
   sendMessage: (id: string, text: string) => post<Message>(`/offers/${id}/messages`, { text }),
-  review: (offerId: string, rating: number, text: string | null) => post<Review>(`/offers/${offerId}/review`, { rating, text }),
+  review: (offerId: string, rating: number, text: string | null) => felt(post<Review>(`/offers/${offerId}/review`, { rating, text })),
 
   channelPosts: (before?: string | null) =>
     request<ChannelPostsPage>(`/channel/posts${before ? `?before=${encodeURIComponent(before)}` : ""}`),

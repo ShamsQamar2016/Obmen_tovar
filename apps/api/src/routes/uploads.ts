@@ -1,7 +1,8 @@
+import { THUMB } from "@obmen/shared";
 import type { FastifyInstance } from "fastify";
 import { requireAuth } from "../lib/auth";
 import { absUrl } from "../lib/serialize";
-import { DB_PHOTO_RE, optimizeImage } from "../lib/storage";
+import { DB_PHOTO_RE, optimizeImage, thumbnail } from "../lib/storage";
 import { HttpError, badRequest, notFound } from "../lib/errors";
 import type { Ctx } from "./context";
 
@@ -10,6 +11,11 @@ import type { Ctx } from "./context";
  * Шунинг учун турига эмас, файлнинг ўзига қараймиз: sharp очолмаса — расм эмас.
  */
 const acceptable = (mime: string) => !mime || mime.startsWith("image/") || mime === "application/octet-stream";
+
+const FOREVER = "public, max-age=31536000, immutable";
+const WIDTHS: readonly number[] = Object.values(THUMB);
+/** Хотирада турадиган кичик расмлар сони (640px ≈ 40 КБ: жами 10 МБ атрофида). */
+const THUMB_CACHE = 250;
 
 export async function uploadRoutes(app: FastifyInstance, { cfg, storage, db }: Ctx) {
   app.post("/uploads", { preHandler: requireAuth }, async (req, reply) => {
@@ -27,15 +33,38 @@ export async function uploadRoutes(app: FastifyInstance, { cfg, storage, db }: C
     return { url, absoluteUrl: absUrl(cfg.publicApiUrl, url) };
   });
 
+  const thumbs = new Map<string, Promise<Buffer>>();
+  /** Кичрайтирилган расм: бир марта тайёрланади, кейин хотирадан берилади (энг эскиси чиқиб кетади). */
+  function thumbOf(id: string, w: number, data: () => Promise<Uint8Array | null>): Promise<Buffer> {
+    const key = `${id}:${w}`;
+    const hit = thumbs.get(key);
+    if (hit) {
+      thumbs.delete(key);
+      thumbs.set(key, hit);
+      return hit;
+    }
+    const made = data().then((d) => {
+      if (!d) throw notFound();
+      return thumbnail(Buffer.from(d), w);
+    });
+    thumbs.set(key, made);
+    made.catch(() => thumbs.delete(key));
+    if (thumbs.size > THUMB_CACHE) thumbs.delete(thumbs.keys().next().value!);
+    return made;
+  }
+
   // Базадаги расмни бериш. Манзил ўзгармайди, шунинг учун браузер ва Telegram уни узоқ кешлайди.
-  app.get<{ Params: { file: string } }>("/photos/:file", async (req, reply) => {
+  app.get<{ Params: { file: string }; Querystring: { w?: string } }>("/photos/:file", async (req, reply) => {
     const m = DB_PHOTO_RE.exec(`/photos/${req.params.file}`);
     if (!m) throw notFound();
-    const photo = await db.photo.findUnique({ where: { id: m[1] } });
+    const load = () => db.photo.findUnique({ where: { id: m[1] } });
+    const w = Number(req.query.w);
+    if (WIDTHS.includes(w)) {
+      const small = await thumbOf(m[1], w, async () => (await load())?.data ?? null);
+      return reply.header("content-type", "image/jpeg").header("cache-control", FOREVER).send(small);
+    }
+    const photo = await load();
     if (!photo) throw notFound();
-    return reply
-      .header("content-type", photo.mime)
-      .header("cache-control", "public, max-age=31536000, immutable")
-      .send(Buffer.from(photo.data));
+    return reply.header("content-type", photo.mime).header("cache-control", FOREVER).send(Buffer.from(photo.data));
   });
 }

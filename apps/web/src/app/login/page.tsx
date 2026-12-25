@@ -6,6 +6,7 @@ import { EmailAuth } from "@/components/EmailAuth";
 import { BrandMark } from "@/components/BrandMark";
 import { GoogleButton } from "@/components/GoogleButton";
 import { api } from "@/lib/api";
+import { safeSitePath } from "@/lib/app-link";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
@@ -13,8 +14,7 @@ function LoginInner() {
   const router = useRouter();
   const params = useSearchParams();
   // Фақат ўз сайтимиз ичидаги манзилга қайтамиз (бошқа сайтга йўналтириб бўлмасин).
-  const rawNext = params.get("next") ?? "";
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+  const next = safeSitePath(params.get("next"));
   const m = params.get("mode");
   const initialMode = m === "register" || m === "forgot" ? m : "login";
   const { user, signIn } = useAuth();

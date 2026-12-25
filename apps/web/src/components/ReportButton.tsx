@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/Icon";
 import { MAX_REPORT_TEXT, type TKey } from "@obmen/shared";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, type ReportReason } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -9,7 +10,7 @@ import { useI18n } from "@/lib/i18n";
 
 const REASONS: ReportReason[] = ["SPAM", "PROHIBITED", "FRAUD", "OFFENSIVE", "OTHER"];
 
-/** «🚩 Шикоят қилиш»: эълон, фойдаланувчи ёки шарҳ устидан. Кирмаган ёки ўзиники бўлса кўринмайди. */
+/** «🚩 Шикоят қилиш»: эълон, фойдаланувчи ёки шарҳ устидан. Ўзиники бўлса кўринмайди; кирмаган одам аввал кириш саҳифасига ўтади. */
 export function ReportButton({
   target,
   ownerId,
@@ -20,7 +21,8 @@ export function ReportButton({
   ownerId: string;
   small?: boolean;
 }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  const router = useRouter();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | null>(null);
@@ -28,7 +30,7 @@ export function ReportButton({
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (!user || user.id === ownerId) return null;
+  if (loading || user?.id === ownerId) return null;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,7 +59,10 @@ export function ReportButton({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() =>
+          user ? setOpen(true) : router.push(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`)
+        }
+        aria-label={small ? t("report.button") : undefined}
         className={small ? "text-xs text-stone-400 hover:text-red-600" : "text-sm text-stone-500 hover:text-red-600 hover:underline"}
       >
         {small ? <Icon name="flag" className="h-4 w-4" /> : t("report.button")}

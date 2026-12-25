@@ -1,4 +1,4 @@
-import { INDEXNOW_KEY, appPath, incomingAppPath } from "@obmen/shared";
+import { INDEXNOW_KEY, appPath, incomingAppPath, safeSitePath } from "@obmen/shared";
 import { describe, expect, it } from "vitest";
 import { indexNow, indexNowEnabled } from "../src/lib/indexnow";
 
@@ -19,6 +19,16 @@ describe("Сайт ҳаволаси иловада қайси экранни о�
     expect(incomingAppPath("obmentovar://items/x")).toBe("obmentovar://items/x");
     expect(incomingAppPath("https://evil.example/items/x")).toBe("https://evil.example/items/x");
     expect(appPath("/users/u1/chain")).toBe("/users/u1");
+  });
+});
+
+describe("Киргандан кейин қайтиш манзили (/login?next=…)", () => {
+  it("ўз сайтимиз саҳифалари сўрови билан сақланади", () => {
+    for (const p of ["/", "/items/new", "/items/new?kind=sale", "/c/books?kind=free&q=https://a.b", "/auth/app?t=abc123", "/my#x"]) expect(safeSitePath(p)).toBe(p);
+  });
+  it("бошқа сайтга олиб кетадиган ҳар хил ёзувлар бош саҳифага тушади", () => {
+    const bad = ["https://evil.example", "//evil.example", "/\\evil.example", "/\\/evil.example", "\\\\evil.example", "/\t/evil.example", "/\n/evil.example", "/..//evil.example", "/.//evil.example", "javascript:alert(1)", " /x", "", null];
+    for (const p of bad) expect(safeSitePath(p), JSON.stringify(p)).toBe("/");
   });
 });
 

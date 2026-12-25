@@ -209,6 +209,11 @@ const TRANSLATE_SYSTEM =
   "a misspelled brand correctly, e.g. 'xonor' is Honor). Keep line breaks. Users often write with spelling " +
   "mistakes, without apostrophes, in slang or mixing Uzbek and Russian: understand what they mean and translate " +
   "the meaning. The title and the description may be in different languages: translate each field on its own. " +
+  "Translate every ordinary word: never leave a Russian word in the Uzbek text or an Uzbek word in the Russian " +
+  "text, even when people often say it that way. Use the usual native word, e.g. Russian 'ночник' is 'тунги чироқ' " +
+  "in Uzbek, 'холодильник' is 'музлатгич', 'детская коляска' is 'болалар аравачаси'. " +
+  "Each target field uses one script only: Uzbek and Russian are Cyrillic, English is Latin, Chinese is Chinese " +
+  "characters; only brand names, model names and units may stay in Latin. " +
   "When a field is already in a target language, copy it into that language unchanged (except uz, which is " +
   "always correct Cyrillic Uzbek). Never leave a field empty when the original field is not empty; if the " +
   "description is empty, return empty descriptions. " +

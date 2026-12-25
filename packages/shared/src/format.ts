@@ -1,4 +1,4 @@
-import { CATEGORIES } from "./constants";
+import { CATEGORIES, isPricedKind } from "./constants";
 import { makeT, translate, type Lang, type TKey } from "./i18n";
 
 /** 1500000 -> "1 500 000 сўм" (валюта номи тилга қараб). */
@@ -82,6 +82,16 @@ export function timeAgo(iso: string, lang: Lang, now: Date = new Date()): string
   if (diff < 86400) return t("time.hours", { n: Math.floor(diff / 3600) });
   if (diff < 86400 * 7) return t("time.days", { n: Math.floor(diff / 86400) });
   return formatDate(iso, lang);
+}
+
+/** Эълон саҳифасининг номи (браузер варағи, қидирув): турига қараб «алмашиш», «текинга», «сотилади» ёки «ижарага». */
+export function itemPageTitle(kind: string, lang: Lang, params: { title: string; place: string }): string {
+  return translate(lang, isPricedKind(kind) || kind === "free" ? (`seo.itemTitle.${kind}` as TKey) : "seo.itemTitle", params);
+}
+
+/** Тавсифсиз эълоннинг қидирувдаги қисқа матни (турига мос). */
+export function itemPageFallback(kind: string, lang: Lang, place: string): string {
+  return translate(lang, isPricedKind(kind) || kind === "free" ? (`seo.itemFallback.${kind}` as TKey) : "seo.itemFallback", { place });
 }
 
 /** Сана Тошкент вақти билан (UTC+5, ёзги вақт йўқ): «14.12.2026». Intl'га боғлиқ эмас, телефонда ҳам бир хил. */

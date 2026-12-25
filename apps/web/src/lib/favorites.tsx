@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { useAuth } from "./auth";
+import { haptic } from "./haptics";
 import { useI18n } from "./i18n";
 
 /** Кирмасдан юракча босилса: кириб бўлгач ўша эълон сараланганларга қўшилади. */
@@ -69,9 +70,14 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
           return next;
         });
       apply(on);
+      if (on) haptic.success();
+      else haptic.tap();
       api
         .setFavorite(id, on)
-        .catch(() => apply(!on))
+        .catch(() => {
+          apply(!on);
+          haptic.error();
+        })
         .finally(() => busy.current.delete(id));
     },
     [user, ids],
@@ -113,6 +119,7 @@ export function HeartButton({ itemId, variant = "overlay", size, className = "" 
   return (
     <button
       type="button"
+      data-haptic="off"
       aria-pressed={on}
       aria-label={label}
       title={label}
