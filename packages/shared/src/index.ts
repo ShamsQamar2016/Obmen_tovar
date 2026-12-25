@@ -9,3 +9,4 @@ export * from "./channel";
 export * from "./safety";
 export * from "./districts";
 export * from "./photo-zoom";
+export * from "./thumb";

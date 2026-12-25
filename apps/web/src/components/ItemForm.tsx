@@ -9,11 +9,13 @@ import {
   MAX_PRICE,
   REGIONS,
   RENT_PERIODS,
+  THUMB,
   categoryIcon,
   districtOptions,
   isFreeOnlyCategory,
   isPricedKind,
   regionLabel,
+  thumb,
   type Condition,
   type Currency,
   type Item,
@@ -98,11 +100,11 @@ export function ItemForm({
     setError(null);
     try {
       const room = MAX_PHOTOS - photos.length;
-      const uploaded: string[] = [];
+      // Ҳар бири дарров қўшилади: ўртада интернет узилса, юклаб бўлинганлари қолади.
       for (const f of Array.from(files).slice(0, room)) {
-        uploaded.push((await api.upload(f)).absoluteUrl);
+        const { absoluteUrl } = await api.upload(f);
+        setPhotos((p) => [...p, absoluteUrl]);
       }
-      setPhotos((p) => [...p, ...uploaded]);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("form.uploadFailed"));
     } finally {
@@ -389,7 +391,7 @@ function MatchList({ title, items }: { title: string; items: Item[] }) {
           >
             {i.photos[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={i.photos[0]} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+              <img src={thumb(i.photos[0], THUMB.small)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
             ) : (
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-2xl">{categoryIcon(i.category)}</span>
             )}

@@ -1,12 +1,13 @@
 "use client";
 
 import { Icon } from "@/components/Icon";
-import { describeCash, groupOffers, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, isPricedKind } from "@obmen/shared";
+import { describeCash, groupOffers, itemText, offerShelf, timeAgo, type Item, type Offer, type OfferShelf, isPricedKind } from "@obmen/shared";
 import Link from "next/link";
 import { useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
 import { Empty, ErrorBox, OfferBadge, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { useLoad, useRequireAuth } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 
@@ -30,6 +31,8 @@ function confirmProgress(o: Offer, incoming: boolean, t: ReturnType<typeof useI1
  */
 function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; onDone: () => void }) {
   const { t } = useI18n();
+  const { user } = useAuth();
+  const titleOf = (i: Item) => itemText(i, user?.id).title;
   const [busy, setBusy] = useState(false);
   const myConfirmed = incoming ? o.toConfirmed : o.fromConfirmed;
 
@@ -63,11 +66,11 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
       : { label: t("offer.withdraw"), go: () => run(t("offer.withdrawConfirm"), "cancel") };
   } else if (o.status === "ACCEPTED") {
     if (!myConfirmed && !o.offeredItem) {
-      const title = o.targetItem.title;
+      const title = titleOf(o.targetItem);
       yes = { label: t("free.done"), go: () => run(t(incoming ? "free.doneConfirmGave" : "free.doneConfirmGot", { title }), "confirm") };
     } else if (!myConfirmed && o.offeredItem) {
-      const give = incoming ? o.targetItem.title : o.offeredItem.title;
-      const get = incoming ? o.offeredItem.title : o.targetItem.title;
+      const give = titleOf(incoming ? o.targetItem : o.offeredItem);
+      const get = titleOf(incoming ? o.offeredItem : o.targetItem);
       yes = { label: t("offer.done"), go: () => run(t("offer.doneConfirm", { give, get }), "confirm") };
     }
     no = { label: t("offer.cancel"), go: () => run(t("offer.cancelConfirm"), "cancel") };
@@ -90,6 +93,8 @@ function QuickActions({ o, incoming, onDone }: { o: Offer; incoming: boolean; on
 
 function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: boolean; select?: { checked: boolean; toggle: () => void }; onChanged: () => void }) {
   const { t, lang } = useI18n();
+  const { user } = useAuth();
+  const titleOf = (i: Item) => itemText(i, user?.id).title;
   const mine = incoming ? o.targetItem : o.offeredItem;
   const theirs = incoming ? o.offeredItem : o.targetItem;
   const other = incoming ? o.fromUser : o.toUser;
@@ -98,11 +103,11 @@ function OfferRow({ o, incoming, select, onChanged }: { o: Offer; incoming: bool
   const chatKind = !o.offeredItem && isPricedKind(o.targetItem.kind) ? o.targetItem.kind : null;
   const label =
     mine && theirs
-      ? `${mine.title} ⇄ ${theirs.title}`
-      : `${o.targetItem.title} · ${t(chatKind ? (chatKind === "rent" ? "rent.request" : "sale.request") : "free.request")}`;
+      ? `${titleOf(mine)} ⇄ ${titleOf(theirs)}`
+      : `${titleOf(o.targetItem)} · ${t(chatKind ? (chatKind === "rent" ? "rent.request" : "sale.request") : "free.request")}`;
   const photo = (i: Item | null) =>
     i ? (
-      <ItemPhoto item={i} className="h-14 w-14 rounded-xl ring-2 ring-white sm:h-16 sm:w-16" />
+      <ItemPhoto item={i} small className="h-14 w-14 rounded-xl ring-2 ring-white sm:h-16 sm:w-16" />
     ) : (
       <span className={`flex h-14 w-14 items-center justify-center rounded-xl text-2xl ring-2 ring-white sm:h-16 sm:w-16 ${chatKind ? "bg-amber-100" : "bg-rose-100"}`}>
         <Icon name={chatKind ? "mail" : "gift"} />

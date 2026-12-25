@@ -1,4 +1,4 @@
-import { placeLabel, regionLabel, type TKey } from "@obmen/shared";
+import { itemPageFallback, itemPageTitle, placeLabel, regionLabel, type TKey } from "@obmen/shared";
 import type { Metadata } from "next";
 import { landingHref } from "@/lib/links";
 import { ItemView } from "@/components/ItemView";
@@ -19,11 +19,12 @@ const textOf = (item: ItemDetail) => ({ title: item.tr?.title ?? item.title, des
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [item, lang] = await Promise.all([getItem(id), currentLang()]);
-  if (!item) return { robots: { index: false } };
+  if (!item) return { title: t(lang, "notFound.itemTitle"), robots: { index: false } };
   const place = placeLabel(item.city, item.district, lang);
   const text = textOf(item);
-  const title = t(lang, "seo.itemTitle", { title: text.title, place });
-  const description = snippet(text.description || t(lang, "seo.itemFallback", { place }));
+  const kind = item.free ? "free" : item.kind || "swap";
+  const title = itemPageTitle(kind, lang, { title: text.title, place });
+  const description = snippet(text.description || itemPageFallback(kind, lang, place));
   return {
     title,
     description,

@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { LANGS, type ItemTranslation, type Lang } from "@obmen/shared";
 import type { Db } from "../lib/db";
 import { fixMixedScript, normalizeUzScript, uzScriptOf, uzTextToCyrillic, uzTextToLatin } from "../lib/translit";
-import type { AiClient } from "./ai";
+import type { AiClient, AiTranslation } from "./ai";
 
 /** Таржима қилинадиган эълонлар: сайтда кўринадиганлари. */
 const VISIBLE = ["ACTIVE", "RESERVED"] as const;
@@ -31,6 +31,19 @@ export function scriptsDiffer(title: string, description: string): boolean {
   const a = scriptOf(title);
   const b = scriptOf(description);
   return !!a && !!b && a !== b;
+}
+
+/** Ўша тилда бўлмайдиган ҳарфлар: инглизча ва хитойчада кирилл сўз, русчада ўзбек, ўзбекчада рус ҳарфи. */
+const ALIEN: Partial<Record<Lang, RegExp>> = { en: /[Ѐ-ӿ]{3,}/g, zh: /[Ѐ-ӿ]{3,}/g, ru: /[ўқғҳ]/gi, uz: /[ыщ]/gi };
+
+/** Таржимада асл тилида қолиб кетган сўзлар сони (0 бўлса, яхши). */
+export function leftovers(res: AiTranslation): number {
+  let n = 0;
+  for (const [lang, re] of Object.entries(ALIEN) as [Lang, RegExp][]) {
+    const f = (res as unknown as Partial<Record<Lang, { title?: string; description?: string }>>)[lang];
+    n += `${f?.title ?? ""} ${f?.description ?? ""}`.match(re)?.length ?? 0;
+  }
+  return n;
 }
 
 /** Икки матн сўзларининг ўхшашлиги (0..1): умумий сўзлар сони / узунроғидаги сўзлар сони. */
@@ -111,6 +124,12 @@ export class ItemTranslator {
     let res;
     try {
       res = await ai.translate({ title: item.title, description: item.description });
+      // Бирор сўз таржимасиз қолган бўлса, бир марта қайта сўраймиз ва тозароғини оламиз.
+      const bad = res ? leftovers(res) : 0;
+      if (res && bad) {
+        const again = await ai.translate({ title: item.title, description: item.description }).catch(() => null);
+        if (again && leftovers(again) < bad) res = again;
+      }
     } catch (e) {
       await db.item.updateMany({ where: same, data: { trFails: { increment: 1 } } });
       throw e;

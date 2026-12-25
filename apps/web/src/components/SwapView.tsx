@@ -1,6 +1,6 @@
 "use client";
 
-import { REGIONS, isFreeOnlyCategory, regionLabel, type Item } from "@obmen/shared";
+import { REGIONS, isFreeOnlyCategory, itemText, regionLabel, type Item } from "@obmen/shared";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ItemPhoto } from "@/components/ItemCard";
@@ -27,7 +27,7 @@ function PickCard({ item, reason, on, onToggle }: { item: Item; reason?: string;
           </span>
         </div>
         <div className="p-3">
-          <div className="truncate font-semibold">{item.title}</div>
+          <div className="truncate font-semibold">{itemText(item).title}</div>
           <div className="truncate text-xs text-stone-500">{regionLabel(item.city, lang)} · {item.owner.name}</div>
           {reason && <p className="mt-2 rounded-lg bg-violet-50 px-2 py-1.5 text-xs text-violet-800">{reason}</p>}
         </div>
@@ -94,9 +94,9 @@ export function SwapView({ id }: { id: string }) {
   async function search(reset: boolean) {
     setSearching(true);
     try {
-      const page = await api.items({ q: query, city: cities.join(",") || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
-      // Текин буюмлар алмашувга эмас: уларга буюм таклиф қилинмайди.
-      const others = page.items.filter((i) => i.owner.id !== user?.id && !i.free);
+      const page = await api.items({ q: query, kind: "swap", city: cities.join(",") || undefined, cursor: reset ? undefined : (cursor ?? undefined) });
+      // Текин, сотувдаги ва ижарадаги буюмлар алмашувга эмас: уларга буюм таклиф қилинмайди.
+      const others = page.items.filter((i) => i.owner.id !== user?.id && !i.free && (i.kind || "swap") === "swap");
       setFound((prev) => (reset ? others : [...prev, ...others]));
       setCursor(page.nextCursor);
     } catch {
@@ -140,7 +140,7 @@ export function SwapView({ id }: { id: string }) {
         await api.createOffer({ targetItemId: target.id, offeredItemId: item.id, cashTopUp: 0, message: message.trim() || null });
         sentIds.add(target.id);
       } catch (e) {
-        failed.push(`${target.title}: ${e instanceof Error ? e.message : t("common.error")}`);
+        failed.push(`${itemText(target).title}: ${e instanceof Error ? e.message : t("common.error")}`);
       }
     }
     setResult({ sent: sentIds.size, failed });
@@ -162,7 +162,7 @@ export function SwapView({ id }: { id: string }) {
     <div className="mx-auto max-w-5xl pb-28">
       <Link href={`/items/${item.id}`} className="mb-4 inline-flex items-center gap-1 text-sm text-stone-500 hover:text-stone-800">← {t("common.back")}</Link>
       <div className="card mb-6 flex items-center gap-4 p-4">
-        <ItemPhoto item={item} className="h-20 w-20 shrink-0 rounded-2xl bg-stone-100" />
+        <ItemPhoto item={item} small className="h-20 w-20 shrink-0 rounded-2xl bg-stone-100" />
         <div className="min-w-0">
           <h1 className="text-xl font-bold sm:text-2xl">{t("swap.title")}</h1>
           <p className="truncate text-stone-600">
@@ -265,7 +265,7 @@ export function SwapView({ id }: { id: string }) {
           <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex -space-x-2">
               {[...picked.values()].slice(0, 5).map((i) => (
-                <ItemPhoto key={i.id} item={i} className="h-10 w-10 rounded-full bg-stone-100 !text-lg ring-2 ring-white" />
+                <ItemPhoto key={i.id} item={i} small className="h-10 w-10 rounded-full bg-stone-100 !text-lg ring-2 ring-white" />
               ))}
             </div>
             <input

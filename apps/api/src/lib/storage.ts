@@ -54,6 +54,15 @@ export async function optimizeImage(data: Buffer): Promise<Buffer> {
   }
 }
 
+/** Рўйхат учун кичик расм (эни `w` px). Очиб бўлмаса — расмнинг ўзи қайтади. */
+export async function thumbnail(data: Buffer, w: number): Promise<Buffer> {
+  try {
+    return await sharp(data, { failOn: "none" }).resize(w, w * 2, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 74, mozjpeg: true }).toBuffer();
+  } catch {
+    return data;
+  }
+}
+
 export function dbStorage(db: Db): Storage {
   return {
     // data — optimizeImage() дан ўтган JPEG (ёки Telegram аватари, у ҳам JPEG).

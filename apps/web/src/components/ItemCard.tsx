@@ -1,6 +1,6 @@
 "use client";
 
-import { districtName, formatPrice, itemText, kindLabel, priceNote, regionLabel, timeAgo, type Item } from "@obmen/shared";
+import { THUMB, districtName, formatPrice, itemText, kindLabel, priceNote, regionLabel, thumb, timeAgo, type Item } from "@obmen/shared";
 import Link from "next/link";
 import { Art } from "@/components/Art";
 import { useAuth } from "@/lib/auth";
@@ -9,10 +9,11 @@ import { plain } from "@/lib/art";
 import { useI18n } from "@/lib/i18n";
 import { ItemBadge } from "./ui";
 
-export function ItemPhoto({ item, className = "" }: { item: Item; className?: string }) {
+/** Эълоннинг биринчи расми, кичрайтирилган ҳолда; `small` майда белгилар (100px гача) учун. */
+export function ItemPhoto({ item, small = false, className = "" }: { item: Item; small?: boolean; className?: string }) {
   if (item.photos[0]) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={item.photos[0]} alt={item.title} loading="lazy" decoding="async" className={`object-cover ${className}`} />;
+    return <img src={thumb(item.photos[0], small ? THUMB.small : THUMB.card)} alt={item.tr?.title ?? item.title} loading="lazy" decoding="async" className={`object-cover ${className}`} />;
   }
   return (
     <div className={`overflow-hidden bg-pad ${className}`}>

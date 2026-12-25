@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, categoryLabel, formatPrice, isPricedKind, kindLabel, placeLabel, translate, type Lang } from "@obmen/shared";
+import { DEFAULT_LANG, categoryLabel, formatPrice, isPricedKind, kindLabel, placeLabel, translate, type Lang, type TgEntity } from "@obmen/shared";
 import type { Prisma } from "@prisma/client";
 import type { Config } from "../config";
 import type { Db } from "../lib/db";
@@ -224,6 +224,29 @@ export function channelCaption(it: PostItem, lang: Lang, webUrl: string): string
     lines.push(`${webUrl}${path}`);
   }
   return lines.join("\n");
+}
+
+/** «Янгиликлар»даги эълон: каналга чиққан эълон матни (сарлавҳа, нархи, тавсифи) ва сайтдаги ҳаволаси. */
+export function newsText(it: PostItem, lang: Lang, webUrl: string): { text: string; entities: TgEntity[] } {
+  const entities: TgEntity[] = [];
+  let text = "";
+  const add = (s: string, e?: Omit<TgEntity, "offset" | "length">) => {
+    if (e) entities.push({ ...e, offset: text.length, length: s.length });
+    text += s;
+  };
+  add(cut(it.title, 100), { type: "bold" });
+  const price = formatPrice(
+    { kind: it.kind ?? "swap", price: it.price == null ? null : Number(it.price), currency: it.currency ?? null, negotiable: !!it.negotiable, rentPeriod: it.rentPeriod ?? null },
+    lang,
+  );
+  add(`\n${kindLabel(it.free ? "free" : (it.kind ?? "swap"), lang)}${price ? ` · ${price}` : ""} · ${placeLabel(it.city, it.district, lang)}`);
+  if (it.description.trim()) add(`\n\n${cut(it.description, 300)}`);
+  const link = publicUrl(webUrl, `/items/${it.id}`);
+  if (link) {
+    add("\n\n");
+    add(translate(lang, "swap.open"), { type: "text_link", url: link });
+  }
+  return { text, entities };
 }
 
 export class ChannelPublisher {
