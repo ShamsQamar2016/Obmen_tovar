@@ -1,3 +1,4 @@
+import { THUMB, thumb } from "@obmen/shared";
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { confirmLogin, upsertTelegramUser } from "../src/services/auth";
@@ -229,6 +230,16 @@ describe("буюмлар", () => {
     const meta = await sharp(get.rawPayload).metadata();
     expect([meta.format, meta.width, meta.height]).toEqual(["jpeg", 1600, 1067]);
 
+    // Рўйхат учун кичиги: иккинчи марта хотирадан ҳам ўша расм келади; рухсат этилмаган ўлчам тўлиқ расмни беради.
+    for (let i = 0; i < 2; i++) {
+      const small = await t.app.inject({ method: "GET", url: thumb(url, THUMB.card) });
+      expect(small.headers["content-type"]).toBe("image/jpeg");
+      expect((await sharp(small.rawPayload).metadata()).width).toBe(640);
+      expect(small.rawPayload.length).toBeLessThan(get.rawPayload.length);
+    }
+    const odd = await t.app.inject({ method: "GET", url: `${url}?w=777` });
+    expect((await sharp(odd.rawPayload).metadata()).width).toBe(1600);
+
     // Юкланган расмни буюмга қўйиш мумкин
     const item = await t.createItem(a.auth, "Расмли нарса", { photos: [absoluteUrl] });
     expect(item.photos).toEqual([absoluteUrl]);
@@ -251,6 +262,7 @@ describe("буюмлар", () => {
     expect(bad.statusCode).toBe(400);
     const none = await t.app.inject({ method: "GET", url: `/photos/${"0".repeat(32)}.jpg` });
     expect(none.statusCode).toBe(404);
+    expect((await t.app.inject({ method: "GET", url: `/photos/${"0".repeat(32)}.jpg?w=640` })).statusCode).toBe(404);
     const weird = await t.app.inject({ method: "GET", url: "/photos/..%2F..%2Fetc%2Fpasswd" });
     expect(weird.statusCode).toBe(404);
   });

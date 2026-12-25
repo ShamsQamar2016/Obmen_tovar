@@ -410,7 +410,7 @@ function ItemsTab() {
           {data.map((i) => (
             <div key={i.id} className="flex items-center gap-3 p-3">
               <Link href={`/items/${i.id}`} className="shrink-0">
-                <ItemPhoto item={i} className="h-12 w-12 rounded-lg" />
+                <ItemPhoto item={i} small className="h-12 w-12 rounded-lg" />
               </Link>
               <div className="min-w-0 flex-1">
                 <Link href={`/items/${i.id}`} className="block truncate font-medium hover:underline">{i.title}</Link>

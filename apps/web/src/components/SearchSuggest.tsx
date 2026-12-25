@@ -1,6 +1,6 @@
 "use client";
 
-import { regionLabel, type TKey } from "@obmen/shared";
+import { THUMB, regionLabel, thumb, type TKey } from "@obmen/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Art } from "@/components/Art";
@@ -125,6 +125,8 @@ export function SearchSuggest({
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
+          // Enter қидиради: таклифлар ҳали келмаган бўлса ҳам, кейин очилиб натижани тўсмасин.
+          if (e.key === "Enter" && !(show && active >= 0)) return setOpen(false);
           if (!show) return;
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -132,12 +134,10 @@ export function SearchSuggest({
           } else if (e.key === "ArrowUp") {
             e.preventDefault();
             setActive((a) => (a <= 0 ? options.length - 1 : a - 1));
-          } else if (e.key === "Enter" && active >= 0) {
+          } else if (e.key === "Enter") {
             e.preventDefault();
             choose(options[active]);
           } else if (e.key === "Escape") {
-            setOpen(false);
-          } else if (e.key === "Enter") {
             setOpen(false);
           }
         }}
@@ -182,7 +182,7 @@ export function SearchSuggest({
                 <li key={`i-${o.id}`} id={`${listId}-${idx}`} role="option" aria-selected={isActive} className={base} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}>
                   {it.photo ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={it.photo} alt="" className="h-10 w-10 shrink-0 rounded-xl bg-stone-100 object-cover" />
+                    <img src={thumb(it.photo, THUMB.small)} alt="" className="h-10 w-10 shrink-0 rounded-xl bg-stone-100 object-cover" />
                   ) : (
                     <Art id={it.category} className="h-10 w-10 shrink-0 rounded-xl" />
                   )}

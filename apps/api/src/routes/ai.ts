@@ -63,8 +63,8 @@ export async function aiRoutes(app: FastifyInstance, { db, cfg, ser, storage, ai
     });
     const base: Prisma.ItemWhereInput = {
       status: "ACTIVE",
-      // Текин буюмлар алмашувга эмас: улар учун буюм таклиф қилинмайди.
-      free: false,
+      // Текин, сотиладиган ва ижарага бериладиган буюмлар алмашувга эмас: уларга буюм таклиф қилинмайди.
+      kind: "swap",
       ownerId: { not: me },
       owner: { isBlocked: false },
       id: { notIn: offered.map((o) => o.targetItemId) },

@@ -88,8 +88,8 @@ export function Header() {
     <header ref={ref} className="fixed inset-x-0 top-0 z-20 bg-sky-top pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-2">
         <Link href="/" className="mr-auto flex items-center gap-2">
-          <BrandMark size={32} tile={false} color="#fff" className="-ml-1 shrink-0" />
-          <span className="display hidden whitespace-nowrap text-[1.25rem] text-white min-[360px]:inline sm:text-[1.4rem]">Almashaman</span>
+          <BrandMark size={32} tile={false} color="#0c1a24" className="-ml-1 shrink-0" />
+          <span className="display hidden whitespace-nowrap text-[1.25rem] text-ink min-[360px]:inline sm:text-[1.4rem]">Almashaman</span>
         </Link>
         {user && (
           <nav className="mr-1 hidden items-center gap-0.5 md:flex">

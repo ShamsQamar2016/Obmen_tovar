@@ -182,7 +182,8 @@ export async function itemRoutes(app: FastifyInstance, { db, cfg, ser, emit, sto
     // Сайт сервери саҳифани олдиндан тайёрлаганда (x-no-view) кўришлар санамайди:
     // уни браузердаги ҳақиқий очилиш санайди.
     if (viewer !== item.ownerId && req.headers["x-no-view"] !== "1") {
-      await db.item.update({ where: { id }, data: { views: { increment: 1 } } });
+      // Оддий update эмас: у updatedAt'ни ҳам янгилаб, ҳар кўришда сайт харитасидаги санани ўзгартириб юборарди.
+      await db.$executeRaw`UPDATE "Item" SET "views" = "views" + 1 WHERE "id" = ${id}`;
     }
     const [offersCount, tradesCount] = await Promise.all([
       db.offer.count({ where: { targetItemId: id, status: "PENDING" } }),

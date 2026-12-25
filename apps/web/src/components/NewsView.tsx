@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDate, tgTextParts, type ChannelPost, type TextPart } from "@obmen/shared";
+import { THUMB, formatDate, tgTextParts, thumb, type ChannelPost, type TextPart } from "@obmen/shared";
 import { useState } from "react";
 import { Empty, ErrorBox, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -33,14 +33,14 @@ function Photos({ photos }: { photos: string[] }) {
   if (!photos.length) return null;
   if (photos.length === 1) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={photos[0]} alt="" loading="lazy" className="max-h-[32rem] w-full rounded-xl bg-stone-100 object-contain" />;
+    return <img src={thumb(photos[0], THUMB.card)} alt="" loading="lazy" className="max-h-[32rem] w-full rounded-xl bg-stone-100 object-contain" />;
   }
   return (
     <div className="grid grid-cols-2 gap-1.5">
       {photos.slice(0, 4).map((src, i) => (
         <div key={src} className="relative aspect-square overflow-hidden rounded-lg bg-stone-100">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src={thumb(src, THUMB.card)} alt="" loading="lazy" className="h-full w-full object-cover" />
           {i === 3 && photos.length > 4 && (
             <span className="absolute inset-0 grid place-items-center bg-black/45 text-2xl font-bold text-white">+{photos.length - 4}</span>
           )}
@@ -144,7 +144,7 @@ export function NewsView() {
       ) : (
         <div className="space-y-4">
           {posts.map((p) => (
-            <PostCard key={p.id} post={p} onHide={user?.isAdmin ? () => void hide(p.id) : undefined} />
+            <PostCard key={p.id} post={p} onHide={user?.isAdmin && !p.id.startsWith("item-") ? () => void hide(p.id) : undefined} />
           ))}
           {cursor && (
             <button type="button" onClick={loadMore} disabled={loadingMore} className="btn-ghost w-full justify-center">

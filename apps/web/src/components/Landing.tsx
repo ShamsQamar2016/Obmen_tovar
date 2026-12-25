@@ -29,15 +29,18 @@ function validate({ category, region, free, kind }: LandingParams): { category: 
 
 const catName = (id: string, lang: Lang) => t(lang, `cat.${id}` as TKey);
 
+/** «бутун Ўзбекистон бўйича...» → «Бутун Ўзбекистон бўйича...». */
+const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 function texts(category: string, city: string, lang: Lang, free = false, kind?: "sale" | "rent") {
   const place = city ? regionLabel(city, lang) : t(lang, "seo.allUzbekistan");
-  if (kind === "sale") return { title: t(lang, "seo.saleTitle", { place }), description: t(lang, "seo.saleDescription", { place }) };
-  if (kind === "rent") return { title: t(lang, "seo.rentTitle", { place }), description: t(lang, "seo.rentDescription", { place }) };
+  if (kind === "sale") return { title: t(lang, "seo.saleTitle", { place }), description: sentence(t(lang, "seo.saleDescription", { place })) };
+  if (kind === "rent") return { title: t(lang, "seo.rentTitle", { place }), description: sentence(t(lang, "seo.rentDescription", { place })) };
   if (free) {
-    return { title: t(lang, "seo.freeTitle", { place }), description: t(lang, "seo.freeDescription", { place }) };
+    return { title: t(lang, "seo.freeTitle", { place }), description: sentence(t(lang, "seo.freeDescription", { place })) };
   }
   if (!category) {
-    return { title: t(lang, "seo.regionTitle", { place }), description: t(lang, "seo.regionDescription", { place }) };
+    return { title: t(lang, "seo.regionTitle", { place }), description: sentence(t(lang, "seo.regionDescription", { place })) };
   }
   const name = catName(category, lang);
   return { title: t(lang, "seo.catTitle", { category: name, place }), description: t(lang, "seo.catDescription", { category: name, place }) };

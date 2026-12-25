@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDate, formatSum } from "@obmen/shared";
+import { formatDate, itemText, formatSum } from "@obmen/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ItemPhoto } from "@/components/ItemCard";
@@ -44,10 +44,10 @@ export default function ChainPage() {
       ) : (
         <ol className="relative space-y-0">
           <li className="flex items-center gap-4 pb-2">
-            <ItemPhoto item={links[0].gave} className="h-20 w-20 shrink-0 rounded-2xl ring-4 ring-brand/20" />
+            <ItemPhoto item={links[0].gave} small className="h-20 w-20 shrink-0 rounded-2xl ring-4 ring-brand/20" />
             <div>
               <div className="text-xs font-semibold text-brand">{t("chain.start")}</div>
-              <Link href={`/items/${links[0].gave.id}`} className="text-lg font-semibold hover:underline">{links[0].gave.title}</Link>
+              <Link href={`/items/${links[0].gave.id}`} className="text-lg font-semibold hover:underline">{itemText(links[0].gave).title}</Link>
             </div>
           </li>
           {links.map((l, i) => (
@@ -61,14 +61,14 @@ export default function ChainPage() {
                   <> · {t(l.cash > 0 ? "chain.gaveCash" : "chain.gotCash", { sum: formatSum(Math.abs(l.cash), lang) })}</>
                 )}
                 {i > 0 && links[i - 1].got.id !== l.gave.id && (
-                  <div className="mt-1 text-xs text-stone-400">{t("chain.otherItem", { title: l.gave.title })}</div>
+                  <div className="mt-1 text-xs text-stone-400">{t("chain.otherItem", { title: itemText(l.gave).title })}</div>
                 )}
               </div>
               <div className="flex items-center gap-4">
-                <ItemPhoto item={l.got} className={`h-20 w-20 shrink-0 rounded-2xl ${i === links.length - 1 ? "ring-4 ring-emerald-300" : ""}`} />
+                <ItemPhoto item={l.got} small className={`h-20 w-20 shrink-0 rounded-2xl ${i === links.length - 1 ? "ring-4 ring-emerald-300" : ""}`} />
                 <div>
                   {i === links.length - 1 && <div className="text-xs font-semibold text-emerald-600">{t("chain.now")}</div>}
-                  <Link href={`/items/${l.got.id}`} className="text-lg font-semibold hover:underline">{l.got.title}</Link>
+                  <Link href={`/items/${l.got.id}`} className="text-lg font-semibold hover:underline">{itemText(l.got).title}</Link>
                 </div>
               </div>
             </li>
