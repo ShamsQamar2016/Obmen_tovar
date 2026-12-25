@@ -280,7 +280,7 @@ export default function FeedScreen() {
         </View>
       )}
       ListEmptyComponent={failed ?? (loading ? <ActivityIndicator color={colors.brand} style={{ marginTop: 40 }} /> : <Empty title={t("home.nothingFound")} text={free ? t("free.empty") : priced && !query && !category && !priceKey ? t(kind === "rent" ? "rent.empty" : "sale.empty") : `${t("home.tryFilters")} ${t("home.beFirst")}`} />)}
-      ListFooterComponent={error?.more ? failed : null}
+      ListFooterComponent={error?.more && failed ? failed : undefined}
       onEndReachedThreshold={0.4}
       onEndReached={() => cursor && !loading && load(false, cursor)}
       refreshControl={
