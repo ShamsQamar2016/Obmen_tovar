@@ -1,0 +1,3 @@
+# Битта Caddy — ҳамма сайтлар учун. Avgo'нинг ўз созламаси ўзгармайди, қолган сайтлар sites/ папкасида.
+import /etc/caddy/avgo.caddy
+import /etc/caddy/sites/*.caddy

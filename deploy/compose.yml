@@ -1,0 +1,86 @@
+# Almashaman ўз серверимизда: база, API (бот билан), сайт. Хизмат номлари бошқа лойиҳаларникига тўғри
+# келмаслиги шарт: битта Caddy (Avgo'ники) ҳаммасига «edge» тармоғи орқали уланади.
+#
+#   docker compose --env-file .env -f deploy/compose.yml up -d --build         # асосий
+#   docker compose --env-file .env.sinov -f deploy/compose.yml up -d --build   # синов нусхаси
+name: ${STACK:?.env файлида STACK йўқ}
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  almashaman-db:
+    <<: *common
+    # Debian образи (alpine эмас): Render'даги база билан бир хил тил қоидалари (кирилл қидируви учун муҳим).
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: obmen
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env файлида POSTGRES_PASSWORD йўқ}
+      POSTGRES_DB: obmen
+      LANG: en_US.utf8
+    volumes: ["db:/var/lib/postgresql/data"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U obmen -d obmen"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  almashaman-api:
+    <<: *common
+    image: ${STACK}-api
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+      args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-bookworm-slim}" }
+    env_file: ["${APP_ENV:?.env файлида APP_ENV йўқ}"]
+    environment:
+      DATABASE_URL: postgresql://obmen:${POSTGRES_PASSWORD}@almashaman-db:5432/obmen?connection_limit=10
+      PUBLIC_API_URL: ${PUBLIC_API_URL:?}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:?}
+    ports: ["127.0.0.1:${API_PORT:?}:4000"]
+    networks: [default, edge]
+    mem_limit: 700m
+    depends_on:
+      almashaman-db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/items?limit=1').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+
+  almashaman-web:
+    <<: *common
+    image: ${STACK}-web
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        NODE_IMAGE: "${NODE_IMAGE:-node:22-bookworm-slim}"
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL}
+        SITE_URL: ${PUBLIC_WEB_URL}
+        SITE_PREVIEW: ${SITE_PREVIEW:-}
+    environment:
+      API_INTERNAL_URL: http://almashaman-api:4000
+      NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL}
+      SITE_URL: ${PUBLIC_WEB_URL}
+      SITE_PREVIEW: ${SITE_PREVIEW:-}
+      YANDEX_VERIFICATION: ${YANDEX_VERIFICATION:-}
+    ports: ["127.0.0.1:${WEB_PORT:?}:3000"]
+    networks: [default, edge]
+    mem_limit: 700m
+    depends_on: [almashaman-api]
+
+volumes:
+  db:
+
+networks:
+  default:
+  # Синов нусхасида EDGE_NET бошқа (ўз) тармоғи: Caddy уни кўрмайди.
+  edge:
+    name: ${EDGE_NET:?}
+    external: true

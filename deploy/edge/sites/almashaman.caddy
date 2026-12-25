@@ -1,0 +1,20 @@
+almashaman.uz {
+	encode zstd gzip
+	reverse_proxy almashaman-web:3000 {
+		# Янгиланиш пайтида контейнер қайта ишга тушгунча сўров кутиб туради.
+		lb_try_duration 25s
+		lb_try_interval 500ms
+	}
+}
+
+www.almashaman.uz {
+	redir https://almashaman.uz{uri} permanent
+}
+
+api.almashaman.uz {
+	encode zstd gzip
+	reverse_proxy almashaman-api:4000 {
+		lb_try_duration 25s
+		lb_try_interval 500ms
+	}
+}

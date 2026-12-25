@@ -31,6 +31,8 @@ export interface Config {
   /** Healthchecks.io ping манзили: сайт ва база ҳар 5 дақиқада текширилади (бўш бўлса — ўчиқ). */
   monitorPingUrl: string | null;
   jwtSecret: string;
+  /** Кўчиш учун: берилса, бу сервер фақат кўприк — ҳамма сўровни шу манзилга узатади (src/relay.ts). */
+  relayTo: string | null;
   uploadDir: string;
   /** Берилган бўлса, расмлар Cloudinary'да сақланади. */
   cloudinary: CloudinaryCfg | null;
@@ -92,6 +94,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     githubRepo: /^[\w.-]+\/[\w.-]+$/.test(env.GITHUB_REPO ?? "") ? env.GITHUB_REPO! : "ShamsQamar2016/Obmen_tovar",
     monitorPingUrl: /^https:\/\/\S+$/.test(env.MONITOR_PING_URL?.trim() ?? "") ? env.MONITOR_PING_URL!.trim().replace(/\/$/, "") : null,
     jwtSecret,
+    relayTo: env.RELAY_TO?.trim() ? normalizeUrl(env.RELAY_TO) : null,
     uploadDir: env.UPLOAD_DIR ?? "./uploads",
     cloudinary: parseCloudinaryUrl(env.CLOUDINARY_URL),
     photoStorage: env.PHOTO_STORAGE === "disk" ? "disk" : "db",

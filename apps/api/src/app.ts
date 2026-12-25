@@ -29,6 +29,7 @@ import { claudeAi, type AiClient } from "./services/ai";
 import { AiModeration } from "./services/ai-moderation";
 import { ItemTranslator } from "./services/translator";
 import { requestLang } from "./lib/request-lang";
+import { relayedIp, relayKey } from "./relay";
 import { isAdmin } from "./lib/admin";
 import { AppReleaseNotifier, cachedLatest, githubLatest, type LatestRelease } from "./lib/app-release";
 import { blockedUsers } from "./lib/auth";
@@ -67,6 +68,14 @@ export async function buildApp({ db, cfg, notifier, logger = false, googleVerify
     prefix: "/uploads/",
     maxAge: "30d",
     immutable: true,
+  });
+
+  // Эски onrender.com манзилидаги кўприкдан келган сўровда фойдаланувчининг ўз IP манзили олинади (чекловлар учун).
+  const relay = relayKey(cfg.jwtSecret);
+  app.addHook("onRequest", (req, _reply, done) => {
+    const ip = relayedIp(req.headers, relay);
+    if (ip) req.raw.headers["x-forwarded-for"] = ip;
+    done();
   });
 
   // Сўров тили сериализаторга етиб бориши учун (эълон таржимаси шу тилда қўшилади).
